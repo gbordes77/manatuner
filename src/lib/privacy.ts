@@ -38,7 +38,7 @@ const savedResultSchema = z
     totalLands: finite.nonnegative().optional(),
     consistency: finite.min(0).max(1).optional(),
     landRatio: finite.min(0).max(1).optional(),
-    colorDistribution: z.record(finite.nonnegative()).optional(),
+    colorDistribution: z.record(z.string(), finite.nonnegative()).optional(),
     cards: z
       .array(
         z
@@ -52,10 +52,13 @@ const savedResultSchema = z
       )
       .max(250)
       .optional(),
-    probabilities: z.record(z.object({ anyColor: finite.optional() }).passthrough()).optional(),
+    probabilities: z
+      .record(z.string(), z.object({ anyColor: finite.optional() }).passthrough())
+      .optional(),
     spellAnalysisModel: z.string().optional(),
     spellAnalysis: z
       .record(
+        z.string(),
         z
           .object({
             castable: finite.optional(),

@@ -189,17 +189,24 @@ it.each([{ cards: [] }, { averageCMC: 2 }])(
   }
 )
 it('keeps complete old statistics comparable without requiring current engine metadata', () => {
-  memory.set(
-    key,
-    JSON.stringify([
-      record('old', {
-        totalCards: 60,
-        totalLands: 24,
-        averageCMC: 2,
-        landRatio: 0.4,
-        consistency: 0.8,
-      }),
-    ])
+  const analysis = {
+    totalCards: 60,
+    totalLands: 24,
+    averageCMC: 2,
+    landRatio: 0.4,
+    consistency: 0.8,
+    colorDistribution: { G: 24 },
+    probabilities: { turn2: { anyColor: 0.8, legacyDetail: 0.6 } },
+    spellAnalysis: { 'Llanowar Elves': { percentage: 80, legacyDetail: 2 } },
+  }
+  memory.set(key, JSON.stringify([record('old', analysis)]))
+  expect(PrivacyStorage.readHistory().records[0]).toMatchObject({ recoveryOnly: false, analysis })
+  expect(PrivacyStorage.importAnalyses(JSON.stringify([record('import', analysis)]))).toEqual({
+    imported: 1,
+    duplicates: 0,
+    recovered: 0,
+  })
+  expect(PrivacyStorage.getMyAnalyses().find(({ id }) => id === 'import')?.analysis).toEqual(
+    analysis
   )
-  expect(PrivacyStorage.readHistory().records[0].recoveryOnly).toBe(false)
 })
