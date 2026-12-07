@@ -26,4 +26,13 @@ describe('privacy information matches actual data flows', () => {
     expect(document.body.textContent).toContain('Content Security Policy')
     expect(document.body.textContent).toContain('does not confirm that events are received')
   })
+
+  it('discloses the configured daily counter, its contents and the host logging boundary', () => {
+    vi.stubEnv('VITE_ANALYSIS_METRICS_ENABLED', 'true')
+    render(<PrivacyPage />)
+    expect(screen.getByText('Daily analysis count')).toBeTruthy()
+    expect(document.body.textContent).toContain('empty request to the site without cookies or a referrer')
+    expect(document.body.textContent).toContain('one total per UTC day in Upstash Redis')
+    expect(document.body.textContent).toContain('Vercel may log network metadata')
+  })
 })

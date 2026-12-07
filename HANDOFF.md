@@ -136,3 +136,9 @@ Réserves : B07 différé, B08/CMP07 humains non exécutés, communication large
 ## Reprise publication — 14 septembre 2026
 
 Après présentation du candidat final-08, le propriétaire a donné l’instruction explicite « ok commit push ». L’attente de confirmation est levée par cette instruction ; aucune inspection visuelle humaine supplémentaire n’est prétendue. Le commit applicatif6bc960f est validé, ses208fichiers source correspondent toujours au manifeste final-08. Publication par push normal origin/main puis intégration Vercel native existante ; CI, identité du déploiement et smoke seront consignés dans publication-verifiee/ après exécution. Les mentions d’attente antérieures sont historiques. Les réserves humaines, Firefox et protocoles partiels restent inchangées.
+
+## 7 décembre 2026 — compteur quotidien d’analyses
+
+Implémentation locale sur `feat/analysis-completion-metrics`. Le compteur UTC, désactivé par défaut, couvre Analyzer et les nouvelles variantes Compare. Les tests simulent Upstash et la recette distante reste à faire. Le guide de [recette, activation et arrêt](docs/privacy/ANALYSIS-METRICS.md) détaille les variables, la base de test et la règle WAF Hobby.
+
+Le contrôle Vercel complet s’arrête à `npm audit`. L’audit du commit de départ retrouve les mêmes 27 alertes, dont 7 élevées et 1 critique. Traiter ces dépendances séparément avant la recette Preview. La validation a été effectuée en local, sans changement en production.

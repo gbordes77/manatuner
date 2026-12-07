@@ -130,3 +130,10 @@ L'autorisation commit/push main/Vercel est acquise. Le prompt §4 exige cependan
 ## Reprise publication — 14 septembre 2026
 
 Après présentation du candidat final-08, le propriétaire a donné l’instruction explicite « ok commit push ». L’attente de confirmation est levée par cette instruction ; aucune inspection visuelle humaine supplémentaire n’est prétendue. Le commit applicatif6bc960f est validé, ses208fichiers source correspondent toujours au manifeste final-08. Publication par push normal origin/main puis intégration Vercel native existante ; CI, identité du déploiement et smoke seront consignés dans publication-verifiee/ après exécution. Les mentions d’attente antérieures sont historiques. Les réserves humaines, Firefox et protocoles partiels restent inchangées.
+
+## 7 décembre 2026 — compteur d’analyses
+
+- Exception de branche demandée pour cette tâche uniquement. Le code se trouve sur `feat/analysis-completion-metrics` avec le guide `docs/privacy/ANALYSIS-METRICS.md`.
+- Deux chemins émettent le signal après acceptation, Analyzer et « Analyze variant ». Utiliser `mode: 'cors'` pour le POST relatif avec `no-referrer`. En WebKit, `same-origin` peut produire `Origin: null`.
+- Les interrupteurs client et serveur sont distincts. Preview utilise une base de test et un préfixe Redis distincts. La protection standard du projet peut intercepter le POST sans cookie avant la Function.
+- Le contrôle Vercel est bloqué par `npm audit` sur le lockfile de départ. Le build Vite, le prérendu et les tests Chromium ont été exécutés localement. Consulter `SESSION_NOTES.md` avant de préparer une Preview.

@@ -159,3 +159,24 @@ Les482fichiers préexistants ont été contrôlés intacts avant les ajouts aux 
 ## Reprise publication — 14 septembre 2026
 
 Après présentation du candidat final-08, le propriétaire a donné l’instruction explicite « ok commit push ». L’attente de confirmation est levée par cette instruction ; aucune inspection visuelle humaine supplémentaire n’est prétendue. Le commit applicatif6bc960f est validé, ses208fichiers source correspondent toujours au manifeste final-08. Publication par push normal origin/main puis intégration Vercel native existante ; CI, identité du déploiement et smoke seront consignés dans publication-verifiee/ après exécution. Les mentions d’attente antérieures sont historiques. Les réserves humaines, Firefox et protocoles partiels restent inchangées.
+
+## 7 décembre 2026 — compteur quotidien d’analyses
+
+Durée de session approximative : 12 minutes.
+
+Base `4158053`, branche `feat/analysis-completion-metrics`, modifications initiales préservées. Un POST vide accompagne chaque nouveau résultat accepté dans Analyzer ou Compare. La Function utilise un `INCR` atomique par jour UTC. Les interrupteurs, l’isolation Preview et le traitement des métadonnées sont décrits dans `docs/privacy/ANALYSIS-METRICS.md`.
+
+Évaluation simulée avant implémentation.
+
+- **Léo**, via Google et Analyzer, accepte avec une explication courte du signal et des decks locaux.
+- **Sarah**, de l’analyse à l’historique, accepte si la panne du compteur ou du stockage laisse le résultat utilisable.
+- **Karim**, d’Analyzer à Compare, compte la nouvelle variante B et exclut l’ouverture de A, la sauvegarde et les simulations dérivées.
+- **Natsuki**, sur des séries d’analyses, accepte sans déduplication et relève que le WAF peut réduire le total observé.
+- **David**, via la documentation, demande de définir le jour UTC, les limites du chiffre et la séparation entre journaux Vercel et compteurs Redis.
+- **Thibault**, via un exemple Commander ou un lien partagé, accepte si seul le nouveau calcul est compté et si aucun compte n’est ajouté.
+
+Le projet garde une notice sans étape supplémentaire dans le parcours. La transparence demandée a été ajoutée à `/privacy` et au guide. Les réserves concernent la précision des totaux et la recette réelle. Les avis sont simulés.
+
+Contrôles exécutés avec `npm run build:vercel`, les tests Vitest ciblés et les étapes indépendantes de prérendu et Playwright. Lint et TypeScript passent. Le contrôle réunit 887 tests Vitest et 3 tests du pipeline. `npm audit --audit-level=high` bloque après le build Vite et le budget de bundle. Audit du `package.json` et lockfile de `4158053` dans un dossier temporaire, 27 alertes également, dont 19 modérées, 7 élevées et 1 critique. Prérendu et contrat HTML exécutés séparément sur 101 routes, puis 16 tests de livraison Chromium réussis. Les deux builds Vite ont confirmé la présence du POST uniquement avec le booléen client activé et l’absence des valeurs serveur de test dans les bundles.
+
+Chromium et WebKit ont testé en local **Analyzer 204 → Compare 503 avec résultat visible → rechargement sans POST** avec l’adaptateur Vercel et Redis simulé. Le premier essai du proxy HTTP local nécessitait l’en-tête `X-Forwarded-Proto: http` que l’adaptateur attend. `vercel build --standalone` a produit la Function `nodejs22.x` dans une copie de vérification avec l’artefact statique préparé localement. Le nouveau titre de confidentialité mesure 17,40:1 de contraste en clair et 15,91:1 en sombre. Firefox n’a pas démarré dans la sonde de compatibilité. Validation effectuée en local, sans déploiement, création de service externe ni achat.

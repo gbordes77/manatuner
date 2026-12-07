@@ -262,7 +262,8 @@ export const PrivacySettings: React.FC = () => {
             <Typography variant="body2">
               <strong>Privacy:</strong> External services receive connection metadata. Reset does not
               revoke shared links or delete exported files, browser history or third-party logs.
-              Read the <a href="/privacy">privacy policy</a> for storage durations and monitoring details.
+              Read the <a href="/privacy">privacy policy</a> for storage durations, the optional
+              daily analysis count and error monitoring.
             </Typography>
           </Alert>
         </DialogContent>

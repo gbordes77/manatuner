@@ -369,7 +369,7 @@ export const PrivacyPage: React.FC = () => (
   <Container maxWidth="lg" sx={{ py: 4 }}>
     <SEO
       title="Privacy Policy | ManaTuner"
-      description="How ManaTuner stores analyses locally, uses Scryfall and external fonts, and handles deletion, sharing and optional error monitoring."
+      description="How ManaTuner stores analyses locally, uses external services, and handles sharing, deletion and optional measurement."
       path="/privacy"
     />
     <Box sx={{ textAlign: 'center', mb: 4 }}>
@@ -393,8 +393,8 @@ export const PrivacyPage: React.FC = () => (
         Calculations and saved analyses
       </Typography>
       <Typography paragraph>
-        ManaTuner calculates results in your browser and saves analyses on this device. No account
-        is required. This does not mean the site makes no network requests.
+        ManaTuner calculates results in your browser and saves analyses on this device. You can use
+        it without an account.
       </Typography>
       <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
         External services
@@ -439,6 +439,23 @@ export const PrivacyPage: React.FC = () => (
         local analysis does not revoke those copies. Legacy links can contain deck data in the URL
         query, which may reach the hosting service and its logs.
       </Typography>
+      <Typography variant="h6" component="h2" gutterBottom fontWeight={700} color="text.primary">
+        Daily analysis count
+      </Typography>
+      <Typography paragraph>
+        {import.meta.env.VITE_ANALYSIS_METRICS_ENABLED === 'true'
+          ? 'This version can send a completion signal for a newly displayed deck analysis, including a newly analyzed Compare variant.'
+          : 'This version of the site has the daily analysis signal switched off.'}{' '}
+        When enabled, ManaTuner sends an empty request to the site without cookies or a referrer.
+        Deck names, deck lists, cards, results, share links and user identifiers are excluded from
+        the signal. Reopening a saved analysis does not send one.
+      </Typography>
+      <Typography paragraph>
+        ManaTuner stores only one total per UTC day in Upstash Redis to measure how often analysis
+        completes. An individual can contribute multiple completions. Vercel may log network
+        metadata such as an IP address and use it to limit request rates. This metadata is separate
+        from the Redis totals. Clearing browser data does not alter those totals.
+      </Typography>
       <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
         Optional error monitoring
       </Typography>
@@ -446,7 +463,7 @@ export const PrivacyPage: React.FC = () => (
         {import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN
           ? 'The Sentry SDK is configured in this build. Delivery depends on network access and the site’s Content Security Policy; configuration alone does not confirm that events are received.'
           : 'Error monitoring is disabled in this build. Sentry initializes only in a production build with a configured DSN.'}
-        {' '}There is no session replay configured. The application does not configure audience analytics.
+        {' '}There is no session replay configured.
       </Typography>
       <Typography paragraph>
         Before enabling Sentry, the operator must review the actual event payloads with non-sensitive

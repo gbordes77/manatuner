@@ -37,6 +37,7 @@ import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
 import { PrivacyStorage } from '../lib/privacy'
+import { reportAnalysisCompleted } from '../services/analysisMetrics'
 import { AnalysisCancelledError, DeckAnalyzer } from '../services/deckAnalyzer'
 import { AppDispatch, RootState } from '../store'
 import {
@@ -292,6 +293,7 @@ const AnalyzerPage: React.FC = () => {
           }
         }
         dispatch(setAnalysisResult(result))
+        void reportAnalysisCompleted()
 
         // Auto-minimize deck on mobile to show results
         if (isMobile) {

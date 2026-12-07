@@ -1,12 +1,14 @@
 # ManaTuner: technical data-flow inventory
 
-Reviewed 2026-09-06 for F12. This is a source-level inventory, not legal certification or proof of deployed configuration. Public wording is in `/privacy`, the data settings dialog and the home/guide pages.
+Reviewed 2026-09-06 for F12 and updated 2026-12-07 for the optional analysis counter. This source-level inventory describes the code. Public wording is in `/privacy`, the data settings dialog and the home/guide pages.
 
 ## Network
 
 | Destination | Trigger and information | Purpose / limits |
 | --- | --- | --- |
 | Site hosting service | Document, asset and route requests; IP and normal HTTP metadata | Delivery. Host logging/retention and current deployed settings require operator verification. Legacy `?d=` share payloads can reach host logs. |
+| Vercel `/api/metrics/analysis-completed`, when enabled | Empty same-origin POST after a new deck result is accepted in Analyzer or Compare. No cookies, referrer, deck data, results or user identifiers. | Counts completions. The function does not log request content or read client IPs. Vercel can process request metadata and use IP at the firewall. |
+| Upstash Redis, server-side only | One `INCR` for the UTC date and deployment environment's key. Only the server's database credential is sent. | Stores one integer per UTC day with no expiry set by the app. No individual events or user data are stored. Preview uses an isolated database and its own key prefix. See [operator guide](ANALYSIS-METRICS.md). |
 | `api.scryfall.com` | Uncached resolution, image lookup, land/producer searches. `/cards/collection` POST includes arrays of `{name}`; named endpoints include exact/fuzzy names; other endpoints include card IDs or search queries. | Retrieve public metadata. These queries reveal looked-up cards. They do not upload the stored analysis result/history, but an array of names can reveal much of a deck. Index HTML also preconnects. |
 | `cards.scryfall.io` | Card image URL requests, preconnect | Images; IP and request metadata visible to service. |
 | `fonts.googleapis.com`, `fonts.gstatic.com` | Display-font stylesheet and font requests on page load | External Google Fonts resources, visible connection metadata. |
@@ -14,7 +16,7 @@ Reviewed 2026-09-06 for F12. This is a source-level inventory, not legal certifi
 | Sentry DSN destination, only when configured | `PROD && VITE_SENTRY_DSN` in `src/main.tsx` | SDK configuration does not establish delivery: the current `vercel.json` connect-src permits self/Scryfall but no Sentry destination. No session replay configured. No DSN is introduced by F12. The policy displays actual build condition; it does not assert the production deployment's variables were inspected. |
 | Recipients chosen by user | Shared link or exported JSON file | Deck/analysis disclosure to recipients. URL fragment sharing avoids sending the fragment in the HTTP request, but does not make a copied link secret or revocable. |
 
-Sources: `index.html`, `src/services/cardResolver.ts`, `scryfall.ts`, `landService.ts`, `manaProducerService.ts`, `src/hooks/useCardImage.ts`, `src/main.tsx`, `src/utils/urlCodec.ts`. External retention is not inferred from client code. No new telemetry or third-party dependency added.
+Sources include `index.html`, `src/services/cardResolver.ts`, `scryfall.ts`, `landService.ts`, `manaProducerService.ts`, `src/hooks/useCardImage.ts`, `src/main.tsx`, `src/utils/urlCodec.ts`, `src/services/analysisMetrics.ts` and `api/metrics/analysis-completed.mjs`. Each service controls the retention of its own operational logs.
 
 ## Storage
 

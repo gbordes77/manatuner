@@ -52,7 +52,7 @@ Built on Frank Karsten's mathematical research, it provides:
 | **Reading Library**        | 54 curated MTG resources in **5 tracks** (First FNM / RCQ / Pro Tour / 👑 Commander Pod / 📦 Limited). Full-text search, URL-stateful multi-axis filters, localStorage reading progress + bookmarks (privacy-first), per-article detail pages at `/library/:slug`, author indexes at `/library/author/:slug`, BibTeX + Markdown exports, RSS + JSON feeds, dynamic sitemap. Many live; archive.org + mirror fallbacks for the classics. |
 | **Export Blueprint**       | Download analysis as PNG, PDF, or JSON for sharing                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Multi-Format Support**   | First-class sample decks for all three format families: Limited (40 — Selesnya draft), Constructed (60 — Aggro / Midrange / Control), Commander (100 — Atraxa Superfriends). QuickVerdict calibrates tier bands per format.                                                                                                                                                                                                             |
-| **Privacy-First**          | All data stored locally in your browser — nothing sent to our servers                                                                                                                                                                                                                                                                                                                                                                   |
+| **Privacy-First**          | Decks and saved results stay in your browser. The optional daily counter receives an empty completion signal. |
 
 ---
 
@@ -242,10 +242,8 @@ npm run type-check       # TypeScript validation
 
 ## Privacy
 
-- **100% Client-Side**: All calculations run in your browser
-- **No Account Required**: Use immediately without registration
-- **No Tracking**: Zero analytics cookies by default, zero telemetry beacons
-- **Local Storage Only**: Your decklists and analysis history never leave your device
+- Calculations run in the browser, and saving an analysis stores it on the device. Scryfall receives card lookups.
+- ManaTuner requires no account. When enabled, the daily counter receives an empty completion signal and stores a total per UTC day. The signal carries no deck data, cookies, referrer or user identifier. See the [operator guide](docs/privacy/ANALYSIS-METRICS.md) and [privacy policy](https://www.manatuner.app/privacy).
 
 ---
 

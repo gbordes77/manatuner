@@ -2,6 +2,7 @@ import React from 'react'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AnalyzerPage from '../../src/pages/AnalyzerPage'
+import { setAnalysisResult } from '../../src/store/slices/analyzerSlice'
 import { renderWithProviders } from '../test-utils'
 
 const harness = vi.hoisted(() => ({
@@ -71,9 +72,13 @@ const start = (list = '24 Plains\n36 Silvercoat Lion') => {
 // Deliberately ignore AbortSignal: UI ownership must hold even if transport cannot cancel.
 describe('F05 analysis generation ownership', () => {
   let frames
+  let sendMetric
   beforeEach(() => {
     vi.clearAllMocks()
     sessionStorage.clear()
+    vi.stubEnv('VITE_ANALYSIS_METRICS_ENABLED', 'true')
+    sendMetric = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', sendMetric)
     frames = []
     vi.stubGlobal('requestAnimationFrame', (callback) => {
       frames.push(callback)
@@ -82,6 +87,7 @@ describe('F05 analysis generation ownership', () => {
   })
   afterEach(() => {
     cleanup()
+    vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
 
@@ -100,6 +106,7 @@ describe('F05 analysis generation ownership', () => {
     expect(state.snackbar.message).toMatch(/^Interface cleared/)
     expect(harness.analyze.mock.calls[0][1].signal.aborted).toBe(true)
     expect(harness.save).not.toHaveBeenCalled()
+    expect(sendMetric).not.toHaveBeenCalled()
     expect(harness.suggest).not.toHaveBeenCalled()
     expect(sessionStorage.getItem('manatuner-commander-preset')).toBeNull()
     expect(frames).toHaveLength(framesBeforeResolution)
@@ -114,10 +121,12 @@ describe('F05 analysis generation ownership', () => {
     act(() => {
       void harness.input.onAnalyze('40 Forest')
     })
+    expect(sendMetric).not.toHaveBeenCalled()
     await act(async () => b.resolve(result(40)))
     await act(async () => a.resolve(result(100)))
     expect(store.getState().analyzer.analysisResult.totalCards).toBe(40)
     expect(harness.save).toHaveBeenCalledTimes(1)
+    expect(sendMetric).toHaveBeenCalledTimes(1)
     expect(harness.save.mock.calls[0][0].deckList).toBe('40 Forest')
     expect(harness.suggest.mock.calls).toEqual([[40]])
   })
@@ -139,6 +148,7 @@ describe('F05 analysis generation ownership', () => {
       expect(store.getState().analyzer.isAnalyzing).toBe(true)
       expect(store.getState().analyzer.snackbar).toEqual(snackbar)
       expect(harness.save).not.toHaveBeenCalled()
+      expect(sendMetric).not.toHaveBeenCalled()
       await act(async () => b.resolve(result(40)))
       expect(store.getState().analyzer.isAnalyzing).toBe(false)
     }
@@ -156,6 +166,7 @@ describe('F05 analysis generation ownership', () => {
     expect(view.store.getState().analyzer.analysisResult).toBeNull()
     expect(view.store.getState().analyzer.isAnalyzing).toBe(false)
     expect(harness.save).not.toHaveBeenCalled()
+    expect(sendMetric).not.toHaveBeenCalled()
     expect(harness.suggest).not.toHaveBeenCalled()
   })
 
@@ -165,6 +176,13 @@ describe('F05 analysis generation ownership', () => {
     start()
     await act(async () => {})
     expect(harness.save).toHaveBeenCalledTimes(1)
+    expect(sendMetric).toHaveBeenCalledExactlyOnceWith('/api/metrics/analysis-completed', {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+    })
     expect(store.getState().analyzer.analysisResult.totalCards).toBe(60)
     expect(frames.length).toBeGreaterThan(0)
     // Use the last input callbacks even if the compact deck bar hides the editor.
@@ -178,5 +196,64 @@ describe('F05 analysis generation ownership', () => {
     expect(target.focus).not.toHaveBeenCalled()
     expect(target.scrollIntoView).not.toHaveBeenCalled()
     target.remove()
+  })
+
+  it('does not count a failed analysis', async () => {
+    harness.analyze.mockRejectedValueOnce(new Error('Invalid deck'))
+    const { store } = renderWithProviders(<AnalyzerPage />)
+    start()
+    await act(async () => {})
+    expect(store.getState().analyzer.analysisResult).toBeNull()
+    expect(sendMetric).not.toHaveBeenCalled()
+  })
+
+  it('does not count restoring a result or mounting again with that result', () => {
+    const view = renderWithProviders(<AnalyzerPage />)
+    act(() => view.store.dispatch(setAnalysisResult(result(60))))
+    expect(screen.getByText('Verdict')).toBeTruthy()
+    view.unmount()
+    renderWithProviders(<AnalyzerPage />, { store: view.store })
+    expect(screen.getByText('Verdict')).toBeTruthy()
+    expect(harness.analyze).not.toHaveBeenCalled()
+    expect(sendMetric).not.toHaveBeenCalled()
+  })
+
+  it('counts an accepted result even if the local save fails', async () => {
+    harness.analyze.mockResolvedValueOnce(result(60))
+    harness.save.mockImplementationOnce(() => {
+      throw new Error('Storage unavailable')
+    })
+    const { store } = renderWithProviders(<AnalyzerPage />)
+    start()
+    await act(async () => {})
+    expect(store.getState().analyzer.analysisResult.totalCards).toBe(60)
+    expect(store.getState().analyzer.snackbar.message).toBe('Storage unavailable')
+    expect(sendMetric).toHaveBeenCalledTimes(1)
+  })
+
+  it('displays the result while the count is pending and after a network failure', async () => {
+    const metric = deferred()
+    sendMetric.mockReturnValueOnce(metric.promise)
+    harness.analyze.mockResolvedValueOnce(result(60))
+    const { store } = renderWithProviders(<AnalyzerPage />)
+    start()
+    await act(async () => {})
+    const state = store.getState().analyzer
+    expect(state.analysisResult.totalCards).toBe(60)
+    expect(state.isAnalyzing).toBe(false)
+    expect(harness.save).toHaveBeenCalledTimes(1)
+    await act(async () => metric.reject(new Error('Network unavailable')))
+    expect(store.getState().analyzer).toBe(state)
+    expect(sendMetric).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not request the counter when the public flag is unset', async () => {
+    vi.stubEnv('VITE_ANALYSIS_METRICS_ENABLED', undefined)
+    harness.analyze.mockResolvedValueOnce(result(60))
+    const { store } = renderWithProviders(<AnalyzerPage />)
+    start()
+    await act(async () => {})
+    expect(store.getState().analyzer.analysisResult.totalCards).toBe(60)
+    expect(sendMetric).not.toHaveBeenCalled()
   })
 })

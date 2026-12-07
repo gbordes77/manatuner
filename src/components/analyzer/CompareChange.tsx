@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import type { AnalysisResult } from '../../services/deckAnalyzer'
 import { DeckAnalyzer } from '../../services/deckAnalyzer'
+import { reportAnalysisCompleted } from '../../services/analysisMetrics'
 import { PrivacyStorage, type AnalysisRecord } from '../../lib/privacy'
 import { analysisDeckText } from '../../utils/analysisText'
 import { COMPARISON_MODEL } from '../../utils/comparison'
@@ -94,6 +95,7 @@ export function CompareChange({
         analysis,
         consistency: analysis.consistency,
       })
+      void reportAnalysisCompleted()
     } catch (e) {
       if (pending.current === controller && !controller.signal.aborted)
         setError(e instanceof Error ? e.message : 'Analysis failed. Your draft is preserved.')
