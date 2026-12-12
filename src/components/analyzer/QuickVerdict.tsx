@@ -75,6 +75,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
     .filter((d) => d.delta < 0)
     .sort((a, b) => a.delta - b.delta)[0]
   const consistencyPct = Math.round((analysisResult.consistency || 0) * 100)
+  const notApplicable = analysisResult.manaAssessmentNotApplicable
   const format = detectFormatFamily(analysisResult.totalCards || 0)
   const isEDH = format === 'edh'
   const isLimited = format === 'limited'
@@ -135,7 +136,9 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           opacity: 0.9,
         }}
       >
-        {analysisResult.consistencyUnavailable
+        {notApplicable
+          ? 'Health Score not applicable'
+          : analysisResult.consistencyUnavailable
           ? 'Health Score unavailable'
           : `Health Score ${consistencyPct}% · ${healthBand}`}
         <Tooltip title={HEALTH_SCORE_HELP}>
@@ -148,7 +151,11 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         </Tooltip>
       </Typography>
       <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: 1.5 }}>
-        {analysisResult.consistencyUnavailable
+        {notApplicable === 'no-spells'
+          ? 'The main deck contains no spells.'
+          : notApplicable === 'zero-mana-costs'
+            ? 'The modeled spell costs require no mana.'
+            : analysisResult.consistencyUnavailable
           ? 'Unrepresented payment symbols prevent a meaningful color access score. Review individual spell limitations.'
           : phrase}
       </Typography>

@@ -87,6 +87,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
             <EnhancedCharts
               cards={cards}
               consistencyUnavailable={analysisResult.consistencyUnavailable}
+              manaAssessmentNotApplicable={analysisResult.manaAssessmentNotApplicable}
               analysis={{
                 id: 'current-analysis',
                 deckId: 'current-deck',
@@ -96,7 +97,6 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
                 colorDistribution: analysisResult.colorDistribution,
                 manaCurve: analysisResult.manaCurve,
                 mulliganAnalysis: analysisResult.mulliganAnalysis,
-                overallScore: Math.round(analysisResult.consistency * 100),
                 consistency: Math.round(analysisResult.consistency * 100),
                 atRiskSpells: atRiskSpells === null ? null : Math.round(atRiskSpells * 100),
                 avgCMC: analysisResult.averageCMC,
@@ -141,6 +141,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
             analysis={{
               consistency: analysisResult.consistency,
               consistencyUnavailable: analysisResult.consistencyUnavailable,
+              manaAssessmentNotApplicable: analysisResult.manaAssessmentNotApplicable,
               atRiskSpells,
               landRatio: analysisResult.landRatio,
               avgCMC: analysisResult.averageCMC,

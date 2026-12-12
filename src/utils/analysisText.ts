@@ -37,6 +37,9 @@ export function analysisContextText(result: AnalysisResult, name?: string): stri
 }
 
 export function analysisTextReport(result: AnalysisResult, name: string): string {
+  const notApplicable = result.manaAssessmentNotApplicable
+  const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
+  const averageManaValue = notApplicable === 'no-spells' ? 'Not applicable' : result.averageCMC.toFixed(2)
   const percent = (n: number | undefined) =>
     typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(2)}%` : 'Unavailable'
   const pct = (n: number | undefined) => (typeof n === 'number' ? percent(n * 100) : 'Unavailable')
@@ -45,9 +48,9 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
     '',
     'SCORES (HEURISTICS)',
     ...Object.values(SCORE_DEFINITIONS),
-    `Health: ${result.consistencyUnavailable ? 'Unavailable' : pct(result.consistency)}`,
-    `Blueprint Stability: ${calculateStabilityScore(result) ?? 'Unavailable'} / 100 (index)`,
-    `Average mana value: ${result.averageCMC.toFixed(2)}; land ratio: ${pct(result.landRatio)}`,
+    `Health: ${result.consistencyUnavailable ? scoreStatus : pct(result.consistency)}`,
+    `Blueprint Stability: ${calculateStabilityScore(result) ?? scoreStatus} / 100 (index)`,
+    `Average mana value: ${averageManaValue}; land ratio: ${pct(result.landRatio)}`,
     '',
     'OPENING HAND ANALYSIS — classification heuristic, not a keep recommendation',
     `Perfect (2–4 lands + early play): ${percent(result.mulliganAnalysis.perfectHand)}`,

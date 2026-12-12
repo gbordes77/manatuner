@@ -21,12 +21,14 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
+import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 interface EnhancedRecommendationsProps {
   recommendations: string[]
   analysis: {
     consistency: number
     consistencyUnavailable?: boolean
+    manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
     /** Fraction of spells below 80% castability on curve (0-1) */
     atRiskSpells: number | null
     landRatio: number
@@ -125,6 +127,8 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
   }
 
   const healthScore = analysis.consistencyUnavailable ? null : getHealthScore()
+  const notApplicable = analysis.manaAssessmentNotApplicable
+  const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
 
   const getScoreColor = (score: number) => {
     if (score >= 85) return 'var(--mtg-green)'
@@ -148,20 +152,23 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
           <Grid item xs={12} md={4}>
             <Box textAlign="center">
               <Typography
-                variant="h2"
+                variant={healthScore === null ? 'h5' : 'h2'}
+                component="h2"
                 fontWeight="700"
                 color={healthScore === null ? 'text.secondary' : getScoreColor(healthScore)}
               >
-                {healthScore === null ? 'Unavailable' : healthScore}
+                {healthScore === null ? scoreStatus : healthScore}
               </Typography>
               <Typography variant="h6" color="text.secondary">
                 Heuristic Manabase Score
               </Typography>
-              <Chip
-                label={healthScore === null ? 'Incomplete data' : getScoreLabel(healthScore)}
-                className={`mtg-chip ${healthScore === null ? '' : getScoreLabel(healthScore).toLowerCase()}`}
-                sx={{ mt: 1 }}
-              />
+              {!notApplicable && (
+                <Chip
+                  label={healthScore === null ? 'Incomplete data' : getScoreLabel(healthScore)}
+                  className={`mtg-chip ${healthScore === null ? '' : getScoreLabel(healthScore).toLowerCase()}`}
+                  sx={{ mt: 1 }}
+                />
+              )}
             </Box>
           </Grid>
 
@@ -172,7 +179,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                   <SecurityIcon sx={{ fontSize: 32, color: 'var(--mtg-blue)', mb: 1 }} />
                   <Typography variant="h6" fontWeight="600">
                     {analysis.consistencyUnavailable
-                      ? 'Unavailable'
+                      ? scoreStatus
                       : `${Math.round(analysis.consistency * 100)}%`}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -186,7 +193,9 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                   <WarningIcon sx={{ fontSize: 32, color: 'var(--mtg-red)', mb: 1 }} />
                   <Typography variant="h6" fontWeight="600">
                     {analysis.atRiskSpells === null
-                      ? 'Unavailable'
+                      ? notApplicable === 'no-spells'
+                        ? 'Not applicable'
+                        : 'Unavailable'
                       : `${Math.round(analysis.atRiskSpells * 100)}%`}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -211,7 +220,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                 <Box textAlign="center">
                   <SpeedIcon sx={{ fontSize: 32, color: 'var(--mtg-gold)', mb: 1 }} />
                   <Typography variant="h6" fontWeight="600">
-                    {analysis.avgCMC.toFixed(1)}
+                    {notApplicable === 'no-spells' ? 'Not applicable' : analysis.avgCMC.toFixed(1)}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     Avg CMC
@@ -223,7 +232,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
         </Grid>
       </Paper>
 
-      {healthScore === null && (
+      {healthScore === null && !notApplicable && (
         <Alert severity="info" sx={{ mb: 3 }}>
           Spell risk is unavailable. The composite heuristic score cannot be calculated;
           recommendations below only describe the available indicators.

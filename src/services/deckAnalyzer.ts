@@ -17,6 +17,7 @@ import {
 } from './deckParser'
 import { landService } from './landService'
 import { compareTempoImpact } from './manaCalculator'
+import { getManaAssessmentNotApplicable, type ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 // Re-export pure parser helpers so existing imports keep working (T08).
 export {
@@ -182,9 +183,10 @@ export interface AnalysisResult {
   consistency: number
   /** Numeric zero retained for storage compatibility when the score is unavailable. */
   consistencyUnavailable?: boolean
+  manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
   colorAccessNotes?: string[]
   colorAccessByTurn?: { turn2: number; turn4: number }
-  rating: 'excellent' | 'good' | 'average' | 'poor'
+  rating: 'excellent' | 'good' | 'average' | 'poor' | null
   averageCMC: number
   landRatio: number
   // Mana curve distribution (CMC 0-6, 7+)
@@ -1046,10 +1048,12 @@ export class DeckAnalyzer {
       MANA_COLORS.forEach((color, index) => { if ((cost.pips[color] ?? 0) > 0) masks.add(1 << index) })
       cost.hybrid?.forEach(mask => masks.add(mask))
     }
-    const consistencyUnavailable = parsedPayments.some(({ cost }) => cost.unsupportedSymbols)
+    const manaAssessmentNotApplicable = getManaAssessmentNotApplicable({ totalCards, totalLands, cards: nonLands })
+    const hasUnsupportedPayment = parsedPayments.some(({ cost }) => cost.unsupportedSymbols)
+    const consistencyUnavailable = Boolean(manaAssessmentNotApplicable) || hasUnsupportedPayment
     const colorAccessNotes = [
       ...(parsedPayments.some(({ cost }) => cost.hybrid?.length) ? ['Hybrid access counts each land once in the union of its payment colors. This marginal score does not measure repeated pips or simultaneous payment.'] : []),
-      ...(consistencyUnavailable ? ['Color access score unavailable: a main-deck payment uses unrepresented symbols (such as phyrexian or snow). See individual castability limitations.'] : []),
+      ...(hasUnsupportedPayment ? ['Color access score unavailable: a main-deck payment uses unrepresented symbols (such as phyrexian or snow). See individual castability limitations.'] : []),
     ]
     const accessAtTurn = (turn: number): number => {
       const access = [...masks].map(mask => {
@@ -1064,8 +1068,9 @@ export class DeckAnalyzer {
     const consistency = colorAccessByTurn?.turn2 ?? 0
 
     // Détermination du rating
-    let rating: 'excellent' | 'good' | 'average' | 'poor'
-    if (consistency >= 0.9) rating = 'excellent'
+    let rating: AnalysisResult['rating']
+    if (manaAssessmentNotApplicable) rating = null
+    else if (consistency >= 0.9) rating = 'excellent'
     else if (consistency >= 0.8) rating = 'good'
     else if (consistency >= 0.7) rating = 'average'
     else rating = 'poor'
@@ -1078,6 +1083,7 @@ export class DeckAnalyzer {
       manaRequirements,
       consistency,
       consistencyUnavailable,
+      manaAssessmentNotApplicable,
       colorAccessNotes,
       colorAccessByTurn,
       rating,
@@ -1092,7 +1098,7 @@ export class DeckAnalyzer {
     const landRatio = totalCards > 0 ? totalLands / totalCards : 0
 
     const recommendations =
-      totalCards > 0
+      totalCards > 0 && !manaAssessmentNotApplicable
         ? this.generateRecommendations(cards, { ...partialAnalysis, averageCMC, landRatio })
         : []
 

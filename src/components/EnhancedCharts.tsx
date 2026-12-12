@@ -1,6 +1,5 @@
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import DonutLargeIcon from '@mui/icons-material/DonutLarge'
-import ShowChartIcon from '@mui/icons-material/ShowChart'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import TrackChangesIcon from '@mui/icons-material/TrackChanges'
 import {
@@ -14,8 +13,6 @@ import {
 } from '@mui/material'
 import React from 'react'
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -30,14 +27,22 @@ import {
 } from 'recharts'
 import type { DeckCard } from '../services/deckAnalyzer'
 import { DeckAnalysis } from '../types'
+import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 interface EnhancedChartsProps {
   analysis: DeckAnalysis
   consistencyUnavailable?: boolean
+  manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
   cards?: DeckCard[]
 }
 
-const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUnavailable }) => {
+const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
+  analysis,
+  consistencyUnavailable,
+  manaAssessmentNotApplicable,
+}) => {
+  const hasSpells = manaAssessmentNotApplicable !== 'no-spells'
+  const scoreLabel = manaAssessmentNotApplicable ? 'Not applicable' : 'Unavailable'
   // Theme available via CSS variables, no need for useTheme here
 
   // MTG Color Palette
@@ -50,49 +55,35 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
     Generic: '#95A5A6',
   }
 
-  // Prepare data for different charts
-  const prepareTurnData = () => {
-    return [
-      { turn: 1, probability: 85, lands: 1, spells: 0 },
-      { turn: 2, probability: 78, lands: 2, spells: 1 },
-      { turn: 3, probability: 72, lands: 3, spells: 2 },
-      { turn: 4, probability: 68, lands: 4, spells: 3 },
-      { turn: 5, probability: 65, lands: 5, spells: 4 },
-      { turn: 6, probability: 62, lands: 6, spells: 5 },
-      { turn: 7, probability: 60, lands: 7, spells: 6 },
-    ]
-  }
-
   const prepareColorDistribution = () => {
     const colors = analysis.colorDistribution || {}
     const totalCount = Object.values(colors).reduce((a: number, b: number) => a + b, 0)
-    return Object.entries(colors).map(([color, count]) => ({
-      color,
-      count: count as number,
-      percentage: Math.round(((count as number) / totalCount) * 100),
-      fill: MTG_COLORS[color as keyof typeof MTG_COLORS] || MTG_COLORS.Generic,
-    }))
+    return Object.entries(colors)
+      .filter(([, count]) => count > 0)
+      .map(([color, count]) => ({
+        color,
+        count: count as number,
+        percentage: Math.round(((count as number) / totalCount) * 100),
+        fill: MTG_COLORS[color as keyof typeof MTG_COLORS] || MTG_COLORS.Generic,
+      }))
   }
 
   const prepareCurveData = () => {
     const curve = analysis.manaCurve || {}
-    const totalCount = Object.values(curve).reduce((a: number, b: number) => a + b, 0)
     return Object.entries(curve).map(([cmc, count]) => ({
-      cmc: parseInt(cmc),
-      count: count as number,
-      percentage: Math.round(((count as number) / totalCount) * 100),
+      cmc,
+      count,
     }))
   }
 
   const prepareConsistencyData = () => {
     return [
       ...(!consistencyUnavailable
-        ? [{ metric: 'Color Access', value: analysis.consistency ?? 0, max: 100 }]
+        ? [{ metric: 'Health Score', value: analysis.consistency ?? 0 }]
         : []),
       {
         metric: 'Land Ratio',
         value: analysis.totalCards > 0 ? (analysis.totalLands / analysis.totalCards) * 100 : 0,
-        max: 100,
       },
     ]
   }
@@ -170,56 +161,14 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
     return null
   }
 
+  const colorData = prepareColorDistribution()
+
   return (
     <Box className="animate-fadeIn">
       <Grid container spacing={3}>
-        {/* Turn-by-Turn Probability */}
-        <Grid item xs={12} lg={6}>
-          <Paper className="mtg-card" sx={{ p: 3, height: 400 }}>
-            <Typography
-              variant="h6"
-              fontWeight="600"
-              mb={2}
-              color="var(--mtg-blue-dark)"
-              sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
-            >
-              <ShowChartIcon fontSize="small" aria-hidden />
-              Turn-by-Turn Casting Probability
-            </Typography>
-            <ResponsiveContainer width="100%" height="85%">
-              <AreaChart data={prepareTurnData()}>
-                <defs>
-                  <linearGradient id="probabilityGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--mtg-blue)" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="var(--mtg-blue)" stopOpacity={0.1} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis
-                  dataKey="turn"
-                  stroke="#64748b"
-                  fontSize={12}
-                  tickFormatter={(value) => `T${value}`}
-                />
-                <YAxis stroke="#64748b" fontSize={12} tickFormatter={(value) => `${value}%`} />
-                <Tooltip content={<CustomTooltip />} />
-                <Area
-                  type="monotone"
-                  dataKey="probability"
-                  stroke="var(--mtg-blue)"
-                  strokeWidth={3}
-                  fill="url(#probabilityGradient)"
-                  dot={{ fill: 'var(--mtg-blue)', strokeWidth: 2, r: 4 }}
-                  activeDot={{ r: 6, stroke: 'var(--mtg-blue)', strokeWidth: 2 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </Paper>
-        </Grid>
-
         {/* Color Distribution */}
-        <Grid item xs={12} lg={6}>
-          <Paper className="mtg-card" sx={{ p: 3, height: 400 }}>
+        <Grid item xs={12} lg={4}>
+          <Paper className="mtg-card" sx={{ p: 3, height: 350 }}>
             <Typography
               variant="h6"
               fontWeight="600"
@@ -230,35 +179,40 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
               <DonutLargeIcon fontSize="small" aria-hidden />
               Color Distribution
             </Typography>
-            <ResponsiveContainer width="100%" height="85%">
-              <PieChart>
-                <Pie
-                  data={prepareColorDistribution()}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={120}
-                  innerRadius={60}
-                  paddingAngle={2}
-                  dataKey="count"
-                  animationBegin={0}
-                  animationDuration={800}
-                >
-                  {prepareColorDistribution().map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.fill} stroke="#fff" strokeWidth={2} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomPieTooltip />} />
-                <Legend
-                  verticalAlign="bottom"
-                  height={36}
-                  formatter={(value, entry) => (
-                    <span style={{ color: entry.color, fontWeight: 600 }}>
-                      {value} ({(entry.payload as { percentage?: number })?.percentage ?? 0}%)
-                    </span>
-                  )}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            {colorData.length === 0 ? (
+              <Typography color="text.secondary">No land mana sources.</Typography>
+            ) : (
+              <ResponsiveContainer width="100%" height="85%">
+                <PieChart>
+                  <Pie
+                    data={colorData}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={120}
+                    innerRadius={60}
+                    paddingAngle={2}
+                    dataKey="count"
+                    nameKey="color"
+                    animationBegin={0}
+                    animationDuration={800}
+                  >
+                    {colorData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} stroke="#fff" strokeWidth={2} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomPieTooltip />} />
+                  <Legend
+                    verticalAlign="bottom"
+                    height={36}
+                    formatter={(value, entry) => (
+                      <span style={{ fontWeight: 600 }}>
+                        {value} ({(entry.payload as { percentage?: number })?.percentage ?? 0}%)
+                      </span>
+                    )}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </Paper>
         </Grid>
 
@@ -275,36 +229,35 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
               <BarChartIcon fontSize="small" aria-hidden />
               Mana Curve Analysis
             </Typography>
-            <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={prepareCurveData()}>
-                <defs>
-                  <linearGradient id="curveGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--mtg-green)" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="var(--mtg-green)" stopOpacity={0.3} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis
-                  dataKey="cmc"
-                  stroke="#64748b"
-                  fontSize={12}
-                  tickFormatter={(value) => (value === 0 ? '0' : `${value}+`)}
-                />
-                <YAxis stroke="#64748b" fontSize={12} />
-                <Tooltip content={<CustomTooltip />} />
-                <Bar
-                  dataKey="count"
-                  fill="url(#curveGradient)"
-                  radius={[4, 4, 0, 0]}
-                  stroke="var(--mtg-green)"
-                  strokeWidth={1}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {!hasSpells ? (
+              <Typography color="text.secondary">The main deck contains no spells.</Typography>
+            ) : (
+              <ResponsiveContainer width="100%" height="85%">
+                <BarChart data={prepareCurveData()}>
+                  <defs>
+                    <linearGradient id="curveGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--mtg-green)" stopOpacity={0.8} />
+                      <stop offset="95%" stopColor="var(--mtg-green)" stopOpacity={0.3} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="cmc" stroke="#64748b" fontSize={12} />
+                  <YAxis stroke="#64748b" fontSize={12} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar
+                    dataKey="count"
+                    fill="url(#curveGradient)"
+                    radius={[4, 4, 0, 0]}
+                    stroke="var(--mtg-green)"
+                    strokeWidth={1}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </Paper>
         </Grid>
 
-        {/* Consistency Radar */}
+        {/* Health score and land ratio */}
         <Grid item xs={12} lg={4}>
           <Paper className="mtg-card" sx={{ p: 3, height: 350 }}>
             <Typography
@@ -315,14 +268,14 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <TrackChangesIcon fontSize="small" aria-hidden />
-              Access and Land Ratio
+              {consistencyUnavailable ? 'Land Ratio' : 'Health Score and Land Ratio'}
             </Typography>
             <ResponsiveContainer width="100%" height="85%">
               <BarChart data={prepareConsistencyData()}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="metric" />
                 <YAxis domain={[0, 100]} />
-                <Bar name="Percent" dataKey="value" fill="var(--mtg-blue)" />
+                <Bar name="percentage" dataKey="value" maxBarSize={80} fill="var(--mtg-blue)" />
                 <Tooltip content={<CustomTooltip />} />
               </BarChart>
             </ResponsiveContainer>
@@ -330,29 +283,27 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
         </Grid>
 
         {/* Summary Cards */}
-        <Grid item xs={12}>
+        <Grid item xs={12} lg={8}>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper className="mtg-card" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" fontWeight="700" color="var(--mtg-green)">
-                  {consistencyUnavailable ? 'Unavailable' : `${analysis.overallScore ?? 0}%`}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Overall Score
-                </Typography>
-              </Paper>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper className="mtg-card" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" fontWeight="700" color="var(--mtg-blue)">
-                  {consistencyUnavailable ? 'Unavailable' : `${analysis.consistency ?? 0}%`}
+            <Grid item xs={12} sm={4}>
+              <Paper
+                className="mtg-card"
+                sx={{ p: 2, textAlign: 'center' }}
+                data-testid="chart-health-score"
+              >
+                <Typography
+                  variant="h4"
+                  fontWeight="700"
+                  color={consistencyUnavailable ? 'text.secondary' : 'var(--mtg-blue)'}
+                >
+                  {consistencyUnavailable ? scoreLabel : `${analysis.consistency ?? 0}%`}
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  Consistency
+                  Health Score
                   <MuiTooltip
                     title="Heuristic average of turn-two access to required colors. It does not measure joint spell castability."
                     arrow
@@ -364,10 +315,14 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
                 </Typography>
               </Paper>
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={4}>
               <Paper className="mtg-card" sx={{ p: 2, textAlign: 'center' }}>
                 <Typography variant="h4" fontWeight="700" color="var(--mtg-red)">
-                  {analysis.atRiskSpells == null ? 'Unavailable' : `${analysis.atRiskSpells}%`}
+                  {hasSpells
+                    ? analysis.atRiskSpells == null
+                      ? 'Unavailable'
+                      : `${analysis.atRiskSpells}%`
+                    : 'Not applicable'}
                 </Typography>
                 <Typography
                   variant="body2"
@@ -384,26 +339,32 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
                     </IconButton>
                   </MuiTooltip>
                 </Typography>
-                <Chip
-                  label={
-                    analysis.atRiskSpells == null
-                      ? 'Unavailable'
-                      : analysis.atRiskSpells <= 10
-                        ? 'Low'
-                        : (analysis.atRiskSpells || 0) <= 25
-                          ? 'Moderate'
-                          : 'High'
-                  }
-                  size="small"
-                  className={`mtg-chip ${analysis.atRiskSpells == null ? '' : analysis.atRiskSpells <= 10 ? 'excellent' : (analysis.atRiskSpells || 0) <= 25 ? 'average' : 'poor'}`}
-                  sx={{ mt: 1 }}
-                />
+                {hasSpells && (
+                  <Chip
+                    label={
+                      analysis.atRiskSpells == null
+                        ? 'Unavailable'
+                        : analysis.atRiskSpells <= 10
+                          ? 'Low'
+                          : (analysis.atRiskSpells || 0) <= 25
+                            ? 'Moderate'
+                            : 'High'
+                    }
+                    size="small"
+                    className={`mtg-chip ${analysis.atRiskSpells == null ? '' : analysis.atRiskSpells <= 10 ? 'excellent' : (analysis.atRiskSpells || 0) <= 25 ? 'average' : 'poor'}`}
+                    sx={{ mt: 1 }}
+                  />
+                )}
               </Paper>
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <Paper className="mtg-card" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" fontWeight="700" color="var(--mtg-gold)">
-                  {(analysis.avgCMC || 2.8).toFixed(2)}
+            <Grid item xs={12} sm={4}>
+              <Paper
+                className="mtg-card"
+                sx={{ p: 2, textAlign: 'center' }}
+                data-testid="chart-average-mana-value"
+              >
+                <Typography variant="h4" fontWeight="700" color="text.primary">
+                  {hasSpells ? (analysis.avgCMC?.toFixed(2) ?? 'Unavailable') : 'Not applicable'}
                 </Typography>
                 <Typography
                   variant="body2"
@@ -412,7 +373,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
                 >
                   Average CMC
                   <MuiTooltip
-                    title="CMC (Converted Mana Cost), now called Mana Value, is the total mana needed to cast a spell. A lower average means you can play spells earlier. Aggro decks aim for ~2.0, midrange ~3.0, control can go higher."
+                    title="Average mana value of nonland cards in the main deck, weighted by number of copies."
                     arrow
                   >
                     <IconButton size="small" sx={{ ml: 0.5, p: 0 }}>
@@ -420,7 +381,6 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({ analysis, consistencyUn
                     </IconButton>
                   </MuiTooltip>
                 </Typography>
-                <Chip label="Optimal" size="small" className="mtg-chip good" sx={{ mt: 1 }} />
               </Paper>
             </Grid>
           </Grid>

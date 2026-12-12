@@ -96,7 +96,7 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
               color="primary"
               sx={{ fontSize: isMobile ? '1.2rem' : undefined }}
             >
-              {averageCMC.toFixed(1)}
+              {analysisResult.totalNonLands === 0 ? 'Not applicable' : averageCMC.toFixed(1)}
             </Typography>
             <Typography
               variant={isMobile ? 'caption' : 'body2'}

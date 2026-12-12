@@ -1,5 +1,6 @@
 import { CompareView } from '../components/analyzer/CompareView'
 import { healthScoreBand } from '../utils/healthScore'
+import { getManaAssessmentNotApplicable } from '../utils/manaAssessment'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
 import CheckIcon from '@mui/icons-material/CheckCircle'
 import CloseIcon from '@mui/icons-material/Close'
@@ -105,7 +106,9 @@ const AnalysisCard: React.FC<{
     : []
   const totalCards = analysis.analysis?.totalCards || 0
   const totalLands = analysis.analysis?.totalLands || 0
-  const avgCMC = analysis.analysis?.averageCMC?.toFixed(2) || '—'
+  const notApplicable = getManaAssessmentNotApplicable(analysis.analysis)
+  const avgCMC =
+    notApplicable === 'no-spells' ? 'Not applicable' : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
   const consistency = analysis.consistency ?? analysis.analysis?.consistency ?? 0
   const date = analysis.date
     ? new Date(analysis.date).toLocaleDateString()
@@ -175,6 +178,8 @@ const AnalysisCard: React.FC<{
           <Alert severity="info">
             Saved result unavailable. Load the original deck to analyze it again.
           </Alert>
+        ) : notApplicable ? (
+          <Typography color="text.secondary">Health Score not applicable</Typography>
         ) : (
           <HealthBadge
             consistency={consistency}
@@ -366,11 +371,11 @@ const MyAnalysesPage: React.FC = () => {
     .sort((a, b) => {
       if (sortBy === 'score') {
         const scoreA =
-          a.recoveryOnly || a.analysis?.consistencyUnavailable
+          a.recoveryOnly || a.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(a.analysis)
             ? -1
             : (a.consistency ?? a.analysis?.consistency ?? 0)
         const scoreB =
-          b.recoveryOnly || b.analysis?.consistencyUnavailable
+          b.recoveryOnly || b.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(b.analysis)
             ? -1
             : (b.consistency ?? b.analysis?.consistency ?? 0)
         return scoreB - scoreA

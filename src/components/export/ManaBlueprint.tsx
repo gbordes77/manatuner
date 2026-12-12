@@ -88,7 +88,14 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 
   const stabilityScore = calculateStabilityScore(analysisResult)
-  const stability = getStabilityLevel(stabilityScore)
+  const notApplicable = analysisResult.manaAssessmentNotApplicable
+  const stability = notApplicable
+    ? {
+        label: 'Not applicable',
+        color: BLUEPRINT_COLORS.textMuted,
+        description: notApplicable === 'no-spells' ? 'No spells in the main deck' : 'Modeled spell costs require no mana',
+      }
+    : getStabilityLevel(stabilityScore)
 
   const commanderCount = analysisResult.cards
     .filter((card) => card.isCommander && !card.isSideboard)
@@ -265,7 +272,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
     lines.push(csvDeckComment(deckName))
     lines.push(`# Format: ${detectedFormat}`)
     lines.push(`# Generated: ${new Date().toISOString()}`)
-    lines.push(`# Stability: ${stabilityScore ?? 'Unavailable'}`)
+    lines.push(`# Stability: ${stabilityScore ?? stability.label}`)
     lines.push(`# Engine: ${engineVersion}`)
     for (const [index, definition] of Object.entries(SCORE_DEFINITIONS)) {
       lines.push(`# ${index}: ${escape(definition)}`)
@@ -304,7 +311,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
     lines.push(`summary,total_cards,${analysisResult.totalCards ?? ''}`)
     lines.push(`summary,total_lands,${analysisResult.totalLands ?? ''}`)
     lines.push(`summary,land_ratio,${analysisResult.landRatio ?? ''}`)
-    lines.push(`summary,average_cmc,${analysisResult.averageCMC ?? ''}`)
+    lines.push(`summary,average_cmc,${notApplicable === 'no-spells' ? '' : analysisResult.averageCMC}`)
     // effective_sources_X: number of lands in the deck that produce color X
     // (weighted by quantity). This is what the Karsten table compares against.
     for (const [color, count] of Object.entries(analysisResult.colorDistribution ?? {})) {
@@ -800,17 +807,19 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             </Typography>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mt: 1 }}>
-              <Typography
-                variant="h2"
-                sx={{
-                  color: stability.color,
-                  fontWeight: 800,
-                  fontFamily: 'monospace',
-                  lineHeight: 1,
-                }}
-              >
-                {stabilityScore ?? 'Unavailable'}
-              </Typography>
+              {stabilityScore !== null && (
+                <Typography
+                  variant="h2"
+                  sx={{
+                    color: stability.color,
+                    fontWeight: 800,
+                    fontFamily: 'monospace',
+                    lineHeight: 1,
+                  }}
+                >
+                  {stabilityScore}
+                </Typography>
+              )}
 
               <Box sx={{ flex: 1 }}>
                 <Box
@@ -843,40 +852,44 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                   </Typography>
                 </Box>
 
-                <LinearProgress
-                  variant="determinate"
-                  value={stabilityScore ?? 0}
-                  sx={{
-                    height: 8,
-                    borderRadius: 4,
-                    bgcolor: BLUEPRINT_COLORS.grid,
-                    '& .MuiLinearProgress-bar': {
-                      borderRadius: 4,
-                      background: `linear-gradient(90deg, ${BLUEPRINT_COLORS.error} 0%, ${BLUEPRINT_COLORS.warning} 50%, ${BLUEPRINT_COLORS.success} 100%)`,
-                    },
-                  }}
-                />
+                {stabilityScore !== null && (
+                  <>
+                    <LinearProgress
+                      variant="determinate"
+                      value={stabilityScore}
+                      sx={{
+                        height: 8,
+                        borderRadius: 4,
+                        bgcolor: BLUEPRINT_COLORS.grid,
+                        '& .MuiLinearProgress-bar': {
+                          borderRadius: 4,
+                          background: `linear-gradient(90deg, ${BLUEPRINT_COLORS.error} 0%, ${BLUEPRINT_COLORS.warning} 50%, ${BLUEPRINT_COLORS.success} 100%)`,
+                        },
+                      }}
+                    />
 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
-                  <Typography
-                    sx={{
-                      color: BLUEPRINT_COLORS.textMuted,
-                      fontSize: '0.6rem',
-                      fontFamily: 'monospace',
-                    }}
-                  >
-                    UNSTABLE
-                  </Typography>
-                  <Typography
-                    sx={{
-                      color: BLUEPRINT_COLORS.textMuted,
-                      fontSize: '0.6rem',
-                      fontFamily: 'monospace',
-                    }}
-                  >
-                    HIGH INDEX
-                  </Typography>
-                </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
+                      <Typography
+                        sx={{
+                          color: BLUEPRINT_COLORS.textMuted,
+                          fontSize: '0.6rem',
+                          fontFamily: 'monospace',
+                        }}
+                      >
+                        UNSTABLE
+                      </Typography>
+                      <Typography
+                        sx={{
+                          color: BLUEPRINT_COLORS.textMuted,
+                          fontSize: '0.6rem',
+                          fontFamily: 'monospace',
+                        }}
+                      >
+                        HIGH INDEX
+                      </Typography>
+                    </Box>
+                  </>
+                )}
               </Box>
             </Box>
           </Box>
@@ -1014,7 +1027,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             {[
               { label: 'Lands', value: analysisResult.totalLands, icon: '🏔️' },
               { label: 'Spells', value: analysisResult.totalNonLands, icon: '⚡' },
-              { label: 'Avg CMC', value: analysisResult.averageCMC.toFixed(1), icon: '📊' },
+              { label: 'Avg CMC', value: notApplicable === 'no-spells' ? 'Not applicable' : analysisResult.averageCMC.toFixed(1), icon: '📊' },
               {
                 label: 'Land %',
                 value: `${Math.round(analysisResult.landRatio * 100)}%`,

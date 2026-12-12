@@ -4,6 +4,7 @@ import CompareIcon from '@mui/icons-material/CompareArrows'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { healthScoreBand } from '../../utils/healthScore'
+import { getManaAssessmentNotApplicable, type ManaAssessmentNotApplicable } from '../../utils/manaAssessment'
 import {
   COMPARISON_MODEL,
   savedSpellResult,
@@ -36,8 +37,10 @@ const DeltaChip: React.FC<{ value: number; suffix?: string }> = ({ value, suffix
 const HealthBadge: React.FC<{
   consistency: number
   unavailable?: boolean
+  notApplicable?: ManaAssessmentNotApplicable
   size?: 'small' | 'large'
-}> = ({ consistency, unavailable, size = 'large' }) => {
+}> = ({ consistency, unavailable, notApplicable, size = 'large' }) => {
+  if (notApplicable) return <Typography color="text.secondary">Health Score not applicable</Typography>
   if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
@@ -71,10 +74,11 @@ export const CompareView: React.FC<{
   const getStats = (record: AnalysisRecord) => ({
     name: record.deckName || 'Unnamed Deck',
     unavailable: Boolean(record.analysis?.consistencyUnavailable),
+    notApplicable: getManaAssessmentNotApplicable(record.analysis),
     consistency: record.consistency ?? record.analysis?.consistency ?? 0,
     totalCards: record.analysis?.totalCards || 0,
     totalLands: record.analysis?.totalLands || 0,
-    avgCMC: record.analysis?.averageCMC || 0,
+    avgCMC: record.analysis?.averageCMC ?? 0,
     landRatio: record.analysis?.landRatio || 0,
     colors: record.analysis?.colorDistribution
       ? (['W', 'U', 'B', 'R', 'G'] as const).filter(
@@ -150,6 +154,15 @@ export const CompareView: React.FC<{
   )
 
   const consistencyDelta = (sb.consistency - sa.consistency) * 100
+  const scoreAvailable = !sa.unavailable && !sb.unavailable && !sa.notApplicable && !sb.notApplicable
+  const scoreValue = (stats: typeof sa) =>
+    stats.notApplicable
+      ? 'Not applicable'
+      : stats.unavailable
+        ? 'Unavailable'
+        : `${(stats.consistency * 100).toFixed(1)}%`
+  const averageValue = (stats: typeof sa) =>
+    stats.notApplicable === 'no-spells' ? 'Not applicable' : stats.avgCMC.toFixed(2)
 
   return (
     <Box role="region" aria-label="Saved build comparison" tabIndex={0} sx={{ overflowX: 'auto' }}>
@@ -201,13 +214,13 @@ export const CompareView: React.FC<{
             Health Score
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <HealthBadge consistency={sa.consistency} unavailable={sa.unavailable} />
+            <HealthBadge consistency={sa.consistency} unavailable={sa.unavailable} notApplicable={sa.notApplicable} />
             <Box>
-              {!blocked && healthComparable && !sa.unavailable && !sb.unavailable && (
+              {!blocked && healthComparable && scoreAvailable && (
                 <DeltaChip value={consistencyDelta} suffix=" points" />
               )}
             </Box>
-            <HealthBadge consistency={sb.consistency} unavailable={sb.unavailable} />
+            <HealthBadge consistency={sb.consistency} unavailable={sb.unavailable} notApplicable={sb.notApplicable} />
           </Box>
         </Paper>
 
@@ -248,16 +261,16 @@ export const CompareView: React.FC<{
           />
           <StatRow
             label="Avg CMC"
-            va={sa.avgCMC.toFixed(2)}
-            vb={sb.avgCMC.toFixed(2)}
-            delta={sb.avgCMC - sa.avgCMC}
+            va={averageValue(sa)}
+            vb={averageValue(sb)}
+            delta={sa.notApplicable === 'no-spells' || sb.notApplicable === 'no-spells' ? undefined : sb.avgCMC - sa.avgCMC}
           />
           <StatRow
             label="Consistency"
-            va={sa.unavailable ? 'Unavailable' : `${(sa.consistency * 100).toFixed(1)}%`}
-            vb={sb.unavailable ? 'Unavailable' : `${(sb.consistency * 100).toFixed(1)}%`}
+            va={scoreValue(sa)}
+            vb={scoreValue(sb)}
             delta={
-              !healthComparable || sa.unavailable || sb.unavailable ? undefined : consistencyDelta
+              healthComparable && scoreAvailable ? consistencyDelta : undefined
             }
             suffix=" points"
           />
