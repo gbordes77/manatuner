@@ -10,6 +10,7 @@ import {
 import { hypergeom } from './castability/hypergeom'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import { physicalManaProbability } from './castability/physicalManaEngine'
+import { aggregateDeckCards, deckCardNameKey } from './deckCardAggregation'
 import {
   applyCommanderFallback as applyCommanderFallbackPure,
   cleanCardName as cleanCardNamePure,
@@ -17,7 +18,7 @@ import {
 } from './deckParser'
 import { landService } from './landService'
 import { compareTempoImpact } from './manaCalculator'
-import { getManaAssessmentNotApplicable, type ManaAssessmentNotApplicable } from '../utils/manaAssessment'
+import { getManaAssessmentNotApplicable, hasIncompleteLibrary, type ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 // Re-export pure parser helpers so existing imports keep working (T08).
 export {
@@ -110,15 +111,14 @@ export interface DeckCard {
   isSideboard?: boolean
   /**
    * True when the card was resolved from LandService seed and/or Scryfall.
-   * False when only heuristic/simulated fallback was used (name not found
-   * or Scryfall unavailable). Used to hard-fail all-garbage decklists.
+   * False when Scryfall could not identify the card. Used to hard-fail all-garbage decklists.
    */
   resolved?: boolean
   /**
    * How the card was obtained:
    * - ok: land seed or Scryfall hit
    * - not_found: definitive Scryfall 404 (exact+fuzzy)
-   * - unavailable: network / rate-limit — simulated fallback, not a proven fake name
+   * - unavailable: network / rate-limit; no verified card metadata
    */
   resolution?: 'ok' | 'not_found' | 'unavailable'
   /**
@@ -168,6 +168,8 @@ export interface TempoImpactSummary {
 
 export interface AnalysisResult {
   inputWarnings?: string[]
+  /** Library card metadata is incomplete. Land/spell counts then describe confirmed cards only. */
+  resolutionIncomplete?: boolean
   totalCards: number
   totalLands: number
   totalNonLands: number
@@ -496,7 +498,7 @@ export class DeckAnalyzer {
     const entries = parsed.entries.filter(
       (entry) => entry.section !== 'maybeboard' && entry.section !== 'companion'
     )
-    const cardNames = entries.map((entry) => entry.name)
+    const cardNames = [...new Map(entries.map(({ name }) => [deckCardNameKey(name), name])).values()]
     await batchFetchFromScryfall(cardNames, signal)
     await landService.prefetchUnknownLands(cardNames, signal)
     for (const entry of entries) {
@@ -505,6 +507,7 @@ export class DeckAnalyzer {
       // Use LandService for precise land detection with ETB analysis
       const landMetadata = await landService.detectLand(name, signal)
       const isLand = landMetadata !== null
+      let canonicalName = landMetadata?.name ?? name
 
       let manaCost = ''
       let colors: ManaColor[] = []
@@ -525,12 +528,14 @@ export class DeckAnalyzer {
       } else {
         // For spells, try to get mana cost from Scryfall first
         const { data: scryfallData, notFound } = await this.fetchCardFromScryfallWithMeta(name, signal)
-        if (scryfallData) {
+        const frontFace = scryfallData?.card_faces?.[0]
+        const spellType = frontFace?.type_line ?? scryfallData?.type_line
+        // A bulk card hit alone cannot supply the source metadata for a land.
+        if (scryfallData && spellType && !/\bLand\b/i.test(spellType.split('—')[0])) {
+          canonicalName = cleanCardNamePure(scryfallData.name)
           resolved = true
           resolution = 'ok'
-          const frontFace = scryfallData.card_faces?.[0]
           const resolvedCost = scryfallData.mana_cost || frontFace?.mana_cost
-          const spellType = frontFace?.type_line ?? scryfallData.type_line
           if (resolvedCost) {
             manaCost = resolvedCost
             const parsed = this.parseManaCost(manaCost)
@@ -546,13 +551,7 @@ export class DeckAnalyzer {
             isCreature = spellType?.toLowerCase().includes('creature') ?? false
           }
         } else {
-          // Simulated fallback — track why for garbage hard-fail
-          resolved = false
           resolution = notFound ? 'not_found' : 'unavailable'
-          manaCost = this.getSimulatedManaCost(name)
-          const parsed = this.parseManaCost(manaCost)
-          colors = parsed.colors
-          cmc = parsed.cmc
         }
       }
 
@@ -561,11 +560,11 @@ export class DeckAnalyzer {
         isLand && landMetadata ? (landMetadata.produces as ManaColor[]) : undefined
 
       // Keep legacy land properties for compatibility, but enhance with LandMetadata
-      const landProperties = isLand ? this.evaluateLandProperties(name) : {}
+      const landProperties = isLand ? this.evaluateLandProperties(canonicalName) : {}
       const etbTapped = isLand ? this.resolveEtbTapped(landMetadata, landProperties) : undefined
 
       cards.push({
-        name,
+        name: canonicalName,
         quantity,
         manaCost,
         colors,
@@ -586,7 +585,7 @@ export class DeckAnalyzer {
     }
 
     // Compatibility delegate: preserves explicit command-zone assignments.
-    return this.applyCommanderFallback(cards)
+    return aggregateDeckCards(this.applyCommanderFallback(cards))
   }
 
   /** Thin delegate → deckParser.applyCommanderFallback (T08). */
@@ -600,86 +599,6 @@ export class DeckAnalyzer {
    */
   private static cleanCardName(name: string): string {
     return cleanCardNamePure(name)
-  }
-
-  private static getSimulatedManaCost(name: string): string {
-    // Enhanced simulation with more cards
-    const costs: Record<string, string> = {
-      // Red spells
-      'Lightning Bolt': '{R}',
-      'Monastery Swiftspear': '{R}',
-      'Goblin Guide': '{R}',
-      'Lava Spike': '{R}',
-      'Young Pyromancer': '{1}{R}',
-      Pyroclasm: '{1}{R}',
-      'Claim the Firstborn': '{R}',
-      'Unlucky Witness': '{R}',
-      'Amped Raptor': '{1}{R}',
-      'Stadium Headliner': '{1}{R}',
-      'Goblin Trapfinder': '{R}',
-
-      // Blue spells
-      Counterspell: '{U}{U}',
-      Brainstorm: '{U}',
-      Ponder: '{U}',
-      'Delver of Secrets': '{U}',
-      'Force of Will': '{3}{U}{U}',
-      'Jace, the Mind Sculptor': '{2}{U}{U}',
-
-      // White spells
-      'Swords to Plowshares': '{W}',
-      'Path to Exile': '{W}',
-      'Wrath of God': '{2}{W}{W}',
-      'Guide of Souls': '{W}',
-      'Voice of Victory': '{1}{W}',
-
-      // Black spells
-      'Dark Ritual': '{B}',
-      Thoughtseize: '{B}',
-      'Fatal Push': '{B}',
-      'Liliana of the Veil': '{1}{B}{B}',
-      'Village Rites': '{B}',
-      'Corrupted Conviction': '{B}',
-      'Marionette Apprentice': '{1}{B}',
-
-      // Green spells
-      'Llanowar Elves': '{G}',
-      'Birds of Paradise': '{G}',
-      Tarmogoyf: '{1}{G}',
-      'Noble Hierarch': '{G}',
-
-      // Multicolor
-      'Lightning Helix': '{R}{W}',
-      Terminate: '{B}{R}',
-      'Abrupt Decay': '{B}{G}',
-      'Ajani, Nacatl Pariah': '{1}{W}',
-      'Sephiroth, Fabled SOLDIER': '{1}{W}{B}',
-
-      // Artifacts and Colorless
-      'Sol Ring': '{1}',
-      'Mox Ruby': '{0}',
-      'Black Lotus': '{0}',
-      "Sensei's Divining Top": '{1}',
-      'Goblin Bombardment': '{1}{R}',
-      'Phyrexian Tower': '{0}',
-      // Starting Town n'a pas de coût de mana (c'est un land)
-    }
-
-    // If we don't have the exact card, try to guess based on name patterns
-    if (costs[name]) {
-      return costs[name]
-    }
-
-    // Simple heuristics for unknown cards
-    const lowerName = name.toLowerCase()
-    if (lowerName.includes('bolt') || lowerName.includes('shock')) return '{R}'
-    if (lowerName.includes('counter')) return '{U}{U}'
-    if (lowerName.includes('swords') || lowerName.includes('path')) return '{W}'
-    if (lowerName.includes('ritual') || lowerName.includes('dark')) return '{B}'
-    if (lowerName.includes('elf') || lowerName.includes('birds')) return '{G}'
-
-    // Default to 2 generic mana
-    return '{2}'
   }
 
   // Fonction améliorée pour obtenir le mana produit via Scryfall
@@ -1014,8 +933,18 @@ export class DeckAnalyzer {
     this.assertCardResolution(cards)
 
     const totalCards = cards.reduce((sum, card) => sum + card.quantity, 0)
-    const lands = cards.filter((card) => card.isLand)
-    const nonLands = cards.filter((card) => !card.isLand)
+    const resolutionIncomplete = hasIncompleteLibrary({ cards })
+    const lands = cards.filter((card) => card.isLand && card.resolved)
+    const nonLands = cards.filter((card) => !card.isLand && card.resolved)
+    for (const [resolution, message] of [
+      ['unavailable', 'Try again to resolve'],
+      ['not_found', 'Check these card names'],
+    ] as const) {
+      const names = [...new Set(importedCards
+        .filter((card) => card.resolution === resolution)
+        .map((card) => `${card.name}${card.isSideboard ? ' (sideboard)' : card.isCommander ? ' (commander)' : ''}`))]
+      if (names.length) inputWarnings.push(`${message}: ${names.join(', ')}.`)
+    }
 
     const totalLands = lands.reduce((sum, card) => sum + card.quantity, 0)
     const totalNonLands = nonLands.reduce((sum, card) => sum + card.quantity, 0)
@@ -1050,9 +979,10 @@ export class DeckAnalyzer {
     }
     const manaAssessmentNotApplicable = getManaAssessmentNotApplicable({ totalCards, totalLands, cards: nonLands })
     const hasUnsupportedPayment = parsedPayments.some(({ cost }) => cost.unsupportedSymbols)
-    const consistencyUnavailable = Boolean(manaAssessmentNotApplicable) || hasUnsupportedPayment
+    const consistencyUnavailable = resolutionIncomplete || Boolean(manaAssessmentNotApplicable) || hasUnsupportedPayment
     const colorAccessNotes = [
       ...(parsedPayments.some(({ cost }) => cost.hybrid?.length) ? ['Hybrid access counts each land once in the union of its payment colors. This marginal score does not measure repeated pips or simultaneous payment.'] : []),
+      ...(resolutionIncomplete ? ['Mana calculations are unavailable until all library cards are resolved.'] : []),
       ...(hasUnsupportedPayment ? ['Color access score unavailable: a main-deck payment uses unrepresented symbols (such as phyrexian or snow). See individual castability limitations.'] : []),
     ]
     const accessAtTurn = (turn: number): number => {
@@ -1069,7 +999,7 @@ export class DeckAnalyzer {
 
     // Détermination du rating
     let rating: AnalysisResult['rating']
-    if (manaAssessmentNotApplicable) rating = null
+    if (resolutionIncomplete || manaAssessmentNotApplicable) rating = null
     else if (consistency >= 0.9) rating = 'excellent'
     else if (consistency >= 0.8) rating = 'good'
     else if (consistency >= 0.7) rating = 'average'
@@ -1083,6 +1013,7 @@ export class DeckAnalyzer {
       manaRequirements,
       consistency,
       consistencyUnavailable,
+      resolutionIncomplete,
       manaAssessmentNotApplicable,
       colorAccessNotes,
       colorAccessByTurn,
@@ -1098,7 +1029,7 @@ export class DeckAnalyzer {
     const landRatio = totalCards > 0 ? totalLands / totalCards : 0
 
     const recommendations =
-      totalCards > 0 && !manaAssessmentNotApplicable
+      totalCards > 0 && !manaAssessmentNotApplicable && !resolutionIncomplete
         ? this.generateRecommendations(cards, { ...partialAnalysis, averageCMC, landRatio })
         : []
 
@@ -1137,7 +1068,7 @@ export class DeckAnalyzer {
     const completeMetadata =
       cards.every((c) => c.resolved === true) && physicalLands.length === totalLands
     let spellIndex = 0
-    for (const spell of nonLands) {
+    for (const spell of cards.filter(card => !card.isLand)) {
       throwIfCancelled()
       const cost = parsePhysicalCost(spell.manaCost)
       const physical = completeMetadata
@@ -1154,7 +1085,9 @@ export class DeckAnalyzer {
             'PLAY',
             50_000
           )
-        : {
+        : spell.resolved && !cost.unsupportedSymbols && cost.mv === 0 && totalCards >= 7
+          ? { status: 'exact' as const, p2: 1 }
+          : {
             status: 'unsupported' as const,
             reason: 'Complete resolved card and land metadata is required',
           }
@@ -1188,7 +1121,7 @@ export class DeckAnalyzer {
     // NEW: Calculate tempo impact by color
     let tempoImpactByColor: Record<string, TempoImpactSummary> | undefined
 
-    if (landMetadataList.length > 0) {
+    if (!resolutionIncomplete && landMetadataList.length > 0) {
       try {
         const tempoImpact = compareTempoImpact(landMetadataList, totalCards, 3)
         tempoImpactByColor = {}

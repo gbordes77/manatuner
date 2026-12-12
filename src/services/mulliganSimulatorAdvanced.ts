@@ -523,7 +523,9 @@ function calculateColorAccess(hand: SimulatedHand): number {
   let required = 0
   let covered = 0
   for (const spell of hand.spells) {
-    const count = Object.values(spell.manaCost.symbols).reduce((a, b) => a + b, 0)
+    const count =
+      Object.values(spell.manaCost.symbols).reduce((a, b) => a + b, 0) +
+      (spell.manaCost.hybrid?.length ?? 0)
     required += count
     if (findPayment(hand.lands, { ...spell, cmc: count })) covered += count
   }

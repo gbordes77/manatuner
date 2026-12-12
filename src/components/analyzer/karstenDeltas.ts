@@ -1,3 +1,4 @@
+import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 import { KARSTEN_PUBLISHED_TABLES, KARSTEN_TABLES } from '../../types/maths'
 import {
@@ -45,6 +46,7 @@ export interface ColorDelta {
  * badge on the Manabase tab label without duplicating the logic.
  */
 export function computeColorDeltas(analysisResult: AnalysisResult): ColorDelta[] {
+  if (hasIncompleteLibrary(analysisResult)) return []
   const result: ColorDelta[] = []
   const spells = analysisResult.cards.filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
   const deckSize = analysisResult.totalCards || KARSTEN_REFERENCE_DECK_SIZE

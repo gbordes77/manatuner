@@ -2,9 +2,10 @@ import CheckIcon from '@mui/icons-material/Check'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import TerrainIcon from '@mui/icons-material/Terrain'
 import ViewListIcon from '@mui/icons-material/ViewList'
-import { Box, Button, Tab, Tabs } from '@mui/material'
+import { Alert, Box, Button, Tab, Tabs } from '@mui/material'
 import React, { memo, useState } from 'react'
 import { AnalysisResult } from '../../services/deckAnalyzer'
+import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { buildShareUrl } from '../../utils/urlCodec'
 import { DeckListTab } from './DeckListTab'
 import { ManabaseTab } from './ManabaseTab'
@@ -92,7 +93,10 @@ export const ManabaseFullTab: React.FC<ManabaseFullTabProps> = memo(
         </Box>
 
         {/* Manabase Analysis */}
-        {subTab === 0 && (
+        {subTab === 0 && hasIncompleteLibrary(analysisResult) && (
+          <Alert severity="info">Land analysis is unavailable until all library cards are identified.</Alert>
+        )}
+        {subTab === 0 && !hasIncompleteLibrary(analysisResult) && (
           <ManabaseTab
             analysisResult={analysisResult}
             isMobile={isMobile}

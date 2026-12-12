@@ -38,7 +38,7 @@ import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
 import { PrivacyStorage } from '../lib/privacy'
 import { reportAnalysisCompleted } from '../services/analysisMetrics'
-import { AnalysisCancelledError, DeckAnalyzer } from '../services/deckAnalyzer'
+import { AnalysisCancelledError, DeckAnalyzer, type DeckCard } from '../services/deckAnalyzer'
 import { AppDispatch, RootState } from '../store'
 import {
   clearAnalyzer,
@@ -855,6 +855,9 @@ const AnalyzerPage: React.FC = () => {
                     analysisResult={analysisResult}
                     manabaseVerdict={manabaseVerdict}
                     onReviewManabase={() => dispatch(setActiveTab(3))}
+                    onRetry={analysisResult.cards?.some((card: DeckCard) => card.resolution === 'unavailable')
+                      ? () => void handleAnalyze()
+                      : undefined}
                   />
 
                   {/* P3-7: engine provenance for screenshots / Discord debates */}

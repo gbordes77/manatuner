@@ -13,8 +13,10 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import { hasVerifiedZeroPayment, isUnresolvedCard } from '../../utils/manaAssessment'
 import React, { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { useAcceleration } from '../../contexts/accelerationState'
+import { aggregateDeckCards, deckCardNameKey } from '../../services/deckCardAggregation'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 import { manaProducerService, producerCacheService } from '../../services/manaProducerService'
 import type { Card, ManaColor } from '../../types'
@@ -22,7 +24,6 @@ import type { ProducerInDeck, UnconditionalMultiManaGroup } from '../../types/ma
 import {
   castabilityHorizon,
   commanderCaveats,
-  effectiveLibrarySize,
   findSingletonViolations,
   isInCastabilityHorizon,
   landCountGuidance,
@@ -59,36 +60,44 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
     const [boardScope, setBoardScope] = useState<BoardScope>('main')
     const [activeSwaps, setActiveSwaps] = useState<SideboardSwap[]>([])
 
-    // Separate maindeck and sideboard cards
-    const maindeckCards = useMemo(
-      () => (analysisResult?.cards || []).filter((c) => !c.isSideboard),
+    // Coalesce repeated lines in snapshots saved before analysis aggregated copies.
+    const groupedCards = useMemo(
+      () => aggregateDeckCards(analysisResult?.cards || []),
       [analysisResult?.cards]
     )
+    const maindeckCards = useMemo(
+      () => groupedCards.filter((c) => !c.isSideboard),
+      [groupedCards]
+    )
     const sideboardCards = useMemo(
-      () => (analysisResult?.cards || []).filter((c) => c.isSideboard),
-      [analysisResult?.cards]
+      () => groupedCards.filter((c) => c.isSideboard),
+      [groupedCards]
     )
 
     // Apply sideboard swaps only in post-board scope
     const effectiveCards = useMemo(() => {
       if (boardScope === 'main' || activeSwaps.length === 0) return maindeckCards
-      const cardMap = new Map(maindeckCards.map((c) => [c.name, { ...c }]))
-
-      for (const swap of activeSwaps) {
-        const outCard = cardMap.get(swap.cardOut)
-        if (outCard) {
-          outCard.quantity = Math.max(0, (outCard.quantity || 1) - swap.quantity)
-          if (outCard.quantity === 0) cardMap.delete(swap.cardOut)
-        }
-        const sbCard = sideboardCards.find((c) => c.name === swap.cardIn)
-        const existing = cardMap.get(swap.cardIn)
-        if (existing) {
-          existing.quantity = (existing.quantity || 1) + swap.quantity
-        } else if (sbCard) {
-          cardMap.set(swap.cardIn, { ...sbCard, isSideboard: false, quantity: swap.quantity })
-        }
+      const commanders = maindeckCards.filter((c) => c.isCommander)
+      const library = maindeckCards.filter((c) => !c.isCommander)
+      const counts = new Map<string, number>()
+      for (const { cardIn, cardOut, quantity } of activeSwaps) {
+        const inKey = deckCardNameKey(cardIn)
+        const outKey = deckCardNameKey(cardOut)
+        counts.set(outKey, (counts.get(outKey) ?? 0) - quantity)
+        counts.set(inKey, (counts.get(inKey) ?? 0) + quantity)
       }
-      return Array.from(cardMap.values())
+
+      const remaining = library.map((card) => {
+        const key = deckCardNameKey(card.name)
+        const quantity = card.quantity + (counts.get(key) ?? 0)
+        counts.delete(key)
+        return { ...card, quantity }
+      })
+      const additions = sideboardCards.flatMap((card) => {
+        const quantity = counts.get(deckCardNameKey(card.name)) ?? 0
+        return quantity > 0 ? [{ ...card, isSideboard: false, quantity }] : []
+      })
+      return [...commanders, ...remaining.filter((card) => card.quantity > 0), ...additions]
     }, [maindeckCards, sideboardCards, activeSwaps, boardScope])
 
     const mainCount = useMemo(
@@ -99,18 +108,22 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       () => sideboardCards.reduce((s, c) => s + (c.quantity || 1), 0),
       [sideboardCards]
     )
-    const mainLands = useMemo(
-      () => maindeckCards.filter((c) => c.isLand).reduce((s, c) => s + (c.quantity || 1), 0),
-      [maindeckCards]
-    )
-    // Board size for odds / banner: main (or post-board after swaps), never main+side.
+    // The full list identifies the format. Only its library supplies draw probabilities.
     const effectiveDeckSize = useMemo(
       () => effectiveCards.reduce((s, c) => s + (c.quantity || 1), 0),
       [effectiveCards]
     )
-    const effectiveLands = useMemo(
-      () => effectiveCards.filter((c) => c.isLand).reduce((s, c) => s + (c.quantity || 1), 0),
+    const libraryCards = useMemo(
+      () => effectiveCards.filter((c) => !c.isCommander),
       [effectiveCards]
+    )
+    const librarySize = useMemo(
+      () => libraryCards.reduce((s, c) => s + (c.quantity || 1), 0),
+      [libraryCards]
+    )
+    const effectiveLands = useMemo(
+      () => libraryCards.filter((c) => c.isLand).reduce((s, c) => s + (c.quantity || 1), 0),
+      [libraryCards]
     )
 
     const effectiveSources = useMemo(
@@ -118,17 +131,12 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         Object.fromEntries(
           ['W', 'U', 'B', 'R', 'G', 'C'].map((color) => [
             color,
-            effectiveCards
-              .filter(
-                (card) =>
-                  card.isLand &&
-                  !card.isCommander &&
-                  card.producedMana?.includes(color as ManaColor)
-              )
+            libraryCards
+              .filter((card) => card.isLand && card.producedMana?.includes(color as ManaColor))
               .reduce((sum, card) => sum + (card.quantity ?? 1), 0),
           ])
         ),
-      [effectiveCards]
+      [libraryCards]
     )
 
     // P1-9: auto format from main deck size (not main+side = 75)
@@ -141,17 +149,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       () => effectiveCards.filter((c) => c.isCommander && !c.isLand),
       [effectiveCards]
     )
-    const commanderCopies = useMemo(
-      () => commanderCards.reduce((s, c) => s + (c.quantity || 1), 0),
-      [commanderCards]
-    )
     const commanderNames = useMemo(() => commanderCards.map((c) => c.name), [commanderCards])
 
     const listSize = effectiveDeckSize || mainCount || 60
-    const librarySize = useMemo(() => {
-      if (!detectedFamily) return listSize
-      return effectiveLibrarySize(listSize, commanderCopies, detectedFamily)
-    }, [listSize, commanderCopies, detectedFamily])
 
     // Filter out lands; commanders first, then format horizon, then CMC
     const nonLandCards = useMemo(() => {
@@ -196,7 +196,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
 
     useEffect(() => {
       // Use effective board (main or post-board), not raw analysis list
-      if (!effectiveCards.length) {
+      if (!libraryCards.length) {
         setProducersInDeck([])
         return
       }
@@ -205,7 +205,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       const syncProducers: ProducerInDeck[] = []
       const unknownCards: { name: string; quantity: number }[] = []
 
-      for (const card of effectiveCards) {
+      for (const card of libraryCards) {
         if (card.isLand) continue
         const cached = producerCacheService.get(card.name)
         if (cached) {
@@ -240,7 +240,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       return () => {
         cancelled = true
       }
-    }, [effectiveCards])
+    }, [libraryCards])
 
     const policyCards = useMemo(
       () =>
@@ -255,12 +255,12 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
     // Groups lands by their delta (bonus mana per land)
     // e.g., Ancient Tomb (δ=1), Bounce lands (δ=1)
     const unconditionalMultiMana = useMemo<UnconditionalMultiManaGroup | undefined>(() => {
-      if (!effectiveCards.length) return undefined
+      if (!libraryCards.length) return undefined
 
       let totalCount = 0
       let totalDelta = 0
 
-      for (const card of effectiveCards) {
+      for (const card of libraryCards) {
         if (!card.isLand || !card.landMetadata) continue
 
         const producesAmount = card.landMetadata.producesAmount ?? 1
@@ -280,7 +280,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         count: totalCount,
         delta: avgDelta,
       }
-    }, [effectiveCards])
+    }, [libraryCards])
 
     // Calculate extra colored sources available only for creature spells
     const creatureOnlyExtraSources = useMemo<Record<string, number>>(() => {
@@ -297,7 +297,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       const LAND_COLORS = ['W', 'U', 'B', 'R', 'G', 'C'] as const
       const isLandManaColor = (c: string): c is (typeof LAND_COLORS)[number] =>
         (LAND_COLORS as readonly string[]).includes(c)
-      for (const card of effectiveCards) {
+      for (const card of libraryCards) {
         if (!card.isLand || !card.landMetadata) continue
         if (card.landMetadata.producesAny && card.landMetadata.producesAnyForCreaturesOnly) {
           const qty = card.quantity || 1
@@ -310,17 +310,17 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       }
 
       return extra
-    }, [effectiveCards])
+    }, [effectiveCards, libraryCards])
 
     const physicalLands = useMemo(() => {
       // An unresolved library card might itself be a mana source.
-      if (effectiveCards.some((card) => !card.isCommander && card.resolved !== true)) return null
-      const lands = effectiveCards.filter((card) => card.isLand && !card.isCommander)
+      if (libraryCards.some((card) => card.resolved !== true)) return null
+      const lands = libraryCards.filter((card) => card.isLand)
       if (lands.some((card) => !card.landMetadata || card.resolved !== true)) return null
       return lands.flatMap((card) =>
         Array.from({ length: card.quantity ?? 1 }, () => card.landMetadata!)
       )
-    }, [effectiveCards])
+    }, [libraryCards])
 
     // Build Card objects from DeckCard to pass as initialCardData (avoids N+1 Scryfall calls)
     const cardDataMap = useMemo(() => {
@@ -344,6 +344,11 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       }
       return map
     }, [effectiveCards])
+
+    const incomplete = libraryCards.some(isUnresolvedCard)
+    const freeSpells = incomplete && librarySize >= 7
+      ? libraryCards.filter((card) => !card.isLand && hasVerifiedZeroPayment(card))
+      : []
 
     return (
       <>
@@ -390,9 +395,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Suspense>
         )}
         {/* Acceleration Settings Panel */}
-        <AccelerationSettings producersInDeck={producersInDeck} deckSize={listSize || 60} />
+        {!incomplete && <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize} />}
 
-        {detectedFamily && analysisResult && (
+        {!incomplete && detectedFamily && analysisResult && (
           <Alert severity="info" sx={{ mb: 2 }} data-testid="format-family-banner">
             <Typography variant="body2" fontWeight={600}>
               Detected:{' '}
@@ -402,11 +407,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                   ? 'Limited'
                   : 'Constructed'}{' '}
               —{' '}
-              {landCountGuidance(
-                detectedFamily,
-                effectiveLands || mainLands || 0,
-                listSize || mainCount || 0
-              )}
+              {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
               {horizon ? ` · Priority horizon ${horizon.label}` : ''}
             </Typography>
             {horizon && (
@@ -560,6 +561,16 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Paper>
         )}
 
+        {incomplete && (
+          <Alert severity="info" sx={{ my: 2 }}>
+            Mana-dependent castability is unavailable until all cards in this library are identified.
+            {freeSpells.length > 0 && (
+              <Typography variant="body2">
+                Verified zero-cost payment: {freeSpells.map(({ name }) => name).join(', ')} (100% mana-only potential).
+              </Typography>
+            )}
+          </Alert>
+        )}
         {nonLandCards.length > 0 ? (
           <Box>
             {/* P1-1: permanent legend ABOVE the % wall (sticky) — Leo/Sarah must see
@@ -649,7 +660,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               </Grid>
             </Grid>
 
-            {nonLandCards.map((card, index) => (
+            {!incomplete && nonLandCards.map((card, index) => (
               <ManaCostRow
                 key={`${card.name}-${index}`}
                 probabilityModel={probabilityModel}
@@ -660,7 +671,6 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 totalLands={physicalLands?.length ?? effectiveLands}
                 // Commander sits in the command zone: library size excludes commander copies
                 // for all castability rows (including the commander row — mana-only odds).
-                // listSize is main (or post-board), never main+side.
                 totalCards={librarySize}
                 producers={producersInDeck}
                 accelContext={probabilityContext}
@@ -681,7 +691,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             {/* Sideboard swap editor — only when analyzing post-board */}
             {sideboardCards.length > 0 && boardScope === 'postboard' && (
               <SideboardSwapEditor
-                maindeckCards={maindeckCards}
+                maindeckCards={maindeckCards.filter((card) => !card.isCommander)}
                 sideboardCards={sideboardCards}
                 onSwapsChange={setActiveSwaps}
               />

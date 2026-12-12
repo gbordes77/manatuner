@@ -4,7 +4,7 @@ import CompareIcon from '@mui/icons-material/CompareArrows'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { healthScoreBand } from '../../utils/healthScore'
-import { getManaAssessmentNotApplicable, type ManaAssessmentNotApplicable } from '../../utils/manaAssessment'
+import { getManaAssessmentNotApplicable, hasIncompleteLibrary, isUnresolvedCard, type ManaAssessmentNotApplicable } from '../../utils/manaAssessment'
 import {
   COMPARISON_MODEL,
   savedSpellResult,
@@ -73,7 +73,8 @@ export const CompareView: React.FC<{
 }> = ({ a, b, onLoad }) => {
   const getStats = (record: AnalysisRecord) => ({
     name: record.deckName || 'Unnamed Deck',
-    unavailable: Boolean(record.analysis?.consistencyUnavailable),
+    incomplete: hasIncompleteLibrary(record.analysis),
+    unavailable: Boolean(record.analysis?.consistencyUnavailable) || hasIncompleteLibrary(record.analysis),
     notApplicable: getManaAssessmentNotApplicable(record.analysis),
     consistency: record.consistency ?? record.analysis?.consistency ?? 0,
     totalCards: record.analysis?.totalCards || 0,
@@ -107,6 +108,8 @@ export const CompareView: React.FC<{
     isLand?: boolean
     isSideboard?: boolean
     isCommander?: boolean
+    resolved?: boolean
+    resolution?: 'ok' | 'not_found' | 'unavailable'
   }
   const spellsA = new Map<string, SpellInfo>(
     (sa.cards as SpellInfo[])
@@ -127,7 +130,8 @@ export const CompareView: React.FC<{
     vb: string
     delta?: number
     suffix?: string
-  }> = ({ label, va, vb, delta, suffix = '' }) => (
+    independent?: boolean
+  }> = ({ label, va, vb, delta, suffix = '', independent = false }) => (
     <Box
       sx={{
         display: 'flex',
@@ -145,7 +149,7 @@ export const CompareView: React.FC<{
         {va}
       </Typography>
       <Box sx={{ width: 100, textAlign: 'center' }}>
-        {!blocked && delta !== undefined ? <DeltaChip value={delta} suffix={suffix} /> : null}
+        {(!blocked || independent) && delta !== undefined ? <DeltaChip value={delta} suffix={suffix} /> : null}
       </Box>
       <Typography variant="body2" sx={{ width: 80, textAlign: 'center' }}>
         {vb}
@@ -162,7 +166,7 @@ export const CompareView: React.FC<{
         ? 'Unavailable'
         : `${(stats.consistency * 100).toFixed(1)}%`
   const averageValue = (stats: typeof sa) =>
-    stats.notApplicable === 'no-spells' ? 'Not applicable' : stats.avgCMC.toFixed(2)
+    stats.incomplete ? 'Unavailable' : stats.notApplicable === 'no-spells' ? 'Not applicable' : stats.avgCMC.toFixed(2)
 
   return (
     <Box role="region" aria-label="Saved build comparison" tabIndex={0} sx={{ overflowX: 'auto' }}>
@@ -201,7 +205,7 @@ export const CompareView: React.FC<{
           </Box>
         </Box>
 
-        {!healthComparable && (
+        {!healthComparable && !sa.incomplete && !sb.incomplete && (
           <Alert severity="info">
             The spell costs change the question used by Health Score. Health and Consistency deltas
             are hidden; each value remains a separate heuristic.
@@ -245,17 +249,18 @@ export const CompareView: React.FC<{
             va={String(sa.totalCards)}
             vb={String(sb.totalCards)}
             delta={sb.totalCards - sa.totalCards}
+            independent
           />
           <StatRow
             label="Total Lands"
-            va={String(sa.totalLands)}
-            vb={String(sb.totalLands)}
+            va={sa.incomplete ? `${sa.totalLands} confirmed` : String(sa.totalLands)}
+            vb={sb.incomplete ? `${sb.totalLands} confirmed` : String(sb.totalLands)}
             delta={sb.totalLands - sa.totalLands}
           />
           <StatRow
             label="Land Ratio"
-            va={`${(sa.landRatio * 100).toFixed(1)}%`}
-            vb={`${(sb.landRatio * 100).toFixed(1)}%`}
+            va={sa.incomplete ? 'Unavailable' : `${(sa.landRatio * 100).toFixed(1)}%`}
+            vb={sb.incomplete ? 'Unavailable' : `${(sb.landRatio * 100).toFixed(1)}%`}
             delta={(sb.landRatio - sa.landRatio) * 100}
             suffix=" points"
           />
@@ -277,7 +282,7 @@ export const CompareView: React.FC<{
         </Paper>
 
         {/* Turn probabilities comparison */}
-        {sa.probabilities && sb.probabilities && (
+        {!sa.incomplete && !sb.incomplete && sa.probabilities && sb.probabilities && (
           <Paper sx={{ mb: 3, overflow: 'hidden' }}>
             <Box sx={{ py: 1.5, px: 2, bgcolor: 'secondary.main', color: 'white' }}>
               <Typography variant="subtitle2">Color Probability by Turn (Any Color)</Typography>
@@ -387,11 +392,13 @@ export const CompareView: React.FC<{
               const probaB = resultB.percentage
               const delta =
                 probaA === undefined || probaB === undefined ? undefined : probaB - probaA
-              const cardA = spellsA.get(name)
+              const knownCard = [spellsA.get(name), spellsB.get(name)].find(
+                (card) => card && !isUnresolvedCard(card)
+              )
               return (
                 <Box key={name} data-testid="comparison-spell">
                   <StatRow
-                    label={`${name} (${cardA?.cmc ?? 0} CMC)`}
+                    label={knownCard ? `${name} (${knownCard.cmc} CMC)` : name}
                     va={formatComparisonPercentage(probaA)}
                     vb={formatComparisonPercentage(probaB)}
                     delta={delta}

@@ -1,11 +1,12 @@
 import BarChartIcon from '@mui/icons-material/BarChart'
 import BoltIcon from '@mui/icons-material/Bolt'
 import LightbulbIcon from '@mui/icons-material/Lightbulb'
-import { Box, CircularProgress, Tab, Tabs } from '@mui/material'
+import { Alert, Box, CircularProgress, Tab, Tabs } from '@mui/material'
 import React, { Suspense, memo, useMemo, useState } from 'react'
 import { AnalysisResult, DeckCard } from '../../services/deckAnalyzer'
 import EnhancedRecommendations from '../EnhancedRecommendations'
 
+import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { computeAtRiskSpells } from '../../services/spellSummary'
 
 // Lazy-load heavy Recharts components to reduce initial bundle size
@@ -29,6 +30,8 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
   ({ analysisResult, isMobile, cards }) => {
     const [subTab, setSubTab] = useState(0)
     const atRiskSpells = useMemo(() => computeAtRiskSpells(analysisResult), [analysisResult])
+
+    const incomplete = hasIncompleteLibrary(analysisResult)
 
     return (
       <Box>
@@ -81,8 +84,12 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
           </Suspense>
         )}
 
+        {incomplete && subTab !== 0 && (
+          <Alert severity="info">Unavailable until all library cards are identified.</Alert>
+        )}
+
         {/* Probabilities */}
-        {subTab === 1 && (
+        {subTab === 1 && !incomplete && (
           <Suspense fallback={<ChartLoader />}>
             <EnhancedCharts
               cards={cards}
@@ -135,7 +142,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
         )}
 
         {/* All Recommendations */}
-        {subTab === 2 && (
+        {subTab === 2 && !incomplete && (
           <EnhancedRecommendations
             recommendations={analysisResult.recommendations}
             analysis={{

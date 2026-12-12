@@ -1,5 +1,7 @@
 import { calculateStabilityScore } from '../components/export/manaStability'
 import type { AnalysisResult } from '../services/deckAnalyzer'
+import { hasIncompleteLibrary, hasVerifiedZeroPayment } from './manaAssessment'
+import { BLUEPRINT_SOURCE_ACCESS_MODEL, getBlueprintSourceAccess, SOURCE_ROW_LABEL } from './blueprintSourceAccess'
 import { COMPARISON_MODEL } from './comparison'
 import { SCORE_DEFINITIONS } from '../data/scoreDefinitions'
 import { version } from '../../package.json'
@@ -23,10 +25,13 @@ export function analysisContextText(result: AnalysisResult, name?: string): stri
     result.cards
       .filter((c) => (zone === 'sideboard' ? c.isSideboard : c.isCommander && !c.isSideboard))
       .reduce((n, c) => n + c.quantity, 0)
+  const incomplete = hasIncompleteLibrary(result)
   return [
     'ManaTuner analysis context',
     name ? `Deck: ${name}` : '',
-    `Library: ${result.totalCards} cards; ${result.totalLands} lands. Commander: ${count('commander')}; sideboard: ${count('sideboard')}.`,
+    `Library: ${result.totalCards} cards; ${result.totalLands} ${incomplete ? 'confirmed lands' : 'lands'}. Commander: ${count('commander')}; sideboard: ${count('sideboard')}.`,
+    ...(incomplete ? ['Library card metadata is incomplete. Land and spell counts include confirmed cards only.'] : []),
+    ...(result.inputWarnings ?? []),
     `Question: potential to cast a listed spell by its mana-value turn, excluding the chance of drawing that spell.`,
     `Model: ${result.spellAnalysisModel || 'Unavailable'}; report engine ${version}. ${result.spellAnalysisModel === 'physical-v1' ? COMPARISON_MODEL : 'Saved comparison contract unavailable. Reanalyze this deck under the current snapshot model.'}`,
     'Limits: supported payment mechanics only; unavailable results are not zero. These results do not measure win rate or overall deck quality.',
@@ -37,9 +42,10 @@ export function analysisContextText(result: AnalysisResult, name?: string): stri
 }
 
 export function analysisTextReport(result: AnalysisResult, name: string): string {
-  const notApplicable = result.manaAssessmentNotApplicable
+  const incomplete = hasIncompleteLibrary(result)
+  const notApplicable = incomplete ? undefined : result.manaAssessmentNotApplicable
   const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
-  const averageManaValue = notApplicable === 'no-spells' ? 'Not applicable' : result.averageCMC.toFixed(2)
+  const averageManaValue = incomplete ? 'Unavailable' : notApplicable === 'no-spells' ? 'Not applicable' : result.averageCMC.toFixed(2)
   const percent = (n: number | undefined) =>
     typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(2)}%` : 'Unavailable'
   const pct = (n: number | undefined) => (typeof n === 'number' ? percent(n * 100) : 'Unavailable')
@@ -48,32 +54,35 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
     '',
     'SCORES (HEURISTICS)',
     ...Object.values(SCORE_DEFINITIONS),
-    `Health: ${result.consistencyUnavailable ? scoreStatus : pct(result.consistency)}`,
+    `Health: ${incomplete || result.consistencyUnavailable ? scoreStatus : pct(result.consistency)}`,
     `Blueprint Stability: ${calculateStabilityScore(result) ?? scoreStatus} / 100 (index)`,
-    `Average mana value: ${averageManaValue}; land ratio: ${pct(result.landRatio)}`,
+    `Average mana value: ${averageManaValue}; land ratio: ${pct(incomplete ? undefined : result.landRatio)}`,
     '',
     'OPENING HAND ANALYSIS — classification heuristic, not a keep recommendation',
-    `Perfect (2–4 lands + early play): ${percent(result.mulliganAnalysis.perfectHand)}`,
-    `Good (2–4 lands): ${percent(result.mulliganAnalysis.goodHand)}`,
-    `Borderline (1 or 5 lands): ${percent(result.mulliganAnalysis.averageHand)}`,
-    `Poor (0 or 6 lands): ${percent(result.mulliganAnalysis.poorHand)}`,
-    `Terrible (7 lands, or 0 lands without an early play): ${percent(result.mulliganAnalysis.terribleHand)}`,
+    `Perfect (2–4 lands + early play): ${percent(incomplete ? undefined : result.mulliganAnalysis.perfectHand)}`,
+    `Good (2–4 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.goodHand)}`,
+    `Borderline (1 or 5 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.averageHand)}`,
+    `Poor (0 or 6 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.poorHand)}`,
+    `Terrible (7 lands, or 0 lands without an early play): ${percent(incomplete ? undefined : result.mulliganAnalysis.terribleHand)}`,
     'These categories overlap; they do not sum to 100%. Seven-card starting hand, no mulligans.',
     '',
-    'COLOR SOURCE PROBABILITIES — at least one required-color source, on the play, no mulligans',
-    'T1–T4 see 7–10 cards. Colors not required by the deck use a 100% convention, not evidence of a source.',
+    'COLOR SOURCE PROBABILITIES',
+    BLUEPRINT_SOURCE_ACCESS_MODEL,
   ]
-  for (const [turn, probability] of Object.entries(result.probabilities)) {
-    lines.push(
-      `${turn}: any color ${pct(probability.anyColor)}; ${Object.entries(probability.specificColors)
-        .map(([color, n]) => `${color} ${pct(n)}`)
-        .join('; ')}`
-    )
+  const access = getBlueprintSourceAccess(result)
+  if (!access) lines.push('Unavailable — incomplete library card metadata')
+  else {
+    if (access.unsupportedPayments) lines.push('Some payments use symbols outside this matrix.')
+    if (!access.rows.length) lines.push('No color source rows.')
+    for (const row of access.rows) {
+      const turns = [0, 1, 2, 3].map((i) => `T${i + 1} ${row.probabilities ? pct(row.probabilities[i]) : '—'}`)
+      lines.push(`${row.colors.join('/')} (${SOURCE_ROW_LABEL[row.status]}, ${row.sources} source${row.sources === 1 ? '' : 's'}): ${turns.join('; ')}`)
+    }
   }
   lines.push('', 'SAVED SPELL POTENTIAL — percentage, under the model above')
   for (const card of result.cards.filter((c) => !c.isLand && !c.isCommander && !c.isSideboard)) {
     const n =
-      result.spellAnalysisModel === 'physical-v1'
+      result.spellAnalysisModel === 'physical-v1' && (!incomplete || hasVerifiedZeroPayment(card))
         ? result.spellAnalysis?.[card.name]?.percentage
         : undefined
     lines.push(
@@ -83,7 +92,7 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
   lines.push(
     '',
     'SUGGESTIONS — heuristics only, not mathematical certainties',
-    ...result.recommendations
+    ...(incomplete ? ['Unavailable until all library cards are identified.'] : result.recommendations)
   )
   lines.push('', 'DECK BY ZONE', analysisDeckText(result))
   return lines.join('\n')

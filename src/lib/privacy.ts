@@ -29,6 +29,7 @@ const finite = z.number().finite()
 const savedResultSchema = z
   .object({
     consistencyUnavailable: z.boolean().optional(),
+    resolutionIncomplete: z.boolean().optional(),
     manaAssessmentNotApplicable: z.enum(['no-spells', 'zero-mana-costs']).optional(),
     colorAccessNotes: z.array(z.string()).optional(),
     colorAccessByTurn: z

@@ -1,6 +1,6 @@
 import { CompareView } from '../components/analyzer/CompareView'
 import { healthScoreBand } from '../utils/healthScore'
-import { getManaAssessmentNotApplicable } from '../utils/manaAssessment'
+import { getManaAssessmentNotApplicable, hasIncompleteLibrary } from '../utils/manaAssessment'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
 import CheckIcon from '@mui/icons-material/CheckCircle'
 import CloseIcon from '@mui/icons-material/Close'
@@ -106,9 +106,10 @@ const AnalysisCard: React.FC<{
     : []
   const totalCards = analysis.analysis?.totalCards || 0
   const totalLands = analysis.analysis?.totalLands || 0
+  const incomplete = hasIncompleteLibrary(analysis.analysis)
   const notApplicable = getManaAssessmentNotApplicable(analysis.analysis)
   const avgCMC =
-    notApplicable === 'no-spells' ? 'Not applicable' : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
+    incomplete ? 'Unavailable' : notApplicable === 'no-spells' ? 'Not applicable' : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
   const consistency = analysis.consistency ?? analysis.analysis?.consistency ?? 0
   const date = analysis.date
     ? new Date(analysis.date).toLocaleDateString()
@@ -183,7 +184,7 @@ const AnalysisCard: React.FC<{
         ) : (
           <HealthBadge
             consistency={consistency}
-            unavailable={analysis.analysis?.consistencyUnavailable}
+            unavailable={analysis.analysis?.consistencyUnavailable || incomplete}
             size="small"
           />
         )}
@@ -209,7 +210,7 @@ const AnalysisCard: React.FC<{
               {analysis.recoveryOnly ? '—' : totalLands}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Lands
+              {incomplete ? 'Confirmed lands' : 'Lands'}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'center' }}>
@@ -223,7 +224,7 @@ const AnalysisCard: React.FC<{
         </Box>
 
         {/* Land ratio bar */}
-        {totalCards > 0 && (
+        {totalCards > 0 && !incomplete && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="caption" color="text.secondary">
               Land ratio: {((totalLands / totalCards) * 100).toFixed(1)}%
@@ -371,11 +372,11 @@ const MyAnalysesPage: React.FC = () => {
     .sort((a, b) => {
       if (sortBy === 'score') {
         const scoreA =
-          a.recoveryOnly || a.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(a.analysis)
+          a.recoveryOnly || hasIncompleteLibrary(a.analysis) || a.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(a.analysis)
             ? -1
             : (a.consistency ?? a.analysis?.consistency ?? 0)
         const scoreB =
-          b.recoveryOnly || b.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(b.analysis)
+          b.recoveryOnly || hasIncompleteLibrary(b.analysis) || b.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(b.analysis)
             ? -1
             : (b.consistency ?? b.analysis?.consistency ?? 0)
         return scoreB - scoreA

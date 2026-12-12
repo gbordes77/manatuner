@@ -4,6 +4,7 @@ import React from 'react'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { computeColorDeltas } from './karstenDeltas'
 import { Button } from '@mui/material'
+import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { healthScoreBand } from '../../utils/healthScore'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 
@@ -13,6 +14,7 @@ const HEALTH_SCORE_HELP =
 interface QuickVerdictProps {
   analysisResult: AnalysisResult
   onReviewManabase?: () => void
+  onRetry?: () => void
   /**
    * Rolled-up Karsten verdict from `summarizeColorDeltas`. Null when the deck
    * is land-only or no spells were detected (in which case we skip the color
@@ -70,13 +72,34 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   analysisResult,
   manabaseVerdict,
   onReviewManabase,
+  onRetry,
 }) => {
+  if (hasIncompleteLibrary(analysisResult)) {
+    return (
+      <Alert
+        id="quick-verdict"
+        tabIndex={-1}
+        severity="warning"
+        action={onRetry ? <Button color="inherit" onClick={onRetry}>Retry analysis</Button> : undefined}
+        sx={{ mb: 2 }}
+      >
+        <strong>Health Score unavailable</strong>
+        <Typography variant="body2">
+          Some library cards could not be identified. Confirmed quantities: {analysisResult.totalCards} library
+          cards, including {analysisResult.totalLands} confirmed lands.
+        </Typography>
+      </Alert>
+    )
+  }
+
   const deficit = computeColorDeltas(analysisResult)
     .filter((d) => d.delta < 0)
     .sort((a, b) => a.delta - b.delta)[0]
   const consistencyPct = Math.round((analysisResult.consistency || 0) * 100)
   const notApplicable = analysisResult.manaAssessmentNotApplicable
-  const format = detectFormatFamily(analysisResult.totalCards || 0)
+  const format = analysisResult.cards?.some((card) => card.isCommander && !card.isSideboard)
+    ? 'edh'
+    : detectFormatFamily(analysisResult.totalCards || 0)
   const isEDH = format === 'edh'
   const isLimited = format === 'limited'
 

@@ -1,7 +1,9 @@
 import { analysisTextReport, csvText, csvDeckComment } from '../../utils/analysisText'
+import { BLUEPRINT_SOURCE_ACCESS_MODEL, getBlueprintSourceAccess, SOURCE_ROW_LABEL } from '../../utils/blueprintSourceAccess'
 import { paginateBlueprint } from '../../utils/pdfPagination'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { version as engineVersion } from '../../../package.json'
+import { hasIncompleteLibrary, isUnresolvedCard } from '../../utils/manaAssessment'
 import { healthScoreBand } from '../../utils/healthScore'
 import { calculateStabilityScore } from './manaStability'
 import DownloadIcon from '@mui/icons-material/Download'
@@ -27,8 +29,8 @@ import {
   Paper,
   Typography,
 } from '@mui/material'
-import React, { useRef, useState } from 'react'
-import { COLOR_NAMES, type WUBRGColor } from '../../constants/manaColors'
+import React, { useMemo, useRef, useState } from 'react'
+import { COLOR_NAMES } from '../../constants/manaColors'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 import { countPipsInCost, type KarstenColor } from '../../utils/manaCostParser'
 
@@ -84,11 +86,13 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const blueprintRef = useRef<HTMLDivElement>(null)
   const [isExporting, setIsExporting] = useState(false)
   const [textOpen, setTextOpen] = useState(false)
-  const reportText = analysisTextReport(analysisResult, deckName)
+  const reportText = useMemo(() => analysisTextReport(analysisResult, deckName), [analysisResult, deckName])
+  const sourceAccess = useMemo(() => getBlueprintSourceAccess(analysisResult), [analysisResult])
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 
+  const incomplete = hasIncompleteLibrary(analysisResult)
   const stabilityScore = calculateStabilityScore(analysisResult)
-  const notApplicable = analysisResult.manaAssessmentNotApplicable
+  const notApplicable = incomplete ? undefined : analysisResult.manaAssessmentNotApplicable
   const stability = notApplicable
     ? {
         label: 'Not applicable',
@@ -104,16 +108,13 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   // Auto-detect format based on deck size
   const detectedFormat =
     format ||
-    (analysisResult.totalCards <= 45
+    (commanderCount > 0
+      ? 'Commander'
+      : analysisResult.totalCards <= 45
       ? 'Limited'
       : analysisResult.totalCards >= 99
         ? 'Commander'
         : 'Constructed')
-
-  // Get active colors from the deck
-  const activeColors = (Object.keys(analysisResult.colorDistribution) as WUBRGColor[]).filter(
-    (color) => analysisResult.colorDistribution[color] > 0
-  )
 
   const handleExportClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget)
@@ -244,7 +245,40 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
         note: 'Saved lands-only potential, not interactive Castability settings.',
       },
       stabilityScore,
-      analysis: analysisResult,
+      sourceAccess: { model: BLUEPRINT_SOURCE_ACCESS_MODEL, ...(sourceAccess ?? { rows: null }) },
+      analysis: {
+        ...analysisResult,
+        probabilities: sourceAccess
+          ? Object.fromEntries(Object.entries(analysisResult.probabilities).map(([turn, value], index) => [
+              turn,
+              {
+                ...value,
+                specificColors: Object.fromEntries(sourceAccess.rows
+                  .filter(({ status }) => status === 'required')
+                  .map(({ colors, probabilities }) => [colors[0], probabilities?.[index]])),
+              },
+            ]))
+          : null,
+        ...(incomplete ? {
+          resolutionIncomplete: true,
+          consistencyUnavailable: true,
+          consistency: null,
+          rating: null,
+          colorAccessByTurn: null,
+          averageCMC: null,
+          landRatio: null,
+          manaCurve: null,
+          manaRequirements: null,
+          probabilities: null,
+          mulliganAnalysis: null,
+          tempoImpactByColor: null,
+          recommendations: [],
+          spellAnalysis: analysisResult.resolutionIncomplete ? analysisResult.spellAnalysis : {},
+        } : {}),
+        cards: analysisResult.cards.map((card) =>
+          isUnresolvedCard(card) ? { ...card, cmc: null, manaCost: null, isLand: null, isCreature: null } : card
+        ),
+      },
     }
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -289,16 +323,17 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
       'section,card_name,quantity,cmc,mana_cost,colors,is_land,produces,is_sideboard,is_commander'
     )
     for (const card of analysisResult.cards) {
+      const unknown = isUnresolvedCard(card)
       const producesColors = card.landMetadata?.produces?.join('|') ?? ''
       lines.push(
         [
           'deck',
           escape(card.name),
           card.quantity,
-          card.cmc ?? 0,
-          escape(card.manaCost ?? ''),
+          unknown ? '' : (card.cmc ?? 0),
+          unknown ? '' : escape(card.manaCost ?? ''),
           escape((card.colors ?? []).join('|')),
-          card.isLand ? 'true' : 'false',
+          unknown ? '' : card.isLand ? 'true' : 'false',
           escape(producesColors),
           Boolean(card.isSideboard),
           Boolean(card.isCommander),
@@ -309,13 +344,20 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
     lines.push('')
     lines.push('section,metric,value')
     lines.push(`summary,total_cards,${analysisResult.totalCards ?? ''}`)
-    lines.push(`summary,total_lands,${analysisResult.totalLands ?? ''}`)
-    lines.push(`summary,land_ratio,${analysisResult.landRatio ?? ''}`)
-    lines.push(`summary,average_cmc,${notApplicable === 'no-spells' ? '' : analysisResult.averageCMC}`)
+    if (incomplete) {
+      lines.push('summary,library_resolution,incomplete')
+      lines.push(`summary,confirmed_lands,${analysisResult.totalLands}`)
+    }
+    for (const card of analysisResult.cards.filter(isUnresolvedCard)) {
+      lines.push(`resolution,${escape(card.name)},${card.resolution ?? 'unknown'}`)
+    }
+    lines.push(`summary,total_lands,${incomplete ? '' : (analysisResult.totalLands ?? '')}`)
+    lines.push(`summary,land_ratio,${incomplete ? '' : (analysisResult.landRatio ?? '')}`)
+    lines.push(`summary,average_cmc,${incomplete || notApplicable === 'no-spells' ? '' : analysisResult.averageCMC}`)
     // effective_sources_X: number of lands in the deck that produce color X
     // (weighted by quantity). This is what the Karsten table compares against.
     for (const [color, count] of Object.entries(analysisResult.colorDistribution ?? {})) {
-      lines.push(`summary,effective_sources_${color},${count}`)
+      lines.push(`summary,effective_sources_${color},${incomplete ? '' : count}`)
     }
     // pip_count_X: total pips of color X across all non-land spells (weighted
     // by quantity). Hybrid and phyrexian pips count once per viable color.
@@ -326,7 +368,17 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
       const pipCount = analysisResult.cards
         .filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
         .reduce((sum, c) => sum + countPipsInCost(c.manaCost ?? '', color) * c.quantity, 0)
-      lines.push(`summary,pip_count_${color},${pipCount}`)
+      lines.push(`summary,pip_count_${color},${incomplete ? '' : pipCount}`)
+    }
+
+    lines.push('', `# Source access: ${BLUEPRINT_SOURCE_ACCESS_MODEL}`)
+    if (!sourceAccess) lines.push('# Source access unavailable: incomplete library card metadata')
+    else if (sourceAccess.unsupportedPayments) lines.push('# Some payments use symbols outside this matrix')
+    lines.push('section,requirement,status,sources,t1_probability,t2_probability,t3_probability,t4_probability')
+    for (const row of sourceAccess?.rows ?? []) {
+      lines.push(['source_access', row.colors.join('/'), row.status, row.sources,
+        ...(row.probabilities ?? ['', '', '', '']),
+      ].join(','))
     }
 
     const csv = lines.join('\n')
@@ -895,8 +947,16 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
           </Box>
 
           {/* Probability Matrix */}
+          {incomplete && (
+            <Box data-pdf-block sx={{ position: 'relative', zIndex: 1, mb: 3, p: 2, color: BLUEPRINT_COLORS.text }}>
+              <Typography fontWeight={700}>Mana calculations unavailable</Typography>
+              <Typography>Some library cards could not be identified.</Typography>
+              {analysisResult.inputWarnings?.map((warning) => <Typography key={warning}>{warning}</Typography>)}
+            </Box>
+          )}
           <Box
-            data-pdf-block
+            hidden={incomplete}
+            data-pdf-block={incomplete ? undefined : true}
             sx={{
               position: 'relative',
               zIndex: 1,
@@ -919,97 +979,71 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
               HYPERGEOMETRIC PROBABILITY MATRIX
             </Typography>
 
-            {/* Table Header */}
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: '80px repeat(4, 1fr)',
-                gap: 1,
-                mt: 2,
-                mb: 1,
-              }}
-            >
-              <Box />
-              {['T1', 'T2', 'T3', 'T4'].map((turn) => (
-                <Typography
-                  key={turn}
-                  sx={{
-                    color: BLUEPRINT_COLORS.cyan,
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
-                    textAlign: 'center',
-                    fontSize: '0.85rem',
-                  }}
-                >
-                  {turn}
-                </Typography>
-              ))}
-            </Box>
-
-            {/* Color Rows */}
-            {activeColors.map((color) => {
-              const probs = [
-                analysisResult.probabilities.turn1.specificColors[color],
-                analysisResult.probabilities.turn2.specificColors[color],
-                analysisResult.probabilities.turn3.specificColors[color],
-                analysisResult.probabilities.turn4.specificColors[color],
-              ]
-
-              return (
-                <Box
-                  key={color}
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: '80px repeat(4, 1fr)',
-                    gap: 1,
-                    py: 0.75,
-                    borderBottom: `1px solid ${BLUEPRINT_COLORS.grid}40`,
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <i
-                      className={`ms ms-${color.toLowerCase()} ms-cost`}
-                      style={{
-                        fontSize: 20,
-                        filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))',
-                      }}
-                    />
-                    <Typography
+            <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.text }}>
+              {BLUEPRINT_SOURCE_ACCESS_MODEL}
+            </Typography>
+            {sourceAccess?.unsupportedPayments && (
+              <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.text }}>
+                Some payments use symbols outside this matrix.
+              </Typography>
+            )}
+            {sourceAccess?.rows.length ? (
+              <Box role="table" aria-label="Color source probabilities">
+                <Box role="row" sx={{ display: 'grid', gridTemplateColumns: '33% repeat(4, minmax(0, 1fr))', gap: 0.5, mt: 2 }}>
+                  <Typography role="columnheader" variant="caption" sx={{ color: BLUEPRINT_COLORS.cyan }}>
+                    Requirement
+                  </Typography>
+                  {['T1', 'T2', 'T3', 'T4'].map((turn) => (
+                    <Typography key={turn} role="columnheader" variant="caption" align="center" sx={{ color: BLUEPRINT_COLORS.cyan }}>
+                      {turn}
+                    </Typography>
+                  ))}
+                </Box>
+                {sourceAccess.rows.map((row) => {
+                  const label = row.colors.map((color) => color === 'C' ? 'Colorless' : COLOR_NAMES[color]).join(' or ')
+                  return (
+                    <Box
+                      key={row.colors.join('/')}
+                      role="row"
                       sx={{
-                        color: BLUEPRINT_COLORS.text,
-                        fontFamily: 'monospace',
-                        fontWeight: 600,
-                        fontSize: '0.8rem',
+                        display: 'grid', gridTemplateColumns: '33% repeat(4, minmax(0, 1fr))',
+                        gap: 0.5, alignItems: 'center', py: 0.75,
+                        borderBottom: `1px solid ${BLUEPRINT_COLORS.grid}40`,
                       }}
                     >
-                      {COLOR_NAMES[color]}
-                    </Typography>
-                  </Box>
-
-                  {probs.map((prob, idx) => {
-                    const percentage = Math.round((prob || 0) * 100)
-                    let probColor = BLUEPRINT_COLORS.success
-                    if (percentage < 70) probColor = BLUEPRINT_COLORS.error
-                    else if (percentage < 85) probColor = BLUEPRINT_COLORS.warning
-
-                    return (
-                      <Typography
-                        key={idx}
-                        sx={{
-                          color: probColor,
-                          fontFamily: 'monospace',
-                          fontWeight: 600,
-                          textAlign: 'center',
-                          fontSize: '0.9rem',
-                        }}
-                      >
-                        {percentage}%
-                      </Typography>
-                    )
-                  })}
-                </Box>
-              )
-            })}
+                      <Box role="rowheader">
+                        <Typography variant="body2" sx={{ color: BLUEPRINT_COLORS.text, fontWeight: 700, overflowWrap: 'anywhere' }}>
+                          {label}
+                        </Typography>
+                        <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.textMuted }}>
+                          {SOURCE_ROW_LABEL[row.status]} · {row.sources} {row.sources === 1 ? 'source' : 'sources'}
+                        </Typography>
+                      </Box>
+                      {(row.probabilities ?? [null, null, null, null]).map((probability, index) => (
+                        <Typography
+                          key={index}
+                          role="cell"
+                          aria-label={probability === null ? SOURCE_ROW_LABEL[row.status] : undefined}
+                          sx={{
+                            color: probability === null ? BLUEPRINT_COLORS.textMuted
+                              : probability < 0.7 ? BLUEPRINT_COLORS.error
+                              : probability < 0.85 ? BLUEPRINT_COLORS.warning : BLUEPRINT_COLORS.success,
+                            fontSize: { xs: '0.68rem', sm: '0.82rem' }, fontWeight: 700,
+                            textAlign: 'center', whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {probability === null ? '—' : `${(probability * 100).toFixed(2)}%`}
+                        </Typography>
+                      ))}
+                    </Box>
+                  )
+                })}
+              </Box>
+            ) : (
+              <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.textMuted }}>
+                No color source rows.
+              </Typography>
+            )}
           </Box>
 
           {/* Key Stats */}
@@ -1025,12 +1059,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             }}
           >
             {[
-              { label: 'Lands', value: analysisResult.totalLands, icon: '🏔️' },
-              { label: 'Spells', value: analysisResult.totalNonLands, icon: '⚡' },
-              { label: 'Avg CMC', value: notApplicable === 'no-spells' ? 'Not applicable' : analysisResult.averageCMC.toFixed(1), icon: '📊' },
+              { label: incomplete ? 'Confirmed lands' : 'Lands', value: analysisResult.totalLands, icon: '🏔️' },
+              { label: incomplete ? 'Confirmed spells' : 'Spells', value: analysisResult.totalNonLands, icon: '⚡' },
+              { label: 'Avg CMC', value: incomplete ? 'Unavailable' : notApplicable === 'no-spells' ? 'Not applicable' : analysisResult.averageCMC.toFixed(1), icon: '📊' },
               {
                 label: 'Land %',
-                value: `${Math.round(analysisResult.landRatio * 100)}%`,
+                value: incomplete ? 'Unavailable' : `${Math.round(analysisResult.landRatio * 100)}%`,
                 icon: '🎯',
               },
             ].map((stat) => (
@@ -1069,9 +1103,9 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             ))}
           </Box>
 
-          {/* Mulligan Analysis */}
           <Box
-            data-pdf-block
+            hidden={incomplete}
+            data-pdf-block={incomplete ? undefined : true}
             sx={{
               position: 'relative',
               zIndex: 1,
@@ -1174,7 +1208,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
           </Box>
 
           {/* Top Recommendations */}
-          {analysisResult.recommendations.length > 0 && (
+          {!incomplete && analysisResult.recommendations.length > 0 && (
             <Box
               data-pdf-block
               sx={{

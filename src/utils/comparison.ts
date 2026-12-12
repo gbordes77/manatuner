@@ -1,4 +1,6 @@
 import type { AnalysisRecord } from '../lib/privacy'
+import type { DeckCard } from '../services/deckAnalyzer'
+import { hasIncompleteLibrary, hasVerifiedZeroPayment } from './manaAssessment'
 
 /** Saved snapshots have one fixed contract, independent of interactive estimates. */
 export const COMPARISON_MODEL =
@@ -16,6 +18,13 @@ export function savedSpellResult(
     }
   }
   const value = analysis.spellAnalysis?.[name]?.percentage
+  if (hasIncompleteLibrary(analysis)) {
+    const card = analysis.cards?.find((candidate: DeckCard) => candidate.name === name &&
+      !candidate.isCommander && !candidate.isSideboard && !candidate.isLand)
+    if (!card || !hasVerifiedZeroPayment(card) || value !== 100) {
+      return { reason: 'Incomplete library card metadata. Load the deck in Analyzer and resolve the remaining cards.' }
+    }
+  }
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
     return { percentage: value }
   const reason = analysis.unsupportedSpellAnalysis?.[name]
@@ -57,6 +66,8 @@ export function groupComparisonReasons(a: AnalysisRecord, b: AnalysisRecord, nam
 
 /** A delta is meaningful only inside the fixed snapshot contract. */
 export function comparisonBlockReason(a: AnalysisRecord, b: AnalysisRecord): string | undefined {
+  if (hasIncompleteLibrary(a.analysis) || hasIncompleteLibrary(b.analysis))
+    return 'Some library cards could not be identified. Reanalyze before comparing mana results.'
   if (
     a.analysis?.spellAnalysisModel !== 'physical-v1' ||
     b.analysis?.spellAnalysisModel !== 'physical-v1'

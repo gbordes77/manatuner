@@ -1,8 +1,9 @@
+import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import type { AnalysisResult } from '../../services/deckAnalyzer'
 
 // Calculate overall mana stability score
 export const calculateStabilityScore = (analysis: AnalysisResult): number | null => {
-  if (analysis.consistencyUnavailable) return null
+  if (analysis.consistencyUnavailable || hasIncompleteLibrary(analysis)) return null
   const { consistency, landRatio, probabilities } = analysis
 
   // Weight factors
