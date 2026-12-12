@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { normalizeDeckName } from '../../lib/deckName'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 
 interface SnackbarState {
@@ -40,7 +41,7 @@ const analyzerSlice = createSlice({
     },
 
     setDeckName: (state, action: PayloadAction<string>) => {
-      state.deckName = action.payload
+      state.deckName = normalizeDeckName(action.payload)
     },
 
     setAnalysisResult: (state, action: PayloadAction<AnalysisResult | null>) => {

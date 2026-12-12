@@ -1,79 +1,106 @@
-/**
- * Boot watchdog — if React never replaces the static "Loading ManaTuner" shell,
- * offer a one-click recovery (clear SW/caches + hard reload).
- * Loaded as classic script (CSP script-src 'self', no inline).
- */
+/** Install before the app executes. Only a live React route can signal readiness. */
 (function () {
-  var DEADLINE_MS = 10000
-  var started = Date.now()
+  var recovery = document.getElementById('mt-boot-recovery')
+  var status = document.getElementById('mt-boot-status')
+  var retry = document.getElementById('mt-boot-recover')
+  if (!recovery || !status || !retry) return
 
-  function stillOnShell() {
-    var root = document.getElementById('root')
-    if (!root) return false
-    // React mounted (any non-loading content or MUI root)
-    if (root.querySelector('[data-reactroot], .MuiBox-root, #main-content, header, nav')) {
-      return false
-    }
-    var loading = root.querySelector('.loading')
-    return !!loading
+  var ready = false
+  var failed = false
+  var retrying = false
+  var deadline = setTimeout(function () {
+    mark('slow')
+    showRecovery()
+  }, 10000)
+
+  function mark(state) {
+    // Fixed local diagnostic categories. No URL, deck, storage or network.
+    if (typeof performance.mark === 'function') performance.mark('manatuner:boot:' + state)
   }
 
-  function clearClientCaches() {
-    var tasks = []
-    if ('serviceWorker' in navigator) {
-      tasks.push(
-        navigator.serviceWorker.getRegistrations().then(function (regs) {
-          return Promise.all(regs.map(function (r) { return r.unregister() }))
-        })
-      )
+  function updateStatus() {
+    if (!navigator.onLine) {
+      status.textContent = 'You are offline. Reconnect, then reload ManaTuner.'
+    } else if (retrying) {
+      status.textContent = 'Reloading ManaTuner…'
+    } else {
+      status.textContent = failed
+        ? 'ManaTuner could not load. Reload to try again.'
+        : 'ManaTuner is taking longer than expected. You can wait or reload.'
     }
-    if ('caches' in window) {
-      tasks.push(
-        caches.keys().then(function (keys) {
-          return Promise.all(keys.map(function (k) { return caches.delete(k) }))
-        })
-      )
-    }
-    return Promise.all(tasks).catch(function () { /* ignore */ })
   }
 
   function showRecovery() {
-    var root = document.getElementById('root')
-    if (!root || !stillOnShell()) return
-
-    root.innerHTML =
-      '<div style="font-family:system-ui,sans-serif;max-width:28rem;margin:20vh auto;padding:1.5rem;text-align:center;color:#0d47a1">' +
-      '<p style="font-size:1.15rem;font-weight:600;margin:0 0 0.75rem">ManaTuner is taking too long to load</p>' +
-      '<p style="font-size:0.9rem;color:#455a64;margin:0 0 1.25rem;line-height:1.45">' +
-      'Usually a stuck browser cache or old Service Worker. Click below to clear local caches and reload.' +
-      '</p>' +
-      '<button id="mt-boot-recover" type="button" style="' +
-      'appearance:none;border:0;border-radius:8px;padding:0.7rem 1.25rem;font-size:0.95rem;font-weight:700;' +
-      'background:#1976d2;color:#fff;cursor:pointer">' +
-      'Clear cache &amp; reload' +
-      '</button>' +
-      '<p style="font-size:0.75rem;color:#78909c;margin:1rem 0 0">Or open a private window: manatuner.app</p>' +
-      '</div>'
-
-    var btn = document.getElementById('mt-boot-recover')
-    if (btn) {
-      btn.addEventListener('click', function () {
-        btn.disabled = true
-        btn.textContent = 'Clearing…'
-        clearClientCaches().then(function () {
-          var url = new URL(window.location.href)
-          url.searchParams.set('_boot', String(Date.now()))
-          window.location.replace(url.toString())
-        })
-      })
-    }
+    if (ready) return
+    recovery.hidden = false
+    updateStatus()
   }
 
-  // Only run on production-like pages (built HTML has module /assets/)
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      if (Date.now() - started < DEADLINE_MS - 50) return
-      if (stillOnShell()) showRecovery()
-    }, DEADLINE_MS)
+  function showFailure() {
+    if (ready || failed) return
+    mark('failed')
+    failed = true
+    clearTimeout(deadline)
+    showRecovery()
+  }
+
+  window.addEventListener('manatuner:boot-ready', function () {
+    if (failed || ready) return
+    mark('ready')
+    ready = true
+    clearTimeout(deadline)
+    recovery.hidden = true
+  })
+  window.addEventListener('error', function (event) {
+    if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+      showFailure()
+    }
+  }, true)
+  window.addEventListener('vite:preloadError', showFailure)
+  window.addEventListener('online', updateStatus)
+  window.addEventListener('offline', updateStatus)
+  mark('watching')
+
+  async function clearClientCaches() {
+    await Promise.allSettled([
+      (async function () {
+        if (!('serviceWorker' in navigator)) return
+        var registrations = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(registrations.map(function (registration) { return registration.unregister() }))
+      })(),
+      (async function () {
+        if (!('caches' in window)) return
+        var keys = await window.caches.keys()
+        await Promise.all(keys.map(function (key) { return window.caches.delete(key) }))
+      })(),
+    ])
+  }
+
+  retry.addEventListener('click', async function () {
+    if (retrying || ready || !navigator.onLine) {
+      updateStatus()
+      return
+    }
+    mark('retry')
+    retrying = true
+    retry.disabled = true
+    updateStatus()
+
+    // A stalled cleanup must not prevent a manual retry. Drafts and history use localStorage.
+    var cleanupDeadline
+    await Promise.race([
+      clearClientCaches(),
+      new Promise(function (resolve) { cleanupDeadline = setTimeout(resolve, 1500) }),
+    ])
+    clearTimeout(cleanupDeadline)
+    if (ready || !navigator.onLine) {
+      retrying = false
+      retry.disabled = false
+      updateStatus()
+      return
+    }
+    var url = new URL(window.location.href)
+    url.searchParams.set('_boot', String(Date.now()))
+    window.location.replace(url.toString())
   })
 })()

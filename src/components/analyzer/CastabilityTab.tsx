@@ -220,17 +220,17 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       // Phase 2: Async Scryfall lookup for cards not in seed/cache.
       // Audit fix M1 (2026-04-13): cleanup flag + Promise.all so that fast
       // deck-switching cannot leak stale producers into the new deck's state.
-      let cancelled = false
+      const controller = new AbortController()
       if (unknownCards.length > 0) {
         Promise.all(
           unknownCards.map((card) =>
             manaProducerService
-              .getProducer(card.name)
+              .getProducer(card.name, controller.signal)
               .then((def) => (def ? { def, copies: card.quantity } : null))
               .catch(() => null)
           )
         ).then((results) => {
-          if (cancelled) return
+          if (controller.signal.aborted) return
           const fresh = results.filter((r): r is ProducerInDeck => r !== null)
           if (fresh.length > 0) {
             setProducersInDeck((prev) => [...prev, ...fresh])
@@ -238,7 +238,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         })
       }
       return () => {
-        cancelled = true
+        controller.abort()
       }
     }, [libraryCards])
 

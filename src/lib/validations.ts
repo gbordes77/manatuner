@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { normalizeDeckName } from './deckName'
 
 // 🃏 VALIDATION DECK MAGIC: THE GATHERING
 /**
@@ -24,7 +25,7 @@ export const cardSchema = z.object({
 export const persistedAnalyzerSchema = z
   .object({
     deckList: z.string().max(20000).default(''),
-    deckName: z.string().max(200).default(''),
+    deckName: z.preprocess(normalizeDeckName, z.string()),
     activeTab: z.number().int().min(0).max(20).default(0),
     isDeckMinimized: z.boolean().default(false),
     isAnalyzing: z.boolean().optional().default(false),

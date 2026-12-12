@@ -1,3 +1,4 @@
+import { isLibraryCard } from './deckCardAggregation'
 import type { LandMetadata } from '../types/lands'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 /**
@@ -207,7 +208,7 @@ export interface ArchetypeConfig {
 }
 
 export interface ScoreBreakdown {
-  manaEfficiency: number // 0-100: How well mana was spent
+  manaEfficiency: number | null // 0–100 when the opening plan is modeled
   curvePlayability: number // 0-100: How well curve was followed
   colorAccess: number // 0-100: Access to required colors
   earlyGame: number // 0-100: T1-T2 play availability
@@ -447,20 +448,20 @@ function calculateScoreBreakdown(
   // Weighted total
   const total =
     Math.round(
-      manaEfficiency * config.weights.manaEfficiency +
+      (manaEfficiency ?? 0) * config.weights.manaEfficiency +
         curvePlayability * config.weights.curvePlayability +
         colorAccess * config.weights.colorAccess +
         earlyGame * config.weights.earlyGame +
         landBalance * config.weights.landCount
     ) /
-    (config.weights.manaEfficiency +
+    ((manaEfficiency === null ? 0 : config.weights.manaEfficiency) +
       config.weights.curvePlayability +
       config.weights.colorAccess +
       config.weights.earlyGame +
       config.weights.landCount)
 
   return {
-    manaEfficiency: Math.round(manaEfficiency),
+    manaEfficiency: manaEfficiency === null ? null : Math.round(manaEfficiency),
     curvePlayability: Math.round(curvePlayability),
     colorAccess: Math.round(colorAccess),
     earlyGame: Math.round(earlyGame),
@@ -469,11 +470,12 @@ function calculateScoreBreakdown(
   }
 }
 
-function calculateManaEfficiency(hand: SimulatedHand, _library: SimulatedCard[]): number {
+function calculateManaEfficiency(hand: SimulatedHand, _library: SimulatedCard[]): number | null {
   // A keep decision may use the visible hand, never the sampled future draws.
   // Score the opening hand's T1-T4 plan without additional draws. This is an
   // observable heuristic reward, not an estimate of winning the game.
   const turns = generateTurnPlan(hand, [])
+  if (!turns.length) return null
   const available = turns.reduce((sum, turn) => sum + turn.manaAvailable, 0)
   const spent = turns.reduce((sum, turn) => sum + turn.manaUsed, 0)
   return available > 0 ? (100 * spent) / available : 0
@@ -882,7 +884,9 @@ function generateReasoningForHand(
   else if (archetype !== 'control') reasons.push('⚠️ No 2-drop')
 
   // Breakdown insights
-  if (breakdown.manaEfficiency >= 80) {
+  if (breakdown.manaEfficiency === null) {
+    reasons.push('Mana efficiency unavailable: the score uses the remaining criteria.')
+  } else if (breakdown.manaEfficiency >= 80) {
     reasons.push('✅ Excellent mana efficiency')
   } else if (breakdown.manaEfficiency < 50) {
     reasons.push('❌ Poor mana efficiency - wasted mana early')
@@ -1119,7 +1123,7 @@ export function analyzeWithArchetype(
   if (!Number.isSafeInteger(iterations) || iterations <= 0) {
     throw new RangeError('iterations must be a positive integer')
   }
-  const libraryCards = cards.filter((c) => !c.isSideboard && !c.isCommander)
+  const libraryCards = cards.filter(isLibraryCard)
   if (libraryCards.some((c) => c.resolved === false))
     throw new Error('Mulligan analysis requires resolved card data')
   if (libraryCards.some((c) => !Number.isSafeInteger(c.quantity) || c.quantity < 0))
@@ -1224,19 +1228,20 @@ export function analyzeWithArchetype(
     }
   }
 
-  // Deck quality
+  // Use the displayed value for both the quality band and its guidance.
+  const qualityScore = Math.round(initialEv7)
   let deckQuality: AdvancedMulliganResult['deckQuality']
-  if (initialEv7 >= 80) deckQuality = 'excellent'
-  else if (initialEv7 >= 65) deckQuality = 'good'
-  else if (initialEv7 >= 50) deckQuality = 'average'
+  if (qualityScore >= 80) deckQuality = 'excellent'
+  else if (qualityScore >= 65) deckQuality = 'good'
+  else if (qualityScore >= 50) deckQuality = 'average'
   else deckQuality = 'poor'
 
   // Generate recommendations
   const recommendations: string[] = []
 
-  if (initialEv7 >= 80) {
+  if (qualityScore >= 80) {
     recommendations.push(`✅ Excellent ${config.name} manabase - most hands are keepable`)
-  } else if (initialEv7 >= 65) {
+  } else if (qualityScore >= 65) {
     recommendations.push(`👍 Good ${config.name} consistency - be selective with marginal hands`)
   } else {
     recommendations.push(`⚠️ Consider tuning your manabase for ${config.name} strategy`)
@@ -1260,7 +1265,7 @@ export function analyzeWithArchetype(
     multiplayer: options?.multiplayer ?? false,
     paidSevenThreshold: Math.round(ev6),
     expectedScores: {
-      hand7: Math.round(initialEv7),
+      hand7: qualityScore,
       hand6: Math.round(ev6),
       hand5: Math.round(ev5),
       hand4: Math.round(ev4),
@@ -1286,7 +1291,7 @@ export function analyzeWithArchetype(
     },
     sampleHands,
     deckQuality,
-    qualityScore: Math.round(ev7),
+    qualityScore,
     recommendations,
     iterations,
   }

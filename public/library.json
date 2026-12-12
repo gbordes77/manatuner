@@ -1,6 +1,5 @@
 {
   "$schema": "https://jsonfeed.org/version/1.1",
-  "generated": "2026-08-01T22:39:56.764Z",
   "source": "https://www.manatuner.app/library",
   "count": 65,
   "articles": [
@@ -12,13 +11,37 @@
       "publisher": "YouTube",
       "year": 2026,
       "category": "metagame",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "intermediate",
       "medium": "video",
       "language": "en",
       "linkStatus": "live",
       "primaryUrl": "https://www.youtube.com/watch?v=M8FRevbZJxs",
       "description": "Battle Chads host a conversation with Eduardo Sajgalik (Pro Tour player, longtime competitive analyst) and Sahar Mirhadi on a data-driven MTG study of what actually drives win rates — deck choice, play patterns, and technical skill. Fresh (April 2026), highly recommended by the creator."
+    },
+    {
+      "id": "wizards-commander-brackets-2024",
+      "url": "https://www.manatuner.app/library/wizards-commander-brackets-2024",
+      "title": "Introducing Commander Brackets",
+      "subtitle": "Beta introduction — February 11, 2025",
+      "author": "Gavin Verhey & Wizards of the Coast",
+      "publisher": "Wizards of the Coast",
+      "year": 2025,
+      "category": "fundamentals",
+      "secondaryCategories": [
+        "deckbuilding"
+      ],
+      "level": "beginner",
+      "medium": "reference",
+      "language": "en",
+      "linkStatus": "live",
+      "primaryUrl": "https://magic.wizards.com/en/news/announcements/introducing-commander-brackets-beta",
+      "description": "The original Commander Brackets beta introduction, published February 11, 2025. A vocabulary for discussing game expectations, not a guarantee of balanced pods. This historical article is distinct from later updates.",
+      "curatorTrack": "commander",
+      "curatorNote": "Use this introduction to understand the intent of Brackets, then check Wizards’ later updates before discussing your deck. Keep the Rule 0 conversation: a bracket alone does not describe every playgroup’s expectations.",
+      "readingTimeMin": 8
     },
     {
       "id": "wizards-banned-restricted",
@@ -37,26 +60,6 @@
       "description": "The official banned and restricted list for every competitive format. Always up-to-date, always the source of truth before a tournament."
     },
     {
-      "id": "wizards-commander-brackets-2024",
-      "url": "https://www.manatuner.app/library/wizards-commander-brackets-2024",
-      "title": "Introducing Commander Brackets",
-      "subtitle": "A shared vocabulary for deck power level",
-      "author": "Gavin Verhey & Wizards of the Coast",
-      "publisher": "Wizards of the Coast",
-      "year": 2024,
-      "category": "fundamentals",
-      "secondaryCategories": ["deckbuilding"],
-      "level": "beginner",
-      "medium": "reference",
-      "language": "en",
-      "linkStatus": "live",
-      "primaryUrl": "https://magic.wizards.com/en/news/announcements/introducing-commander-brackets-beta",
-      "description": "The official 5-bracket power-level system (Exhibition → cEDH) that ended a decade of 'what power level is your deck?' confusion. Rule 0 conversations made concrete.",
-      "curatorTrack": "commander",
-      "curatorNote": "Before this document, every pod started with a 10-minute negotiation. Now you say 'Bracket 2-3' and everyone shuffles up. Read it, memorize the five tiers, and stop having the same conversation twice a week.",
-      "readingTimeMin": 8
-    },
-    {
       "id": "pvddr-pv-rule",
       "url": "https://www.manatuner.app/library/pvddr-pv-rule",
       "title": "PV's Rule",
@@ -64,7 +67,9 @@
       "publisher": "TCGPlayer Infinite",
       "year": 2024,
       "category": "mindset",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -80,7 +85,9 @@
       "publisher": "Three For One Trading",
       "year": 2024,
       "category": "metagame",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -99,7 +106,10 @@
       "publisher": "Le Podcaster Mage",
       "year": 2023,
       "category": "podcasts",
-      "secondaryCategories": ["deckbuilding", "advanced"],
+      "secondaryCategories": [
+        "deckbuilding",
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
@@ -147,7 +157,10 @@
       "publisher": "Google Sheets",
       "year": 2023,
       "category": "metagame",
-      "secondaryCategories": ["advanced", "manabase"],
+      "secondaryCategories": [
+        "advanced",
+        "manabase"
+      ],
       "level": "advanced",
       "medium": "spreadsheet",
       "language": "multi",
@@ -184,7 +197,10 @@
       "publisher": "Le Podcaster Mage",
       "year": 2022,
       "category": "podcasts",
-      "secondaryCategories": ["mindset", "advanced"],
+      "secondaryCategories": [
+        "mindset",
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
@@ -219,7 +235,9 @@
       "publisher": "MTGdecks",
       "year": 2022,
       "category": "advanced",
-      "secondaryCategories": ["metagame"],
+      "secondaryCategories": [
+        "metagame"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -237,7 +255,9 @@
       "publisher": "MTGdecks",
       "year": 2022,
       "category": "mindset",
-      "secondaryCategories": ["metagame"],
+      "secondaryCategories": [
+        "metagame"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -275,7 +295,10 @@
       "publisher": "Le Podcaster Mage",
       "year": 2021,
       "category": "podcasts",
-      "secondaryCategories": ["mindset", "advanced"],
+      "secondaryCategories": [
+        "mindset",
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
@@ -292,7 +315,10 @@
       "publisher": "Le Podcaster Mage",
       "year": 2021,
       "category": "podcasts",
-      "secondaryCategories": ["mindset", "advanced"],
+      "secondaryCategories": [
+        "mindset",
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
@@ -308,7 +334,9 @@
       "publisher": "Hareruya",
       "year": 2021,
       "category": "advanced",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -345,7 +373,9 @@
       "publisher": "17lands.com",
       "year": 2020,
       "category": "metagame",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -383,7 +413,9 @@
       "publisher": "Le Podcaster Mage",
       "year": 2019,
       "category": "podcasts",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "intermediate",
       "medium": "podcast",
       "language": "fr",
@@ -399,7 +431,9 @@
       "publisher": "ChannelFireball",
       "year": 2019,
       "category": "mulligan",
-      "secondaryCategories": ["manabase"],
+      "secondaryCategories": [
+        "manabase"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -436,7 +470,9 @@
       "publisher": "StarCityGames",
       "year": 2019,
       "category": "advanced",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -472,7 +508,9 @@
       "publisher": "ChannelFireball",
       "year": 2018,
       "category": "manabase",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -492,7 +530,9 @@
       "publisher": "ChannelFireball",
       "year": 2018,
       "category": "mindset",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -512,7 +552,9 @@
       "publisher": "Command Zone Studios",
       "year": 2016,
       "category": "deckbuilding",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "beginner",
       "medium": "video-series",
       "language": "en",
@@ -532,7 +574,10 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "fundamentals",
-      "secondaryCategories": ["deckbuilding", "mindset"],
+      "secondaryCategories": [
+        "deckbuilding",
+        "mindset"
+      ],
       "level": "beginner",
       "medium": "reference",
       "language": "en",
@@ -548,7 +593,10 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": ["fundamentals", "manabase"],
+      "secondaryCategories": [
+        "fundamentals",
+        "manabase"
+      ],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -565,7 +613,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "fundamentals",
-      "secondaryCategories": ["sideboard"],
+      "secondaryCategories": [
+        "sideboard"
+      ],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -601,7 +651,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "sideboard",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -640,7 +692,9 @@
       "publisher": "EDHREC",
       "year": 2015,
       "category": "metagame",
-      "secondaryCategories": ["deckbuilding"],
+      "secondaryCategories": [
+        "deckbuilding"
+      ],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -660,7 +714,10 @@
       "publisher": "Command Zone Studios",
       "year": 2015,
       "category": "podcasts",
-      "secondaryCategories": ["deckbuilding", "mindset"],
+      "secondaryCategories": [
+        "deckbuilding",
+        "mindset"
+      ],
       "level": "intermediate",
       "medium": "podcast",
       "language": "en",
@@ -716,7 +773,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "sideboard",
-      "secondaryCategories": ["deckbuilding"],
+      "secondaryCategories": [
+        "deckbuilding"
+      ],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -743,7 +802,7 @@
       "primaryUrl": "https://magic.wizards.com/en/news/feature/sideboard-2015-08-10",
       "description": "Reid's sideboarding chapter from the Level One course on magic.wizards.com. The framework for building and piloting a 15-card sideboard that actually wins games.",
       "curatorTrack": "rcq",
-      "curatorNote": "FNM doesn't really use sideboards. RCQ does. This is the crash course you need before your first competitive event that goes multiple rounds with best-of-three matches.",
+      "curatorNote": "Sideboarding matters in best-of-three matches, including FNM events that use that structure. Check your event's format; this chapter helps you prepare a sideboard plan for local play and an RCQ.",
       "readingTimeMin": 12
     },
     {
@@ -754,7 +813,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -773,7 +834,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -826,7 +889,9 @@
       "publisher": "Wizards of the Coast",
       "year": 2014,
       "category": "manabase",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -915,7 +980,9 @@
       "publisher": "ChannelFireball",
       "year": 2013,
       "category": "mindset",
-      "secondaryCategories": ["metagame"],
+      "secondaryCategories": [
+        "metagame"
+      ],
       "level": "advanced",
       "medium": "article-series",
       "language": "en",
@@ -950,7 +1017,9 @@
       "publisher": "StarCityGames",
       "year": 2013,
       "category": "deckbuilding",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -968,7 +1037,9 @@
       "publisher": "StarCityGames",
       "year": 2013,
       "category": "deckbuilding",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1043,7 +1114,9 @@
       "publisher": "ChannelFireball",
       "year": 2012,
       "category": "fundamentals",
-      "secondaryCategories": ["mindset"],
+      "secondaryCategories": [
+        "mindset"
+      ],
       "level": "beginner",
       "medium": "article",
       "language": "en",
@@ -1064,7 +1137,9 @@
       "publisher": "Limited Resources",
       "year": 2010,
       "category": "podcasts",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "beginner",
       "medium": "podcast",
       "language": "en",
@@ -1083,7 +1158,9 @@
       "publisher": "StarCityGames",
       "year": 2010,
       "category": "mindset",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -1119,7 +1196,9 @@
       "publisher": "StarCityGames",
       "year": 2009,
       "category": "advanced",
-      "secondaryCategories": ["fundamentals"],
+      "secondaryCategories": [
+        "fundamentals"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1136,7 +1215,10 @@
       "publisher": "StarCityGames",
       "year": 2006,
       "category": "advanced",
-      "secondaryCategories": ["mindset", "metagame"],
+      "secondaryCategories": [
+        "mindset",
+        "metagame"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1154,7 +1236,9 @@
       "publisher": "TCGPlayer (legacy)",
       "year": 2003,
       "category": "fundamentals",
-      "secondaryCategories": ["advanced"],
+      "secondaryCategories": [
+        "advanced"
+      ],
       "level": "advanced",
       "medium": "article",
       "language": "en",

@@ -18,6 +18,28 @@ beforeEach(() => {
   })
 })
 afterEach(() => vi.unstubAllGlobals())
+
+describe('F05 history deck names', () => {
+  it.each([200, 201, 1000, 1001, null])('recovers deck text for a name of length %s', (length) => {
+    const deckName = length === null ? null : 'a'.repeat(length)
+    const saved = { ...record(), deckName }
+    const backup = JSON.stringify([saved])
+    const expected = { deckList: saved.deckList, deckName: length === 1001 ? '' : deckName ?? '' }
+    memory.set(key, backup)
+    expect(PrivacyStorage.getMyAnalyses()[0]).toMatchObject(expected)
+    expect(memory.get(key)).toBe(backup)
+
+    memory.delete(key)
+    PrivacyStorage.importAnalyses(backup)
+    expect(PrivacyStorage.getMyAnalyses()[0]).toMatchObject(expected)
+  })
+
+  it('saves the deck even when the name exceeds the limit', () => {
+    PrivacyStorage.saveAnalysis({ ...record(), deckName: 'a'.repeat(1001) })
+    expect(JSON.parse(memory.get(key)!)[0]).toMatchObject({ deckList: '24 Forest', deckName: '' })
+  })
+})
+
 describe('F06 safe history boundaries', () => {
   it.each([
     { averageCMC: 'oops' },

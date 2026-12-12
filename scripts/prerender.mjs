@@ -159,7 +159,7 @@ async function prerender() {
       // Snapshots must not accept edits/clicks that would be discarded on React mount.
       // Native controls become enabled when React replaces the snapshot with the live app.
       await page
-        .locator('button,input,textarea,select')
+        .locator('#root :is(button,input,textarea,select)')
         .evaluateAll((elements) => elements.forEach((el) => el.setAttribute('disabled', '')))
 
       const html = await page.content()

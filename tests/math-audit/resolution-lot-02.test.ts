@@ -112,7 +112,7 @@ it('F02 blocks legacy comparison of a saved fallback while preserving the origin
   expect(record.analysis.consistency).toBe(1)
 })
 
-it('F02 does not turn a known Land with missing land metadata into a resolved spell', async () => {
+it('F02 derives a land from the first collection without requerying or counting it as a spell', async () => {
   const shore = {
     name: 'Test Shore',
     type_line: 'Land',
@@ -132,8 +132,9 @@ it('F02 does not turn a known Land with missing land metadata into a resolved sp
     })
   )
   const analysis = await DeckAnalyzer.analyzeDeck('56 Plains\n4 Test Shore')
-  expect(analysis.cards.find(({ name }) => name === 'Test Shore')?.resolution).toBe('unavailable')
-  expect(analysis.resolutionIncomplete).toBe(true)
-  expect(analysis.totalLands).toBe(56)
+  expect(analysis.cards.find(({ name }) => name === 'Test Shore')).toMatchObject({ resolution: 'ok', isLand: true })
+  expect(analysis.resolutionIncomplete).toBe(false)
+  expect(analysis.totalLands).toBe(60)
+  expect(collections).toBe(1)
   expect(analysis.totalNonLands).toBe(0)
 })

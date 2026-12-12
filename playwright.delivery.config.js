@@ -11,6 +11,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4175',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
+    serviceWorkers: 'block',
+    // All external card data used by delivery scenarios is supplied by fixtures.
+    launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

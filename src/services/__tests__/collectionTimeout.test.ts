@@ -110,7 +110,7 @@ describe('collection-only outage stays inside the analysis deadline', () => {
       )
     })
     vi.stubGlobal('fetch', fetchMock)
-    const result = DeckAnalyzer.analyzeDeck('24 Plains\n18 Savannah Lions\n18 QA Slow Spell').catch(
+    const result = DeckAnalyzer.analyzeDeck('24 Plains\n9 Savannah Lions\n9 QA Slow Spell\n9 QA Slower Spell\n9 QA Last Spell').catch(
       (error) => error
     )
     await vi.advanceTimersByTimeAsync(29_999)

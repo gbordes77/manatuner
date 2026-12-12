@@ -26,6 +26,47 @@ export async function deliveryRoutes() {
 
 export async function checkHtmlContract(dist = 'dist') {
   const routes = await deliveryRoutes()
+  const read = (file) => readFileSync(join(dist, file), 'utf8')
+  const feed = JSON.parse(read('library.json'))
+  const articleRoutes = routes.filter(
+    (route) => route.startsWith('/library/') && !route.startsWith('/library/author/')
+  )
+  const articles = new Map(feed.articles.map((article) => [new URL(article.url).pathname, article]))
+  if (
+    articles.size !== articleRoutes.length ||
+    feed.count !== articles.size ||
+    feed.articles.length !== articles.size ||
+    articleRoutes.some((route) => !articles.has(route))
+  )
+    throw new Error('Editorial contract: JSON articles do not match HTML routes')
+  const xml = (file) => new JSDOM(read(file), { contentType: 'text/xml' })
+  const sitemap = xml('sitemap.xml')
+  const sitemapRoutes = [...sitemap.window.document.querySelectorAll('url > loc')].map(
+    (loc) => new URL(loc.textContent).pathname
+  )
+  const indexable = routes.filter((route) => route !== '/my-analyses')
+  if (
+    sitemapRoutes.length !== indexable.length ||
+    indexable.some((route) => !sitemapRoutes.includes(route))
+  )
+    throw new Error('Editorial contract: sitemap does not match public indexable routes')
+  sitemap.window.close()
+  const rss = xml('library/feed.xml')
+  const items = [...rss.window.document.querySelectorAll('channel > item')]
+  const expectedItems = feed.articles.slice(0, 30)
+  if (
+    items.length !== expectedItems.length ||
+    items.some((item, index) => {
+      const article = expectedItems[index]
+      return ['link', 'title', 'description', 'author', 'category'].some(
+        (field) =>
+          item.querySelector(field)?.textContent !== article[field === 'link' ? 'url' : field]
+      )
+    })
+  )
+    throw new Error('Editorial contract: RSS does not match JSON content and order')
+  rss.window.close()
+
   const titles = new Set()
   const descriptions = new Set()
   for (const route of routes) {
@@ -86,6 +127,19 @@ export async function checkHtmlContract(dist = 'dist') {
       const url = asset.getAttribute('src') || asset.getAttribute('href')
       if (url.startsWith('/') && !existsSync(join(dist, url))) fail(`missing asset ${url}`)
     }
+    const article = articles.get(route)
+    if (article) {
+      const structured = [...doc.querySelectorAll('script[type="application/ld+json"]')]
+        .map((script) => JSON.parse(script.textContent))
+        .find((value) => value.headline === article.title)
+      if (
+        !structured ||
+        structured.author?.name !== article.author ||
+        structured.description !== article.description ||
+        doc.querySelector('#root h1')?.textContent.trim() !== article.title
+      )
+        fail('editorial content disagrees with JSON')
+    }
     dom.window.close()
   }
   const missing = new JSDOM(readFileSync(join(dist, '404.html'), 'utf8')).window.document
@@ -101,7 +155,7 @@ export async function checkHtmlContract(dist = 'dist') {
       'HTML contract: filesystem routing required; catch-all SPA rewrites are forbidden'
     )
   console.log(
-    `HTML contract passed: ${routes.length} public routes, unique metadata, local assets and noindex 404. Vercel serves unmatched static paths with 404.html; local preview is not evidence of deployed routing.`
+    `HTML contract passed: ${routes.length} public routes, unique metadata, local assets, consistent editorial feeds and noindex 404. Vercel serves unmatched static paths with 404.html; local preview is not evidence of deployed routing.`
   )
   return routes
 }

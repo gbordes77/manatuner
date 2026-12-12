@@ -195,7 +195,7 @@ const AnalyzerPage: React.FC = () => {
     )
     if (shared && shared.deckList) {
       dispatch(setDeckList(shared.deckList))
-      if (shared.deckName) dispatch(setDeckName(shared.deckName))
+      dispatch(setDeckName(shared.deckName))
       if (shared.tab > 0) dispatch(setActiveTab(shared.tab))
       window.history.replaceState({}, '', '/analyzer')
     }

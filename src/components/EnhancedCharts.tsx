@@ -10,6 +10,7 @@ import {
   Tooltip as MuiTooltip,
   Paper,
   Typography,
+  useTheme,
 } from '@mui/material'
 import React from 'react'
 import {
@@ -43,7 +44,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
 }) => {
   const hasSpells = manaAssessmentNotApplicable !== 'no-spells'
   const scoreLabel = manaAssessmentNotApplicable ? 'Not applicable' : 'Unavailable'
-  // Theme available via CSS variables, no need for useTheme here
+  const theme = useTheme()
 
   // MTG Color Palette
   const MTG_COLORS = {
@@ -162,6 +163,28 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
   }
 
   const colorData = prepareColorDistribution()
+  const colorNames: Record<string, string> = {
+    W: 'White',
+    U: 'Blue',
+    B: 'Black',
+    R: 'Red',
+    G: 'Green',
+    C: 'Colorless',
+    Generic: 'Generic',
+  }
+  const colorOrder = Object.keys(colorNames)
+  colorData.sort((a, b) => colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color))
+  const curveData = prepareCurveData()
+  const consistencyData = prepareConsistencyData()
+  const screenReaderOnly = {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: 0,
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  } as const
 
   return (
     <Box className="animate-fadeIn">
@@ -173,7 +196,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               variant="h6"
               fontWeight="600"
               mb={2}
-              color="var(--mtg-blue-dark)"
+              color="text.primary"
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <DonutLargeIcon fontSize="small" aria-hidden />
@@ -182,36 +205,53 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
             {colorData.length === 0 ? (
               <Typography color="text.secondary">No land mana sources.</Typography>
             ) : (
-              <ResponsiveContainer width="100%" height="85%">
-                <PieChart>
-                  <Pie
-                    data={colorData}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={120}
-                    innerRadius={60}
-                    paddingAngle={2}
-                    dataKey="count"
-                    nameKey="color"
-                    animationBegin={0}
-                    animationDuration={800}
-                  >
-                    {colorData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.fill} stroke="#fff" strokeWidth={2} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomPieTooltip />} />
-                  <Legend
-                    verticalAlign="bottom"
-                    height={36}
-                    formatter={(value, entry) => (
-                      <span style={{ fontWeight: 600 }}>
-                        {value} ({(entry.payload as { percentage?: number })?.percentage ?? 0}%)
-                      </span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+              <>
+                <Box component="ul" aria-label="Land sources by color" sx={screenReaderOnly}>
+                  {colorData.map(({ color, count, percentage }) => (
+                    <li key={color}>
+                      {colorNames[color] ?? color}: {count} ({percentage}%)
+                    </li>
+                  ))}
+                </Box>
+                <Box aria-hidden="true" sx={{ height: '85%' }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart accessibilityLayer={false}>
+                      <Pie
+                        data={colorData}
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={120}
+                        innerRadius={60}
+                        rootTabIndex={-1}
+                        paddingAngle={2}
+                        dataKey="count"
+                        nameKey="color"
+                        animationBegin={0}
+                        animationDuration={800}
+                      >
+                        {colorData.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={entry.fill}
+                            stroke={theme.palette.text.primary}
+                            strokeWidth={2}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<CustomPieTooltip />} />
+                      <Legend
+                        verticalAlign="bottom"
+                        height={36}
+                        formatter={(value, entry) => (
+                          <span style={{ fontWeight: 600, color: theme.palette.text.primary }}>
+                            {value} ({(entry.payload as { percentage?: number })?.percentage ?? 0}%)
+                          </span>
+                        )}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Box>
+              </>
             )}
           </Paper>
         </Grid>
@@ -223,7 +263,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               variant="h6"
               fontWeight="600"
               mb={2}
-              color="var(--mtg-blue-dark)"
+              color="text.primary"
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <BarChartIcon fontSize="small" aria-hidden />
@@ -232,27 +272,38 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
             {!hasSpells ? (
               <Typography color="text.secondary">The main deck contains no spells.</Typography>
             ) : (
-              <ResponsiveContainer width="100%" height="85%">
-                <BarChart data={prepareCurveData()}>
-                  <defs>
-                    <linearGradient id="curveGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--mtg-green)" stopOpacity={0.8} />
-                      <stop offset="95%" stopColor="var(--mtg-green)" stopOpacity={0.3} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="cmc" stroke="#64748b" fontSize={12} />
-                  <YAxis stroke="#64748b" fontSize={12} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar
-                    dataKey="count"
-                    fill="url(#curveGradient)"
-                    radius={[4, 4, 0, 0]}
-                    stroke="var(--mtg-green)"
-                    strokeWidth={1}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <>
+                <Box component="ul" aria-label="Spell counts by mana value" sx={screenReaderOnly}>
+                  {curveData.map(({ cmc, count }) => (
+                    <li key={cmc}>
+                      Mana value {cmc}: {count}
+                    </li>
+                  ))}
+                </Box>
+                <Box aria-hidden="true" sx={{ height: '85%' }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={curveData} accessibilityLayer={false}>
+                      <defs>
+                        <linearGradient id="curveGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="var(--mtg-green)" stopOpacity={0.8} />
+                          <stop offset="95%" stopColor="var(--mtg-green)" stopOpacity={0.3} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="cmc" stroke={theme.palette.text.secondary} fontSize={12} />
+                      <YAxis stroke={theme.palette.text.secondary} fontSize={12} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Bar
+                        dataKey="count"
+                        fill="url(#curveGradient)"
+                        radius={[4, 4, 0, 0]}
+                        stroke="var(--mtg-green)"
+                        strokeWidth={1}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </Box>
+              </>
             )}
           </Paper>
         </Grid>
@@ -264,21 +315,39 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               variant="h6"
               fontWeight="600"
               mb={2}
-              color="var(--mtg-blue-dark)"
+              color="text.primary"
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <TrackChangesIcon fontSize="small" aria-hidden />
               {consistencyUnavailable ? 'Land Ratio' : 'Health Score and Land Ratio'}
             </Typography>
-            <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={prepareConsistencyData()}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="metric" />
-                <YAxis domain={[0, 100]} />
-                <Bar name="percentage" dataKey="value" maxBarSize={80} fill="var(--mtg-blue)" />
-                <Tooltip content={<CustomTooltip />} />
-              </BarChart>
-            </ResponsiveContainer>
+            <Box
+              component="ul"
+              aria-label="Health score and land ratio values"
+              sx={screenReaderOnly}
+            >
+              {consistencyData.map(({ metric, value }) => (
+                <li key={metric}>
+                  {metric}: {Math.round(value)}%
+                </li>
+              ))}
+            </Box>
+            <Box aria-hidden="true" sx={{ height: '85%' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={consistencyData} accessibilityLayer={false}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="metric" stroke={theme.palette.text.secondary} />
+                  <YAxis domain={[0, 100]} stroke={theme.palette.text.secondary} />
+                  <Bar
+                    name="percentage"
+                    dataKey="value"
+                    maxBarSize={80}
+                    fill={theme.palette.primary.main}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Box>
           </Paper>
         </Grid>
 
@@ -294,7 +363,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                 <Typography
                   variant="h4"
                   fontWeight="700"
-                  color={consistencyUnavailable ? 'text.secondary' : 'var(--mtg-blue)'}
+                  color={consistencyUnavailable ? 'text.secondary' : 'text.primary'}
                 >
                   {consistencyUnavailable ? scoreLabel : `${analysis.consistency ?? 0}%`}
                 </Typography>
@@ -317,7 +386,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
             </Grid>
             <Grid item xs={12} sm={4}>
               <Paper className="mtg-card" sx={{ p: 2, textAlign: 'center' }}>
-                <Typography variant="h4" fontWeight="700" color="var(--mtg-red)">
+                <Typography variant="h4" fontWeight="700" color="text.primary">
                   {hasSpells
                     ? analysis.atRiskSpells == null
                       ? 'Unavailable'

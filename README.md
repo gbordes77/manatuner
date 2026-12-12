@@ -11,13 +11,13 @@
 
 [Live Demo](https://manatuner.app) | [Docs index](./docs/README.md) | [Product status](./docs/product/STATUS.md) | [Guide](https://manatuner.app/guide)
 
-**Engineering handoff (2026-09-09):** see [session handoff](./HANDOFF.md) for the current expert review. Release and test figures below are historical; consult the [September correction register](./docs/engineering/SUIVI-CORRECTIONS-MANATUNER-2026-09-06.md) for correction evidence.
+**Engineering handoff:** see [session handoff](./HANDOFF.md) for the current candidate and production status. The [final ASTRA remediation report](./docs/audits/REMEDIATION_FINALE.md) records the qualification and publication decision. Release and test figures below are historical; consult the [September correction register](./docs/engineering/SUIVI-CORRECTIONS-MANATUNER-2026-09-06.md) for correction evidence.
 
 ---
 
 **Persona review (2026-09-10, corrected local candidate):** [latest comparative report](./docs/session/PERSONA_REAUDIT_POST_R01_R07_2026-09-10.md). Simulated score15.11/20, previously14.67/20; this is not a new production score or test run.
 
-**Pre-communication audit preparation (2026-09-13):** [mission prompt](docs/handoff/PROMPT-AUDIT-PRECOMMUNICATION-2026-09-13.md) and [reusable test kit](docs/quality/precommunication-2026-09-13/README.md), with 48 specified cases. These are plans for future evaluation, not new passing test results.
+**Pre-communication audit preparation (2026-09-13):** mission prompt (archive locale, `docs/handoff/PROMPT-AUDIT-PRECOMMUNICATION-2026-09-13.md`) and reusable test kit (archive locale, `docs/quality/precommunication-2026-09-13/README.md`), with 48 specified cases. These are plans for future evaluation, not new passing test results.
 
 ## Overview
 
@@ -65,21 +65,25 @@ Visit **[manatuner.app](https://manatuner.app)** - no installation required.
 ### Local Development
 
 ```bash
-# Prerequisites: Node.js 18+
-node --version  # v18.0.0 or higher
+# Prerequisites: Node.js 22.12+ in the 22.x series and npm 10+
+node --version
+npm --version
 
 # Clone and install
 git clone https://github.com/gbordes77/manatuner.git
 cd manatuner
-npm install
+npm ci
+npx playwright install chromium
 
 # Start development server
 npm run dev
 # Open http://localhost:3000
 
 # Run tests
-npm run test:unit    # Unit tests (Vitest)
-npm run test:e2e     # E2E tests (Playwright)
+npm run test:unit              # Vitest, same discovery as delivery
+npm run test:delivery-scripts  # Node tests for the delivery scripts
+npm run build:vercel           # Full delivery gate including prerender and Chromium
+npm run test:e2e               # Extended Playwright suite
 ```
 
 ---
@@ -186,7 +190,7 @@ src/
 └── utils/               # Utility functions
 ```
 
-See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for detailed system documentation.
+See [ARCHITECTURE.md](./docs/engineering/ARCHITECTURE.md) for detailed system documentation.
 
 ---
 
@@ -285,15 +289,15 @@ Vercel builds install missing Chromium system libraries on Amazon Linux before t
 
 ### Audit avant communication — septembre 2026
 
-Une [campagne d’audit documentée](docs/quality/audit-precommunication-2026-09-13-r7k2/00-SYNTHESE.md) sépare les validations techniques, les défauts encore ouverts et la recherche utilisateurs à réaliser. Elle comprend des cahiers réutilisables et deux prototypes isolés ; ces prototypes ne sont pas des fonctionnalités disponibles dans l’application. Aucun changement de version ou nouvelle publication n’accompagne cette campagne.
+Une campagne d’audit documentée (archive locale, `docs/quality/audit-precommunication-2026-09-13-r7k2/00-SYNTHESE.md`) sépare les validations techniques, les défauts encore ouverts et la recherche utilisateurs à réaliser. Elle comprend des cahiers réutilisables et deux prototypes isolés ; ces prototypes ne sont pas des fonctionnalités disponibles dans l’application. Aucun changement de version ou nouvelle publication n’accompagne cette campagne.
 
-Une [évaluation simulée de l’atelier par six personas](docs/quality/personas-atelier-2026-09-14/00-SYNTHESE.md) complète l’audit : il s’agit d’une exploration produit, sans fonctionnalité ajoutée ni validation utilisateurs.
+Une évaluation simulée de l’atelier par six personas (archive locale, `docs/quality/personas-atelier-2026-09-14/00-SYNTHESE.md`) complète l’audit : il s’agit d’une exploration produit, sans fonctionnalité ajoutée ni validation utilisateurs.
 
 Les évolutions proposées font systématiquement l’objet d’une revue selon les [six personas du projet](docs/personas/mtg-player-personas.md). Ces évaluations simulées complètent les tests techniques et la recherche utilisateurs, sans s’y substituer.
 
-Documentation produit : [demande Compare révisée après revue des six personas](docs/product/EVOLUTION-COMPARE-2026-09-14.md). Spécification préparatoire, fonctionnalité non implémentée.
+Documentation produit : demande Compare révisée après revue des six personas (archive locale, `docs/product/EVOLUTION-COMPARE-2026-09-14.md`). Spécification préparatoire, fonctionnalité non implémentée.
 
-[Mission préparée : implémentation, validation et publication](docs/handoff/PROMPT-IMPLEMENTATION-PUBLICATION-2026-09-14.md).
+Mission préparée : implémentation, validation et publication (archive locale, `docs/handoff/PROMPT-IMPLEMENTATION-PUBLICATION-2026-09-14.md`).
 
 ### Évolutions préparées le 14 septembre 2026
 

@@ -72,6 +72,13 @@ const PageLoader = () => {
   )
 }
 
+function BootReady() {
+  React.useLayoutEffect(() => {
+    window.dispatchEvent(new Event('manatuner:boot-ready'))
+  }, [])
+  return null
+}
+
 // Lazy-loaded pages - loaded only when navigating to them
 const AnalyzerPage = React.lazy(() => import('./pages/AnalyzerPage'))
 const GuidePage = React.lazy(() =>
@@ -221,6 +228,7 @@ function App() {
                     <Route path="/privacy" element={<PrivacyPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
+                  <BootReady />
                 </Suspense>
               </Box>
 

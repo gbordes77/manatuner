@@ -23,8 +23,7 @@ import type {
 } from '../types/manaProducers'
 import { FORMAT_REMOVAL_RATES, colorMaskFromLetters } from '../types/manaProducers'
 import { computeAcceleratedCastability, computeCastabilityByTurn } from './castability'
-import type { ScryfallCard } from '../types/scryfall'
-import { fetchJsonWithTimeout } from './http'
+import { fetchCardFromScryfall } from './cardResolver'
 
 // =============================================================================
 // CONSTANTS
@@ -425,21 +424,19 @@ export function analyzeOracleForMana(oracleText: string): {
  * 2. Scryfall `produced_mana` field as PRIMARY source for colors (authoritative)
  * 3. Oracle regex as FALLBACK for colors (if produced_mana is missing)
  */
-async function detectProducerFromScryfall(cardName: string): Promise<ManaProducerDef | null> {
+async function detectProducerFromScryfall(
+  cardName: string,
+  signal?: AbortSignal
+): Promise<ManaProducerDef | null> {
   try {
-    const { response, data } = await fetchJsonWithTimeout<ScryfallCard>(
-      `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cardName)}`,
-      {},
-      { timeoutMs: 8000, retries: 1 }
-    )
-
-    if (!response.ok || !data) return null
+    const data = await fetchCardFromScryfall(cardName, signal)
+    if (!data) return null
     // For DFCs, use front face oracle text (the castable side)
     let oracleText = data.oracle_text || ''
     if (data.card_faces) {
       oracleText = data.card_faces[0]?.oracle_text || oracleText
     }
-    const typeLine = data.type_line || ''
+    const typeLine = data.card_faces?.[0]?.type_line ?? data.type_line ?? ''
     const manaCost = data.mana_cost || data.card_faces?.[0]?.mana_cost || ''
 
     const isCreature = typeLine.toLowerCase().includes('creature')
@@ -651,13 +648,13 @@ class ManaProducerService {
   /**
    * Get a producer by name (from seed, cache, or Scryfall)
    */
-  async getProducer(cardName: string): Promise<ManaProducerDef | null> {
+  async getProducer(cardName: string, signal?: AbortSignal): Promise<ManaProducerDef | null> {
     // Check cache first (includes seed)
     const cached = producerCacheService.get(cardName)
     if (cached) return cached
 
     // Try Scryfall detection
-    const detected = await detectProducerFromScryfall(cardName)
+    const detected = await detectProducerFromScryfall(cardName, signal)
     if (detected) {
       producerCacheService.set(cardName, detected, 'scryfall')
       return detected

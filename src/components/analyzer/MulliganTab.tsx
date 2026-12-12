@@ -230,15 +230,11 @@ const ScoreLegendSection: React.FC = () => {
 const TOOLTIPS = {
   expectedScore7: `Average Score at 7 Cards
 
-This is the average quality of all 7-card hands your deck can generate.
-
-The higher this number, the more consistently your deck produces good opening hands.
-
-Example: A score of 75 means on average, your 7-card hands are "good" and playable.`,
+Expected heuristic score at the initial keep-or-redraw decision, including the free redraw in multiplayer.`,
 
   expectedScore6: `Average Score at 6 Cards
 
-This is the average quality after mulliganing to 6 cards (draw 7, keep 6).
+Expected heuristic score at six cards, including the option to redraw to five.
 
 Thanks to London Mulligan, this score often stays close to 7-card score because you choose the best 6.`,
 
@@ -390,14 +386,14 @@ const ExpectedValues: React.FC<ExpectedValuesProps> = ({ result }) => {
 
   const metrics = [
     {
-      label: 'Average Score (7 cards)',
-      shortLabel: 'Expected (7 cards)',
+      label: 'Expected Score at First Seven',
+      shortLabel: 'Expected (first seven)',
       value: result.expectedScores.hand7,
       highlight: true,
       tooltip: TOOLTIPS.expectedScore7,
     },
     {
-      label: 'Average Score (6 cards)',
+      label: 'Expected Score at Six',
       shortLabel: 'Expected (6 cards)',
       value: result.expectedScores.hand6,
       tooltip: TOOLTIPS.expectedScore6,
@@ -619,7 +615,8 @@ const ScoreBreakdownDisplay: React.FC<ScoreBreakdownProps> = ({ breakdown }) => 
     },
   ]
 
-  const getColor = (value: number): string => {
+  const getColor = (value: number | null): string => {
+    if (value === null) return '#64748b'
     if (value >= 80) return '#4caf50'
     if (value >= 60) return '#8bc34a'
     if (value >= 40) return '#ff9800'
@@ -641,7 +638,7 @@ const ScoreBreakdownDisplay: React.FC<ScoreBreakdownProps> = ({ breakdown }) => 
         >
           <Chip
             icon={m.icon as React.ReactElement}
-            label={`${m.label}: ${m.value}%`}
+            label={`${m.label}: ${m.value === null ? 'Unavailable' : `${m.value}%`}`}
             size="small"
             sx={{
               backgroundColor: `${getColor(m.value)}22`,

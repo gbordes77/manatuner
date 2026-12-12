@@ -15,7 +15,7 @@ const base = {
   initialCardData: { name: 'WU', mana_cost: '{W}{U}', cmc: 2 } as any,
   accelContext: { playDraw: 'PLAY' as const, removalRate: 0, defaultRockSurvival: 1 },
 }
-it('the actual row displays the exact physical zero, not the old 80 percent', () => {
+it('the actual row displays the exact physical zero, not the old 80 percent', async () => {
   render(
     <ManaCostRow
       {...base}
@@ -25,15 +25,15 @@ it('the actual row displays the exact physical zero, not the old 80 percent', ()
       ]}
     />
   )
-  expect(screen.getByText('Potential castability: 0%')).toBeTruthy()
+  expect(await screen.findByText('Potential castability: 0%')).toBeTruthy()
   expect(screen.queryByText('80%')).toBeNull()
 })
-it('missing source metadata never falls back to a fabricated percentage', () => {
+it('missing source metadata never falls back to a fabricated percentage', async () => {
   render(<ManaCostRow {...base} physicalLands={null} />)
-  expect(screen.getByText('Calculation unavailable')).toBeTruthy()
+  expect(await screen.findByText('Calculation unavailable')).toBeTruthy()
   expect(screen.queryByText(/Potential castability:/)).toBeNull()
 })
-it('an unsupported cost never silently drops its special symbol', () => {
+it('an unsupported cost never silently drops its special symbol', async () => {
   render(
     <ManaCostRow
       {...base}
@@ -41,9 +41,9 @@ it('an unsupported cost never silently drops its special symbol', () => {
       physicalLands={Array(4).fill(landService.getLandSync('Island')!)}
     />
   )
-  expect(screen.getByText('Calculation unavailable')).toBeTruthy()
+  expect(await screen.findByText('Calculation unavailable')).toBeTruthy()
 })
-it('creature-removal settings do not disable a lands-only calculation', () => {
+it('creature-removal settings do not disable a lands-only calculation', async () => {
   render(
     <ManaCostRow
       {...base}
@@ -52,10 +52,10 @@ it('creature-removal settings do not disable a lands-only calculation', () => {
       physicalLands={Array(4).fill(landService.getLandSync('Forest')!)}
     />
   )
-  expect(screen.getByText('Potential castability: 0%')).toBeTruthy()
+  expect(await screen.findByText('Potential castability: 0%')).toBeTruthy()
 })
 
-it('an audited pathway exposes its back-face payment without doubling the card', () => {
+it('an audited pathway exposes its back-face payment without doubling the card', async () => {
   render(
     <ManaCostRow
       {...base}
@@ -63,5 +63,17 @@ it('an audited pathway exposes its back-face payment without doubling the card',
       physicalLands={[landService.getLandSync('Cragcrown Pathway')!]}
     />
   )
-  expect(screen.getByText('Potential castability: 70%')).toBeTruthy()
+  expect(await screen.findByText('Potential castability: 70%')).toBeTruthy()
+})
+
+it('keeps the X assumption visible while the exact row resolves', async () => {
+  render(
+    <ManaCostRow
+      {...base}
+      initialCardData={{ name: 'Variable', mana_cost: '{X}{W}', cmc: 1 } as any}
+      physicalLands={Array(4).fill(landService.getLandSync('Plains')!)}
+    />
+  )
+  expect(screen.getByText('X=2')).toBeTruthy()
+  expect(await screen.findByText(/Potential castability:/)).toBeTruthy()
 })

@@ -1,8 +1,8 @@
 # Documentation ManaTuner
 
 > **Produit live :** [manatuner.app](https://www.manatuner.app) · **v2.7.9** · Engine stamp `Engine v2.7.9`  
-> **SHA prod live :** `fdef163`  
-> **SHA code main (hygiène T02–T05) :** `332501d`  
+> **Production et candidat local** · [État courant dans HANDOFF.md](../HANDOFF.md)
+>
 > **Racine repo (docs actives) :** `README.md` · `LAUNCH.md` · `SESSION_START.md` · `CHANGELOG.md` · `Claude.md` · `AUDIT_EVOLUTIONS.md`
 
 Ce dossier regroupe **toute** la documentation hors racine minimale.  
@@ -14,8 +14,8 @@ Tooling générique (`.claude/`, `_bmad/`) n’est **pas** document produit.
 
 | Priorité | Fichier                                                          | Rôle                                    |
 | -------- | ---------------------------------------------------------------- | --------------------------------------- |
-| 1        | [`../SESSION_START.md`](../SESSION_START.md)                     | Boot agent / dev                        |
-| 2        | [`session/HANDOFF_NEXT.md`](session/HANDOFF_NEXT.md)             | Priorités suite (à jour)                |
+| 1        | [`../HANDOFF.md`](../HANDOFF.md)                                  | Production, candidat et points ouverts |
+| 2        | [`session/HANDOFF_NEXT.md`](session/HANDOFF_NEXT.md)             | Historique des priorités                |
 | 3        | [`session/HANDOFF_2026-08-02.md`](session/HANDOFF_2026-08-02.md) | SSOT session tech T02–T05               |
 | 4        | [`../AUDIT_EVOLUTIONS.md`](../AUDIT_EVOLUTIONS.md) §7            | Journal audit evolutions (FAIT / reste) |
 | 5        | [`../LAUNCH.md`](../LAUNCH.md)                                   | **Priorité business = distribution**    |

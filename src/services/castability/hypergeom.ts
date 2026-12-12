@@ -7,7 +7,7 @@
  * (Cube/Commander/Highlander).
  *
  * @version 1.1 (2026-04-12: dynamic capacity + NaN-safe)
- * @see docs/EXPERT_ANALYSES.md
+ * @see docs/product/EXPERT_ANALYSES.md
  */
 
 export type PlayDraw = 'PLAY' | 'DRAW'

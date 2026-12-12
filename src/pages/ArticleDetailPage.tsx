@@ -117,7 +117,6 @@ export const ArticleDetailPage: React.FC = () => {
       '@type': 'Organization',
       name: article.publisher,
     },
-    datePublished: `${article.year}-01-01`,
     url: `https://www.manatuner.app${canonicalPath}`,
     sameAs: article.primaryUrl,
     inLanguage: article.language,

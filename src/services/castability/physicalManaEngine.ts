@@ -612,6 +612,7 @@ function computePhysicalManaProbability(
 // Bound both key size and entry count; return copies so callers cannot poison
 // later results. Budgets, metadata, draw rules and producer identities are keyed.
 const resultCache = new Map<string, PhysicalManaResult>()
+const exactCache = new Map<string, { budget: number; result: PhysicalManaResult }>()
 export function physicalManaProbability(
   deck: DeckManaProfile,
   spell: ProducerManaCost,
@@ -622,13 +623,23 @@ export function physicalManaProbability(
   onlineProducer?: string
 ): PhysicalManaResult {
   const serialized = JSON.stringify(
-    [deck, spell, turn, producers, playDraw, maxWork, onlineProducer],
+    [
+      deck.physicalLands ? { ...deck, landColorSources: {} } : deck,
+      spell,
+      turn,
+      producers,
+      playDraw,
+      onlineProducer,
+    ],
     (_key, value) =>
       typeof value === 'number' && !Number.isFinite(value)
         ? { invalidNumber: String(value) }
         : value
   )
-  const cacheKey = serialized.length <= 16_384 ? serialized : undefined
+  const key = serialized.length <= 65_536 ? serialized : undefined
+  const cacheKey = key === undefined ? undefined : `${key}:${maxWork}`
+  const exact = key === undefined ? undefined : exactCache.get(key)
+  if (exact && exact.budget <= maxWork) return { ...exact.result }
   const cached = cacheKey === undefined ? undefined : resultCache.get(cacheKey)
   if (cached) return { ...cached }
   const result = computePhysicalManaProbability(
@@ -640,7 +651,10 @@ export function physicalManaProbability(
     maxWork,
     onlineProducer
   )
-  if (cacheKey !== undefined) {
+  if (key !== undefined && result.status === 'exact') {
+    if (exactCache.size >= 64) exactCache.delete(exactCache.keys().next().value!)
+    exactCache.set(key, { budget: maxWork, result: { ...result } })
+  } else if (cacheKey !== undefined) {
     if (resultCache.size >= 64) resultCache.delete(resultCache.keys().next().value!)
     resultCache.set(cacheKey, { ...result })
   }

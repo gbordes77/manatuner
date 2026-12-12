@@ -6,6 +6,7 @@
 
 import { nanoid } from 'nanoid'
 import { z } from 'zod'
+import { normalizeDeckName } from './deckName'
 
 /**
  * Analysis record interface
@@ -82,7 +83,7 @@ const hasRecognizedResult = (value: object): boolean =>
 const analysisRecordSchema = z
   .object({
     id: z.string().min(1).max(200),
-    deckName: z.string().max(1000),
+    deckName: z.preprocess(normalizeDeckName, z.string()),
     // Historic drafts may exceed today's analyzer limit; keep them recoverable.
     deckList: z.string().max(1_000_000),
     analysis: z.unknown().optional(),
@@ -221,6 +222,7 @@ export class PrivacyStorage {
       )
     const record: AnalysisRecord = {
       ...analysis,
+      deckName: normalizeDeckName(analysis.deckName),
       schemaVersion: 1,
       id: nanoid(),
       timestamp: Date.now(),
@@ -359,8 +361,8 @@ export class PrivacyStorage {
 
     // T11: wipe Scryfall IndexedDB cache without blocking localStorage wipe
     void Promise.allSettled([
-      import('../services/scryfallPersistentCache')
-        .then((m) => m.clearPersistentScryfallCache())
+      import('../services/scryfall')
+        .then((m) => m.clearCache())
         .catch(() => undefined),
     ])
   }

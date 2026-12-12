@@ -13,7 +13,7 @@ import { physicalManaProbability } from './physicalManaEngine'
  * - ENHANCERs disabled in instant mode (simulation only)
  *
  * @version 1.1
- * @see docs/MANA_ACCELERATION_SYSTEM.md
+ * @see docs/engineering/MANA_ACCELERATION_SYSTEM.md
  */
 
 import type {

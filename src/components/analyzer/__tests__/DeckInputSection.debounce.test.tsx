@@ -36,6 +36,13 @@ function setup(overrides: Partial<React.ComponentProps<typeof DeckInputSection>>
   return { setDeckList, onAnalyze, props, ...view }
 }
 
+it('limits the optional name in the native input', () => {
+  setup()
+  expect(
+    screen.getByRole('textbox', { name: 'Deck Name (optional)' }).getAttribute('maxlength')
+  ).toBe('1000')
+})
+
 describe('T01 DeckInputSection debounce', () => {
   beforeEach(() => {
     vi.useFakeTimers()

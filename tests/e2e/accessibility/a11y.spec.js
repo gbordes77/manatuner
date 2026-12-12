@@ -2,20 +2,8 @@
  * Accessibility smoke (EN UI) — WCAG-oriented axe scans + keyboard basics.
  * Replaces stale FR selectors that broke after the English product copy ship.
  */
-import { test, expect } from '../../fixtures/audit-browser.js'
+import { test, expect, settleForContrast } from '../../fixtures/audit-browser.js'
 import AxeBuilder from '@axe-core/playwright'
-
-async function settleAnimations(page) {
-  await page.evaluate(async () => {
-    await document.fonts.ready
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => {}))
-    )
-  })
-}
 
 test.describe('Accessibility smoke (EN)', () => {
   test.use({ reducedMotion: 'reduce' })
@@ -27,7 +15,7 @@ test.describe('Accessibility smoke (EN)', () => {
 
   test('Home page — axe critical/serious clear', async ({ page }) => {
     await page.goto('/')
-    await settleAnimations(page)
+    await settleForContrast(page)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -40,7 +28,7 @@ test.describe('Accessibility smoke (EN)', () => {
     await expect(page.getByRole('button', { name: /try example|analyze/i }).first()).toBeVisible({
       timeout: 15000,
     })
-    await settleAnimations(page)
+    await settleForContrast(page)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -60,7 +48,7 @@ test.describe('Accessibility smoke (EN)', () => {
       .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 60000 })
 
-    await settleAnimations(page)
+    await settleForContrast(page)
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     const critical = results.violations.filter(
       (v) => v.impact === 'critical' || v.impact === 'serious'
@@ -100,7 +88,7 @@ test.describe('Accessibility smoke (EN)', () => {
     const footer = page.locator('footer')
     await expect(footer).toBeVisible()
     await expect(footer.getByText(/Fan Content Policy/i)).toBeVisible()
-    await settleAnimations(page)
+    await settleForContrast(page)
     const results = await new AxeBuilder({ page })
       .include('footer')
       .withRules(['color-contrast'])

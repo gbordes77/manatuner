@@ -47,7 +47,7 @@ it('F03 post-board preserves duplicate main and reserve counts and leaves the co
     card('Lightning Bolt', 1, { isSideboard: true }),
   ])
   fireEvent.click(screen.getByRole('button', { name: 'Post-board', exact: true }))
-  fireEvent.click(screen.getByText('Expand', { exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: 'Post-Board Analysis', exact: true }))
   for (let i = 0; i < 2; i++) {
     fireEvent.click(screen.getByRole('button', { name: 'Increase sideboard Lightning Bolt' }))
     fireEvent.click(screen.getByRole('button', { name: 'Increase maindeck Opt' }))

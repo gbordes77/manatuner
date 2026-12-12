@@ -78,7 +78,7 @@ test('F03 Compare and Post-board preserve library quantities when copies span li
   await dialog.getByRole('button', { name: 'Discard variant', exact: true }).click()
   await page.getByTestId('tab-castability').click()
   await page.getByRole('button', { name: 'Post-board', exact: true }).click()
-  await page.getByText('Expand', { exact: true }).click()
+  await page.getByRole('button', { name: 'Post-Board Analysis', exact: true }).click()
   for (let i = 0; i < 2; i++) {
     await page.getByRole('button', { name: 'Increase sideboard Opt' }).click()
     await page.getByRole('button', { name: 'Increase maindeck Lightning Bolt' }).click()

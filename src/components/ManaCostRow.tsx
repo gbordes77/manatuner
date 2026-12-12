@@ -9,9 +9,13 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
-import React, { memo, useEffect, useMemo, useState } from 'react'
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
-import { physicalManaProbability } from '../services/castability/physicalManaEngine'
+import {
+  calculatePhysical,
+  type PhysicalArgs,
+  type PhysicalResult,
+} from '../services/castability/physicalWorkerClient'
 import { searchCardByName } from '../services/scryfall'
 import type { Card as MTGCard } from '../types'
 import { CardImageTooltip } from './CardImageTooltip'
@@ -21,7 +25,8 @@ import {
   getFixedCmcFromManaCost,
   getManaCostFromCard,
   useAcceleratedCastability,
-  useProbabilityCalculation,
+  calculateEffectiveX,
+  getXCountFromManaCost,
 } from './manaCostHooks'
 
 /** v1.1: Unconditional multi-mana land group */
@@ -215,7 +220,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
   }) => {
     const theme = useTheme()
     const isDark = theme.palette.mode === 'dark'
-    const [cardData, setCardData] = useState<MTGCard | null>(initialCardData ?? null)
+    const [fetchedCardData, setCardData] = useState<MTGCard | null>(initialCardData ?? null)
+    const cardData = initialCardData ?? fetchedCardData
     const [loading, setLoading] = useState(!initialCardData)
     const [error, setError] = useState<string | null>(null)
 
@@ -229,14 +235,15 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       return adjusted
     }, [deckSources, isCreature, creatureOnlyExtraSources])
 
-    const probabilities = useProbabilityCalculation(
-      cardData,
-      cardName,
-      effectiveDeckSources,
-      totalLands,
-      totalCards,
-      accelContext?.playDraw ?? 'PLAY'
-    )
+    const manaCost = getManaCostFromCard(cardData)
+    const xCount = getXCountFromManaCost(manaCost)
+    const xInfo =
+      manaCost && xCount > 0
+        ? {
+            ...calculateEffectiveX(getFixedCmcFromManaCost(manaCost), xCount),
+            fixedCost: manaCost.replace(/\{X\}|\{\d+\}/g, '').trim() || 'colorless',
+          }
+        : null
 
     // Calculate accelerated castability if enabled
     // v1.1: Multi-mana lands now handled probabilistically in engine
@@ -252,26 +259,25 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       totalLands,
       totalCards,
       producers,
-      accelContext,
+      probabilityModel === 'estimate' ? accelContext : undefined,
       showAcceleration,
       unconditionalMultiMana
     )
 
-    const physicalResult = useMemo(() => {
-      if (probabilityModel === 'estimate') return null
+    const rowRef = useRef<HTMLDivElement>(null)
+    const playDraw = accelContext?.playDraw ?? 'PLAY'
+    const removalRate = accelContext?.removalRate ?? 0
+    const exactRequest = useMemo<PhysicalArgs | PhysicalResult | null>(() => {
+      if (probabilityModel === 'estimate' || !cardData) return null
       if (physicalLands == null)
-        return { status: 'unsupported' as const, reason: 'Physical land metadata is incomplete' }
-      if (
-        showAcceleration &&
-        (producers?.length ?? 0) > 0 &&
-        (accelContext?.removalRate ?? 0) !== 0
-      )
+        return { status: 'unsupported', reason: 'Physical land metadata is incomplete' }
+      if (showAcceleration && (producers?.length ?? 0) > 0 && removalRate !== 0)
         return {
-          status: 'unsupported' as const,
+          status: 'unsupported',
           reason: 'Exact sequencing currently supports goldfish only (removal rate 0)',
         }
-      const cost = parsePhysicalCost(getManaCostFromCard(cardData) || '')
-      return physicalManaProbability(
+      const cost = parsePhysicalCost(manaCost || '')
+      return [
         {
           deckSize: totalCards ?? 60,
           totalLands: physicalLands.length,
@@ -281,39 +287,69 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
         cost,
         Math.max(1, cost.mv),
         showAcceleration ? (producers ?? []) : [],
-        accelContext?.playDraw ?? 'PLAY',
-        1_000_000
-      )
+        playDraw,
+        1_000_000,
+      ]
     }, [
       probabilityModel,
       physicalLands,
       cardData,
+      manaCost,
       totalCards,
       producers,
       showAcceleration,
-      accelContext,
+      playDraw,
+      removalRate,
     ])
+    const [calculation, setCalculation] = useState<{
+      request: PhysicalArgs
+      result: PhysicalResult
+    }>()
+    useEffect(() => {
+      if (!Array.isArray(exactRequest)) return
+      const controller = new AbortController()
+      const rect = rowRef.current?.getBoundingClientRect()
+      const visible = !!rect && rect.bottom > 0 && rect.top < window.innerHeight
+      void calculatePhysical(exactRequest, controller.signal, visible).then(
+        (result) => {
+          if (!controller.signal.aborted) setCalculation({ request: exactRequest, result })
+        },
+        () => {
+          if (!controller.signal.aborted)
+            setCalculation({
+              request: exactRequest,
+              result: { status: 'unsupported', reason: 'Exact calculation worker is unavailable' },
+            })
+        }
+      )
+      return () => controller.abort()
+    }, [exactRequest])
+    const physicalResult = Array.isArray(exactRequest)
+      ? calculation?.request === exactRequest
+        ? calculation.result
+        : null
+      : exactRequest
 
     useEffect(() => {
       // Skip fetch if card data was provided via props
       if (initialCardData || !cardName) return
 
-      const fetchCardData = async () => {
-        setLoading(true)
-        setError(null)
-
-        try {
-          const data = await searchCardByName(cardName)
+      const controller = new AbortController()
+      setLoading(true)
+      setError(null)
+      void searchCardByName(cardName, controller.signal).then(
+        (data) => {
+          if (controller.signal.aborted) return
           setCardData(data)
-        } catch (err) {
+          setLoading(false)
+        },
+        () => {
+          if (controller.signal.aborted) return
           setError('Failed to fetch card data')
-          console.error('Error fetching card:', err)
-        } finally {
           setLoading(false)
         }
-      }
-
-      fetchCardData()
+      )
+      return () => controller.abort()
     }, [cardName, initialCardData])
 
     if (loading) {
@@ -381,6 +417,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     return (
       <Fade in={true} timeout={300}>
         <Paper
+          ref={rowRef}
           data-horizon={inFormatHorizon ? 'priority' : undefined}
           data-commander={isCommander ? 'true' : undefined}
           sx={{
@@ -459,7 +496,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
             <Grid item xs={12} sm={4} md={2}>
               <Box display="flex" alignItems="center" gap={1.5}>
                 <KeyruneManaCost manaCost={getManaCostFromCard(cardData) || ''} size={20} />
-                {probabilities.hasX && probabilities.xInfo ? (
+                {xInfo ? (
                   <Tooltip
                     title={
                       <Box sx={{ p: 0.5 }}>
@@ -471,23 +508,22 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                           meaningful X value.
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Fixed cost: {probabilities.xInfo.fixedCost}
+                          • Fixed cost: {xInfo.fixedCost}
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Calculated with X = {probabilities.xInfo.xValue}
+                          • Calculated with X = {xInfo.xValue}
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Target turn: {probabilities.xInfo.targetTurn}
+                          • Target turn: {xInfo.targetTurn}
                         </Typography>
                         <Typography
                           variant="caption"
                           component="div"
                           sx={{ mt: 1, fontStyle: 'italic' }}
                         >
-                          At turn {probabilities.xInfo.targetTurn}, you'd have{' '}
-                          {probabilities.xInfo.targetTurn} mana, spending{' '}
+                          At turn {xInfo.targetTurn}, you'd have {xInfo.targetTurn} mana, spending{' '}
                           {getFixedCmcFromManaCost(getManaCostFromCard(cardData))} on fixed costs
-                          and {probabilities.xInfo.xValue} on X.
+                          and {xInfo.xValue} on X.
                         </Typography>
                       </Box>
                     }
@@ -519,7 +555,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                           cursor: 'help',
                         }}
                       >
-                        X={probabilities.xInfo.xValue}
+                        X={xInfo.xValue}
                       </Box>
                     </Box>
                   </Tooltip>
@@ -564,6 +600,10 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     </Typography>
                   </Box>
                 )
+              ) : Array.isArray(exactRequest) ? (
+                <Typography variant="body2" color="text.secondary">
+                  Calculating exact castability…
+                </Typography>
               ) : acceleratedResult && physicalLands != null ? (
                 <Box data-testid="mana-estimate">
                   <LinearProgress

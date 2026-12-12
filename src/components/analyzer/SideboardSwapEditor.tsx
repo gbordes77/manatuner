@@ -1,8 +1,17 @@
 import AddIcon from '@mui/icons-material/Add'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import RemoveIcon from '@mui/icons-material/Remove'
-import { Box, Button, Chip, Collapse, IconButton, Paper, Typography } from '@mui/material'
-import React, { memo, useCallback, useMemo, useState } from 'react'
+import {
+  Box,
+  Button,
+  ButtonBase,
+  Chip,
+  Collapse,
+  IconButton,
+  Paper,
+  Typography,
+} from '@mui/material'
+import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react'
 import type { DeckCard } from '../../services/deckAnalyzer'
 
 export interface SideboardSwap {
@@ -27,6 +36,14 @@ interface SideboardSwapEditorProps {
 export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
   ({ maindeckCards, sideboardCards, onSwapsChange }) => {
     const [expanded, setExpanded] = useState(false)
+    const triggerId = useId()
+    const panelId = useId()
+    const titleId = useId()
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const close = () => {
+      setExpanded(false)
+      triggerRef.current?.focus()
+    }
     // Track quantities to swap in/out
     const [sbIn, setSbIn] = useState<Record<string, number>>({})
     const [mainOut, setMainOut] = useState<Record<string, number>>({})
@@ -97,12 +114,15 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
       }
 
       onSwapsChange(swaps)
+      setExpanded(false)
+      triggerRef.current?.focus()
     }, [sbIn, mainOut, onSwapsChange])
 
     const handleClear = useCallback(() => {
       setSbIn({})
       setMainOut({})
       onSwapsChange([])
+      triggerRef.current?.focus()
     }, [onSwapsChange])
 
     const nonLandMaindeck = useMemo(() => maindeckCards.filter((c) => !c.isLand), [maindeckCards])
@@ -120,8 +140,16 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
           overflow: 'hidden',
         }}
       >
-        <Box
+        <ButtonBase
+          id={triggerId}
+          ref={triggerRef}
+          aria-labelledby={titleId}
+          aria-expanded={expanded}
+          aria-controls={panelId}
           sx={{
+            width: '100%',
+            textAlign: 'left',
+            '&.Mui-focusVisible': { outline: '2px solid currentColor', outlineOffset: -3 },
             px: 2,
             py: 1,
             cursor: 'pointer',
@@ -134,12 +162,13 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
           }}
           onClick={() => setExpanded(!expanded)}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <CompareArrowsIcon sx={{ fontSize: 18 }} />
-            <Typography variant="subtitle2" fontWeight={700}>
+            <Typography id={titleId} component="span" variant="subtitle2" fontWeight={700}>
               Post-Board Analysis
             </Typography>
             <Chip
+              component="span"
               label={`${sideboardCards.reduce((s, c) => s + (c.quantity || 1), 0)} cards in sideboard`}
               size="small"
               sx={{
@@ -149,10 +178,24 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
               }}
             />
           </Box>
-          <Typography variant="caption">{expanded ? 'Collapse' : 'Expand'}</Typography>
-        </Box>
+          <Typography variant="caption" aria-hidden>
+            {expanded ? 'Collapse' : 'Expand'}
+          </Typography>
+        </ButtonBase>
 
-        <Collapse in={expanded}>
+        <Collapse
+          id={panelId}
+          in={expanded}
+          role="region"
+          aria-labelledby={triggerId}
+          hidden={!expanded}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation()
+              close()
+            }
+          }}
+        >
           <Box sx={{ p: 2 }}>
             {/* Two columns: IN and OUT */}
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -187,8 +230,11 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
                       <IconButton
                         size="small"
                         aria-label={`Decrease sideboard ${card.name}`}
-                        onClick={() => adjustSbIn(card.name, -1)}
-                        disabled={!sbIn[card.name]}
+                        onClick={() => {
+                          if (sbIn[card.name]) adjustSbIn(card.name, -1)
+                        }}
+                        aria-disabled={!sbIn[card.name]}
+                        sx={{ '&[aria-disabled="true"]': { color: 'action.disabled' } }}
                       >
                         <RemoveIcon sx={{ fontSize: 16 }} />
                       </IconButton>
@@ -202,8 +248,12 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
                       <IconButton
                         size="small"
                         aria-label={`Increase sideboard ${card.name}`}
-                        onClick={() => adjustSbIn(card.name, 1)}
-                        disabled={(sbIn[card.name] || 0) >= (card.quantity || 1)}
+                        onClick={() => {
+                          if ((sbIn[card.name] || 0) < (card.quantity || 1))
+                            adjustSbIn(card.name, 1)
+                        }}
+                        aria-disabled={(sbIn[card.name] || 0) >= (card.quantity || 1)}
+                        sx={{ '&[aria-disabled="true"]': { color: 'action.disabled' } }}
                       >
                         <AddIcon sx={{ fontSize: 16 }} />
                       </IconButton>
@@ -243,8 +293,11 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
                       <IconButton
                         size="small"
                         aria-label={`Decrease maindeck ${card.name}`}
-                        onClick={() => adjustMainOut(card.name, -1)}
-                        disabled={!mainOut[card.name]}
+                        onClick={() => {
+                          if (mainOut[card.name]) adjustMainOut(card.name, -1)
+                        }}
+                        aria-disabled={!mainOut[card.name]}
+                        sx={{ '&[aria-disabled="true"]': { color: 'action.disabled' } }}
                       >
                         <RemoveIcon sx={{ fontSize: 16 }} />
                       </IconButton>
@@ -258,8 +311,12 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
                       <IconButton
                         size="small"
                         aria-label={`Increase maindeck ${card.name}`}
-                        onClick={() => adjustMainOut(card.name, 1)}
-                        disabled={(mainOut[card.name] || 0) >= (card.quantity || 1)}
+                        onClick={() => {
+                          if ((mainOut[card.name] || 0) < (card.quantity || 1))
+                            adjustMainOut(card.name, 1)
+                        }}
+                        aria-disabled={(mainOut[card.name] || 0) >= (card.quantity || 1)}
+                        sx={{ '&[aria-disabled="true"]': { color: 'action.disabled' } }}
                       >
                         <AddIcon sx={{ fontSize: 16 }} />
                       </IconButton>
@@ -274,6 +331,7 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
               sx={{ mt: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
             >
               <Typography
+                role="status"
                 variant="caption"
                 color={isBalanced ? 'success.main' : 'warning.main'}
                 fontWeight={600}

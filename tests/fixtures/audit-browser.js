@@ -30,3 +30,21 @@ export async function navigateAnalyzer(page) {
   } else await page.getByRole('banner').getByRole('link', { name: 'Analyzer', exact: true }).click()
   await expect(page).toHaveURL(/\/analyzer/)
 }
+
+
+export async function settleForContrast(page) {
+  await page.evaluate(async () => {
+    // Delivery blocks external fonts. Use the rendered fallback if a font stays pending.
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ])
+    // Finish finite entrance transitions before checking contrast. Some animations
+    // are paused by reduced motion or backgrounding and never resolve .finished.
+    for (const animation of document.getAnimations()) {
+      if (animation.playbackRate !== 0 && Number.isFinite(animation.effect?.getComputedTiming().endTime)) {
+        animation.finish()
+      }
+    }
+  })
+}

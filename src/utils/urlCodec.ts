@@ -9,13 +9,13 @@
  * Legacy query links (`?d=…`) remain supported for Discord/history links.
  */
 
+import { normalizeDeckName } from '../lib/deckName'
 import { DECKLIST_MAX_CHARACTERS } from '../services/deckParser'
 
 // UTF-8 needs at most three bytes per UTF-16 code unit; base64 adds 4/3.
 export const SHARE_MAX_ENCODED_LENGTH = DECKLIST_MAX_CHARACTERS * 4
 // Allows percent-escaped base64 plus a Unicode name, while bounding URLSearchParams work.
 const SHARE_MAX_URL_LENGTH = SHARE_MAX_ENCODED_LENGTH * 3 + 20_000
-const SHARE_MAX_NAME_LENGTH = 1000
 
 /** Encode a decklist string into a URL-safe base64 param */
 export function encodeDeck(deckList: string): string {
@@ -52,14 +52,14 @@ function readShareFromParams(params: URLSearchParams): {
   tab: number
 } | null {
   const encoded = params.get('d')
-  if (!encoded || (params.get('name')?.length || 0) > SHARE_MAX_NAME_LENGTH) return null
+  if (!encoded) return null
 
   const deckList = decodeDeck(encoded)
   if (!deckList) return null
 
   return {
     deckList,
-    deckName: params.get('name') || '',
+    deckName: normalizeDeckName(params.get('name')),
     tab: parseInt(params.get('tab') || '0', 10) || 0,
   }
 }
@@ -71,7 +71,6 @@ export function buildShareUrl(params: {
   tab?: number
 }): string {
   try {
-    if ((params.deckName?.length || 0) > SHARE_MAX_NAME_LENGTH) return ''
     const url = new URL('/analyzer', window.location.origin)
     const encoded = encodeDeck(params.deckList)
     if (!encoded) return ''
@@ -79,7 +78,8 @@ export function buildShareUrl(params: {
     // Hash fragment is not sent to the server on navigation — reduces CDN log exposure.
     const hash = new URLSearchParams()
     hash.set('d', encoded)
-    if (params.deckName) hash.set('name', params.deckName)
+    const deckName = normalizeDeckName(params.deckName)
+    if (deckName) hash.set('name', deckName)
     if (params.tab !== undefined && params.tab > 0) hash.set('tab', String(params.tab))
     url.hash = hash.toString()
     return url.toString()
@@ -117,7 +117,7 @@ export function parseShareParams(onError?: (message: string) => void): {
   if (!fromQuery) {
     if (new URLSearchParams(hashRaw).has('d') || searchParams.has('d')) {
       onError?.(
-        'This share link is invalid or exceeds the supported size (20,000 deck characters; 1,000 name characters). Paste the decklist instead. Your current deck has been kept.'
+        'This share link is invalid or exceeds the supported size (20,000 deck characters). Paste the decklist instead. Your current deck has been kept.'
       )
     }
     return null

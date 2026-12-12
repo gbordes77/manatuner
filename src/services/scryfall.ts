@@ -1,14 +1,16 @@
 import type { Card } from '@/types'
 import type { ScryfallCard } from '../types/scryfall'
-import { DECKLIST_MAX_CARDS, parseDecklist } from './deckParser'
+import { BoundedMap } from './boundedMap'
 import {
-  abortable,
-  fetchJsonWithTimeout,
-  HttpError,
-  HttpTimeoutError,
-  isCancellation,
-  throwIfAborted,
-} from './http'
+  batchFetchFromScryfall,
+  clearCardResolverCache,
+  fetchCardFromScryfallWithMeta,
+  getResolvedCard,
+  SCRYFALL_COLLECTION_CHUNK_SIZE,
+} from './cardResolver'
+export { BoundedMap, SCRYFALL_COLLECTION_CHUNK_SIZE }
+import { DECKLIST_MAX_CARDS, parseDecklist } from './deckParser'
+import { abortable, fetchJsonWithTimeout, HttpError, isCancellation, throwIfAborted } from './http'
 import {
   getCachedCard,
   setCachedCard,
@@ -23,37 +25,6 @@ interface ScryfallResponse<T> {
   not_found?: any[]
   total_cards?: number
   has_more?: boolean
-}
-
-/**
- * Bounded LRU Map — caps memory for long sessions (Cube grinders, power users
- * analyzing 50 decks in one tab). When `max` is reached, the oldest entry is
- * evicted. Re-accessing a key refreshes its recency.
- */
-export class BoundedMap<K, V> extends Map<K, V> {
-  constructor(private readonly max: number) {
-    super()
-  }
-  override get(key: K): V | undefined {
-    const value = super.get(key)
-    if (value !== undefined) {
-      // Touch: delete and re-set to move to newest slot
-      super.delete(key)
-      super.set(key, value)
-    }
-    return value
-  }
-  override set(key: K, value: V): this {
-    if (super.has(key)) {
-      super.delete(key)
-    } else if (super.size >= this.max) {
-      // Evict oldest (first insertion)
-      const oldestKey = super.keys().next().value
-      if (oldestKey !== undefined) super.delete(oldestKey)
-    }
-    super.set(key, value)
-    return this
-  }
 }
 
 // Cache pour éviter les requêtes répétées — bounded to 500 entries each
@@ -125,6 +96,9 @@ export const searchCardByName = async (
   throwIfAborted(signal)
   const cacheKey = name.toLowerCase().trim()
 
+  const raw = getResolvedCard(name)
+  if (raw?.data) return convertScryfallCard(raw.data)
+
   // L1: in-memory hot cache
   if (cardCache.has(cacheKey)) {
     return cardCache.get(cacheKey)!
@@ -140,38 +114,18 @@ export const searchCardByName = async (
     return persisted
   }
 
-  // Liste des variantes à essayer
-  const nameVariants = [
-    name.trim(),
-    name.replace(/'/g, "'"), // Apostrophe droite → courbe
-    name.replace(/'/g, "'"), // Apostrophe courbe → droite
-    name.replace(/['']/g, ''), // Supprimer apostrophes
-    name.replace(/,/g, ''), // Supprimer virgules
-    name.replace(/\s+/g, ' ').trim(), // Normaliser espaces
-  ]
-
-  for (const variant of nameVariants) {
-    try {
-      const encodedName = encodeURIComponent(variant)
-      const response = await scryfallRequest<ScryfallCard>(
-        `/cards/named?fuzzy=${encodedName}`,
-        signal
-      )
-
-      throwIfAborted(signal)
-      const card = convertScryfallCard(response)
-      cardCache.set(cacheKey, card)
-      setCachedCard(cacheKey, card).catch(() => {}) // fire-and-forget IDB write
-
-      return card
-    } catch (error) {
-      if (isCancellation(error)) throw error
-      continue
-    }
-  }
-
-  console.warn(`🚫 Aucune variante trouvée pour: "${name}"`)
-  return null
+  const resolved = await fetchCardFromScryfallWithMeta(name, signal)
+  const simplified = name.replace(/['’,]/g, '')
+  const data =
+    resolved.data ??
+    (resolved.notFound && simplified !== name
+      ? (await fetchCardFromScryfallWithMeta(simplified, signal)).data
+      : null)
+  if (!data) return null
+  const card = convertScryfallCard(data)
+  cardCache.set(cacheKey, card)
+  void setCachedCard(cacheKey, card).catch(() => {})
+  return card
 }
 
 /**
@@ -326,6 +280,8 @@ export const getLandSuggestions = async (colors: string[]): Promise<Card[]> => {
  * cleared fire-and-forget — callers don't need to await it.
  */
 export const clearCache = (): void => {
+  clearCardResolverCache()
+  landDataCache.clear()
   cardCache.clear()
   collectionCache.clear()
   clearPersistentScryfallCache().catch(() => {})
@@ -381,39 +337,20 @@ export const fetchLandData = async (
   throwIfAborted(signal)
   const cacheKey = cardName.toLowerCase().trim()
   if (landDataCache.has(cacheKey)) return landDataCache.get(cacheKey) ?? null
-  try {
-    const encodedName = encodeURIComponent(cardName.trim())
-    let definitiveNotFound = true
-    for (const match of ['exact', 'fuzzy']) {
-      const { response, data } = await fetchJsonWithTimeout<ScryfallCard>(
-        `${SCRYFALL_API_BASE}/cards/named?${match}=${encodedName}`,
-        {},
-        { timeoutMs: 8000, retries: 1, signal }
-      )
-      if (response.ok) {
-        throwIfAborted(signal)
-        return processLandData(data!, cacheKey)
-      }
-      if (response.status !== 404) definitiveNotFound = false
-    }
-    // Only definitive absence may become a negative cache entry.
-    if (definitiveNotFound) landDataCache.set(cacheKey, null)
-    return null
-  } catch (error) {
-    if (isCancellation(error)) throw error
-    console.warn(`[Scryfall] Failed to fetch land data for "${cardName}":`, error)
-    return null
-  }
+  const { data, notFound } = await fetchCardFromScryfallWithMeta(cardName, signal)
+  if (data) return processLandData(data, cacheKey)
+  if (notFound) landDataCache.set(cacheKey, null)
+  return null
 }
 
 /**
  * Process and cache Scryfall response for land data
  */
-const processLandData = (data: ScryfallCard, cacheKey: string): ScryfallLandData | null => {
+export const processLandData = (data: ScryfallCard, cacheKey: string): ScryfallLandData | null => {
   // Check if it's a land
   const isLand =
-    data.type_line?.toLowerCase().includes('land') ||
-    data.card_faces?.some((face) => face.type_line?.toLowerCase().includes('land'))
+    /\bLand\b/i.test(data.type_line?.split('—')[0] ?? '') ||
+    data.card_faces?.some((face) => /\bLand\b/i.test(face.type_line?.split('—')[0] ?? ''))
 
   if (!isLand) {
     landDataCache.set(cacheKey, null)
@@ -441,122 +378,19 @@ const processLandData = (data: ScryfallCard, cacheKey: string): ScryfallLandData
   return landData
 }
 
-/** Scryfall /cards/collection accepts at most 75 identifiers (T07). */
-export const SCRYFALL_COLLECTION_CHUNK_SIZE = 75
-
-/**
- * Batch fetch land data for multiple cards.
- * Uses the collection endpoint in chunks of 75; not_found → /cards/named fallback;
- * whole-batch failure → sequential fetchLandData (T07).
- *
- * @param cardNames - Array of card names to look up
- * @returns Map of card names to their land data (or null if not a land)
- */
+/** Resolve a collection once, then derive land metadata through the named cache. */
 export const fetchLandDataBatch = async (
   cardNames: string[],
   signal?: AbortSignal
 ): Promise<Map<string, ScryfallLandData | null>> => {
-  throwIfAborted(signal)
+  await batchFetchFromScryfall(
+    cardNames.filter((name) => !landDataCache.has(name.trim().toLowerCase())),
+    signal
+  )
   const results = new Map<string, ScryfallLandData | null>()
-  const toFetch: string[] = []
-
-  // Check cache first
   for (const name of cardNames) {
-    const cacheKey = name.toLowerCase().trim()
-    if (landDataCache.has(cacheKey)) {
-      results.set(name, landDataCache.get(cacheKey) ?? null)
-    } else {
-      toFetch.push(name)
-    }
+    results.set(name, await fetchLandData(name, signal))
   }
-
-  if (toFetch.length === 0) {
-    return results
-  }
-
-  // Chunk at Scryfall collection limit
-  for (let i = 0; i < toFetch.length; i += SCRYFALL_COLLECTION_CHUNK_SIZE) {
-    const chunk = toFetch.slice(i, i + SCRYFALL_COLLECTION_CHUNK_SIZE)
-    try {
-      const identifiers = chunk.map((name) => ({ name: name.trim() }))
-
-      const { response, data } = await fetchJsonWithTimeout<ScryfallResponse<ScryfallCard>>(
-        `${SCRYFALL_API_BASE}/cards/collection`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifiers }),
-        },
-        { timeoutMs: 8000, retries: 1, signal }
-      )
-
-      if (!response.ok) {
-        throw new Error(`Scryfall collection API error: ${response.status}`)
-      }
-
-      throwIfAborted(signal)
-
-      // Index returned cards by lowercased name for matching request keys
-      const byLower = new Map<string, ScryfallCard>()
-      for (const card of data?.data || []) {
-        byLower.set(card.name.toLowerCase().trim(), card)
-      }
-
-      // not_found from API (explicit) — fall back to /cards/named (exact→fuzzy)
-      const notFoundFromApi = new Set(
-        (data?.not_found || [])
-          .map((nf: { name?: string }) => (nf?.name || '').toLowerCase().trim())
-          .filter(Boolean)
-      )
-
-      for (const name of chunk) {
-        const lower = name.toLowerCase().trim()
-        const card = byLower.get(lower)
-        if (card) {
-          const landData = processLandData(card, lower)
-          // Store under the request name so callers can key by input
-          results.set(name, landData)
-          continue
-        }
-
-        // Partial match: Scryfall may normalize names (punctuation)
-        let matched: ScryfallCard | undefined
-        for (const [key, c] of byLower) {
-          if (key === lower || c.name.toLowerCase().trim() === lower) {
-            matched = c
-            break
-          }
-        }
-        if (matched) {
-          const landData = processLandData(matched, lower)
-          results.set(name, landData)
-          continue
-        }
-
-        // not_found or unmatched → individual named lookup (T07)
-        if (notFoundFromApi.has(lower) || !byLower.has(lower)) {
-          const landData = await fetchLandData(name, signal)
-          results.set(name, landData)
-        }
-      }
-    } catch (error) {
-      throwIfAborted(signal)
-      const collectionTimedOut = error instanceof HttpTimeoutError
-      if (!collectionTimedOut && isCancellation(error)) throw error
-      console.error('[Scryfall] Batch land data fetch failed (chunk):', error)
-
-      // A local timeout skips remaining collections, without renewing the parent
-      // budget. Named lookup remains exact-first; only definitive 404 is cached.
-      for (const name of collectionTimedOut ? toFetch.slice(i) : chunk) {
-        if (!results.has(name)) {
-          const landData = await fetchLandData(name, signal)
-          results.set(name, landData)
-        }
-      }
-      if (collectionTimedOut) return results
-    }
-  }
-
   return results
 }
 

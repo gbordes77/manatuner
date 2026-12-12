@@ -1,3 +1,4 @@
+import { isLibraryCard } from '../services/deckCardAggregation'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import type { AnalysisResult } from '../services/deckAnalyzer'
 
@@ -20,7 +21,7 @@ export function hasVerifiedZeroPayment(
 /** Old snapshots may carry the unresolved cards but lack the summary flag. */
 export function hasIncompleteLibrary(analysis?: Partial<Pick<AnalysisResult, 'cards' | 'resolutionIncomplete'>>): boolean {
   return Boolean(analysis?.resolutionIncomplete || analysis?.cards?.some(
-    (card) => !card.isCommander && !card.isSideboard && isUnresolvedCard(card)
+    (card) => isLibraryCard(card) && isUnresolvedCard(card)
   ))
 }
 
@@ -38,7 +39,7 @@ export function getManaAssessmentNotApplicable(
   }
   // Older history entries may lack the status. Infer it only from known payments.
   const spells = analysis.cards?.filter(
-    (card) => !card.isLand && !card.isSideboard && !card.isCommander
+    (card) => !card.isLand && isLibraryCard(card)
   )
   if (
     spells?.length &&

@@ -7,24 +7,12 @@ import { pathToFileURL } from 'node:url'
 export const checks = [
   ['npm', ['run', 'lint']],
   ['npm', ['run', 'type-check']],
-  [
-    'npx',
-    [
-      'vitest',
-      'run',
-      'src',
-      'tests/component',
-      'tests/math-audit',
-      '--configLoader',
-      'runner',
-      '--no-cache',
-    ],
-  ],
-  ['node', ['--test', 'scripts/delivery-gate.test.mjs']],
-  ['npx', ['vite', 'build', '--outDir', process.env.PRERENDER_DIST || 'dist']],
-  ['node', ['scripts/check-bundle-budget.mjs']],
+  ['npm', ['run', 'test:unit', '--', '--configLoader', 'runner', '--no-cache']],
+  ['npm', ['run', 'test:delivery-scripts']],
   ['npm', ['audit', '--audit-level=high']],
+  ['npm', ['run', 'build', '--', '--outDir', process.env.PRERENDER_DIST || 'dist']],
   ['node', ['scripts/prerender.mjs']],
+  ['node', ['scripts/check-bundle-budget.mjs']],
   ['npx', ['playwright', 'test', '--config=playwright.delivery.config.js', '--project=chromium']],
 ]
 export function runDeliveryGate(run = spawnSync, sequence = checks) {

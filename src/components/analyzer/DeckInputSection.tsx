@@ -5,6 +5,7 @@ import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck'
 import SpeedIcon from '@mui/icons-material/Speed'
 import { Box, Button, LinearProgress, Paper, TextField, Typography } from '@mui/material'
 import React, { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { DECK_NAME_MAX_LENGTH } from '../../lib/deckName'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 
 /** Debounce before writing decklist keystrokes into redux-persist (T01). */
@@ -175,6 +176,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                 placeholder="e.g. Rakdos Midrange, Mono-Red Aggro..."
                 value={deckName}
                 onChange={(e) => setDeckName(e.target.value)}
+                inputProps={{ maxLength: DECK_NAME_MAX_LENGTH }}
                 sx={{ mb: 2 }}
               />
               <TextField

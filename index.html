@@ -286,12 +286,27 @@
     </script>
   </head>
   <body>
-    <noscript>ManaTuner requires JavaScript to analyze decks.</noscript>
+    <noscript>Enable JavaScript and reload this page to use ManaTuner’s deck analyzer.</noscript>
+    <section
+      id="mt-boot-recovery"
+      hidden
+      aria-label="ManaTuner startup recovery"
+      style="box-sizing:border-box;max-width:32rem;margin:1rem auto;padding:1rem;font:1rem/1.5 system-ui,sans-serif;color:#14213d;background:#eef4ff;border:1px solid #7691c0;border-radius:8px"
+    >
+      <p id="mt-boot-status" role="status" style="margin:0 0 .75rem"></p>
+      <button
+        id="mt-boot-recover"
+        type="button"
+        style="padding:.5rem .75rem;font:inherit;color:#fff;background:#174b8e;border:0;border-radius:4px;cursor:pointer"
+      >
+        Reload ManaTuner
+      </button>
+    </section>
     <div id="root">
       <div class="loading">Loading ManaTuner</div>
     </div>
-    <!-- Classic script (not module): CSP script-src 'self' — recovery if React never mounts -->
-    <script src="/boot-watchdog.js" defer></script>
+    <!-- Install recovery before the deferred application modules can run. -->
+    <script src="/boot-watchdog.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

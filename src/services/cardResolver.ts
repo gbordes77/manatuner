@@ -5,11 +5,64 @@
  */
 
 import type { ScryfallCard } from '../types/scryfall'
-import { fetchJsonWithTimeout, HttpTimeoutError, isCancellation, throwIfAborted } from './http'
-import { BoundedMap } from './scryfall'
+import {
+  abortable,
+  fetchJsonWithTimeout,
+  HttpTimeoutError,
+  isCancellation,
+  throwIfAborted,
+} from './http'
+import { BoundedMap } from './boundedMap'
 
 // Audit fix H4 (2026-04-13): BoundedMap (LRU, cap 500) instead of unbounded Map.
-const scryfallCache = new BoundedMap<string, ScryfallCard>(500)
+const scryfallCache = new BoundedMap<string, CardResolveResult>(500)
+const nameKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
+export const SCRYFALL_COLLECTION_CHUNK_SIZE = 75
+
+export function getResolvedCard(name: string): CardResolveResult | undefined {
+  return scryfallCache.get(nameKey(name))
+}
+
+type SharedRequest = {
+  controller: AbortController
+  done: boolean
+  consumers: number
+  result: Promise<void>
+}
+const pending = new Map<string, SharedRequest>()
+
+function startRequest(keys: string[], run: (signal: AbortSignal) => Promise<void>): SharedRequest {
+  const controller = new AbortController()
+  const request: SharedRequest = {
+    controller,
+    done: false,
+    consumers: 0,
+    result: Promise.resolve()
+      .then(() => run(controller.signal))
+      .finally(() => {
+        request.done = true
+        for (const key of keys) {
+          if (pending.get(key) === request) pending.delete(key)
+        }
+      }),
+  }
+  for (const key of keys) pending.set(key, request)
+  return request
+}
+
+async function joinRequest(request: SharedRequest, signal?: AbortSignal): Promise<void> {
+  request.consumers++
+  try {
+    await (signal ? abortable(request.result, signal) : request.result)
+  } finally {
+    if (--request.consumers === 0 && !request.done) request.controller.abort()
+  }
+}
+
+function activeRequest(key: string): SharedRequest | undefined {
+  const request = pending.get(key)
+  return request?.controller.signal.aborted ? undefined : request
+}
 
 export type CardResolveResult = {
   data: ScryfallCard | null
@@ -26,43 +79,53 @@ export async function batchFetchFromScryfall(
   signal?: AbortSignal
 ): Promise<void> {
   throwIfAborted(signal)
-  const uncached = cardNames.filter((name) => !scryfallCache.has(name))
-  if (uncached.length === 0) return
-
-  const BATCH_SIZE = 75
-  for (let i = 0; i < uncached.length; i += BATCH_SIZE) {
-    const batch = uncached.slice(i, i + BATCH_SIZE)
-    const identifiers = batch.map((name) => ({ name }))
-
-    try {
-      const { response, data } = await fetchJsonWithTimeout<{ data?: ScryfallCard[] }>(
-        'https://api.scryfall.com/cards/collection',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifiers }),
-        },
-        { timeoutMs: 8000, retries: 1, signal }
+  const unique = [...new Map(cardNames.map((name) => [nameKey(name), name.trim()])).entries()]
+  for (let i = 0; i < unique.length; i += SCRYFALL_COLLECTION_CHUNK_SIZE) {
+    throwIfAborted(signal)
+    const batch = unique.slice(i, i + SCRYFALL_COLLECTION_CHUNK_SIZE)
+    const requests = new Set<SharedRequest>()
+    const missing = batch.filter(([key]) => {
+      if (scryfallCache.has(key)) return false
+      const request = activeRequest(key)
+      if (request) requests.add(request)
+      return !request
+    })
+    if (missing.length) {
+      requests.add(
+        startRequest(
+          missing.map(([key]) => key),
+          async (requestSignal) => {
+            const { response, data } = await fetchJsonWithTimeout<{ data?: ScryfallCard[] }>(
+              'https://api.scryfall.com/cards/collection',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers: missing.map(([, name]) => ({ name })) }),
+              },
+              { timeoutMs: 8000, retries: 1, signal: requestSignal }
+            )
+            throwIfAborted(requestSignal)
+            if (!response.ok) return
+            const returned = new Map<string, ScryfallCard>()
+            for (const card of data?.data ?? []) {
+              returned.set(nameKey(card.name), card)
+              for (const face of card.card_faces ?? []) {
+                const key = nameKey(face.name)
+                if (!returned.has(key)) returned.set(key, card)
+              }
+            }
+            for (const [key] of missing) {
+              const card = returned.get(key)
+              if (card) scryfallCache.set(key, { data: card, notFound: false })
+            }
+          }
+        )
       )
-
-      if (response.ok) {
-        throwIfAborted(signal)
-        for (const card of data?.data || []) {
-          scryfallCache.set(card.name, card)
-        }
-      }
-    } catch (error) {
-      // A child request deadline is recoverable; a parent cancellation/deadline is not.
-      throwIfAborted(signal)
-      if (error instanceof HttpTimeoutError) {
-        console.warn('Scryfall collection timed out; continuing with named lookups', error)
-        // Skip remaining collections in this invocation. The caller resolves uncached
-        // cards exact-first under its original, unrenewed analysis deadline.
-        return
-      }
-      if (isCancellation(error)) throw error
-      console.warn('Scryfall batch fetch failed, falling back to individual calls', error)
     }
+    const outcomes = await Promise.allSettled([...requests].map((r) => joinRequest(r, signal)))
+    throwIfAborted(signal)
+    if (outcomes.some((o) => o.status === 'rejected' && o.reason instanceof HttpTimeoutError))
+      return
   }
 }
 
@@ -79,10 +142,41 @@ export async function fetchCardFromScryfallWithMeta(
   signal?: AbortSignal
 ): Promise<CardResolveResult> {
   throwIfAborted(signal)
-  if (scryfallCache.has(cardName)) {
-    return { data: scryfallCache.get(cardName)!, notFound: false }
+  const key = nameKey(cardName)
+  const cached = scryfallCache.get(key)
+  if (cached) return cached
+
+  const existing = activeRequest(key)
+  if (existing) {
+    try {
+      await joinRequest(existing, signal)
+    } catch {
+      throwIfAborted(signal)
+    }
+    const resolved = scryfallCache.get(key)
+    if (resolved) return resolved
+    // A named request already attempted both lookups. A collection miss needs the named fallback.
+    if (namedRequests.has(existing))
+      return namedRequests.get(existing) ?? { data: null, notFound: false }
+    return fetchCardFromScryfallWithMeta(cardName, signal)
   }
 
+  let result: CardResolveResult = { data: null, notFound: false }
+  const request = startRequest([key], async (requestSignal) => {
+    result = await resolveNamed(cardName.trim(), requestSignal)
+    throwIfAborted(requestSignal)
+    namedRequests.set(request, result)
+    if (result.data) scryfallCache.set(key, result)
+    if (result.data?.name) scryfallCache.set(nameKey(result.data.name), result)
+  })
+  namedRequests.set(request, undefined)
+  await joinRequest(request, signal)
+  return result
+}
+
+const namedRequests = new WeakMap<SharedRequest, CardResolveResult | undefined>()
+
+async function resolveNamed(cardName: string, signal: AbortSignal): Promise<CardResolveResult> {
   const encodedName = encodeURIComponent(cardName)
   const exactUrl = `https://api.scryfall.com/cards/named?exact=${encodedName}`
   const fuzzyUrl = `https://api.scryfall.com/cards/named?fuzzy=${encodedName}`
@@ -108,7 +202,10 @@ export async function fetchCardFromScryfallWithMeta(
 
       return { kind: 'error' }
     } catch (error) {
-      if (isCancellation(error)) throw error
+      throwIfAborted(signal)
+      // A local endpoint timeout is transient. A consumer deadline cancels
+      // the shared request once its last consumer leaves.
+      if (isCancellation(error) && !(error instanceof HttpTimeoutError)) throw error
       console.warn(`Scryfall fetch failed for "${cardName}":`, error)
       return { kind: 'error' }
     }
@@ -131,7 +228,6 @@ export async function fetchCardFromScryfallWithMeta(
 
   throwIfAborted(signal)
   if (result.kind === 'ok') {
-    scryfallCache.set(cardName, result.data)
     return { data: result.data, notFound: false }
   }
 
@@ -148,6 +244,8 @@ export async function fetchCardFromScryfall(
 
 /** Test helper: clear the card resolver memory cache. */
 export function clearCardResolverCache(): void {
+  for (const request of new Set(pending.values())) request.controller.abort()
+  pending.clear()
   scryfallCache.clear()
 }
 

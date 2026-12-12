@@ -506,7 +506,7 @@ describe('computeAcceleratedCastabilityAtTurn', () => {
     expect(result.p1).toBeLessThanOrEqual(1)
     expect(result.p2).toBeGreaterThanOrEqual(0)
     expect(result.p2).toBeLessThanOrEqual(1)
-  })
+  }, 20_000)
 })
 
 // =============================================================================

@@ -20,3 +20,8 @@ export function aggregateDeckCards(cards: readonly DeckCard[]): DeckCard[] {
   }
   return [...groups.values()]
 }
+
+/** Cards in the drawable library, including cards whose resolution is pending. */
+export function isLibraryCard(card: { isSideboard?: boolean; isCommander?: boolean }): boolean {
+  return !card.isSideboard && !card.isCommander
+}

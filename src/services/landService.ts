@@ -19,6 +19,8 @@ import type {
 } from '@/types/lands'
 
 import { LAND_CATEGORY_NAMES } from '@/types/lands'
+import type { CardResolveResult } from './cardResolver'
+import { processLandData } from './scryfall'
 import { throwIfAborted } from './http'
 import { LAND_SEED } from '../data/landSeed'
 import { landCacheService } from './landCacheService'
@@ -269,7 +271,11 @@ class LandService implements ILandService {
    * @param cardName - The exact card name
    * @returns Land metadata or null if not a land
    */
-  async detectLand(cardName: string, signal?: AbortSignal): Promise<LandMetadata | null> {
+  async detectLand(
+    cardName: string,
+    signal?: AbortSignal,
+    resolved?: CardResolveResult
+  ): Promise<LandMetadata | null> {
     throwIfAborted(signal)
     // 1. Sync path (cache + seed) — no network
     const syncHit = this.getLandSync(cardName)
@@ -278,7 +284,9 @@ class LandService implements ILandService {
     }
 
     // 2. Fetch from Scryfall
-    const scryfallData = await fetchLandData(cardName, signal)
+    const scryfallData = resolved
+      ? resolved.data && processLandData(resolved.data, cardName.toLowerCase().trim())
+      : await fetchLandData(cardName, signal)
     throwIfAborted(signal)
     if (!scryfallData) {
       return null

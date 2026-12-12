@@ -1,4 +1,4 @@
-import analyzerReducer, { setDeckList, setAnalysisResult } from '../slices/analyzerSlice'
+import analyzerReducer, { setDeckList, setDeckName, setAnalysisResult } from '../slices/analyzerSlice'
 /**
  * T01 — redux-persist transform + migration v2 non-regression tests.
  * analysisResult must never land in the serialized blob; rehydrate forces null.
@@ -103,4 +103,24 @@ it('clearing an analysis reopens its editor without deleting the deck', () => {
   const recovered = analyzerReducer(collapsed, setAnalysisResult(null))
   expect(recovered.isDeckMinimized).toBe(false)
   expect(recovered.deckList).toBe('60 Forest')
+})
+
+it.each([200, 201, 1000, 1001])('rehydrates a draft with a %i-character name', (length) => {
+  const deckName = 'a'.repeat(length)
+  const draft = { ...analyzerReducer(undefined, setDeckList('60 Forest')), deckName }
+  const saved = analyzerPersistTransform.in(draft, 'analyzer', draft)
+  const restored = analyzerPersistTransform.out(saved, 'analyzer', draft)
+
+  expect(saved.deckList).toBe('60 Forest')
+  expect(restored.deckList).toBe('60 Forest')
+  expect(restored.deckName).toBe(length <= 1000 ? deckName : '')
+  expect(analyzerReducer(draft, setDeckName(deckName)).deckName).toBe(restored.deckName)
+})
+
+it.each([null, 42, { name: 'old' }])('restores legacy deck text with invalid name %j', (deckName) => {
+  const saved = { deckList: '60 Forest', deckName }
+  expect(analyzerPersistTransform.out(saved, 'analyzer', saved)).toMatchObject({
+    deckList: saved.deckList,
+    deckName: '',
+  })
 })

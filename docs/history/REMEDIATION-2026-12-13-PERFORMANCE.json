@@ -1,0 +1,186 @@
+{
+  "before": [
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 92.19999998807907,
+        "nextTimerMs": 99
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2344.7999999821186,
+        "nextTimerMs": 2348.199999988079
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0.30000001192092896,
+        "nextTimerMs": 9.900000005960464
+      }
+    },
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 92.59999999403954,
+        "nextTimerMs": 92.7000000178814
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2299.399999976158,
+        "nextTimerMs": 2300.199999988079
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0,
+        "nextTimerMs": 0.09999999403953552
+      }
+    },
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 95.7000000178814,
+        "nextTimerMs": 95.80000001192093
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2237.199999988079,
+        "nextTimerMs": 2237.5999999940395
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0,
+        "nextTimerMs": 0.09999999403953552
+      }
+    }
+  ],
+  "after": [
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 139.89999997615814,
+        "nextTimerMs": 1.7999999821186066
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2326.4000000059605,
+        "nextTimerMs": 0.10000002384185791
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0.20000001788139343,
+        "nextTimerMs": 0.10000002384185791
+      }
+    },
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 145.7000000178814,
+        "nextTimerMs": 1.600000023841858
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2406.699999988079,
+        "nextTimerMs": 0
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0.20000001788139343,
+        "nextTimerMs": 0
+      }
+    },
+    {
+      "lowBudget": {
+        "result": {
+          "status": "unsupported",
+          "reason": "Exact state budget exceeded"
+        },
+        "elapsedMs": 119.59999999403954,
+        "nextTimerMs": 2.699999988079071
+      },
+      "cold": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 2305.2999999821186,
+        "nextTimerMs": 0.09999999403953552
+      },
+      "warm": {
+        "result": {
+          "status": "exact",
+          "p1": 0.9693995162418542,
+          "p2": 0.2942665184371142,
+          "histories": 96442
+        },
+        "elapsedMs": 0.20000001788139343,
+        "nextTimerMs": 0.10000002384185791
+      }
+    }
+  ]
+}

@@ -120,11 +120,20 @@ describe('share resilience B02/B12', () => {
       expect.stringContaining('Your current deck has been kept.')
     )
   })
-  it('retains long Unicode names without truncation and rejects names over the bound', () => {
-    const deckName = '森'.repeat(1000)
-    const url = buildShareUrl({ deckList: '1 Forest', deckName })
+  it.each([200, 201, 1000, 1001])('shares a deck with a %i-character Unicode name', (length) => {
+    const deckList = '1 Forest'
+    const deckName = '森'.repeat(length)
+    const url = buildShareUrl({ deckList, deckName })
     window.history.replaceState({}, '', url)
-    expect(parseShareParams()?.deckName).toBe(deckName)
-    expect(buildShareUrl({ deckList: '1 Forest', deckName: deckName + 'a' })).toBe('')
+    expect(parseShareParams()).toMatchObject({ deckList, deckName: length <= 1000 ? deckName : '' })
+  })
+
+  it.each(['#', '?'])('recovers a deck from %s with an oversized name', (separator) => {
+    const deckList = '1 Forest'
+    const params = new URLSearchParams({ d: encodeDeck(deckList), name: 'a'.repeat(1001) })
+    window.history.replaceState({}, '', `/analyzer${separator}${params}`)
+    expect(parseShareParams()).toMatchObject({ deckList, deckName: '' })
+    expect(window.location.search).toBe('')
+    expect(window.location.hash).toContain('#d=')
   })
 })
