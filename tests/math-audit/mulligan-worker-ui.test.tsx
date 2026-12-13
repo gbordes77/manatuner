@@ -21,22 +21,25 @@ vi.mock('../../src/workers/mulliganArchetype.worker?worker', () => ({
 }))
 import { MulliganTab } from '../../src/components/analyzer/MulliganTab'
 it('switching rules terminates prior work and ignores a stale result', () => {
-  const { unmount } = render(
-    <MulliganTab
-      cards={[
-        {
-          name: 'Forest',
-          quantity: 60,
-          manaCost: '',
-          cmc: 0,
-          colors: [],
-          isLand: true,
-          producedMana: ['G'],
-        },
-      ]}
-    />
-  )
+  // Analyzer owns this setting so the pod preset and Mulligan stay in sync.
+  const cards: React.ComponentProps<typeof MulliganTab>['cards'] = [
+    {
+      name: 'Forest',
+      quantity: 60,
+      manaCost: '',
+      cmc: 0,
+      colors: [],
+      isLand: true,
+      producedMana: ['G'],
+    },
+  ]
+  function AnalyzerHarness() {
+    const [multiplayer, setMultiplayer] = React.useState(false)
+    return <MulliganTab multiplayer={multiplayer} setMultiplayer={setMultiplayer} cards={cards} />
+  }
+  const { unmount } = render(<AnalyzerHarness />)
   const first = workers.at(-1)
+  expect(first.request.multiplayer).toBe(false)
   fireEvent.click(screen.getByRole('checkbox', { name: /Multiplayer/ }))
   const current = workers.at(-1)
   expect(first.terminate).toHaveBeenCalled()

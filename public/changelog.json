@@ -5,9 +5,31 @@
   "source": "https://www.manatuner.app/changelog.json",
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
-  "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/ManaTuner-v2/blob/main/CHANGELOG.md",
-  "current": "2.7.8",
+  "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
+  "current": "2.8.0",
   "versions": [
+    {
+      "version": "2.8.0",
+      "date": "2026-12-13",
+      "title": "Decision Experience and land timing",
+      "highlights": [
+        "Test whether supported lands arrive in time. Compare two sideboard plans, restore Compare and mulligan recipes, and inspect paired sampling uncertainty. Tempo simulates payment with foresight and available life. Fetches, table effects and ramp are excluded.",
+        "Compare mana changes with separate exact and estimated coverage. Share a spell as text or PNG, or download private JSON with both lists.",
+        "Start with Constructed or Commander. See marked command zones, the limits of the Health Score and spell-level payment results.",
+        "Export Castability recipes with applied sideboard swaps. Deck links still require a fresh analysis.",
+        "Review ramp coverage, repeat mulligan simulations with a seed and optionally check Commander color identity.",
+        "On mobile, paste a list, review the verdict and open Compare from your analysis."
+      ]
+    },
+    {
+      "version": "2.7.9",
+      "date": "2026-08-01",
+      "title": "Privacy and security updates",
+      "highlights": [
+        "Share deck links use URL fragments",
+        "Expanded privacy wipe and updated dependencies"
+      ]
+    },
     {
       "version": "2.7.8",
       "date": "2026-08-01",

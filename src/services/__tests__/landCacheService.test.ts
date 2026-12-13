@@ -86,6 +86,21 @@ describe('LandCacheService batched writes (T04)', () => {
     expect(service.getStats().total).toBe(50)
   })
 
+  it('refreshes corrected seed timing without replacing newer Scryfall entries', () => {
+    const cache = new LandCacheService()
+    cache.set('Restless Reef', sampleMeta('Restless Reef'), 'seed')
+    cache.set('Riftstone Verge', sampleMeta('Riftstone Verge'), 'seed')
+    cache.set('Remote', sampleMeta('Remote'), 'scryfall')
+    cache.flushSync()
+    const fresh = new LandCacheService()
+    const tapped = { etbBehavior: { type: 'always_tapped' } } as const
+    fresh.preloadFromSeed({ 'Restless Reef': tapped, Remote: tapped })
+    const after = new LandCacheService()
+    expect(after.get('Restless Reef')?.etbBehavior.type).toBe('always_tapped')
+    expect(after.get('Remote')?.etbBehavior.type).toBe('always_untapped')
+    expect(after.get('Riftstone Verge')).toBeNull()
+  })
+
   it('individual set() is deferred — not flushed synchronously', () => {
     const service = new LandCacheService()
     ls.setItem.mockClear()

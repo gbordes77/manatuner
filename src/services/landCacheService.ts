@@ -199,9 +199,15 @@ class LandCacheService implements ILandCacheService {
     let loadedCount = 0
 
     for (const [name, partialMetadata] of Object.entries(lands)) {
-      // Skip if already in cache (don't overwrite fresher data)
+      // A corrected local ETB rule supersedes only our own cached seed.
       if (this.has(name)) {
-        continue
+        const cached = this.entries.get(this.normalizeName(name))
+        if (
+          cached?.source !== 'seed' ||
+          !partialMetadata.etbBehavior ||
+          cached.metadata.etbBehavior?.type === partialMetadata.etbBehavior.type
+        )
+          continue
       }
 
       const metadata: LandMetadata = {
@@ -313,6 +319,8 @@ class LandCacheService implements ILandCacheService {
       this.lastCleanup = parsed.lastCleanup || new Date().toISOString()
 
       for (const [name, entry] of Object.entries(parsed.lands || {})) {
+        // Pre-2.8 seeds contained this unverified name. Never rewrite saved decks.
+        if (entry?.source === 'seed' && name === 'Riftstone Verge') continue
         if (entry && !this.isExpired(entry.expiresAt)) {
           this.entries.set(name, entry)
           this.memoryCache.set(name, entry.metadata)

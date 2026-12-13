@@ -1,3 +1,4 @@
+import { CompareView } from '../../src/components/analyzer/CompareView'
 import React from 'react'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -33,7 +34,7 @@ function show(cards) {
     'fetch',
     vi.fn(async () => Response.json({}, { status: 404 }))
   )
-  return renderWithProviders(<CastabilityTab analysisResult={{ cards }} />)
+  return renderWithProviders(<CastabilityTab analysisResult={{ cards }} multiplayer={false} setMultiplayer={vi.fn()} />)
 }
 
 it('F03 post-board preserves duplicate main and reserve counts and leaves the commander untouched', () => {
@@ -78,4 +79,10 @@ it('F04 partners stay outside a 98-card library with one actual producer', () =>
   for (const name of [selvala.name, 'Tymna the Weaver', 'Sol Ring']) {
     expect(screen.getByTestId(`payment-${name}`)).toHaveTextContent('1 in 98; ramp: Sol Ring')
   }
+})
+
+it('keeps summary-only history readable without payment snapshots', () => {
+  const analysis = {averageCMC:0,totalCards:1,totalLands:1,consistency:0,landRatio:1}
+  renderWithProviders(<CompareView a={{id:'a',analysis}} b={{id:'b',analysis}} />)
+  expect(screen.getByText(/Saved summaries remain available/)).toBeTruthy()
 })

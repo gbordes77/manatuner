@@ -30,6 +30,7 @@ import {
   Button,
   FormControlLabel,
   Switch,
+  TextField,
   Card,
   CardContent,
   Chip,
@@ -73,6 +74,8 @@ import {
 // =============================================================================
 
 interface MulliganTabProps {
+  multiplayer: boolean
+  setMultiplayer: (value: boolean) => void
   cards: DeckCard[]
   isMobile?: boolean
 }
@@ -300,7 +303,7 @@ Control: 4-5 lands ideal (less = screw)`,
 
 Shows the probability of getting each hand quality level.
 
-• Green Curve (7 cards): Normal distribution
+• Green Curve (7 cards): Sampled opening scores
 • Blue Curve (6 cards): After 1 paid mulligan
 • Orange Curve (5 cards): After 2 paid mulligans
 
@@ -340,10 +343,8 @@ Your deck's strategy type completely changes mulligan criteria:
 
 Expected hand-quality value after modeled mulligans; these bands differ from the deck Health Score:
 
-• Excellent (80+): Most hands are keepable
-• Good (65-79): Good hands frequent
-• Average (50-64): Variable results
-• Poor (<50): Many problematic hands`,
+Excellent (80+), Good (65–79), Average (50–64), Poor (under 50).
+These bands measure fit for a strategy. They do not measure how often to keep.`,
 }
 
 // Helper component for tooltip with question mark
@@ -401,7 +402,7 @@ const ExpectedValues: React.FC<ExpectedValuesProps> = ({ result }) => {
     {
       label: 'Keep 7 Threshold',
       shortLabel: 'Mull if below',
-      value: result.thresholds.keep7,
+      value: Math.ceil(result.policyValues?.keepSeven ?? result.thresholds.keep7),
       isThreshold: true,
       tooltip: result.multiplayer
         ? 'Before the free mulligan: compare this heuristic hand score with the expected continuation. The first redraw still keeps seven; later mulligans require bottoming.'
@@ -410,7 +411,7 @@ const ExpectedValues: React.FC<ExpectedValuesProps> = ({ result }) => {
     {
       label: 'Keep 6 Threshold',
       shortLabel: 'Mull to 5 if below',
-      value: result.thresholds.keep6,
+      value: Math.ceil(result.policyValues?.five ?? result.thresholds.keep6),
       isThreshold: true,
       tooltip: TOOLTIPS.threshold6,
     },
@@ -458,7 +459,7 @@ const OptimalStrategy: React.FC<OptimalStrategyProps> = ({ result }) => {
     {
       label: 'Keep 7 cards',
       description: 'Your hand is good enough',
-      threshold: result.thresholds.keep7,
+      threshold: Math.ceil(result.policyValues?.keepSeven ?? result.thresholds.keep7),
       color: '#4caf50',
     },
     {
@@ -466,7 +467,7 @@ const OptimalStrategy: React.FC<OptimalStrategyProps> = ({ result }) => {
       description: result.multiplayer
         ? 'After the free redraw and one paid mulligan'
         : 'After one paid mulligan',
-      threshold: result.thresholds.keep6,
+      threshold: Math.ceil(result.policyValues?.five ?? result.thresholds.keep6),
       color: '#2196f3',
     },
     {
@@ -474,7 +475,7 @@ const OptimalStrategy: React.FC<OptimalStrategyProps> = ({ result }) => {
       description: result.multiplayer
         ? 'After the free redraw and two paid mulligans'
         : 'After two paid mulligans',
-      threshold: result.thresholds.keep5,
+      threshold: Math.ceil(result.policyValues?.four ?? result.thresholds.keep5),
       color: '#ff9800',
     },
   ]
@@ -489,7 +490,8 @@ const OptimalStrategy: React.FC<OptimalStrategyProps> = ({ result }) => {
         <InfoTooltip title={TOOLTIPS.optimalStrategy} />
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-        Keep your hand if its score meets or exceeds these minimums:
+        These are the smallest whole scores that meet the simulated redraw value. Sample labels also
+        flag close calls.
       </Typography>
       {strategies.map((s, i) => (
         <Box key={i} sx={{ mb: 1.5 }}>
@@ -543,9 +545,9 @@ interface DistributionChartProps {
 const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
   const data = result.distributions.hand7.map((d7, i) => ({
     score: d7.score,
-    '7 Cards': Math.round(d7.frequency * 100),
-    '6 Cards': Math.round(result.distributions.hand6[i].frequency * 100),
-    '5 Cards': Math.round(result.distributions.hand5[i].frequency * 100),
+    '7 Cards': d7.frequency * 100,
+    '6 Cards': result.distributions.hand6[i].frequency * 100,
+    '5 Cards': result.distributions.hand5[i].frequency * 100,
   }))
 
   return (
@@ -562,7 +564,7 @@ const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="score" label={{ value: 'Hand Score', position: 'bottom', offset: -5 }} />
           <YAxis label={{ value: 'Frequency %', angle: -90, position: 'insideLeft' }} />
-          <RechartsTooltip />
+          <RechartsTooltip formatter={(value) => Number(value).toFixed(2) + '%'} />
           <Legend />
           <Area type="monotone" dataKey="7 Cards" stackId="1" stroke="#4caf50" fill="#4caf5066" />
           <Area type="monotone" dataKey="6 Cards" stackId="2" stroke="#2196f3" fill="#2196f366" />
@@ -848,13 +850,58 @@ const SampleHandsSection: React.FC<SampleHandsSectionProps> = ({ sampleHands }) 
 // MAIN COMPONENT
 // =============================================================================
 
+function newSeed() {
+  return crypto.getRandomValues(new Uint32Array(1))[0]
+}
+
+function saveSimulation(request: MulliganWorkerRequest, result: AdvancedMulliganResult) {
+  const { cards, seed, multiplayer, archetype } = request
+  const record = {
+    schema: 'manatuner/mulligan/v1',
+    model: 'london-bellman-v1',
+    rng: 'mulberry32',
+    input: { cards, seed, multiplayer, archetype, iterations: result.iterations },
+    assumptions: {
+      forcedKeep: 4,
+      freeRedraws: multiplayer ? 1 : 0,
+      samplePlanDrawTurnOne: multiplayer,
+      horizon: 4,
+      ramp: false,
+      scoreUsesFutureDraws: false,
+      bottoming: 'heuristic',
+    },
+    result,
+  }
+  const link = document.createElement('a')
+  link.download = 'manatuner-mulligan-v1.json'
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' })
+  )
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
 export const MulliganTab: React.FC<MulliganTabProps> = memo(
-  ({ cards, isMobile: _isMobile = false }) => {
+  ({ cards, multiplayer, setMultiplayer, isMobile: _isMobile = false }) => {
     const [archetype, setArchetype] = useState<Archetype>(() => suggestArchetypeFromDeck(cards))
     const [archetypeLocked, setArchetypeLocked] = useState(false)
-    const [multiplayer, setMultiplayer] = useState(false)
     const [iterations, setIterations] = useState(10000)
-    const [result, setResult] = useState<AdvancedMulliganResult | null>(null)
+    const [seed, setSeed] = useState(newSeed)
+    const [draftSeed, setDraftSeed] = useState(String(seed))
+    const invalidSeed = !/^\d{1,10}$/.test(draftSeed) || Number(draftSeed) > 0xffffffff
+    const [completed, setCompleted] = useState<{
+      source: DeckCard[]
+      request: MulliganWorkerRequest
+      result: AdvancedMulliganResult
+    } | null>(null)
+    const result =
+      completed?.source === cards &&
+      completed.request.seed === seed &&
+      completed.request.archetype === archetype &&
+      completed.request.iterations === iterations &&
+      completed.request.multiplayer === multiplayer
+        ? completed.result
+        : null
     const [isAnalyzing, setIsAnalyzing] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -874,6 +921,17 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       { value: 10000, label: 'Standard (10k)', desc: '10,000 samples per hand size' },
       { value: 50000, label: 'Precise (50k)', desc: '50,000 samples per hand size' },
     ]
+
+    const [restoreStatus, setRestoreStatus] = useState('')
+    const [replayKey, setReplayKey] = useState('')
+    const requestKey = JSON.stringify([archetype, iterations, seed, multiplayer])
+    const importId = useRef<File | null | undefined>(null)
+    useEffect(() => {
+      setRestoreStatus('')
+      return () => {
+        importId.current = null
+      }
+    }, [cards])
 
     // Calculate total cards including quantities
     const totalCards = cards
@@ -900,13 +958,13 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
     const cancelAnalysis = useCallback(() => {
       stopWorker()
       setIsAnalyzing(false)
-      setResult(null)
+      setCompleted(null)
       setError('Analysis cancelled. You can run it again.')
     }, [stopWorker])
 
     const runAnalysis = useCallback(() => {
       stopWorker()
-      setResult(null)
+      setCompleted(null)
       setError(null)
       setIsAnalyzing(false)
       if (totalCards < 40) {
@@ -922,6 +980,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         return
       }
       setIsAnalyzing(true)
+      let request: MulliganWorkerRequest
       let finished = false
       const ownsRequest = () => !finished && id === requestIdRef.current
       const cleanup = () => {
@@ -956,7 +1015,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         }
         if (!('ok' in event.data)) return
         cleanup()
-        if (event.data.ok) setResult(event.data.result)
+        if (event.data.ok) setCompleted({ source: cards, request, result: event.data.result })
         else setError(event.data.error)
         setIsAnalyzing(false)
       }
@@ -969,7 +1028,8 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       }, 15000)
 
       try {
-        const request: MulliganWorkerRequest = {
+        request = {
+          seed,
           id,
           cards: toCloneableDeckCards(cards),
           archetype,
@@ -980,7 +1040,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       } catch {
         fail('Failed to start mulligan analysis. The worker message could not be sent; try again.')
       }
-    }, [cards, archetype, iterations, totalCards, multiplayer, stopWorker])
+    }, [cards, archetype, iterations, totalCards, multiplayer, seed, stopWorker])
 
     // Single auto-run effect (was previously two overlapping effects → M3 fix).
     // Triggers on initial mount, on cards change, on archetype change, and on
@@ -1046,7 +1106,11 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         />
         {multiplayer && result?.multiplayer && (
           <Typography variant="body2" sx={{ mb: 2 }}>
-            After the free mulligan, keep-seven threshold: {result.paidSevenThreshold}.
+            After the free mulligan, keep-seven threshold:{' '}
+            {result.policyValues
+              ? Math.ceil(result.policyValues.six)
+              : (result.paidSevenThreshold ?? 'unavailable')}
+            .
           </Typography>
         )}
         {/* Simulation Precision */}
@@ -1097,8 +1161,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   <strong>Standard (10k)</strong> — Reliable for deckbuilding decisions
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                  <strong>Precise (50k)</strong> — Compare builds that differ by 1-2%. May take a
-                  few seconds.
+                  <strong>Precise (50k)</strong> — Reduce sampling noise. May take a few seconds.
                 </Typography>
                 <Button
                   component="a"
@@ -1117,6 +1180,151 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             </IconButton>
           </Tooltip>
         </Box>
+
+        <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+          <Typography variant="subtitle2">
+            Seed {seed} · {archetype} · {multiplayer ? 'Multiplayer' : 'Duel, on the play'}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Re-run repeats the same shuffles. Try another seed to see sampling variation. Near 50%,
+            a single hand frequency has an approximate 95% margin of ±
+            {(98 / Math.sqrt(iterations)).toFixed(2)} percentage points. This excludes model error
+            and does not apply to scores or thresholds.
+          </Typography>
+          <details>
+            <summary style={{ cursor: 'pointer', marginTop: 8 }}>Replay &amp; export</summary>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 2 }}>
+              <TextField
+                size="small"
+                label="Replay seed"
+                value={draftSeed}
+                error={invalidSeed}
+                helperText={invalidSeed ? 'Use 0 to 4294967295' : undefined}
+                onChange={(event) => setDraftSeed(event.target.value)}
+              />
+              <Button
+                disabled={invalidSeed || isAnalyzing}
+                onClick={() =>
+                  Number(draftSeed) === seed ? runAnalysis() : setSeed(Number(draftSeed))
+                }
+              >
+                Run seed
+              </Button>
+              <Button
+                disabled={isAnalyzing}
+                onClick={() => {
+                  const next = newSeed()
+                  setDraftSeed(String(next))
+                  setSeed(next)
+                }}
+              >
+                New seed
+              </Button>
+            </Box>
+            <label>
+              Import mulligan JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                style={{ display: 'block', maxWidth: '100%' }}
+                onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  const id = file
+                  importId.current = file
+                  if (!file) return
+                  try {
+                    if (file.size > 1048576) throw Error()
+                    const record = JSON.parse(await file.text())
+                    if (id !== importId.current) return
+                    const data = record?.input
+                    if (
+                      record?.schema !== 'manatuner/mulligan/v1' ||
+                      record.model !== 'london-bellman-v1' ||
+                      record.rng !== 'mulberry32' ||
+                      typeof data?.archetype !== 'string' ||
+                      !Object.prototype.hasOwnProperty.call(ARCHETYPE_CONFIGS, data.archetype) ||
+                      typeof data.multiplayer !== 'boolean' ||
+                      !ITERATION_PRESETS.some((p) => p.value === data.iterations) ||
+                      !Number.isInteger(data.seed) ||
+                      data.seed < 0 ||
+                      data.seed > 0xffffffff
+                    )
+                      throw Error()
+                    if (
+                      !Array.isArray(data.cards) ||
+                      JSON.stringify(data.cards) !== JSON.stringify(cards)
+                    ) {
+                      setRestoreStatus(
+                        'Cards, order, zones or metadata differ. Analyze the original deck first. No settings changed.'
+                      )
+                      return
+                    }
+                    if (
+                      data.archetype === archetype &&
+                      data.iterations === iterations &&
+                      data.seed === seed &&
+                      data.multiplayer === multiplayer
+                    )
+                      runAnalysis()
+                    handleArchetypeChange(data.archetype)
+                    setSeed(data.seed)
+                    setDraftSeed(String(data.seed))
+                    setIterations(data.iterations)
+                    setMultiplayer(data.multiplayer)
+                    setReplayKey(
+                      JSON.stringify([data.archetype, data.iterations, data.seed, data.multiplayer])
+                    )
+                    setRestoreStatus('matched')
+                  } catch {
+                    if (id === importId.current)
+                      setRestoreStatus(
+                        'Invalid mulligan recipe. Use a supported v1 file up to 1 MiB.'
+                      )
+                  }
+                }}
+              />
+            </label>
+            <Typography role="status" variant="body2">
+              {restoreStatus !== 'matched'
+                ? restoreStatus
+                : replayKey === requestKey
+                  ? 'Matched the active deck. Imported scores ignored. ' +
+                    (result
+                      ? 'Local replay complete.'
+                      : isAnalyzing
+                        ? 'Recalculating locally.'
+                        : 'Replay stopped.')
+                  : 'Settings changed since import.'}
+            </Typography>
+            <Typography variant="body2">
+              Repeat with identical cards in the same order, card data, budget and rules. Scores use
+              the visible hand, mana use through turn four, curve, colors, early plays and land
+              balance. Only example plans see future draws. A higher score means a better fit for
+              this archetype.
+            </Typography>
+            {result?.policyValues && (
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                Expected policy score {result.policyValues.firstSeven.toFixed(2)} / 100 · first keep
+                threshold {result.policyValues.keepSeven.toFixed(2)}. Keep minimums round up to
+                whole scores. The summary score rounds to the nearest point.
+              </Typography>
+            )}
+            {result && completed && (
+              <Box>
+                <Typography variant="body2" sx={{ my: 1 }}>
+                  Replay summary · london-bellman-v1 · Mulberry32 · seed {seed} · {iterations}{' '}
+                  samples per size · {archetype} ·{' '}
+                  {multiplayer ? 'free redraw, draw T1' : 'duel, play'} · {totalCards} library cards
+                  · score {result.qualityScore}/100. No ramp.
+                </Typography>
+                <Button onClick={() => saveSimulation(completed.request, result)}>
+                  Export mulligan JSON (includes full deck)
+                </Button>
+              </Box>
+            )}
+          </details>
+        </Paper>
 
         {/* Error */}
         {error && (

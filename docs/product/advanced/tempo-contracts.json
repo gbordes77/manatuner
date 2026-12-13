@@ -1,0 +1,1271 @@
+[
+  {
+    "name": "Prairie Stream",
+    "rule": "battle",
+    "mana": "UW",
+    "type": "Land — Plains Island",
+    "oracleId": "5330e24a-8568-446e-840a-594cd08bd1bc",
+    "url": "https://scryfall.com/card/trc/548/prairie-stream",
+    "textSHA256": "663e313e91a17afee7a6845e92477315f1004ada69e905bdae48a7ceb5c7612e"
+  },
+  {
+    "name": "Sunken Hollow",
+    "rule": "battle",
+    "mana": "BU",
+    "type": "Land — Island Swamp",
+    "oracleId": "cd2c90ac-2b04-461c-92f3-939871b6b6a3",
+    "url": "https://scryfall.com/card/trc/564/sunken-hollow",
+    "textSHA256": "250af56c5244b8be99cb3e69d0e5dfbdebe7bcdfbe58397f35e131bcba22bbd4"
+  },
+  {
+    "name": "Smoldering Marsh",
+    "rule": "battle",
+    "mana": "BR",
+    "type": "Land — Swamp Mountain",
+    "oracleId": "390f1b56-264e-4336-83be-dc1fe79bfdcf",
+    "url": "https://scryfall.com/card/trc/560/smoldering-marsh",
+    "textSHA256": "0de25a61d11a126d82fd51eba4348ce9ceffc239ec1bbed97fc891774c3500c6"
+  },
+  {
+    "name": "Cinder Glade",
+    "rule": "battle",
+    "mana": "GR",
+    "type": "Land — Mountain Forest",
+    "oracleId": "dfac0258-e148-4d7d-8ded-fc2466d9caa6",
+    "url": "https://scryfall.com/card/msc/230/cinder-glade",
+    "textSHA256": "9d31a57159608dd47c3ce17fbd81b79cb5023629974c805e92c17648ad09e2dd"
+  },
+  {
+    "name": "Canopy Vista",
+    "rule": "battle",
+    "mana": "GW",
+    "type": "Land — Forest Plains",
+    "oracleId": "dcb7e046-f01b-497c-88e5-57794eb30ce5",
+    "url": "https://scryfall.com/card/trc/515/canopy-vista",
+    "textSHA256": "6ffd6d488b4f0670ca9e01cc71e908750bbbffe376b6a26dcbf582ea70041459"
+  },
+  {
+    "name": "Plains",
+    "rule": "basic",
+    "mana": "W",
+    "type": "Basic Land — Plains",
+    "oracleId": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+    "url": "https://scryfall.com/card/mdd/292/plains",
+    "textSHA256": "f3f8e4a29db20544bd9a5b0ae8e10a23a2ae52112da77fa9111d60fb9d409d22"
+  },
+  {
+    "name": "Island",
+    "rule": "basic",
+    "mana": "U",
+    "type": "Basic Land — Island",
+    "oracleId": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+    "url": "https://scryfall.com/card/mdd/294/island",
+    "textSHA256": "a6050f1a6c1f21586486a1e21aa8be9bc41340fa0beb2ae1a5952cf26b7f4a57"
+  },
+  {
+    "name": "Swamp",
+    "rule": "basic",
+    "mana": "B",
+    "type": "Basic Land — Swamp",
+    "oracleId": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+    "url": "https://scryfall.com/card/mdd/296/swamp",
+    "textSHA256": "5ad0718d1920ec4ca2dc64a9aff6383c8d801d418cfda034ed19aa016d16dfb4"
+  },
+  {
+    "name": "Mountain",
+    "rule": "basic",
+    "mana": "R",
+    "type": "Basic Land — Mountain",
+    "oracleId": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+    "url": "https://scryfall.com/card/mdd/298/mountain",
+    "textSHA256": "91e8319d188a3c46e5c83ea1023ab6a453d5b028c8b00254c1168bdc23578e3c"
+  },
+  {
+    "name": "Forest",
+    "rule": "basic",
+    "mana": "G",
+    "type": "Basic Land — Forest",
+    "oracleId": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+    "url": "https://scryfall.com/card/mdd/301/forest",
+    "textSHA256": "6215eab3372e7128de713b41e7758fc9b179ade5bc47d33a5af8cef9c9c7493b"
+  },
+  {
+    "name": "Wastes",
+    "rule": "basic",
+    "mana": "C",
+    "type": "Basic Land",
+    "oracleId": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+    "url": "https://scryfall.com/card/eoc/191/wastes",
+    "textSHA256": "1e39776a27d528f18d8e8fa7b94cf267392d30d95d0ef24359946d0daf1e600a"
+  },
+  {
+    "name": "Snow-Covered Plains",
+    "rule": "basic",
+    "mana": "W",
+    "type": "Basic Snow Land — Plains",
+    "oracleId": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
+    "url": "https://scryfall.com/card/khm/276/snow-covered-plains",
+    "textSHA256": "f3f8e4a29db20544bd9a5b0ae8e10a23a2ae52112da77fa9111d60fb9d409d22"
+  },
+  {
+    "name": "Snow-Covered Island",
+    "rule": "basic",
+    "mana": "U",
+    "type": "Basic Snow Land — Island",
+    "oracleId": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
+    "url": "https://scryfall.com/card/khm/278/snow-covered-island",
+    "textSHA256": "a6050f1a6c1f21586486a1e21aa8be9bc41340fa0beb2ae1a5952cf26b7f4a57"
+  },
+  {
+    "name": "Snow-Covered Swamp",
+    "rule": "basic",
+    "mana": "B",
+    "type": "Basic Snow Land — Swamp",
+    "oracleId": "d8239a86-7184-4005-ba1e-2dddcd756c47",
+    "url": "https://scryfall.com/card/khm/280/snow-covered-swamp",
+    "textSHA256": "5ad0718d1920ec4ca2dc64a9aff6383c8d801d418cfda034ed19aa016d16dfb4"
+  },
+  {
+    "name": "Snow-Covered Mountain",
+    "rule": "basic",
+    "mana": "R",
+    "type": "Basic Snow Land — Mountain",
+    "oracleId": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
+    "url": "https://scryfall.com/card/khm/282/snow-covered-mountain",
+    "textSHA256": "91e8319d188a3c46e5c83ea1023ab6a453d5b028c8b00254c1168bdc23578e3c"
+  },
+  {
+    "name": "Snow-Covered Forest",
+    "rule": "basic",
+    "mana": "G",
+    "type": "Basic Snow Land — Forest",
+    "oracleId": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
+    "url": "https://scryfall.com/card/khm/284/snow-covered-forest",
+    "textSHA256": "6215eab3372e7128de713b41e7758fc9b179ade5bc47d33a5af8cef9c9c7493b"
+  },
+  {
+    "name": "Hallowed Fountain",
+    "rule": "shock",
+    "mana": "UW",
+    "type": "Land — Plains Island",
+    "oracleId": "f1750962-a87c-49f6-b731-02ae971ac6ea",
+    "url": "https://scryfall.com/card/trk/286/hallowed-fountain",
+    "textSHA256": "93024ee84964a10512f7e7dd5a337215a28f476d963b7282ae9230c26dda6eb2"
+  },
+  {
+    "name": "Watery Grave",
+    "rule": "shock",
+    "mana": "BU",
+    "type": "Land — Island Swamp",
+    "oracleId": "fc9ec820-4245-4a96-b009-5308a818ca58",
+    "url": "https://scryfall.com/card/trk/306/watery-grave",
+    "textSHA256": "fd1ca6270c9ee893e03c9cc918c716a8b4ef41fc99db6ba94c2acf5f3bda7275"
+  },
+  {
+    "name": "Blood Crypt",
+    "rule": "shock",
+    "mana": "BR",
+    "type": "Land — Swamp Mountain",
+    "oracleId": "43985bbc-a0f6-4812-984e-392bc8562633",
+    "url": "https://scryfall.com/card/trk/278/blood-crypt",
+    "textSHA256": "522f9065ecbe764a1316e38aad12383e878569e6585954bec0e865fb8210fdbb"
+  },
+  {
+    "name": "Stomping Ground",
+    "rule": "shock",
+    "mana": "GR",
+    "type": "Land — Mountain Forest",
+    "oracleId": "16052b52-ade1-406f-a06b-ce7ea607fb63",
+    "url": "https://scryfall.com/card/trk/299/stomping-ground",
+    "textSHA256": "6faf0cea0c895c5c9ad7051ee3115aeec7f0a5a77b762734954bc262e14419b0"
+  },
+  {
+    "name": "Temple Garden",
+    "rule": "shock",
+    "mana": "GW",
+    "type": "Land — Forest Plains",
+    "oracleId": "f413a83d-a40d-434c-b20a-4c707c0527fa",
+    "url": "https://scryfall.com/card/trk/301/temple-garden",
+    "textSHA256": "624231b82f19744582b3ec5eb095c0eaccb57f2238bc0ba2b40de4b5a6f3c8c9"
+  },
+  {
+    "name": "Godless Shrine",
+    "rule": "shock",
+    "mana": "BW",
+    "type": "Land — Plains Swamp",
+    "oracleId": "73864fcc-1bde-4bc0-831e-2b93e546e417",
+    "url": "https://scryfall.com/card/trk/285/godless-shrine",
+    "textSHA256": "1be3d60e25a2affe66b9391859f3fa65b342ea3330e9dfd437c46e5ba3ddb811"
+  },
+  {
+    "name": "Steam Vents",
+    "rule": "shock",
+    "mana": "RU",
+    "type": "Land — Island Mountain",
+    "oracleId": "17039058-822d-409f-938c-b727a366ba63",
+    "url": "https://scryfall.com/card/trk/298/steam-vents",
+    "textSHA256": "63e4529973e8557f6888ec04b5b99711cb7c9cad55af417902e5b921ac554af2"
+  },
+  {
+    "name": "Overgrown Tomb",
+    "rule": "shock",
+    "mana": "BG",
+    "type": "Land — Swamp Forest",
+    "oracleId": "975ec9a3-6f20-4177-8211-82526e092538",
+    "url": "https://scryfall.com/card/trk/289/overgrown-tomb",
+    "textSHA256": "28adcb9f948badb251efb7cb3050c0616fe7d6e21150f9ec4d6cbecd90f66fbb"
+  },
+  {
+    "name": "Sacred Foundry",
+    "rule": "shock",
+    "mana": "RW",
+    "type": "Land — Mountain Plains",
+    "oracleId": "45181cb8-2090-4471-ba90-e5a8f04d525f",
+    "url": "https://scryfall.com/card/trk/295/sacred-foundry",
+    "textSHA256": "5193db93f3e7a0cb61e3e1c71d9ce282ae21733b5243649a1dd9531a72a8e2b9"
+  },
+  {
+    "name": "Breeding Pool",
+    "rule": "shock",
+    "mana": "GU",
+    "type": "Land — Forest Island",
+    "oracleId": "20283c4a-f1f0-42f0-bc08-6da87474426b",
+    "url": "https://scryfall.com/card/trk/279/breeding-pool",
+    "textSHA256": "e1916d26d52a8ca9437148d441ee3c4c82766467a7c6896cc27409044dcbb057"
+  },
+  {
+    "name": "Seachrome Coast",
+    "rule": "fast",
+    "mana": "UW",
+    "type": "Land",
+    "oracleId": "9e7a240d-dc33-47ac-9f17-77fab4c1c340",
+    "url": "https://scryfall.com/card/one/258/seachrome-coast",
+    "textSHA256": "0d1d0b13795ee6247fddee60b638c5255223199148a985b694831508185496a3"
+  },
+  {
+    "name": "Darkslick Shores",
+    "rule": "fast",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "a2b48695-f7d7-42ce-a8a0-2a723428542a",
+    "url": "https://scryfall.com/card/otc/281/darkslick-shores",
+    "textSHA256": "fe0ab2fbfd2c81550120c494d6d09c6410f132bb47456953e9654bfe79c4c73b"
+  },
+  {
+    "name": "Blackcleave Cliffs",
+    "rule": "fast",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "5ad94412-6f79-4c5d-bbd4-4ef5779a7b6d",
+    "url": "https://scryfall.com/card/dsc/263/blackcleave-cliffs",
+    "textSHA256": "c769e5553ac3db4a52457cfefef4c4bfc33b2d9a9e65db701ca62dd41d1a5c12"
+  },
+  {
+    "name": "Copperline Gorge",
+    "rule": "fast",
+    "mana": "GR",
+    "type": "Land",
+    "oracleId": "a05f641c-15c9-43dc-ae0d-1ea372fd33d5",
+    "url": "https://scryfall.com/card/one/249/copperline-gorge",
+    "textSHA256": "83e0dbce24c0dd54d1be8c67d59e8659a3c1b8e986b92101a717151b07e69174"
+  },
+  {
+    "name": "Razorverge Thicket",
+    "rule": "fast",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "94f6c407-e665-4032-be13-a01e40c1f306",
+    "url": "https://scryfall.com/card/msc/259/razorverge-thicket",
+    "textSHA256": "837ec773392ffe187175d00f3058ec973b5ff63c3be37adeb25db5d383236e7a"
+  },
+  {
+    "name": "Concealed Courtyard",
+    "rule": "fast",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "2d899466-b1eb-4901-b626-1f2fb09b786d",
+    "url": "https://scryfall.com/card/otj/268/concealed-courtyard",
+    "textSHA256": "dd307365f160f1726c58ff546066d566a7655bab2f1697680141f80fd3030019"
+  },
+  {
+    "name": "Spirebluff Canal",
+    "rule": "fast",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "eb0d8093-5f93-4b25-9384-08f9731bfb28",
+    "url": "https://scryfall.com/card/otj/270/spirebluff-canal",
+    "textSHA256": "fafd31a266b32b417474233507c163f1ec281c12df8cf8a7755058592f8f0f24"
+  },
+  {
+    "name": "Blooming Marsh",
+    "rule": "fast",
+    "mana": "BG",
+    "type": "Land",
+    "oracleId": "66fa2326-1b5d-41fb-b919-83bf9f383577",
+    "url": "https://scryfall.com/card/otj/266/blooming-marsh",
+    "textSHA256": "0ac3339ebd3e75675e4e14e2e3fbd285f95cd881befeb6c6838b2c75fa288953"
+  },
+  {
+    "name": "Inspiring Vantage",
+    "rule": "fast",
+    "mana": "RW",
+    "type": "Land",
+    "oracleId": "3f17c60e-923a-4392-9da8-87d9ded009b7",
+    "url": "https://scryfall.com/card/otj/269/inspiring-vantage",
+    "textSHA256": "f1bbc56bdf8f7c00fc58c820b4d734edb3d0accd092dc3f2d806528998eafea4"
+  },
+  {
+    "name": "Botanical Sanctum",
+    "rule": "fast",
+    "mana": "GU",
+    "type": "Land",
+    "oracleId": "88f8f683-738e-48f3-afff-c8f73f1033a2",
+    "url": "https://scryfall.com/card/otj/267/botanical-sanctum",
+    "textSHA256": "bf0975e2fc4cf23b8047c8428747004c37285567f0c8b705b55a1c72d2beb2f8"
+  },
+  {
+    "name": "Glacial Fortress",
+    "rule": "check",
+    "mana": "UW",
+    "type": "Land",
+    "oracleId": "027dd013-baa7-4111-b3c9-f4d1414e9c45",
+    "url": "https://scryfall.com/card/trc/535/glacial-fortress",
+    "textSHA256": "9cf4af362b7c152c6b6d4583ede608e59eea8b66ccdc07ce35e6561437e383f7"
+  },
+  {
+    "name": "Drowned Catacomb",
+    "rule": "check",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "819fc966-434e-470f-91e9-a38df974ad17",
+    "url": "https://scryfall.com/card/trc/525/drowned-catacomb",
+    "textSHA256": "01a52f64f95d150989a9de9ab348e5ac0d3114946a18e8152534a2bbb74329c4"
+  },
+  {
+    "name": "Dragonskull Summit",
+    "rule": "check",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "63398c02-6fb1-481d-9d9f-81063532fbc0",
+    "url": "https://scryfall.com/card/trc/524/dragonskull-summit",
+    "textSHA256": "01e2e8a19098b09c25ba702d4bbc68d9e17ee7af23713db54c854b2faa598f83"
+  },
+  {
+    "name": "Rootbound Crag",
+    "rule": "check",
+    "mana": "GR",
+    "type": "Land",
+    "oracleId": "9516c4c1-d72d-434f-97e1-6a862434a169",
+    "url": "https://scryfall.com/card/msc/261/rootbound-crag",
+    "textSHA256": "d8d0b79bbc2014a81f39fe1f3111126e8b4689fa0cfbaeff825d89c849cd3be5"
+  },
+  {
+    "name": "Sunpetal Grove",
+    "rule": "check",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "402ec768-76fb-474e-ae74-babc90d833c4",
+    "url": "https://scryfall.com/card/trc/565/sunpetal-grove",
+    "textSHA256": "3c3c38cad1eeb40fbe47c7b9bdd4b56b95589caebf6bca2ca55f5a1d364da310"
+  },
+  {
+    "name": "Isolated Chapel",
+    "rule": "check",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "7e5d9efe-48a9-434b-bb09-056e0e09cc9a",
+    "url": "https://scryfall.com/card/trc/539/isolated-chapel",
+    "textSHA256": "a5220c580152b636e6031e944ff9afa838c9f725213a9bf5e252376fbdb57515"
+  },
+  {
+    "name": "Sulfur Falls",
+    "rule": "check",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "6a6c5e17-6465-4a1f-9d63-8a3ce2edc522",
+    "url": "https://scryfall.com/card/trc/563/sulfur-falls",
+    "textSHA256": "750213f293e367ebe44e8c8840550c5618bd4606909dd1779397139b51e819e9"
+  },
+  {
+    "name": "Woodland Cemetery",
+    "rule": "check",
+    "mana": "BG",
+    "type": "Land",
+    "oracleId": "c9fe1383-1331-4a58-a45a-3320250221a9",
+    "url": "https://scryfall.com/card/soc/424/woodland-cemetery",
+    "textSHA256": "313bc63074494af27f332aaa391ef150f6c72dc7d1b7394ff5dd5cc295c895b0"
+  },
+  {
+    "name": "Clifftop Retreat",
+    "rule": "check",
+    "mana": "RW",
+    "type": "Land",
+    "oracleId": "d7faa3c8-46cf-46b2-bfa4-89000307cf18",
+    "url": "https://scryfall.com/card/trc/518/clifftop-retreat",
+    "textSHA256": "81d48e369f7c4d1b7d48729b615db74fb7aecfe9deab97d88c23d0e06e9fb2aa"
+  },
+  {
+    "name": "Hinterland Harbor",
+    "rule": "check",
+    "mana": "GU",
+    "type": "Land",
+    "oracleId": "fb5a3403-7f0b-406c-8c4f-d693be010ca6",
+    "url": "https://scryfall.com/card/trc/537/hinterland-harbor",
+    "textSHA256": "5839680853e1873c022322df5ce92a442956e32ecf4a985bf962b1f23809c0f9"
+  },
+  {
+    "name": "Adarkar Wastes",
+    "rule": "pain",
+    "mana": "CUW",
+    "type": "Land",
+    "oracleId": "d5ad26cc-2bdb-46b7-b8bf-dd099d5fa09b",
+    "url": "https://scryfall.com/card/eoc/147/adarkar-wastes",
+    "textSHA256": "d2254dd98594656caeb4cb9e0c094184f8ef7876f381d715c65d583fb6c581b5"
+  },
+  {
+    "name": "Underground River",
+    "rule": "pain",
+    "mana": "BCU",
+    "type": "Land",
+    "oracleId": "857febd9-cdd7-4f8e-a852-d88084b0cfbc",
+    "url": "https://scryfall.com/card/trc/575/underground-river",
+    "textSHA256": "4e396a80d3cce3b2e641260b1e4a4b02f8f1a1e7836d3e823ac4a9092e756501"
+  },
+  {
+    "name": "Sulfurous Springs",
+    "rule": "pain",
+    "mana": "BCR",
+    "type": "Land",
+    "oracleId": "f5c38c01-4a40-469f-91a0-7479daf4e8e7",
+    "url": "https://scryfall.com/card/frc/85/sulfurous-springs",
+    "textSHA256": "92bc640cf54100dbb53dcc62b9554f5187bf5b2b5fe6ff788caf6d5935fa3b75"
+  },
+  {
+    "name": "Karplusan Forest",
+    "rule": "pain",
+    "mana": "CGR",
+    "type": "Land",
+    "oracleId": "bd912666-f37f-4767-af6f-9e6d0fcccacf",
+    "url": "https://scryfall.com/card/eoc/164/karplusan-forest",
+    "textSHA256": "f875b3c25094704dcef9328e7490ae403241eff307326410d9f7e79f87bcd55f"
+  },
+  {
+    "name": "Brushland",
+    "rule": "pain",
+    "mana": "CGW",
+    "type": "Land",
+    "oracleId": "5eb8b497-ec9a-4a89-ad29-1ec3ca82da7c",
+    "url": "https://scryfall.com/card/bro/259/brushland",
+    "textSHA256": "0cbbde32df5a468051aa547b6605ca3768e109504a973da68d4bad6918be8193"
+  },
+  {
+    "name": "Caves of Koilos",
+    "rule": "pain",
+    "mana": "BCW",
+    "type": "Land",
+    "oracleId": "33de01e9-ce5a-42d4-afcb-343cd54a6d80",
+    "url": "https://scryfall.com/card/frc/66/caves-of-koilos",
+    "textSHA256": "f31fcdbb9e70984cf6b2478413908bb909ab8e7216a39bd1d6e8a59a064b289e"
+  },
+  {
+    "name": "Shivan Reef",
+    "rule": "pain",
+    "mana": "CRU",
+    "type": "Land",
+    "oracleId": "0fe16212-66c3-4e45-a641-7391e9b2e304",
+    "url": "https://scryfall.com/card/frc/83/shivan-reef",
+    "textSHA256": "ad131b3706727a7b2ee7ff25cf7c6686579a6573c118ff1443b2d93d28e9adb8"
+  },
+  {
+    "name": "Llanowar Wastes",
+    "rule": "pain",
+    "mana": "BCG",
+    "type": "Land",
+    "oracleId": "32116127-cf96-4a1b-8896-a1ebc087b597",
+    "url": "https://scryfall.com/card/soc/383/llanowar-wastes",
+    "textSHA256": "cebf8df54301248b90690b78bd9055ab581b4a8df4e68be656899a07d57c25ac"
+  },
+  {
+    "name": "Battlefield Forge",
+    "rule": "pain",
+    "mana": "CRW",
+    "type": "Land",
+    "oracleId": "6b75b94e-83b7-457e-ac41-7ca90b5a59aa",
+    "url": "https://scryfall.com/card/trc/514/battlefield-forge",
+    "textSHA256": "b0b6be240eb6f9e66ec2dacc6b242d3e76611e70555c81c58e2c11465f0fffdb"
+  },
+  {
+    "name": "Yavimaya Coast",
+    "rule": "pain",
+    "mana": "CGU",
+    "type": "Land",
+    "oracleId": "40b36bc6-c185-4bda-99e7-0118953c2c97",
+    "url": "https://scryfall.com/card/soc/425/yavimaya-coast",
+    "textSHA256": "ca031f5ef5668d523835a59379ef9629c69af5659dd634f96641b2210f4a641d"
+  },
+  {
+    "name": "Deserted Beach",
+    "rule": "slow",
+    "mana": "UW",
+    "type": "Land",
+    "oracleId": "f0ec8681-da50-466b-8cdd-1dc710deccd9",
+    "url": "https://scryfall.com/card/fra/176/deserted-beach",
+    "textSHA256": "acbc370e2672670d7b879a0bb4e3dbc46c58c074d4f449e1d248aa5636064494"
+  },
+  {
+    "name": "Shipwreck Marsh",
+    "rule": "slow",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "5f42b67f-87fd-4f98-a0e8-0c8313f4bbc8",
+    "url": "https://scryfall.com/card/fra/189/shipwreck-marsh",
+    "textSHA256": "b1d57599fa84359169e826ee7f482c385e3552048224797e576020ba6cb631c9"
+  },
+  {
+    "name": "Haunted Ridge",
+    "rule": "slow",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "e2a37967-4212-4553-9f77-bcb613405807",
+    "url": "https://scryfall.com/card/fra/180/haunted-ridge",
+    "textSHA256": "46662ba273d097518f63a14ef94bef1d98de9df69c3c61c7fe3362c3f35e9fc8"
+  },
+  {
+    "name": "Rockfall Vale",
+    "rule": "slow",
+    "mana": "GR",
+    "type": "Land",
+    "oracleId": "185c70c1-8403-4ae5-b45d-3679d4ee092a",
+    "url": "https://scryfall.com/card/fra/186/rockfall-vale",
+    "textSHA256": "593bb328d8a22257c17920c28bd781d6eeb5c4ff5d4a0a5bf4e4a5a144605313"
+  },
+  {
+    "name": "Overgrown Farmland",
+    "rule": "slow",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "709d2f10-1585-48c3-9058-ddd5f62f0452",
+    "url": "https://scryfall.com/card/fra/185/overgrown-farmland",
+    "textSHA256": "c62b2cd0cad0b0eae88d42920abc632b82fd744baaf83eaf8f4ef2898bde2b42"
+  },
+  {
+    "name": "Shattered Sanctum",
+    "rule": "slow",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6",
+    "url": "https://scryfall.com/card/sos/260/shattered-sanctum",
+    "textSHA256": "fc9933b6140c9a41039347fa0c04d0c93bcb5a7c5c3abe1889630623cc9c034f"
+  },
+  {
+    "name": "Stormcarved Coast",
+    "rule": "slow",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "4722105b-0085-4bb8-bca1-9de0d3eb5600",
+    "url": "https://scryfall.com/card/sos/263/stormcarved-coast",
+    "textSHA256": "caf4ec6c32faf8a64f53d171e426095dad01254960009da5ba8d610534dfeecd"
+  },
+  {
+    "name": "Deathcap Glade",
+    "rule": "slow",
+    "mana": "BG",
+    "type": "Land",
+    "oracleId": "f6d24565-5b32-4eff-b2e0-6e2c25516ff0",
+    "url": "https://scryfall.com/card/sos/253/deathcap-glade",
+    "textSHA256": "dd187446d9459b843f14f00af28a565a5cc0a0f644c275b450a028b2a4e8702c"
+  },
+  {
+    "name": "Sundown Pass",
+    "rule": "slow",
+    "mana": "RW",
+    "type": "Land",
+    "oracleId": "5ad0b405-cca4-475e-985c-4d7e3599d87e",
+    "url": "https://scryfall.com/card/sos/264/sundown-pass",
+    "textSHA256": "40e85f2b8d87727009975c6617b9788656b34458a67f68dd4f55062080407def"
+  },
+  {
+    "name": "Dreamroot Cascade",
+    "rule": "slow",
+    "mana": "GU",
+    "type": "Land",
+    "oracleId": "dd8538e6-cd5f-4a88-aff5-eb5e76ce8ddb",
+    "url": "https://scryfall.com/card/sos/254/dreamroot-cascade",
+    "textSHA256": "3da0f016815b788cceda30db493576d4dacb22ca9f3db8ac401791b66c20bd8f"
+  },
+  {
+    "name": "Raffine's Tower",
+    "rule": "typedTap",
+    "mana": "BUW",
+    "type": "Land — Plains Island Swamp",
+    "oracleId": "6e9ef5ef-6aed-4d3e-a59b-9e3dc8740b1b",
+    "url": "https://scryfall.com/card/snc/254/raffines-tower",
+    "textSHA256": "a838e63bd34cb03d244691d9bbf972c78a3a9993e000a0cfb455589c2c4ee8a6"
+  },
+  {
+    "name": "Spara's Headquarters",
+    "rule": "typedTap",
+    "mana": "GUW",
+    "type": "Land — Forest Plains Island",
+    "oracleId": "3123ec89-8e95-4761-ba17-747ec667509f",
+    "url": "https://scryfall.com/card/snc/257/sparas-headquarters",
+    "textSHA256": "3b9a974f48dca47301d00080da04bdc2fd4c3687394b591bd9e579333a8084b0"
+  },
+  {
+    "name": "Xander's Lounge",
+    "rule": "typedTap",
+    "mana": "BRU",
+    "type": "Land — Island Swamp Mountain",
+    "oracleId": "8291543f-d086-48aa-b2b7-5481ca8c9198",
+    "url": "https://scryfall.com/card/snc/260/xanders-lounge",
+    "textSHA256": "94490a0aec0953632ecf020014375e60a49ad93d8b8596ec14e2b0b7ccf513c1"
+  },
+  {
+    "name": "Ziatora's Proving Ground",
+    "rule": "typedTap",
+    "mana": "BGR",
+    "type": "Land — Swamp Mountain Forest",
+    "oracleId": "f7e7b78c-c769-4720-8585-1874773eb342",
+    "url": "https://scryfall.com/card/snc/261/ziatoras-proving-ground",
+    "textSHA256": "6c4fd5198cc29db7c5c84c4600a16193a4392dca82b1a15ea1ce5f9c96d2e0f1"
+  },
+  {
+    "name": "Jetmir's Garden",
+    "rule": "typedTap",
+    "mana": "GRW",
+    "type": "Land — Mountain Forest Plains",
+    "oracleId": "f5896356-5744-4f7e-a4e5-1cc36dde5958",
+    "url": "https://scryfall.com/card/snc/250/jetmirs-garden",
+    "textSHA256": "ed43b1ef39dd2a69f92f5c642a6213936b80bb2a9a51122e8c6c8242a12459f9"
+  },
+  {
+    "name": "Indatha Triome",
+    "rule": "typedTap",
+    "mana": "BGW",
+    "type": "Land — Plains Swamp Forest",
+    "oracleId": "ec2b3779-55f7-4169-aa66-6312fb52721f",
+    "url": "https://scryfall.com/card/iko/248/indatha-triome",
+    "textSHA256": "936efcad7157bd7b1fb06582aaa059dfbfdaa037ec094d93c1938c35b74c2f9a"
+  },
+  {
+    "name": "Ketria Triome",
+    "rule": "typedTap",
+    "mana": "GRU",
+    "type": "Land — Forest Island Mountain",
+    "oracleId": "6bae00e8-06cf-4ac4-a1cc-757e454109fe",
+    "url": "https://scryfall.com/card/iko/250/ketria-triome",
+    "textSHA256": "d16568d69497b7cfe97bda8b34694f695c2ae55ee56c8dee010538f30e626e74"
+  },
+  {
+    "name": "Raugrin Triome",
+    "rule": "typedTap",
+    "mana": "RUW",
+    "type": "Land — Island Mountain Plains",
+    "oracleId": "c7fa1dda-9312-4ec8-82cd-a1ba7bc33497",
+    "url": "https://scryfall.com/card/iko/251/raugrin-triome",
+    "textSHA256": "6b7662e5679427c89db27361190abbd5e8a199f762a478f844ddbc1204aa1dc8"
+  },
+  {
+    "name": "Savai Triome",
+    "rule": "typedTap",
+    "mana": "BRW",
+    "type": "Land — Mountain Plains Swamp",
+    "oracleId": "00625242-9348-4ef4-b975-f2ac82fee21d",
+    "url": "https://scryfall.com/card/iko/253/savai-triome",
+    "textSHA256": "0aa1b1379cbc64795f5a30037f2aa6a67bfdeeaf9b97ac1ed915bed4df5f5ee5"
+  },
+  {
+    "name": "Zagoth Triome",
+    "rule": "typedTap",
+    "mana": "BGU",
+    "type": "Land — Swamp Forest Island",
+    "oracleId": "fdd46004-eaba-4024-8687-39b23dc6a58c",
+    "url": "https://scryfall.com/card/iko/259/zagoth-triome",
+    "textSHA256": "b07db898bf336e9406be6e5d578f8898917380e551cd9295c5fbe9bc1b0316ea"
+  },
+  {
+    "name": "Celestial Colonnade",
+    "rule": "tap",
+    "mana": "UW",
+    "type": "Land",
+    "oracleId": "876ac6f6-74de-4666-84c6-83d81f054723",
+    "url": "https://scryfall.com/card/uma/238/celestial-colonnade",
+    "textSHA256": "0a92f4862f040c664f9903cb5f9d934eeabb29148dbdd5b243bd6b9aef31634a"
+  },
+  {
+    "name": "Creeping Tar Pit",
+    "rule": "tap",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "250cb58b-2924-4dff-92fe-ac0ebbbeb218",
+    "url": "https://scryfall.com/card/clb/888/creeping-tar-pit",
+    "textSHA256": "6708f146c67d1a16a13397705c76ab28dc84c4d0ca06c6bc6b08dba06a3a40c5"
+  },
+  {
+    "name": "Lavaclaw Reaches",
+    "rule": "tap",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "340de307-982a-4b26-9dc0-99113dc766cd",
+    "url": "https://scryfall.com/card/uma/245/lavaclaw-reaches",
+    "textSHA256": "f2a8fc60ce7e102f055dd693bdae30987a3578f5247add8a3b3fd32744d23cf8"
+  },
+  {
+    "name": "Raging Ravine",
+    "rule": "tap",
+    "mana": "GR",
+    "type": "Land",
+    "oracleId": "8d38194e-b607-4ff4-9c19-0e8636d463bf",
+    "url": "https://scryfall.com/card/ecc/160/raging-ravine",
+    "textSHA256": "da99e98406d4a0cdf0ab7d843e1665e98c06b3e7a3df84018aae5a1677af8df5"
+  },
+  {
+    "name": "Stirring Wildwood",
+    "rule": "tap",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "e900f211-dc8b-40f7-a217-1b1462b15c26",
+    "url": "https://scryfall.com/card/uma/251/stirring-wildwood",
+    "textSHA256": "c001e667ac1fe217ed727900c571569e0645fb1361f1410a922bc8d9aea1fe3e"
+  },
+  {
+    "name": "Shambling Vent",
+    "rule": "tap",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "4725abd4-06bc-464a-bc5b-c9e0f71ec079",
+    "url": "https://scryfall.com/card/clb/914/shambling-vent",
+    "textSHA256": "9646fde4b50204d2a617dd1af28462dabac6d68132932b21c48141e40402d454"
+  },
+  {
+    "name": "Wandering Fumarole",
+    "rule": "tap",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+    "url": "https://scryfall.com/card/clb/928/wandering-fumarole",
+    "textSHA256": "395405966b9e384f2113640638a919517453b25e63273fdf5f6dd6e684ca0870"
+  },
+  {
+    "name": "Hissing Quagmire",
+    "rule": "tap",
+    "mana": "BG",
+    "type": "Land",
+    "oracleId": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+    "url": "https://scryfall.com/card/ogw/171/hissing-quagmire",
+    "textSHA256": "6e167ac13d03fc3d9026031f713d728f5b3380e2bc191483d1c90680a532b52f"
+  },
+  {
+    "name": "Needle Spires",
+    "rule": "tap",
+    "mana": "RW",
+    "type": "Land",
+    "oracleId": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+    "url": "https://scryfall.com/card/mkc/278/needle-spires",
+    "textSHA256": "88b48c03cb18fea99b7ca90cb4a9c8101c69a541a832135c93b095fc1bb29af7"
+  },
+  {
+    "name": "Lumbering Falls",
+    "rule": "tap",
+    "mana": "GU",
+    "type": "Land",
+    "oracleId": "c2878f4e-3044-4d60-8ec1-b325edfca397",
+    "url": "https://scryfall.com/card/afc/247/lumbering-falls",
+    "textSHA256": "83c09e16173db85b3181e581173319074b90ffac75253a15ece90cefca551dee"
+  },
+  {
+    "name": "Mutavault",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Land",
+    "oracleId": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b",
+    "url": "https://scryfall.com/card/trc/542/mutavault",
+    "textSHA256": "323afd4ee120789f538fe14683dcdb73aba8af81727e6638d839aa074bac1979"
+  },
+  {
+    "name": "Faceless Haven",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Snow Land",
+    "oracleId": "f74107d5-fb4a-464b-9251-42b84d91775d",
+    "url": "https://scryfall.com/card/khm/255/faceless-haven",
+    "textSHA256": "2b3e69f5086c63befcb341c5c5add9e39e195cf3f91f93a9f274ebc18b052fff"
+  },
+  {
+    "name": "Inkmoth Nexus",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Land",
+    "oracleId": "675281ff-b81f-4e5e-9f85-9f8cd202b50b",
+    "url": "https://scryfall.com/card/mbs/145/inkmoth-nexus",
+    "textSHA256": "669f0855c3271c3ac4a9a5991d1d83bb6b875e50f4f87c9932882585016bede9"
+  },
+  {
+    "name": "Blinkmoth Nexus",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Land",
+    "oracleId": "40d45c02-6416-4e19-8fe3-0ddadf5ba627",
+    "url": "https://scryfall.com/card/2xm/311/blinkmoth-nexus",
+    "textSHA256": "84b8a0b3f2e0e93f4d3f6af9259b1ecc40390b5583aa15a12220189f8f65226e"
+  },
+  {
+    "name": "Mishra's Factory",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Land",
+    "oracleId": "5963e0ef-e0bc-4611-ad4f-813a4c0eacfb",
+    "url": "https://scryfall.com/card/dmr/251/mishras-factory",
+    "textSHA256": "56971b06ba845f101f3c5bf653aeb403a37e6f24b0b0e23a80f219a084c3c330"
+  },
+  {
+    "name": "Treetop Village",
+    "rule": "tap",
+    "mana": "G",
+    "type": "Land",
+    "oracleId": "b53f216d-1592-4eee-b204-502a805fbc8c",
+    "url": "https://scryfall.com/card/ddu/30/treetop-village",
+    "textSHA256": "c187ee602701f80f3fb981bbdd9e77b143b2658ab90e77af4f07590e7ce17123"
+  },
+  {
+    "name": "Ghitu Encampment",
+    "rule": "tap",
+    "mana": "R",
+    "type": "Land",
+    "oracleId": "9cc02c16-8cf9-4ac7-9475-231c27121968",
+    "url": "https://scryfall.com/card/j25/155/ghitu-encampment",
+    "textSHA256": "00631dc837642b3a489a1a6811165acfb66fdad332b6d15114ef4cc51dfef80e"
+  },
+  {
+    "name": "Restless Anchorage",
+    "rule": "tap",
+    "mana": "UW",
+    "type": "Land",
+    "oracleId": "91320daf-f69c-4350-b0fc-4bb37a6904b1",
+    "url": "https://scryfall.com/card/frc/81/restless-anchorage",
+    "textSHA256": "bbe7de11b71cbe6a4227d650e0c1ba505cdc11bb4f13b5fc6ccfde164bb51b94"
+  },
+  {
+    "name": "Restless Bivouac",
+    "rule": "tap",
+    "mana": "RW",
+    "type": "Land",
+    "oracleId": "b3c7b46f-c9ab-40ca-b50b-a4e0d0bd9be8",
+    "url": "https://scryfall.com/card/woe/257/restless-bivouac",
+    "textSHA256": "fbdd0f6bf18aedc43486a5b9df063f81ccb0d2191a88e594bd1cad8281804b03"
+  },
+  {
+    "name": "Restless Cottage",
+    "rule": "tap",
+    "mana": "BG",
+    "type": "Land",
+    "oracleId": "7e16595f-bdeb-422e-b99a-bfc0ed52e9f8",
+    "url": "https://scryfall.com/card/woe/258/restless-cottage",
+    "textSHA256": "51f437b46171b90acdcea9a2af5d033cfb6817bc70e92194a693119551d224f2"
+  },
+  {
+    "name": "Restless Fortress",
+    "rule": "tap",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "8b3726f1-20b8-42ec-8f9b-b361515c3f05",
+    "url": "https://scryfall.com/card/woe/259/restless-fortress",
+    "textSHA256": "2e1700cae280bbae28c8e4cf0302dec096a38dd5a32b2903573ed4d812a26828"
+  },
+  {
+    "name": "Restless Prairie",
+    "rule": "tap",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "c071257a-63e7-48d0-a677-0b396a09b624",
+    "url": "https://scryfall.com/card/lci/281/restless-prairie",
+    "textSHA256": "76f0defc1abb879e53047b06a17da26dc5d6140f575892783050f4ed5a080174"
+  },
+  {
+    "name": "Restless Reef",
+    "rule": "tap",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "df20f85b-5f81-4ee4-8487-55d90109ac36",
+    "url": "https://scryfall.com/card/lci/282/restless-reef",
+    "textSHA256": "0f13a231b7a5dd5ec3b86beb8c1bc85c167245ee64b9d94a5b927607dbd8c49e"
+  },
+  {
+    "name": "Restless Ridgeline",
+    "rule": "tap",
+    "mana": "GR",
+    "type": "Land",
+    "oracleId": "4c0f4a63-586a-4dde-9621-b0dd9118b2e5",
+    "url": "https://scryfall.com/card/lci/283/restless-ridgeline",
+    "textSHA256": "ccbaea7e155c57dea3181eddb3f1548bcfe5c786d5f6ddd2a82ba67f2d8f0374"
+  },
+  {
+    "name": "Restless Spire",
+    "rule": "tap",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9",
+    "url": "https://scryfall.com/card/frc/82/restless-spire",
+    "textSHA256": "9b7960d4350dec1d10dd9e5e7b74d7e5f752d79b9972823edde6146da6cfd27a"
+  },
+  {
+    "name": "Restless Vinestalk",
+    "rule": "tap",
+    "mana": "GU",
+    "type": "Land",
+    "oracleId": "0935faa2-fb90-48db-8a92-906ba0f374c7",
+    "url": "https://scryfall.com/card/woe/261/restless-vinestalk",
+    "textSHA256": "bedd9f3856007914fa80b464e8cb56111b7477bc8326e0c62303322f25e31454"
+  },
+  {
+    "name": "Restless Vents",
+    "rule": "tap",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "696e7ddb-bdc7-40ee-bc5c-59e98f4a7401",
+    "url": "https://scryfall.com/card/lci/284/restless-vents",
+    "textSHA256": "70897821fa286f3f33eff05684cbf422274dbc222a88f4f21bb3ebce22293659"
+  },
+  {
+    "name": "Tundra",
+    "rule": "dual",
+    "mana": "UW",
+    "type": "Land — Plains Island",
+    "oracleId": "02418479-9455-417f-a6a1-004356faff37",
+    "url": "https://scryfall.com/card/vma/322/tundra",
+    "textSHA256": "8349135d032bdf1c2a2a6c0cd72abf335b6c243ae89732cc2bff67ca07b12343"
+  },
+  {
+    "name": "Underground Sea",
+    "rule": "dual",
+    "mana": "BU",
+    "type": "Land — Island Swamp",
+    "oracleId": "4b22be3a-8ce1-47d1-b82e-6c3ccfb0548b",
+    "url": "https://scryfall.com/card/vma/323/underground-sea",
+    "textSHA256": "31a23393814eabd11a958ffddb821eee734ad5ebc9abda9f3c674c0d857ad964"
+  },
+  {
+    "name": "Badlands",
+    "rule": "dual",
+    "mana": "BR",
+    "type": "Land — Swamp Mountain",
+    "oracleId": "13ff3222-91cb-4796-a34e-899ed817694c",
+    "url": "https://scryfall.com/card/vma/291/badlands",
+    "textSHA256": "7396f1219124906212674cb8c050ce3eb7550ccfca55c10aaa0eabcdaf518100"
+  },
+  {
+    "name": "Taiga",
+    "rule": "dual",
+    "mana": "GR",
+    "type": "Land — Mountain Forest",
+    "oracleId": "22e3cf1d-3559-4ce1-954c-8dc815342979",
+    "url": "https://scryfall.com/card/vma/317/taiga",
+    "textSHA256": "12a9a3860c521dfc1756b362e45655fd41b0b7662d4fd173f3130b5a54d964a9"
+  },
+  {
+    "name": "Savannah",
+    "rule": "dual",
+    "mana": "GW",
+    "type": "Land — Forest Plains",
+    "oracleId": "703243f0-8cb3-420f-958f-5fd4bde30293",
+    "url": "https://scryfall.com/card/vma/311/savannah",
+    "textSHA256": "7cceef8ea542bbd1397a6c3e86ac9fb3062fe258b8f2c724ac47b4315913e606"
+  },
+  {
+    "name": "Scrubland",
+    "rule": "dual",
+    "mana": "BW",
+    "type": "Land — Plains Swamp",
+    "oracleId": "c8d95ca8-7d12-4072-aeaf-e20f248c7e39",
+    "url": "https://scryfall.com/card/vma/313/scrubland",
+    "textSHA256": "c5d0df83802fa1b622845454fd419b300e5d9b3375f220188eb5e33cb7ffdac8"
+  },
+  {
+    "name": "Volcanic Island",
+    "rule": "dual",
+    "mana": "RU",
+    "type": "Land — Island Mountain",
+    "oracleId": "c718911c-c955-4eb9-9e16-be4bd49a4e4e",
+    "url": "https://scryfall.com/card/vma/324/volcanic-island",
+    "textSHA256": "51a5f777dd26e679d671154c6c57603005ff592919dc6e0eaab6871df38a395e"
+  },
+  {
+    "name": "Bayou",
+    "rule": "dual",
+    "mana": "BG",
+    "type": "Land — Swamp Forest",
+    "oracleId": "b76d1ae6-ad1d-4bac-b4c3-2e03e0e84d9b",
+    "url": "https://scryfall.com/card/vma/293/bayou",
+    "textSHA256": "2af429de0ca2e978dbdc1990b087c61f0b90e8367593f3df684a1397f584d101"
+  },
+  {
+    "name": "Plateau",
+    "rule": "dual",
+    "mana": "RW",
+    "type": "Land — Mountain Plains",
+    "oracleId": "c7a15ca4-085f-4d92-8387-c3711c04c8fa",
+    "url": "https://scryfall.com/card/vma/308/plateau",
+    "textSHA256": "4add93197ef2c8ec5d3f509028f29dff0be29d1edd0aa5efb0261495cf6ef2a2"
+  },
+  {
+    "name": "Tropical Island",
+    "rule": "dual",
+    "mana": "GU",
+    "type": "Land — Forest Island",
+    "oracleId": "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73",
+    "url": "https://scryfall.com/card/vma/321/tropical-island",
+    "textSHA256": "17108d25dba8a952d1ce7376e9f9d0c90a28ce956822fcbcca6ff6ab8fe3343d"
+  },
+  {
+    "name": "Gloomlake Verge",
+    "rule": "verge",
+    "mana": "UB",
+    "type": "Land",
+    "oracleId": "d71bda4c-3dee-4398-8fd0-f77d8743b887",
+    "url": "https://scryfall.com/card/dsk/260/gloomlake-verge",
+    "textSHA256": "13e6899e6940c2af0cf7e58dd6aab560827149b9c7aa3180cf5cdbe4ce8c5c64"
+  },
+  {
+    "name": "Blazemire Verge",
+    "rule": "verge",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "977c2f33-b622-4172-9efb-7f523becd32b",
+    "url": "https://scryfall.com/card/dsk/256/blazemire-verge",
+    "textSHA256": "adbff3fdc2db3292e83f272bd071ae50708bb35d48f7bc1a88047effb09aa737"
+  },
+  {
+    "name": "Floodfarm Verge",
+    "rule": "verge",
+    "mana": "WU",
+    "type": "Land",
+    "oracleId": "f1e9abfb-c3c8-483e-b446-5c2afc9f6394",
+    "url": "https://scryfall.com/card/dsk/259/floodfarm-verge",
+    "textSHA256": "9692081703404fd1067fba2d6656f450d960bb863d6db61f571e33880a32c684"
+  },
+  {
+    "name": "Thornspire Verge",
+    "rule": "verge",
+    "mana": "RG",
+    "type": "Land",
+    "oracleId": "e861bc08-4f0b-4d22-9b85-9d20227fd5b4",
+    "url": "https://scryfall.com/card/dsk/270/thornspire-verge",
+    "textSHA256": "3d83166f5720b864821366d8cd6de9c71917f7a1587ff728fb05340c648a10c6"
+  },
+  {
+    "name": "Hushwood Verge",
+    "rule": "verge",
+    "mana": "GW",
+    "type": "Land",
+    "oracleId": "cce328b9-6100-417e-9ddf-808bbe3e3bc5",
+    "url": "https://scryfall.com/card/dsk/261/hushwood-verge",
+    "textSHA256": "8b4d3eaef87a27762a67232e5658d541b83579d4c5436e4a6afb6c0a2ecb097f"
+  },
+  {
+    "name": "Riverpyre Verge",
+    "rule": "verge",
+    "mana": "RU",
+    "type": "Land",
+    "oracleId": "510a6ac5-f098-4145-ac07-771b1b6f7cdf",
+    "url": "https://scryfall.com/card/dft/260/riverpyre-verge",
+    "textSHA256": "e50497ad5e88bb408070356fcbb5a083600be086e4cac7fb84b345e0b6a558eb"
+  },
+  {
+    "name": "Sunbillow Verge",
+    "rule": "verge",
+    "mana": "WR",
+    "type": "Land",
+    "oracleId": "a202276b-1f1b-4277-95ee-26877a204f5e",
+    "url": "https://scryfall.com/card/dft/264/sunbillow-verge",
+    "textSHA256": "f8a7f49001c7f8075a3d82889ad6d0d1267af1009f9b273cc8da56701c308367"
+  },
+  {
+    "name": "Bleachbone Verge",
+    "rule": "verge",
+    "mana": "BW",
+    "type": "Land",
+    "oracleId": "2b8144a0-08d2-4c28-9fd7-5d90f90105e4",
+    "url": "https://scryfall.com/card/dft/250/bleachbone-verge",
+    "textSHA256": "2831487e8180c5c60d2929d6cac3f73824c750c7d4d3fe9adad79f14aa80abf7"
+  },
+  {
+    "name": "Wastewood Verge",
+    "rule": "verge",
+    "mana": "GB",
+    "type": "Land",
+    "oracleId": "c6e0574c-3e2b-4c40-b17a-05bce3d49309",
+    "url": "https://scryfall.com/card/dft/268/wastewood-verge",
+    "textSHA256": "c70dc3a8387728e5ccc89ce930a9802d56d140394dcfecba2683424142b851bb"
+  },
+  {
+    "name": "Willowrush Verge",
+    "rule": "verge",
+    "mana": "UG",
+    "type": "Land",
+    "oracleId": "c52eaa87-9251-4a47-83fd-04e582ade612",
+    "url": "https://scryfall.com/card/dft/270/willowrush-verge",
+    "textSHA256": "dde1d9ed1399d53c4ce42368950f3a8b7a9aebebf117e7bcff9467cb63956d29"
+  },
+  {
+    "name": "Meticulous Archive",
+    "rule": "typedTap",
+    "mana": "UW",
+    "type": "Land — Plains Island",
+    "oracleId": "ccfb8b4d-651c-418a-aa19-cb23105b3f2f",
+    "url": "https://scryfall.com/card/mkm/264/meticulous-archive",
+    "textSHA256": "5016d4b3823830055397fd1232a25045e88005b981b8cdfc4bd623944b300158"
+  },
+  {
+    "name": "Undercity Sewers",
+    "rule": "typedTap",
+    "mana": "BU",
+    "type": "Land — Island Swamp",
+    "oracleId": "08d80efc-9542-4ba2-824c-c8615d8d07f2",
+    "url": "https://scryfall.com/card/mkm/270/undercity-sewers",
+    "textSHA256": "8164d6338037f89be2e0e3ec946a986744642095023a605193e520bf7f6fa1f1"
+  },
+  {
+    "name": "Shadowy Backstreet",
+    "rule": "typedTap",
+    "mana": "BW",
+    "type": "Land — Plains Swamp",
+    "oracleId": "216a2a92-9ca3-4ca3-8af7-686c13b04290",
+    "url": "https://scryfall.com/card/mkm/268/shadowy-backstreet",
+    "textSHA256": "93810f971cae206df681d0a994eca88d5762b6a07a76e948a83a7de04e1767ac"
+  },
+  {
+    "name": "Commercial District",
+    "rule": "typedTap",
+    "mana": "GR",
+    "type": "Land — Mountain Forest",
+    "oracleId": "b33656ae-3473-4223-845f-f9147f87678b",
+    "url": "https://scryfall.com/card/mkm/259/commercial-district",
+    "textSHA256": "dfb2f3b319a4f7ea5dfe1ec8cdf7f2d1fc95f6847d7f71ec75809b02caf74793"
+  },
+  {
+    "name": "Raucous Theater",
+    "rule": "typedTap",
+    "mana": "BR",
+    "type": "Land — Swamp Mountain",
+    "oracleId": "04e5e84f-8fd4-43ab-8f9d-5b24646f7ae5",
+    "url": "https://scryfall.com/card/mkm/266/raucous-theater",
+    "textSHA256": "a3175836ef3ca3eca075560bd1952066c07e78c340c9775bba901345f5f79622"
+  },
+  {
+    "name": "Lush Portico",
+    "rule": "typedTap",
+    "mana": "GW",
+    "type": "Land — Forest Plains",
+    "oracleId": "d51831b1-7394-456e-a1de-6787a59f5932",
+    "url": "https://scryfall.com/card/mkm/263/lush-portico",
+    "textSHA256": "9b5fe6f5e46931e4fc8d1a7a46940c28dd4bc31a27c79ac2c1a04c17a21b436d"
+  },
+  {
+    "name": "Thundering Falls",
+    "rule": "typedTap",
+    "mana": "RU",
+    "type": "Land — Island Mountain",
+    "oracleId": "d2bcff58-7a8a-46ef-b6b3-39501d4c8e6e",
+    "url": "https://scryfall.com/card/mkm/269/thundering-falls",
+    "textSHA256": "fe0797862e100b53fac8db0002ca8a713a0f75de62abcbbf3e4bb00f90a12faa"
+  },
+  {
+    "name": "Underground Mortuary",
+    "rule": "typedTap",
+    "mana": "BG",
+    "type": "Land — Swamp Forest",
+    "oracleId": "840119bf-e60f-4ff7-9c9b-d420d09df545",
+    "url": "https://scryfall.com/card/mkm/271/underground-mortuary",
+    "textSHA256": "ed08193d6158d283cec8dac708a01807fe9d39cfc37d0b03bfaa1492f5c75c8b"
+  },
+  {
+    "name": "Elegant Parlor",
+    "rule": "typedTap",
+    "mana": "RW",
+    "type": "Land — Mountain Plains",
+    "oracleId": "9ea747cf-5d04-4aa7-bdc3-8145860cd1ba",
+    "url": "https://scryfall.com/card/mkm/260/elegant-parlor",
+    "textSHA256": "246e4a784c6ff5254d3fa59b6797d8a3dbf65c9f8f0b05d792e1a4697cc3396e"
+  },
+  {
+    "name": "Hedge Maze",
+    "rule": "typedTap",
+    "mana": "GU",
+    "type": "Land — Forest Island",
+    "oracleId": "ca4b6689-04ee-4227-9bdc-cb5a9590c745",
+    "url": "https://scryfall.com/card/mkm/262/hedge-maze",
+    "textSHA256": "051c1221b7e1ce2e13cf5239269115b463967181248f23111d7a503fb6d420d0"
+  },
+  {
+    "name": "Bojuka Bog",
+    "rule": "tap",
+    "mana": "B",
+    "type": "Land",
+    "oracleId": "04b7362d-0490-4cb0-b5d7-2a7732f659ce",
+    "url": "https://scryfall.com/card/soc/363/bojuka-bog",
+    "textSHA256": "9c5428f8acbd5660566419cfd4cc8fce0d2634bc9fc319fd679a8cd62c44c34c"
+  },
+  {
+    "name": "Reliquary Tower",
+    "rule": "ready",
+    "mana": "C",
+    "type": "Land",
+    "oracleId": "c23e5b80-08d2-4e24-9908-fe2aa4f30f6f",
+    "url": "https://scryfall.com/card/trc/551/reliquary-tower",
+    "textSHA256": "55cfe3fe96d4b3e139dec6d43129d019181df5fa00bbb339900c0e45681691ed"
+  },
+  {
+    "name": "City of Brass",
+    "rule": "ready",
+    "mana": "BGRUW",
+    "type": "Land",
+    "oracleId": "f25351e3-539b-4bbc-b92d-6480acf4d722",
+    "url": "https://scryfall.com/card/tmc/62/city-of-brass",
+    "textSHA256": "167319c71b168e1cc8348d001429c2f83fbade2f3d1ceddbcd0333827732cc58"
+  },
+  {
+    "name": "Mana Confluence",
+    "rule": "ready",
+    "mana": "BGRUW",
+    "type": "Land",
+    "oracleId": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+    "url": "https://scryfall.com/card/jou/163/mana-confluence",
+    "textSHA256": "e381b99c0c1ec7115ac2f615ff3c483d2b2cea38791c7cb7b3adddc2180506b4"
+  },
+  {
+    "name": "Dismal Backwater",
+    "rule": "tap",
+    "mana": "BU",
+    "type": "Land",
+    "oracleId": "865a2194-fca0-446e-aae3-ca475cd66e00",
+    "url": "https://scryfall.com/card/tdm/254/dismal-backwater",
+    "textSHA256": "40ce155786d374fbfcba12b09354ce2195c5b221fabaf77189a8669128301542"
+  },
+  {
+    "name": "Bloodfell Caves",
+    "rule": "tap",
+    "mana": "BR",
+    "type": "Land",
+    "oracleId": "64e29bfc-9313-4e8c-808c-bc27f6b018a6",
+    "url": "https://scryfall.com/card/tdm/250/bloodfell-caves",
+    "textSHA256": "65355c8593f50e489d5854db246a42df2dcf8303d23907e4b8fe4634b2fb48d3"
+  },
+  {
+    "name": "Dimir Guildgate",
+    "rule": "tap",
+    "mana": "BU",
+    "type": "Land — Gate",
+    "oracleId": "52d14717-0cbc-4d7e-b546-54ea91580338",
+    "url": "https://scryfall.com/card/fdn/688/dimir-guildgate",
+    "textSHA256": "adcef9247851409ed59f22cffa7ed8fb908f0f4465c137a0fe15ac9e7b7211b2"
+  },
+  {
+    "name": "Rakdos Guildgate",
+    "rule": "tap",
+    "mana": "BR",
+    "type": "Land — Gate",
+    "oracleId": "361f534b-39d1-4421-b5a8-d3813c62f86d",
+    "url": "https://scryfall.com/card/fdn/693/rakdos-guildgate",
+    "textSHA256": "18618bf03c8f47b7aacca9fc544575d6763422abbceb1b9ae8a9afa0dbcb64f6"
+  }
+]

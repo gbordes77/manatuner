@@ -21,7 +21,6 @@ import {
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { articlesReferenceSeed } from '../data/articlesReferenceSeed'
-import { healthScoreBand } from '../utils/healthScore'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { SEO } from '../components/common/SEO'
 import { Term } from '../components/common/Term'
@@ -237,147 +236,28 @@ export const HomePage: React.FC = () => {
             gutterBottom
             sx={{
               fontWeight: 800,
-              fontSize: { xs: '2.5rem', md: '3.5rem' },
+              fontSize: { xs: '2rem', md: '3.5rem' },
               fontFamily: '"Cinzel", serif',
-              // WUBRG gradient - gold start for better visibility
-              background: `linear-gradient(135deg,
-                ${theme.palette.mana.multicolor} 0%,
-                ${theme.palette.mana.blue} 25%,
-                #9c27b0 50%,
-                ${theme.palette.mana.red} 75%,
-                ${theme.palette.mana.green} 100%)`,
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              letterSpacing: '0.02em',
-              textShadow: isDark ? '0 0 40px rgba(255,255,255,0.1)' : 'none',
-            }}
-          >
-            Built to Count Rocks &amp; Dorks — Not Just Lands
-          </Typography>
-
-          <Typography
-            variant="h5"
-            color="text.secondary"
-            sx={{
-              maxWidth: 650,
+              color: 'text.primary',
+              background: 'none',
+              WebkitTextFillColor: 'currentColor',
+              maxWidth: 850,
               mx: 'auto',
-              mb: 2,
-              fontWeight: 400,
-              lineHeight: 1.6,
+              lineHeight: 1.14,
             }}
           >
-            Explore <strong>mana probabilities</strong> for supported cards and compare{' '}
-            <strong>mulligan strategies</strong>.
+            Can your lands pay for your spells?
           </Typography>
-
-          {/* Beginner-friendly qualifier — answers Leo's "is this for me?"
-              by translating the H1 jargon in-block. "Dorks" and "Rocks" are
-              differentiator terms Sarah/Karim love; Leo needs the
-              translation immediately below the H1, same visual block. */}
           <Typography
-            variant="body2"
             color="text.secondary"
-            sx={{
-              maxWidth: 550,
-              mx: 'auto',
-              mb: 1.5,
-              fontWeight: 400,
-              lineHeight: 1.5,
-              fontStyle: 'italic',
-            }}
+            sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, maxWidth: 580, mx: 'auto', mb: 1 }}
           >
-            Dorks = mana creatures. Rocks = mana artifacts. We count both.
+            Check your odds turn by turn. Swap a land and see which spells get easier or harder to
+            cast.
           </Typography>
-
-          {/* Format badges strip — answers Sarah's "does this cover my format?"
-              in one glance. Thin, subtle row, not a chip bar. */}
-          <Typography
-            variant="caption"
-            sx={{
-              display: 'block',
-              textAlign: 'center',
-              mb: 2,
-              color: 'text.secondary',
-              fontSize: '0.78rem',
-              letterSpacing: '0.05em',
-              fontWeight: 500,
-            }}
-          >
-            Standard · Pioneer · Modern · Pauper · Commander · Limited — all supported
+          <Typography variant="body2" sx={{ mb: 2.5, fontWeight: 700 }}>
+            Free · No account required · Calculated in your browser
           </Typography>
-
-          {/* V-A redesign (2026-04-21) — the in-hero dual-positioning
-              block was removed and promoted to a dedicated "The Canon"
-              band below the hero. CharlesW's feedback ("les deux pubés
-              l'un après l'autre") traced to 3 Library pitches before
-              fold; consolidated to 1 band + 1 section. The Library CTA
-              stays primary-tier (blue→purple gradient) in its own band
-              — respects memory/feedback_manatuner_library_cta.md. */}
-
-          {/* Tags with mana symbols */}
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1,
-              justifyContent: 'center',
-              mb: 2.5,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Chip
-              icon={
-                <i
-                  className="ms ms-u ms-cost"
-                  style={{ fontSize: 14 }}
-                  aria-label="Blue mana"
-                  role="img"
-                />
-              }
-              label="See The Real Odds"
-              sx={{
-                bgcolor: isDark ? 'rgba(14, 104, 171, 0.2)' : '#e3f2fd',
-                color: isDark ? theme.palette.mana.blue : '#1565c0',
-                fontWeight: 600,
-                '& .MuiChip-icon': { ml: 1 },
-              }}
-            />
-            <Chip
-              icon={
-                <i
-                  className="ms ms-c ms-cost"
-                  style={{ fontSize: 14 }}
-                  aria-label="Colorless mana"
-                  role="img"
-                />
-              }
-              label="Rocks & Dorks Included"
-              sx={{
-                bgcolor: isDark ? 'rgba(0, 115, 62, 0.25)' : '#e8f5e9',
-                color: isDark ? theme.palette.success.light : '#2e7d32',
-                fontWeight: 700,
-                border: `1px solid ${isDark ? 'rgba(0, 115, 62, 0.4)' : '#a5d6a7'}`,
-                '& .MuiChip-icon': { ml: 1 },
-              }}
-            />
-            <Chip
-              icon={
-                <i
-                  className="ms ms-b ms-cost"
-                  style={{ fontSize: 14 }}
-                  aria-label="Black mana"
-                  role="img"
-                />
-              }
-              label="Smart Mulligan Advice"
-              sx={{
-                bgcolor: isDark ? 'rgba(90, 60, 90, 0.3)' : '#f3e5f5',
-                color: isDark ? '#CE93D8' : '#7b1fa2',
-                fontWeight: 600,
-                '& .MuiChip-icon': { ml: 1 },
-              }}
-            />
-          </Box>
 
           {/* CTA Buttons — P1-1: primary path to paste/analyze above the fold;
               secondary Try Example deep-links so competitive users skip the pitch. */}
@@ -398,7 +278,7 @@ export const HomePage: React.FC = () => {
                 onFocus={() => prefetchAnalyzerChunk()}
                 startIcon={<AnalyticsIcon />}
                 sx={{
-                  px: 5,
+                  px: { xs: 2, sm: 5 },
                   py: 1.8,
                   fontSize: '1.1rem',
                   fontWeight: 700,
@@ -443,10 +323,13 @@ export const HomePage: React.FC = () => {
                   },
                 }}
               >
-                Try an example deck
+                Try an example deck · Constructed
               </Button>
             </AnimatedContainer>
           </Box>
+          <Button href="/analyzer?sample=edh" sx={{ mt: 2 }}>
+            Try Commander · Atraxa
+          </Button>
           <Button href="/analyzer?sample=exact" sx={{ mt: 2 }}>
             Try a basic-land exact example
           </Button>
@@ -473,23 +356,22 @@ export const HomePage: React.FC = () => {
               variant="caption"
               sx={{ fontWeight: 700, letterSpacing: 0.4, opacity: 0.85, display: 'block', mb: 0.5 }}
             >
-              Sample result · Health Score 87% · {healthScoreBand(87).label}
+              What if my Health Score is excellent?
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: 1.45, mb: 1 }}>
-              Illustrative color access score: average turn-two access to required colors. This is
-              not the percentage of spells cast on curve or a keep recommendation.
+              It measures access to colors, not the percentage of spells cast on curve. Check your
+              key spell before cutting a land.
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-              <Chip size="small" label="Lightning Bolt 94%" color="success" variant="outlined" />
-              <Chip size="small" label="Sheoldred 81%" color="info" variant="outlined" />
-              <Chip size="small" label="Ramp counted" variant="outlined" />
+              <Chip size="small" label="Check spells by turn" variant="outlined" />
+              <Chip size="small" label="Compare two builds" variant="outlined" />
             </Box>
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ display: 'block', mt: 1, fontStyle: 'italic' }}
             >
-              Built on Frank Karsten&apos;s manabase research · rocks &amp; dorks included
+              Castability can also model supported mana artifacts (rocks) and creatures (dorks).
             </Typography>
           </Paper>
 

@@ -4,8 +4,8 @@
 [![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-404%20Passing-green)](https://github.com/gbordes77/manatuner)
-[![Version](https://img.shields.io/badge/Version-2.7.9-blue)](https://github.com/gbordes77/manatuner/releases)
+[![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
+[![Version](https://img.shields.io/badge/Version-2.8.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
 **Advanced MTG Manabase Analyzer** - Calculate exact probabilities for casting spells on curve and make optimal mulligan decisions.
 
@@ -18,6 +18,10 @@
 **Persona review (2026-09-10, corrected local candidate):** [latest comparative report](./docs/session/PERSONA_REAUDIT_POST_R01_R07_2026-09-10.md). Simulated score15.11/20, previously14.67/20; this is not a new production score or test run.
 
 **Pre-communication audit preparation (2026-09-13):** mission prompt (archive locale, `docs/handoff/PROMPT-AUDIT-PRECOMMUNICATION-2026-09-13.md`) and reusable test kit (archive locale, `docs/quality/precommunication-2026-09-13/README.md`), with 48 specified cases. These are plans for future evaluation, not new passing test results.
+
+## 2.8.0 · Decision Experience
+
+Compare land timing for a shared spell, test two sideboard plans and replay local recipes. Tempo assumes future draws are known and life is available. See [model coverage](docs/product/advanced/DECISION_EXPERIENCE_TEMPO_MODEL.md) and [release notes](CHANGELOG.md).
 
 ## Overview
 
@@ -33,7 +37,10 @@ Built on Frank Karsten's mathematical research, it provides:
 
 **100% client-side** — no ManaTuner server stores decks; Scryfall resolves card names; share links use a URL hash (`#d=`).
 
-**Current release:** **v2.7.9** (2026-08-01) — security remediations: hash share links, complete privacy wipe, CSP docs alignment, dependency bumps (on top of persona polish 2.7.8 + EDH/Limited waves).  
+**Current release:** **v2.8.0** (2026-12-13)
+
+**Previous release:** **v2.7.9** (2026-08-01) — security remediations: hash share links, complete privacy wipe, CSP docs alignment, dependency bumps (on top of persona polish 2.7.8 + EDH/Limited waves).
+
 **Day log:** `docs/session/HANDOFF_2026-08-01.md` · **Next:** `docs/session/HANDOFF_NEXT.md` · **Status:** `docs/product/STATUS.md` · **Security:** `docs/session/SECURITY_AUDIT_2026-08-01.md` · **Business:** `LAUNCH.md` (distribution).  
 **Docs layout:** all product docs under `docs/` — see `docs/README.md`. Root keeps only README / LAUNCH / SESSION_START / CHANGELOG / CLAUDE / legal.
 
@@ -52,7 +59,7 @@ Built on Frank Karsten's mathematical research, it provides:
 | **Reading Library**        | 54 curated MTG resources in **5 tracks** (First FNM / RCQ / Pro Tour / 👑 Commander Pod / 📦 Limited). Full-text search, URL-stateful multi-axis filters, localStorage reading progress + bookmarks (privacy-first), per-article detail pages at `/library/:slug`, author indexes at `/library/author/:slug`, BibTeX + Markdown exports, RSS + JSON feeds, dynamic sitemap. Many live; archive.org + mirror fallbacks for the classics. |
 | **Export Blueprint**       | Download analysis as PNG, PDF, or JSON for sharing                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Multi-Format Support**   | First-class sample decks for all three format families: Limited (40 — Selesnya draft), Constructed (60 — Aggro / Midrange / Control), Commander (100 — Atraxa Superfriends). QuickVerdict calibrates tier bands per format.                                                                                                                                                                                                             |
-| **Privacy-First**          | Decks and saved results stay in your browser. The optional daily counter receives an empty completion signal. |
+| **Privacy-First**          | Decks and saved results stay in your browser. The optional daily counter receives an empty completion signal.                                                                                                                                                                                                                                                                                                                           |
 
 ---
 
@@ -306,3 +313,9 @@ Le candidat local ajoute une comparaison depuis les résultats : conserver l'ana
 La disponibilité publique de ces changements doit être vérifiée dans le [bilan de livraison](docs/engineering/implementation-publication-2026-09-14/00-SYNTHESE.md) ; cette section ne constitue pas une annonce de déploiement. Les avis par personas sont simulés et ne remplacent pas une étude utilisateurs.
 
 Publication du candidat du14septembre autorisée après présentation. Le [registre de publication](docs/engineering/implementation-publication-2026-09-14/PUBLICATION.md) distingue la préparation des vérifications distantes.
+
+### Decision Experience · Compare
+
+Compare a change keeps exact payment potential separate from an optional estimate of available sources. Check the coverage before editing, share a spell with its turn and assumptions, or download the private JSON containing both lists. Castability recipes retain applied sideboard changes. Mulligan runs can be repeated with a seed. Commander color identity checks are optional and do not establish deck legality.
+
+[Comparison model and examples](docs/product/DECISION_EXPERIENCE_IMPLEMENTATION.md) · [Castability recipes](docs/product/DE_RECIPE.md) · [Commander and mulligan](docs/product/DE_EXPERT.md)

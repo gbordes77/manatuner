@@ -77,6 +77,15 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.8.0] - 2026-12-13 — Decision Experience and land timing
+
+- Test whether supported lands arrive in time. Compare two sideboard plans, restore Compare and mulligan recipes, and inspect paired sampling uncertainty. Tempo simulates payment with foresight and available life. Fetches, table effects and ramp are excluded.
+- Compare mana changes with separate exact and estimated coverage. Share a spell as text or PNG, or download private JSON with both lists.
+- Start with Constructed or Commander. See marked command zones, the limits of the Health Score and spell-level payment results.
+- Export Castability recipes with applied sideboard swaps. Deck links still require a fresh analysis.
+- Review ramp coverage, repeat mulligan simulations with a seed and optionally check Commander color identity.
+- On mobile, paste a list, review the verdict and open Compare from your analysis.
+
 ## [2.7.9] - 2026-08-01 — Security audit remediations (privacy wipe, share hash, deps)
 
 ### Security

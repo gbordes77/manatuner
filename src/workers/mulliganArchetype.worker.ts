@@ -26,6 +26,7 @@ export interface MulliganWorkerRequest {
   archetype: Archetype
   iterations: number
   multiplayer?: boolean
+  seed?: number
 }
 
 export interface MulliganWorkerSuccess {
@@ -89,6 +90,7 @@ ctx.addEventListener('message', (event: MessageEvent<MulliganWorkerRequest>) => 
     const { iterations, warning } = clampMulliganIterations(rawIterations)
     const result = analyzeWithArchetype(cards, archetype, iterations, {
       multiplayer: event.data.multiplayer,
+      seed: event.data.seed,
     })
     const response: MulliganWorkerSuccess & { warning?: string } = {
       id,

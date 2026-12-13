@@ -17,12 +17,24 @@ export function savedSpellResult(
         'Legacy or unknown model. Load this deck in Analyzer and analyze again under the current snapshot model.',
     }
   }
+  const spell = analysis.cards?.find(
+    (c: DeckCard) => c.name === name && !c.isLand && !c.isCommander && !c.isSideboard
+  )
+  if (spell && !spell.manaCost) return { reason: 'No verified printed payment for this spell.' }
   const value = analysis.spellAnalysis?.[name]?.percentage
   if (hasIncompleteLibrary(analysis)) {
-    const card = analysis.cards?.find((candidate: DeckCard) => candidate.name === name &&
-      !candidate.isCommander && !candidate.isSideboard && !candidate.isLand)
+    const card = analysis.cards?.find(
+      (candidate: DeckCard) =>
+        candidate.name === name &&
+        !candidate.isCommander &&
+        !candidate.isSideboard &&
+        !candidate.isLand
+    )
     if (!card || !hasVerifiedZeroPayment(card) || value !== 100) {
-      return { reason: 'Incomplete library card metadata. Load the deck in Analyzer and resolve the remaining cards.' }
+      return {
+        reason:
+          'Incomplete library card metadata. Load the deck in Analyzer and resolve the remaining cards.',
+      }
     }
   }
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
@@ -38,6 +50,8 @@ export function savedSpellResult(
 
 /** Presentation only: persisted/exported probabilities retain full precision. */
 export function formatComparisonPercentage(value: number | undefined): string {
+  if (value !== undefined && value > 0 && value < 0.05) return '<0.1%'
+  if (value !== undefined && value < 100 && value >= 99.95) return '>99.9%'
   return value === undefined ? 'Unavailable' : value === 0 ? '0%' : `${value.toFixed(1)}%`
 }
 
@@ -65,7 +79,11 @@ export function groupComparisonReasons(a: AnalysisRecord, b: AnalysisRecord, nam
 }
 
 /** A delta is meaningful only inside the fixed snapshot contract. */
-export function comparisonBlockReason(a: AnalysisRecord, b: AnalysisRecord): string | undefined {
+export function comparisonBlockReason(
+  a: AnalysisRecord,
+  b: AnalysisRecord,
+  allowDifferentSizes = false
+): string | undefined {
   if (hasIncompleteLibrary(a.analysis) || hasIncompleteLibrary(b.analysis))
     return 'Some library cards could not be identified. Reanalyze before comparing mana results.'
   if (
@@ -75,9 +93,23 @@ export function comparisonBlockReason(a: AnalysisRecord, b: AnalysisRecord): str
     return 'The saved models differ or are unavailable. Analyze both lists under the current model.'
   if (
     typeof a.analysis?.totalCards !== 'number' ||
-    a.analysis.totalCards !== b.analysis?.totalCards
+    (!allowDifferentSizes && a.analysis.totalCards !== b.analysis?.totalCards)
   )
     return 'The library populations differ. Restore the same number of library cards to compare deltas.'
+  for (const record of [a, b]) {
+    const cards: DeckCard[] = record.analysis.cards ?? []
+    const active = cards.filter((c) => !c.isCommander && !c.isSideboard)
+    if (!active.length) continue // Commander-only records have no library spell to compare.
+    if (
+      active.some(
+        (c) => !Number.isSafeInteger(c.quantity) || c.quantity < 1 || typeof c.isLand !== 'boolean'
+      ) ||
+      active.reduce((s, c) => s + c.quantity, 0) !== record.analysis.totalCards ||
+      active.filter((c) => c.isLand).reduce((s, c) => s + c.quantity, 0) !==
+        record.analysis.totalLands
+    )
+      return 'Library quantities or land metadata are incomplete. Reanalyze both lists.'
+  }
   const commanders = (r: AnalysisRecord) =>
     (r.analysis?.cards || [])
       .filter(

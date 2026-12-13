@@ -1,6 +1,6 @@
 {
   "name": "manatuner",
-  "version": "2.7.9",
+  "version": "2.8.0",
   "private": true,
   "description": "ManaTuner - Advanced MTG Manabase Analyzer inspired by Charles Wickham's Project Manabase",
   "main": "index.js",
@@ -127,7 +127,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": ">=22.12.0",
+    "node": "^22.12.0",
     "npm": ">=10.0.0"
   },
   "lint-staged": {

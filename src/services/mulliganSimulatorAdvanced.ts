@@ -67,19 +67,8 @@ export function toCloneableDeckCards(cards: DeckCard[]): DeckCard[] {
 /** 0–1 uniform RNG. */
 export type RngFn = () => number
 
-/**
- * Mulberry32 — small fast seeded PRNG. Same seed → same shuffle sequence.
- * @see https://github.com/bryc/code/blob/master/jshash/PRNGs.md
- */
-export function createSeededRng(seed: number): RngFn {
-  let s = seed >>> 0
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0
-    let t = Math.imul(s ^ (s >>> 15), 1 | s)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+import { createSeededRng } from './seededRng'
+export { createSeededRng }
 
 export interface AnalyzeArchetypeOptions {
   /** When set, Monte Carlo shuffles use a deterministic PRNG (tests / repro). */
@@ -240,6 +229,15 @@ export interface AdvancedMulliganResult {
   archetypeConfig: ArchetypeConfig
   multiplayer?: boolean
   paidSevenThreshold?: number
+  /** Unrounded empirical Bellman values. Preserve the legacy display fields. */
+  policyValues?: {
+    firstSeven: number
+    paidSeven: number
+    six: number
+    five: number
+    four: number
+    keepSeven: number
+  }
   expectedScores: {
     hand7: number
     hand6: number
@@ -1240,7 +1238,7 @@ export function analyzeWithArchetype(
   const recommendations: string[] = []
 
   if (qualityScore >= 80) {
-    recommendations.push(`✅ Excellent ${config.name} manabase - most hands are keepable`)
+    recommendations.push(`✅ Excellent expected opening score for the ${config.name} heuristic`)
   } else if (qualityScore >= 65) {
     recommendations.push(`👍 Good ${config.name} consistency - be selective with marginal hands`)
   } else {
@@ -1263,6 +1261,14 @@ export function analyzeWithArchetype(
     archetype,
     archetypeConfig: config,
     multiplayer: options?.multiplayer ?? false,
+    policyValues: {
+      firstSeven: initialEv7,
+      paidSeven: ev7,
+      six: ev6,
+      five: ev5,
+      four: ev4,
+      keepSeven: initialThreshold,
+    },
     paidSevenThreshold: Math.round(ev6),
     expectedScores: {
       hand7: qualityScore,

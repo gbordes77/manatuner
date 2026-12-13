@@ -1,10 +1,17 @@
+import type { CompareControls } from '../../utils/compareControls'
+import { DecisionPanel } from './DecisionPanel'
 import React from 'react'
 import { Alert, Box, Button, Chip, Paper, Typography } from '@mui/material'
 import CompareIcon from '@mui/icons-material/CompareArrows'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { healthScoreBand } from '../../utils/healthScore'
-import { getManaAssessmentNotApplicable, hasIncompleteLibrary, isUnresolvedCard, type ManaAssessmentNotApplicable } from '../../utils/manaAssessment'
+import {
+  getManaAssessmentNotApplicable,
+  hasIncompleteLibrary,
+  isUnresolvedCard,
+  type ManaAssessmentNotApplicable,
+} from '../../utils/manaAssessment'
 import {
   COMPARISON_MODEL,
   savedSpellResult,
@@ -40,7 +47,8 @@ const HealthBadge: React.FC<{
   notApplicable?: ManaAssessmentNotApplicable
   size?: 'small' | 'large'
 }> = ({ consistency, unavailable, notApplicable, size = 'large' }) => {
-  if (notApplicable) return <Typography color="text.secondary">Health Score not applicable</Typography>
+  if (notApplicable)
+    return <Typography color="text.secondary">Health Score not applicable</Typography>
   if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
@@ -69,12 +77,14 @@ const HealthBadge: React.FC<{
 export const CompareView: React.FC<{
   a: AnalysisRecord
   b: AnalysisRecord
+  controls?: CompareControls
   onLoad?: (record: AnalysisRecord) => void
-}> = ({ a, b, onLoad }) => {
+}> = ({ a, b, onLoad, controls }) => {
   const getStats = (record: AnalysisRecord) => ({
     name: record.deckName || 'Unnamed Deck',
     incomplete: hasIncompleteLibrary(record.analysis),
-    unavailable: Boolean(record.analysis?.consistencyUnavailable) || hasIncompleteLibrary(record.analysis),
+    unavailable:
+      Boolean(record.analysis?.consistencyUnavailable) || hasIncompleteLibrary(record.analysis),
     notApplicable: getManaAssessmentNotApplicable(record.analysis),
     consistency: record.consistency ?? record.analysis?.consistency ?? 0,
     totalCards: record.analysis?.totalCards || 0,
@@ -145,20 +155,23 @@ export const CompareView: React.FC<{
       <Typography variant="body2" sx={{ flex: 1, fontWeight: 500 }}>
         {label}
       </Typography>
-      <Typography variant="body2" sx={{ width: 80, textAlign: 'center' }}>
+      <Typography variant="body2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
         {va}
       </Typography>
-      <Box sx={{ width: 100, textAlign: 'center' }}>
-        {(!blocked || independent) && delta !== undefined ? <DeltaChip value={delta} suffix={suffix} /> : null}
+      <Box sx={{ width: { xs: 68, sm: 100 }, textAlign: 'center' }}>
+        {(!blocked || independent) && delta !== undefined ? (
+          <DeltaChip value={delta} suffix={suffix} />
+        ) : null}
       </Box>
-      <Typography variant="body2" sx={{ width: 80, textAlign: 'center' }}>
+      <Typography variant="body2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
         {vb}
       </Typography>
     </Box>
   )
 
   const consistencyDelta = (sb.consistency - sa.consistency) * 100
-  const scoreAvailable = !sa.unavailable && !sb.unavailable && !sa.notApplicable && !sb.notApplicable
+  const scoreAvailable =
+    !sa.unavailable && !sb.unavailable && !sa.notApplicable && !sb.notApplicable
   const scoreValue = (stats: typeof sa) =>
     stats.notApplicable
       ? 'Not applicable'
@@ -166,13 +179,36 @@ export const CompareView: React.FC<{
         ? 'Unavailable'
         : `${(stats.consistency * 100).toFixed(1)}%`
   const averageValue = (stats: typeof sa) =>
-    stats.incomplete ? 'Unavailable' : stats.notApplicable === 'no-spells' ? 'Not applicable' : stats.avgCMC.toFixed(2)
+    stats.incomplete
+      ? 'Unavailable'
+      : stats.notApplicable === 'no-spells'
+        ? 'Not applicable'
+        : stats.avgCMC.toFixed(2)
 
   return (
-    <Box role="region" aria-label="Saved build comparison" tabIndex={0} sx={{ overflowX: 'auto' }}>
-      <Box sx={{ minWidth: 540 }}>
+    <Box
+      role="region"
+      aria-label="Saved build comparison"
+      tabIndex={0}
+      sx={{ overflowX: 'auto', overflowWrap: 'anywhere' }}
+    >
+      {[sa, sb].every(
+        (s) =>
+          s.cards.length > 0 &&
+          s.cards.every(
+            (c: { quantity: number }) => Number.isSafeInteger(c.quantity) && c.quantity > 0
+          )
+      ) ? (
+        <DecisionPanel a={a} b={b} controls={controls} />
+      ) : (
+        <Alert severity="info">
+          Reanalyze both decks to compare individual payments. Saved summaries remain available
+          below.
+        </Alert>
+      )}
+      <Box sx={{ minWidth: 0 }}>
         {blocked && (
-          <Alert severity="warning">{blocked} Probability and score deltas are hidden.</Alert>
+          <Alert severity="warning">{blocked} Saved exact and score deltas are hidden.</Alert>
         )}
         {/* Header */}
         <Box
@@ -218,13 +254,21 @@ export const CompareView: React.FC<{
             Health Score
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <HealthBadge consistency={sa.consistency} unavailable={sa.unavailable} notApplicable={sa.notApplicable} />
+            <HealthBadge
+              consistency={sa.consistency}
+              unavailable={sa.unavailable}
+              notApplicable={sa.notApplicable}
+            />
             <Box>
               {!blocked && healthComparable && scoreAvailable && (
                 <DeltaChip value={consistencyDelta} suffix=" points" />
               )}
             </Box>
-            <HealthBadge consistency={sb.consistency} unavailable={sb.unavailable} notApplicable={sb.notApplicable} />
+            <HealthBadge
+              consistency={sb.consistency}
+              unavailable={sb.unavailable}
+              notApplicable={sb.notApplicable}
+            />
           </Box>
         </Paper>
 
@@ -234,13 +278,16 @@ export const CompareView: React.FC<{
             <Typography variant="subtitle2" sx={{ flex: 1 }}>
               Metric
             </Typography>
-            <Typography variant="subtitle2" sx={{ width: 80, textAlign: 'center' }}>
+            <Typography variant="subtitle2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
               A
             </Typography>
-            <Typography variant="subtitle2" sx={{ width: 100, textAlign: 'center' }}>
+            <Typography
+              variant="subtitle2"
+              sx={{ width: { xs: 68, sm: 100 }, textAlign: 'center' }}
+            >
               Delta
             </Typography>
-            <Typography variant="subtitle2" sx={{ width: 80, textAlign: 'center' }}>
+            <Typography variant="subtitle2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
               B
             </Typography>
           </Box>
@@ -268,15 +315,17 @@ export const CompareView: React.FC<{
             label="Avg CMC"
             va={averageValue(sa)}
             vb={averageValue(sb)}
-            delta={sa.notApplicable === 'no-spells' || sb.notApplicable === 'no-spells' ? undefined : sb.avgCMC - sa.avgCMC}
+            delta={
+              sa.notApplicable === 'no-spells' || sb.notApplicable === 'no-spells'
+                ? undefined
+                : sb.avgCMC - sa.avgCMC
+            }
           />
           <StatRow
             label="Consistency"
             va={scoreValue(sa)}
             vb={scoreValue(sb)}
-            delta={
-              healthComparable && scoreAvailable ? consistencyDelta : undefined
-            }
+            delta={healthComparable && scoreAvailable ? consistencyDelta : undefined}
             suffix=" points"
           />
         </Paper>
@@ -288,8 +337,9 @@ export const CompareView: React.FC<{
               <Typography variant="subtitle2">Color Probability by Turn (Any Color)</Typography>
             </Box>
             {(['turn1', 'turn2', 'turn3', 'turn4'] as const).map((turn) => {
-              const pa = sa.probabilities?.[turn]?.anyColor ?? 0
-              const pb = sb.probabilities?.[turn]?.anyColor ?? 0
+              const pa = sa.probabilities?.[turn]?.anyColor
+              const pb = sb.probabilities?.[turn]?.anyColor
+              if (!Number.isFinite(pa) || !Number.isFinite(pb)) return null
               return (
                 <StatRow
                   key={turn}
@@ -320,7 +370,7 @@ export const CompareView: React.FC<{
         {/* Common spells castability delta */}
         {commonSpells.length > 0 && (
           <Paper sx={{ overflow: 'hidden' }}>
-            <Box sx={{ py: 1.5, px: 2, bgcolor: '#e65100', color: 'white' }}>
+            <Box sx={{ py: 1.5, px: 2, bgcolor: '#a43b00', color: 'white' }}>
               <Typography variant="subtitle2">
                 Castability Comparison ({commonSpells.length} common spells)
               </Typography>
@@ -331,19 +381,19 @@ export const CompareView: React.FC<{
               </Typography>
               <Typography
                 variant="caption"
-                sx={{ width: 80, textAlign: 'center', fontWeight: 600 }}
+                sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center', fontWeight: 600 }}
               >
                 A
               </Typography>
               <Typography
                 variant="caption"
-                sx={{ width: 100, textAlign: 'center', fontWeight: 600 }}
+                sx={{ width: { xs: 68, sm: 100 }, textAlign: 'center', fontWeight: 600 }}
               >
                 Delta
               </Typography>
               <Typography
                 variant="caption"
-                sx={{ width: 80, textAlign: 'center', fontWeight: 600 }}
+                sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center', fontWeight: 600 }}
               >
                 B
               </Typography>

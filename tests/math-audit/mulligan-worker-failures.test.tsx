@@ -59,7 +59,9 @@ afterEach(() => {
 })
 it('recovers from constructor failure and can retry', () => {
   state.constructionError = true
-  expect(() => render(<MulliganTab cards={cards} />)).not.toThrow()
+  expect(() =>
+    render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
+  ).not.toThrow()
   expect(
     screen
       .getAllByRole('alert')
@@ -72,7 +74,7 @@ it('recovers from constructor failure and can retry', () => {
 })
 for (const kind of ['error', 'messageerror']) {
   it(`cleans ${kind}, frees loading, retries and ignores old listeners`, () => {
-    render(<MulliganTab cards={cards} />)
+    render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
     const old = current()
     const stale = [...old.listeners.get('message')][0] as (event: any) => void
     act(() => old.emit(kind, { preventDefault: vi.fn() }))
@@ -100,7 +102,7 @@ for (const kind of ['error', 'messageerror']) {
 }
 it('reports no worker acknowledgement and cleans listeners', () => {
   vi.useFakeTimers()
-  render(<MulliganTab cards={cards} />)
+  render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
   const worker = current()
   act(() => vi.advanceTimersByTime(15000))
   expect(screen.getByRole('button', { name: 'Re-run Analysis' })).toBeEnabled()
@@ -115,7 +117,7 @@ it('reports no worker acknowledgement and cleans listeners', () => {
 })
 it('does not time out an acknowledged precise calculation and offers cancel/retry', () => {
   vi.useFakeTimers()
-  render(<MulliganTab cards={cards} />)
+  render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
   let worker = current()
   act(() =>
     worker.emit('message', { data: { id: worker.request.id, ok: false, error: 'initial stop' } })
@@ -134,7 +136,7 @@ it('does not time out an acknowledged precise calculation and offers cancel/retr
 })
 it('recovers from postMessage failure and cleans on unmount', () => {
   state.postError = true
-  const view = render(<MulliganTab cards={cards} />)
+  const view = render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
   expect(
     screen
       .getAllByRole('alert')
@@ -151,7 +153,7 @@ it('recovers from postMessage failure and cleans on unmount', () => {
 })
 
 it('clears a completed result on retry failure and accepts a fresh successful run', () => {
-  render(<MulliganTab cards={cards} />)
+  render(<MulliganTab cards={cards} multiplayer={false} setMultiplayer={vi.fn()} />)
   const result = analyzeWithArchetype(cards, 'midrange', 1000)
   let worker = current()
   act(() => worker.emit('message', { data: { id: worker.request.id, ok: true, result } }))

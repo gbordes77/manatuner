@@ -198,6 +198,12 @@ KeyruneManaCost.displayName = 'KeyruneManaCost'
 // NOTE (2026-04-12): `baseProbability` was previously in the signature but was
 // never read in the body — including it in the deps array invalidated the
 // memo on every P2 recalc, defeating the optimization. Removed.
+function displayPercent(p: number) {
+  if (p > 0 && p < 0.005) return '<1'
+  if (p < 1 && p >= 0.995) return '>99'
+  return Math.round(p * 100)
+}
+
 const ManaCostRow: React.FC<ManaCostRowProps> = memo(
   ({
     cardName,
@@ -217,6 +223,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     inFormatHorizon = false,
     horizonLabel,
     isCommander = false,
+    reportRow,
   }) => {
     const theme = useTheme()
     const isDark = theme.palette.mode === 'dark'
@@ -329,6 +336,54 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
         ? calculation.result
         : null
       : exactRequest
+
+    const turn = Array.isArray(exactRequest)
+      ? exactRequest[2]
+      : acceleratedResult
+        ? Math.max(1, acceleratedResult.spellCost.mv)
+        : undefined
+    const estimate =
+      acceleratedResult && physicalLands != null
+        ? (showAcceleration ? acceleratedResult.withAcceleration : acceleratedResult.base).p2
+        : undefined
+    const unavailable =
+      physicalLands == null
+        ? 'Physical land metadata is incomplete'
+        : 'Missing metadata or cost outside the source-count model. Special costs can be explored in the policy model.'
+
+    // Register the exact displayed branch at commit time, never an old worker response.
+    React.useLayoutEffect(() => {
+      if (!reportRow) return
+      if (physicalResult || Array.isArray(exactRequest)) {
+        const cost = Array.isArray(exactRequest) ? exactRequest[1] : undefined
+        reportRow(
+          !physicalResult
+            ? { status: 'pending', turn, cost }
+            : physicalResult.status === 'exact'
+              ? { status: 'exact', probability: physicalResult.p2, turn, cost }
+              : { status: 'unavailable', reason: physicalResult.reason, turn, cost }
+        )
+      } else if (estimate !== undefined && acceleratedResult) {
+        reportRow({
+          status: 'estimate',
+          turn,
+          cost: acceleratedResult.spellCost,
+          sources: effectiveDeckSources,
+          probability: estimate,
+          landsOnly: acceleratedResult.base.p2,
+          perfectLandDrops: acceleratedResult.base.p1,
+        })
+      } else reportRow({ status: 'unavailable', reason: unavailable })
+    }, [
+      reportRow,
+      physicalResult,
+      exactRequest,
+      turn,
+      estimate,
+      acceleratedResult,
+      effectiveDeckSources,
+      unavailable,
+    ])
 
     useEffect(() => {
       // Skip fetch if card data was provided via props
@@ -487,6 +542,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     Cost: {getManaCostFromCard(cardData) || '—'}
+                    {turn ? ` · Target T${turn}` : ''}
                   </Typography>
                 </Box>
               </CardImageTooltip>
@@ -584,7 +640,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                 physicalResult.status === 'exact' ? (
                   <Box>
                     <Typography variant="body2">
-                      Potential castability: {Math.round(physicalResult.p2 * 100)}%
+                      Potential castability: {displayPercent(physicalResult.p2)}%
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {showAcceleration ? 'Audited ramp included. ' : 'Lands only. '}
@@ -617,17 +673,11 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     sx={{ height: 8, borderRadius: 1, mb: 0.5 }}
                   />
                   <Typography variant="body2">
-                    Mana availability estimate:{' '}
-                    {Math.round(
-                      (showAcceleration
-                        ? acceleratedResult.withAcceleration.p2
-                        : acceleratedResult.base.p2) * 100
-                    )}
-                    %
+                    Mana availability estimate: {displayPercent(estimate!)}%
                   </Typography>
                   <Typography variant="caption" display="block">
-                    Lands only: {Math.round(acceleratedResult.base.p2 * 100)}% · Perfect land drops:{' '}
-                    {Math.round(acceleratedResult.base.p1 * 100)}%
+                    Lands only: {displayPercent(acceleratedResult.base.p2)}% · Perfect land drops:{' '}
+                    {displayPercent(acceleratedResult.base.p1)}%
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
                     Source-count heuristic.{' '}
@@ -644,9 +694,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                 <Box role="status">
                   <Typography variant="body2">Calculation unavailable</Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {physicalLands == null
-                      ? 'Physical land metadata is incomplete'
-                      : 'Missing metadata or cost outside the source-count model. Special costs can be explored in the policy model.'}
+                    {unavailable}
                   </Typography>
                 </Box>
               )}

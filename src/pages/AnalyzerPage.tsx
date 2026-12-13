@@ -115,9 +115,15 @@ const AnalyzerPage: React.FC = () => {
   const [shareFallback, setShareFallback] = useState<{ deck: DeckRevision; url: string } | null>(
     null
   )
+  const [multiplayer, setMultiplayer] = useState(false)
   const [compareOpen, setCompareOpen] = useState(false)
   const [focusDeckEditor, setFocusDeckEditor] = useState(false)
   const [commanderPreset, setCommanderPreset] = useState(false)
+  const commanderCount =
+    analysisResult?.cards?.reduce(
+      (count: number, c: DeckCard) => count + (c.isCommander && !c.isSideboard ? c.quantity : 0),
+      0
+    ) ?? 0
   const [exactExample, setExactExample] = useState(false)
   const { suggestFromDeckSize, unlockFormatAuto } = useAcceleration()
 
@@ -176,7 +182,6 @@ const AnalyzerPage: React.FC = () => {
       const sample = SAMPLE_DECKS.edh
       if (sample) {
         dispatch(setDeckList(sample.list))
-        dispatch(setDeckName(sample.name))
       }
       window.history.replaceState({}, '', '/analyzer')
       return
@@ -191,7 +196,6 @@ const AnalyzerPage: React.FC = () => {
         setExactExample(sampleParam === 'exact')
         dispatch(setActiveTab(0))
         dispatch(setDeckList(sample.list))
-        dispatch(setDeckName(sample.name))
         unlockFormatAuto()
         if (sampleParam === 'edh') {
           markCommanderPreset()
@@ -214,6 +218,8 @@ const AnalyzerPage: React.FC = () => {
       dispatch(showSnackbar({ message, severity: 'error' }))
     )
     if (shared && shared.deckList) {
+      setCommanderPreset(false)
+      clearCommanderPresetFlag()
       dispatch(setDeckList(shared.deckList))
       dispatch(setDeckName(shared.deckName))
       if (shared.tab > 0) dispatch(setActiveTab(shared.tab))
@@ -314,6 +320,7 @@ const AnalyzerPage: React.FC = () => {
         analyzerStore.getState().analyzer.deckRevision === submittedDeck.revision
 
       setCompareOpen(false)
+      setMultiplayer(false)
       dispatch(setIsAnalyzing(true))
 
       try {
@@ -327,7 +334,10 @@ const AnalyzerPage: React.FC = () => {
           result?.totalCards
         if (mainSize && mainSize > 0) {
           suggestFromDeckSize(mainSize)
-          if (detectDeckFormatFamily(mainSize) === 'edh') {
+          if (
+            detectDeckFormatFamily(mainSize) === 'edh' ||
+            result.cards.some((c) => c.isCommander && !c.isSideboard)
+          ) {
             markCommanderPreset()
           }
         }
@@ -349,7 +359,9 @@ const AnalyzerPage: React.FC = () => {
           activeColors.length > 0 ? `${activeColors.length}C ${activeColors.join('/')}` : 'Deck'
         const resultName = submittedDeck.deckName.trim()
           ? submittedDeck.deckName
-          : `${colorLabel} - ${new Date().toLocaleDateString()}`
+          : (Object.values(SAMPLE_DECKS).find(
+              (sample) => sample.list.trim() === submittedDeck.deckList
+            )?.name ?? `${colorLabel} - ${new Date().toLocaleDateString()}`)
         const resultDeck = { ...submittedDeck, deckName: resultName }
         dispatch(setAnalysisResult(result, resultDeck))
         void reportAnalysisCompleted()
@@ -400,7 +412,7 @@ const AnalyzerPage: React.FC = () => {
         // Surface a more helpful error message when possible.
         const rawMessage = error instanceof Error ? error.message : ''
         const userMessage = rawMessage
-          ? `Failed to analyze deck: ${rawMessage}. Check the format and try again.`
+          ? `Failed to analyze deck: ${rawMessage}. Use one quantity and card name per line, then retry.`
           : 'Failed to analyze deck. Please check the format and try again.'
         dispatch(
           showSnackbar({
@@ -446,7 +458,6 @@ const AnalyzerPage: React.FC = () => {
     setCommanderPreset(false)
     clearCommanderPresetFlag()
     dispatch(setDeckList(SAMPLE_DECK))
-    dispatch(setDeckName(SAMPLE_DECKS.midrange.name))
   }, [dispatch, clearCommanderPresetFlag, handleDeckListEdit])
 
   return (
@@ -534,14 +545,15 @@ const AnalyzerPage: React.FC = () => {
             data-testid="commander-preset-banner"
           >
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              Commander estimation example — 99 library cards + 1 commander, four colors for Atraxa,
-              priority horizon T4–T8, Karsten targets scaled N/60, explicit command zone detection.
+              {analysisResult
+                ? `Commander · ${analysisResult.totalCards} library cards · ${commanderCount ? `${commanderCount} commander${commanderCount === 1 ? '' : 's'}` : 'no command zone marked'}`
+                : 'Commander · Mark each commander with *CMDR* or use a Commander section followed by Deck.'}
             </Typography>
-            <Typography variant="caption" sx={{ display: 'block', mt: 0.5, opacity: 0.85 }}>
-              Paste your own 100-card list anytime (Atraxa sample is only a starter). Castability
-              pins the commander first and prioritizes CMC 4–8; library size excludes the commander
-              for other spells only when explicitly marked (*CMDR* or Commander section). Manabase
-              uses deck-size-scaled Karsten sources. Rule 0 / multiplayer politics are out of scope.{' '}
+            <Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>
+              Commanders leave the library only when explicitly marked. Check turns 4–8 first.
+              Playing in a pod? Select the turn-one draw in Castability and enable Multiplayer in
+              Mulligan. Duel settings remain available. Color identity limits which cards may go in
+              the deck. A zone count cannot establish legality.{' '}
               <Box component="a" href="/guide#commander" sx={{ color: 'inherit', fontWeight: 600 }}>
                 Guide: Commander
               </Box>
@@ -558,10 +570,9 @@ const AnalyzerPage: React.FC = () => {
               sx={{
                 fontWeight: 800,
                 fontSize: isMobile ? '1.8rem' : '2.5rem',
-                background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 50%, #9c27b0 100%)',
-                backgroundClip: 'text',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
+                background: 'none',
+                color: 'text.primary',
+                WebkitTextFillColor: 'currentColor',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -587,13 +598,13 @@ const AnalyzerPage: React.FC = () => {
                 mb: 2,
               }}
             >
-              Explore mana estimates and supported exact calculations
+              Paste your list or choose an example, then select Analyze Manabase.
             </Typography>
 
             {/* Feature Tags */}
             <Box
               sx={{
-                display: 'flex',
+                display: { xs: 'none', md: 'flex' },
                 gap: 1,
                 justifyContent: 'center',
                 flexWrap: 'wrap',
@@ -652,7 +663,7 @@ const AnalyzerPage: React.FC = () => {
               background: theme.palette.background.paper,
               '&:hover': {
                 boxShadow: '0 8px 24px rgba(25, 118, 210, 0.15)',
-                backgroundColor: '#e3f2fd',
+                backgroundColor: 'action.hover',
                 borderColor: 'primary.main',
                 transform: 'translateY(-2px)',
               },
@@ -677,7 +688,7 @@ const AnalyzerPage: React.FC = () => {
                   Your Deck
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {analysisResult.totalCards} cards • {analysisResult.totalLands} lands
+                  {analysisResult.totalCards} library cards • {analysisResult.totalLands} lands
                 </Typography>
               </Box>
             </Box>
@@ -743,8 +754,16 @@ const AnalyzerPage: React.FC = () => {
                 autoFocusDeckList={focusDeckEditor}
                 deckList={deckList}
                 deckName={deckName}
+                exampleName={
+                  Object.values(SAMPLE_DECKS).find((sample) => sample.list === deckList)?.name
+                }
                 setDeckList={handleDeckListChange}
-                onDeckListEdit={handleDeckListEdit}
+                onDeckListEdit={() => {
+                  setExactExample(false)
+                  setCommanderPreset(false)
+                  clearCommanderPresetFlag()
+                  handleDeckListEdit()
+                }}
                 onPageHide={flushDraftPersistence}
                 setDeckName={(value: string) => {
                   handleDeckListEdit()
@@ -785,7 +804,12 @@ const AnalyzerPage: React.FC = () => {
                 </Alert>
               )}
               {isAnalyzing ? (
-                <AnalyzerSkeleton variant="results" />
+                <Box role="status" aria-live="polite">
+                  <Typography variant="body2">
+                    Checking cards and calculating mana access. Edit the list to cancel.
+                  </Typography>
+                  <AnalyzerSkeleton variant="results" />
+                </Box>
               ) : !analysisResult ? (
                 <Box
                   sx={{
@@ -851,9 +875,6 @@ const AnalyzerPage: React.FC = () => {
                 </Box>
               ) : (
                 <div data-testid="analysis-results">
-                  <Button variant="outlined" onClick={() => setCompareOpen(true)} sx={{ mb: 2 }}>
-                    Compare a change
-                  </Button>
                   {compareOpen && (
                     <Suspense fallback={<Typography>Loading comparison…</Typography>}>
                       <CompareChange
@@ -878,6 +899,7 @@ const AnalyzerPage: React.FC = () => {
                     <Chip
                       icon={<ShareIcon sx={{ fontSize: 16 }} />}
                       label="Share"
+                      title="Copy a link containing the full deck, name and tab"
                       size="small"
                       variant="outlined"
                       clickable
@@ -904,8 +926,12 @@ const AnalyzerPage: React.FC = () => {
                     )}
                   </Typography>
 
-                  <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
-
+                  {isMobile && (
+                    <Typography variant="caption" display="block" sx={{ mb: 1 }}>
+                      Use Share to send the deck, name and tab. The address bar alone won’t share
+                      them.
+                    </Typography>
+                  )}
                   {/* One-phrase verdict — Léo persona ask: "tell me plainly
                       whether my deck is good before I read 5 tabs". */}
                   <QuickVerdict
@@ -921,6 +947,15 @@ const AnalyzerPage: React.FC = () => {
                     }
                   />
 
+                  <Button variant="contained" onClick={() => setCompareOpen(true)} sx={{ mb: 2 }}>
+                    Compare a change
+                  </Button>
+                  <Typography variant="body2" sx={{ mb: 1 }}>
+                    Swap a spell for a basic land and check your key turn. A gain of 3 points means
+                    about 3 more payable hands per 100 trials.
+                  </Typography>
+                  <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
+
                   {/* P3-7: engine provenance for screenshots / Discord debates */}
                   <Typography
                     variant="caption"
@@ -935,7 +970,7 @@ const AnalyzerPage: React.FC = () => {
                       opacity: 0.85,
                     }}
                   >
-                    Engine v2.7.9 · Karsten tables · hypergeom + ramp K=3 · London mulligan /
+                    ManaTuner v2.8.0 · Karsten tables · hypergeom + ramp K=3 · London mulligan /
                     Bellman
                   </Typography>
 
@@ -1098,6 +1133,8 @@ const AnalyzerPage: React.FC = () => {
                     <TabPanel value={activeTab} index={0}>
                       <ErrorBoundary label="AnalyzerTab.Castability">
                         <CastabilityTab
+                          multiplayer={multiplayer}
+                          setMultiplayer={setMultiplayer}
                           analysisResult={analysisResult}
                           initialModel={exactExample ? 'exact' : 'estimate'}
                         />
@@ -1116,7 +1153,12 @@ const AnalyzerPage: React.FC = () => {
 
                     <TabPanel value={activeTab} index={2}>
                       <ErrorBoundary label="AnalyzerTab.Mulligan">
-                        <MulliganTab cards={analysisResult.cards || []} isMobile={isMobile} />
+                        <MulliganTab
+                          multiplayer={multiplayer}
+                          setMultiplayer={setMultiplayer}
+                          cards={analysisResult.cards || []}
+                          isMobile={isMobile}
+                        />
                       </ErrorBoundary>
                     </TabPanel>
 
@@ -1167,7 +1209,16 @@ const AnalyzerPage: React.FC = () => {
               },
             }}
           >
-            <DialogTitle id="share-link-title">Share deck</DialogTitle>
+            <DialogTitle
+              id="share-link-title"
+              sx={{
+                color: 'text.primary',
+                background: 'none',
+                WebkitTextFillColor: 'currentColor',
+              }}
+            >
+              Share deck
+            </DialogTitle>
             <DialogContent>
               <TextField
                 inputRef={shareLinkInput}

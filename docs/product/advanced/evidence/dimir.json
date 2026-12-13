@@ -1,0 +1,653 @@
+{
+  "schema": "manatuner.compare/1",
+  "model": "pool-v1",
+  "parameters": {
+    "event": "assignable-source-pool",
+    "scope": "main",
+    "playDraw": "PLAY",
+    "multiplayer": false,
+    "openingHand": 7,
+    "mulligans": 0,
+    "ramp": false,
+    "requireTarget": false,
+    "x": 2,
+    "turnRule": "max(1, payment MV)",
+    "budget": {
+      "maxTurn": 8,
+      "maxCards": 250,
+      "maxPipTypes": 2
+    }
+  },
+  "assumptions": "Estimated source pool · one mana per land, all listed colors immediately usable. Ignores tapped entry, timing and activation conditions. Active library, duel, on the play, seven cards, no ramp or mulligans. Printed payment only, X=2. Does not require drawing the spell.",
+  "coverage": 10,
+  "rows": [
+    {
+      "name": "Spyglass Siren",
+      "cost": "{U}",
+      "turn": 1,
+      "A": {
+        "percentage": 90.07771067385329
+      },
+      "B": {
+        "percentage": 91.65625670301299
+      },
+      "delta": 1.5785460291596962
+    },
+    {
+      "name": "Deep-Cavern Bat",
+      "cost": "{1}{B}",
+      "turn": 2,
+      "A": {
+        "percentage": 86.68155949460343
+      },
+      "B": {
+        "percentage": 87.63314245569667
+      },
+      "delta": 0.9515829610932371
+    },
+    {
+      "name": "Faerie Mastermind",
+      "cost": "{1}{U}",
+      "turn": 2,
+      "A": {
+        "percentage": 87.85300652860116
+      },
+      "B": {
+        "percentage": 89.86464315309681
+      },
+      "delta": 2.011636624495651
+    },
+    {
+      "name": "Enduring Curiosity",
+      "cost": "{2}{U}{U}",
+      "turn": 4,
+      "A": {
+        "percentage": 60.01823980074279
+      },
+      "B": {
+        "percentage": 64.72687235773452
+      },
+      "delta": 4.708632556991731
+    },
+    {
+      "name": "Preacher of the Schism",
+      "cost": "{2}{B}",
+      "turn": 3,
+      "A": {
+        "percentage": 77.38294548122828
+      },
+      "B": {
+        "percentage": 80.01809829656342
+      },
+      "delta": 2.6351528153351467
+    },
+    {
+      "name": "Kaito, Bane of Nightmares",
+      "cost": "{2}{U}{B}",
+      "turn": 4,
+      "A": {
+        "percentage": 62.57199372550099
+      },
+      "B": {
+        "percentage": 66.78290400247326
+      },
+      "delta": 4.210910276972271
+    },
+    {
+      "name": "Go for the Throat",
+      "cost": "{1}{B}",
+      "turn": 2,
+      "A": {
+        "percentage": 86.68155949460343
+      },
+      "B": {
+        "percentage": 87.63314245569667
+      },
+      "delta": 0.9515829610932371
+    },
+    {
+      "name": "Cut Down",
+      "cost": "{B}",
+      "turn": 1,
+      "A": {
+        "percentage": 88.24992053482626
+      },
+      "B": {
+        "percentage": 88.24992053482626
+      },
+      "delta": 0
+    },
+    {
+      "name": "Phantom Interference",
+      "cost": "{U}",
+      "turn": 1,
+      "A": {
+        "percentage": 90.07771067385329
+      },
+      "B": {
+        "percentage": 91.65625670301299
+      },
+      "delta": 1.5785460291596962
+    },
+    {
+      "name": "Tishana's Tidebinder",
+      "cost": "{2}{U}",
+      "turn": 3,
+      "A": {
+        "percentage": 77.92539338181561
+      },
+      "B": {
+        "percentage": 81.10617992913288
+      },
+      "delta": 3.1807865473172683
+    }
+  ],
+  "version": "2.8.0",
+  "plans": [
+    {
+      "originalDeck": "Deck\n8 Swamp\n9 Island\n4 Gloomlake Verge\n3 Restless Reef\n4 Spyglass Siren\n4 Deep-Cavern Bat\n4 Faerie Mastermind\n4 Enduring Curiosity\n4 Preacher of the Schism\n3 Kaito, Bane of Nightmares\n4 Go for the Throat\n3 Cut Down\n3 Phantom Interference\n3 Tishana's Tidebinder",
+      "swaps": []
+    },
+    {
+      "originalDeck": "Deck\n8 Swamp\n10 Island\n4 Gloomlake Verge\n3 Restless Reef\n4 Spyglass Siren\n4 Deep-Cavern Bat\n4 Faerie Mastermind\n4 Enduring Curiosity\n4 Preacher of the Schism\n3 Kaito, Bane of Nightmares\n4 Go for the Throat\n2 Cut Down\n3 Phantom Interference\n3 Tishana's Tidebinder",
+      "swaps": []
+    }
+  ],
+  "populations": [
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 24
+    },
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 25
+    }
+  ],
+  "selected": "Enduring Curiosity",
+  "changes": [
+    {
+      "section": "main",
+      "name": "Island",
+      "quantity": 1
+    },
+    {
+      "section": "main",
+      "name": "Cut Down",
+      "quantity": -1
+    }
+  ],
+  "revisions": [
+    {
+      "timestamp": 1797167247597,
+      "deck": "Deck\n8 Swamp\n9 Island\n4 Gloomlake Verge\n3 Restless Reef\n4 Spyglass Siren\n4 Deep-Cavern Bat\n4 Faerie Mastermind\n4 Enduring Curiosity\n4 Preacher of the Schism\n3 Kaito, Bane of Nightmares\n4 Go for the Throat\n3 Cut Down\n3 Phantom Interference\n3 Tishana's Tidebinder",
+      "cards": [
+        {
+          "name": "Swamp",
+          "quantity": 8,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Swamp",
+            "category": "basic",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Island",
+          "quantity": 9,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Island",
+            "category": "basic",
+            "produces": ["U"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Island"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Gloomlake Verge",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U", "B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Gloomlake Verge",
+            "category": "utility",
+            "produces": ["U", "B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Restless Reef",
+          "quantity": 3,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U", "B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": true,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Restless Reef",
+            "category": "creature",
+            "produces": ["U", "B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_tapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": true,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Spyglass Siren",
+          "quantity": 4,
+          "manaCost": "{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Deep-Cavern Bat",
+          "quantity": 4,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Faerie Mastermind",
+          "quantity": 4,
+          "manaCost": "{1}{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Enduring Curiosity",
+          "quantity": 4,
+          "manaCost": "{2}{U}{U}",
+          "colors": ["U", "U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Preacher of the Schism",
+          "quantity": 4,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Kaito, Bane of Nightmares",
+          "quantity": 3,
+          "manaCost": "{2}{U}{B}",
+          "colors": ["U", "B"],
+          "isLand": false,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go for the Throat",
+          "quantity": 4,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Cut Down",
+          "quantity": 3,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Phantom Interference",
+          "quantity": 3,
+          "manaCost": "{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Tishana's Tidebinder",
+          "quantity": 3,
+          "manaCost": "{2}{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 24,
+      "sourceModel": "physical-v1"
+    },
+    {
+      "timestamp": 1797167247724,
+      "deck": "Deck\n8 Swamp\n10 Island\n4 Gloomlake Verge\n3 Restless Reef\n4 Spyglass Siren\n4 Deep-Cavern Bat\n4 Faerie Mastermind\n4 Enduring Curiosity\n4 Preacher of the Schism\n3 Kaito, Bane of Nightmares\n4 Go for the Throat\n2 Cut Down\n3 Phantom Interference\n3 Tishana's Tidebinder",
+      "cards": [
+        {
+          "name": "Swamp",
+          "quantity": 8,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Swamp",
+            "category": "basic",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Island",
+          "quantity": 10,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Island",
+            "category": "basic",
+            "produces": ["U"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Island"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Gloomlake Verge",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U", "B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Gloomlake Verge",
+            "category": "utility",
+            "produces": ["U", "B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Restless Reef",
+          "quantity": 3,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["U", "B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": true,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Restless Reef",
+            "category": "creature",
+            "produces": ["U", "B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_tapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": true,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Spyglass Siren",
+          "quantity": 4,
+          "manaCost": "{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Deep-Cavern Bat",
+          "quantity": 4,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Faerie Mastermind",
+          "quantity": 4,
+          "manaCost": "{1}{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Enduring Curiosity",
+          "quantity": 4,
+          "manaCost": "{2}{U}{U}",
+          "colors": ["U", "U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Preacher of the Schism",
+          "quantity": 4,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Kaito, Bane of Nightmares",
+          "quantity": 3,
+          "manaCost": "{2}{U}{B}",
+          "colors": ["U", "B"],
+          "isLand": false,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go for the Throat",
+          "quantity": 4,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Cut Down",
+          "quantity": 2,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Phantom Interference",
+          "quantity": 3,
+          "manaCost": "{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Tishana's Tidebinder",
+          "quantity": 3,
+          "manaCost": "{2}{U}",
+          "colors": ["U"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 25,
+      "sourceModel": "physical-v1"
+    }
+  ]
+}

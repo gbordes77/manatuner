@@ -350,6 +350,16 @@ export const LandGlossaryPage: React.FC = () => {
               Understanding land types is crucial for building an optimal manabase. Ranked from most
               to least powerful for competitive play.
             </Typography>
+            <details style={{ maxWidth: 720, margin: '12px auto' }}>
+              <summary>What changes in Compare · Tempo?</summary>A Restless Reef drawn on turn four
+              enters tapped. Gloomlake Verge makes blue immediately and needs an Island or Swamp for
+              black. Checklands inspect earlier types, fastlands want at most two other lands,
+              slowlands at least two. Battle lands count two basics. A Pathway keeps one face.
+              Shocks assume life is available. Triomes and surveil lands enter tapped and retain
+              types. Deck manipulation and creature activations are excluded. Only verified cards
+              qualify. Fetches, filters, bounce lands, Exotic Orchard, Command Tower and Reflecting
+              Pool fall outside tempo-v1.
+            </details>
           </Box>
         </Box>
       </AnimatedContainer>

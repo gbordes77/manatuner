@@ -535,7 +535,7 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="subtitle2" fontWeight={700} gutterBottom>
-                Saved Analysis, Compare and exports: a fixed snapshot
+                Saved results and three ways to compare
               </Typography>
               <Typography variant="body2">
                 Saved per-spell probabilities use physical-v1 lands-only potential, on the play,
@@ -543,6 +543,43 @@ const MathematicsPage: React.FC = () => {
                 unsupported mechanics. They do not reproduce the interactive Castability settings.
                 Compare only calculated rows under this shared contract; unavailable values are not
                 zero. Health, Blueprint and Mulligan scores are separate heuristic indices.
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }}>
+                Exact asks whether some land sequence can pay with foresight. Estimated (pool-v1)
+                counts assignable sources in 6 + T cards, ignoring timing. Tempo (tempo-v1) samples
+                ordered draws and checks whether any legal sequence pays on T. Only a separate event
+                requiring the spell in hand could describe drawing and paying for it. None predicts
+                wins.
+              </Typography>
+              <details style={{ marginTop: 12 }}>
+                <summary>Check the calculation and its limits</summary>
+                <p>
+                  Burn with 20 Mountains in 60 cards has 1 − [C(40,8) + 20 C(40,7)] / C(60,8) =
+                  82.421159% for RR on turn two. In Dimir a fourth land drawn on turn four may be a
+                  tapped Reef. In Rakdos, Haunted Ridge cannot pay for Thoughtseize on turn one.
+                  With two partners in Commander, draw from 98, excluding both partners. Compare
+                  evaluates common library spells only, without multiplayer interactions.
+                </p>
+                <p>
+                  Use the same payment and turn on each side. T is the printed payment value,
+                  minimum one. Pool supports up to two pip types. Pool and Tempo allow different
+                  verified sizes up to 250 and turns through eight. Exact requires equal sizes. All
+                  exclude ramp and mulligans. Tempo can also draw on turn one. Shock and pain costs
+                  assume sufficient life.
+                </p>
+                <p>
+                  Tempo pairs partial shuffles using Mulberry32 and the same random ranks. Each land
+                  pays once. Land drops respect draw order, entry and permanent face choices with
+                  knowledge through T. For 2,000 or 10,000 pairs, subtract the A-only success rate
+                  from the B-only rate. Each discordant tail uses n · KL(observed ∥ candidate) ≤
+                  ln(80) for its binomial interval. Combine opposite endpoints and show the larger
+                  distance from the estimate. The 95% bound concerns one comparison, excluding model
+                  errors and multiple testing. Marginal bounds use ln(40). Reuse the same seed, data
+                  and version for replay.
+                </p>
+              </details>
+              <Typography variant="body2">
+                Check the Land Glossary for entry conditions and exclusions.
               </Typography>
             </Paper>
           </Grid>

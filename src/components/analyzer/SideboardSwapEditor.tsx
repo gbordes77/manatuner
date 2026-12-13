@@ -26,6 +26,7 @@ export interface SideboardSwap {
 interface SideboardSwapEditorProps {
   maindeckCards: DeckCard[]
   sideboardCards: DeckCard[]
+  initialSwaps?: SideboardSwap[]
   onSwapsChange: (swaps: SideboardSwap[]) => void
 }
 
@@ -34,7 +35,7 @@ interface SideboardSwapEditorProps {
  * and recalculate castability for post-board games.
  */
 export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
-  ({ maindeckCards, sideboardCards, onSwapsChange }) => {
+  ({ maindeckCards, sideboardCards, onSwapsChange, initialSwaps = [] }) => {
     const [expanded, setExpanded] = useState(false)
     const triggerId = useId()
     const panelId = useId()
@@ -44,9 +45,14 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
       setExpanded(false)
       triggerRef.current?.focus()
     }
-    // Track quantities to swap in/out
-    const [sbIn, setSbIn] = useState<Record<string, number>>({})
-    const [mainOut, setMainOut] = useState<Record<string, number>>({})
+    const counts = (field: 'cardIn' | 'cardOut') => {
+      const result: Record<string, number> = Object.create(null)
+      for (const swap of initialSwaps)
+        result[swap[field]] = (result[swap[field]] ?? 0) + swap.quantity
+      return result
+    }
+    const [sbIn, setSbIn] = useState(() => counts('cardIn'))
+    const [mainOut, setMainOut] = useState(() => counts('cardOut'))
 
     const totalIn = useMemo(() => Object.values(sbIn).reduce((a, b) => a + b, 0), [sbIn])
     const totalOut = useMemo(() => Object.values(mainOut).reduce((a, b) => a + b, 0), [mainOut])
@@ -124,8 +130,6 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
       onSwapsChange([])
       triggerRef.current?.focus()
     }, [onSwapsChange])
-
-    const nonLandMaindeck = useMemo(() => maindeckCards.filter((c) => !c.isLand), [maindeckCards])
 
     if (sideboardCards.length === 0) return null
 
@@ -272,7 +276,7 @@ export const SideboardSwapEditor: React.FC<SideboardSwapEditorProps> = memo(
                 >
                   OUT from Maindeck (-{totalOut})
                 </Typography>
-                {nonLandMaindeck.map((card) => (
+                {maindeckCards.map((card) => (
                   <Box
                     key={card.name}
                     sx={{

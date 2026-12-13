@@ -1,6 +1,7 @@
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import { Alert, Box, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material'
 import React from 'react'
+import { decisionSummary, displayOdds } from './decisionSummary'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { computeColorDeltas } from './karstenDeltas'
 import { Button } from '@mui/material'
@@ -30,24 +31,6 @@ interface QuickVerdictProps {
     | undefined
 }
 
-/**
- * One-phrase human-readable verdict shown at the top of the Analysis Results.
- * Léo persona ask: "give me a plain-English takeaway — I don't want to read
- * 5 tabs to know whether my manabase is good".
- *
- * Composition rules (kept deterministic so the phrasing is stable across
- * re-renders):
- *   1. Headline number = consistency (turn-2 average colored-source
- *      probability), expressed as a percentage.
- *   2. Quality tier derived from consistency (excellent/good/average/weak).
- *   3. If Karsten says any color is short, the phrase calls it out.
- *   4. Mulligan rider driven by `poorHand` (≥ 20 % → "mulligan aggressively
- *      on borderline hands"; else "keep almost any 2-4 land opener").
- *
- * The output is intentionally a single sentence — this is NOT where deep
- * analysis lives; it's the hook that tells a casual player whether to dig
- * deeper into the tabs.
- */
 /**
  * Format detection thresholds.
  *   - Limited: 40-card decks (draft / sealed). `<= 45` leaves headroom for
@@ -80,13 +63,20 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         id="quick-verdict"
         tabIndex={-1}
         severity="warning"
-        action={onRetry ? <Button color="inherit" onClick={onRetry}>Retry analysis</Button> : undefined}
+        action={
+          onRetry ? (
+            <Button color="inherit" onClick={onRetry}>
+              Retry analysis
+            </Button>
+          ) : undefined
+        }
         sx={{ mb: 2 }}
       >
         <strong>Health Score unavailable</strong>
         <Typography variant="body2">
-          Some library cards could not be identified. Confirmed quantities: {analysisResult.totalCards} library
-          cards, including {analysisResult.totalLands} confirmed lands.
+          Some library cards could not be identified. Confirmed quantities:{' '}
+          {analysisResult.totalCards} library cards, including {analysisResult.totalLands} confirmed
+          lands.
         </Typography>
       </Alert>
     )
@@ -104,7 +94,9 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   const isLimited = format === 'limited'
 
   const { label: healthBand, severity } = healthScoreBand(consistencyPct)
-  const mulliganRider = 'review actual opening hands in the Mulligan tab'
+  const { measured, unavailable, total } = decisionSummary(analysisResult)
+  const lowest = measured[0]
+  const firstMissing = unavailable[0]
 
   const colorClause = (() => {
     if (!manabaseVerdict || manabaseVerdict.verdict === 'ok') return null
@@ -116,15 +108,13 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
     return `${n} color${n > 1 ? 's' : ''} close to limit`
   })()
 
-  const headline = isEDH
-    ? `EDH — color access score ${consistencyPct}/100`
-    : isLimited
-      ? `Limited — color access score ${consistencyPct}/100`
-      : `Your deck has a color access score of ${consistencyPct}/100`
-
-  const phrase = colorClause
-    ? `${headline} — ${healthBand.toLowerCase()}, but ${colorClause}; ${mulliganRider}.`
-    : `${headline} — ${healthBand.toLowerCase()}; ${mulliganRider}.`
+  const phrase = (
+    <>
+      Average turn-two access to required colors. Even excellent access can leave you short of lands
+      or multiple symbols of one color. This score measures neither spell payment nor win rate.
+      {colorClause && <strong> {colorClause}.</strong>}
+    </>
+  )
 
   return (
     <Alert
@@ -162,8 +152,8 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         {notApplicable
           ? 'Health Score not applicable'
           : analysisResult.consistencyUnavailable
-          ? 'Health Score unavailable'
-          : `Health Score ${consistencyPct}% · ${healthBand}`}
+            ? 'Health Score unavailable'
+            : `Health Score ${consistencyPct}% · ${healthBand}`}
         <Tooltip title={HEALTH_SCORE_HELP}>
           <HelpOutlineIcon
             fontSize="inherit"
@@ -179,9 +169,41 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           : notApplicable === 'zero-mana-costs'
             ? 'The modeled spell costs require no mana.'
             : analysisResult.consistencyUnavailable
-          ? 'Unrepresented payment symbols prevent a meaningful color access score. Review individual spell limitations.'
-          : phrase}
+              ? 'Unrepresented payment symbols prevent a meaningful color access score. Review individual spell limitations.'
+              : phrase}
       </Typography>
+      {total > 0 && !notApplicable && (
+        <Box sx={{ mt: 1, overflowWrap: 'anywhere' }} data-testid="decision-summary">
+          <Typography variant="body2" fontWeight={700}>
+            {lowest
+              ? `Lowest exact mana chance · ${lowest.name} by T${lowest.turn} · ${displayOdds(lowest.percentage)}`
+              : `Check ${firstMissing.name}${firstMissing.turn ? ` by T${firstMissing.turn}` : ''} in Castability. Exact result unavailable.`}
+          </Typography>
+          <Typography variant="caption" display="block">
+            Initial calculation · {measured.length}/{total} distinct library spells · lands only, on
+            the play, no mulligan, X = 2. Measures mana availability, not drawing the spell.
+          </Typography>
+          {unavailable.length > 0 && (
+            <Box component="details">
+              <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
+                {unavailable.length} unavailable · check Mana estimates in Castability
+              </Typography>
+              {unavailable.map(({ name, turn, reason }) => (
+                <Typography key={name} variant="caption" display="block">
+                  {name}
+                  {turn && ` · T${turn}`} — {reason}
+                </Typography>
+              ))}
+            </Box>
+          )}
+          {(unavailable.length > 0 || lowest?.percentage < 100) && (
+            <Typography variant="body2" sx={{ mt: 0.5 }}>
+              Try replacing a flexible spell with a land that pays this cost. Use{' '}
+              <strong>Compare a change</strong> to check the trade-off.
+            </Typography>
+          )}
+        </Box>
+      )}
       {deficit && (
         <Typography variant="body2" sx={{ mt: 1 }} data-testid="priority-source-deficit">
           Priority: {deficit.color} has {deficit.actual} sources against a Karsten target of{' '}
@@ -213,10 +235,11 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
       ))}
       {Array.isArray(analysisResult.recommendations) &&
         analysisResult.recommendations.length > 0 && (
-          <Box sx={{ mt: 1.25 }} data-testid="top-recommendations">
+          <Box component="details" sx={{ mt: 1.25 }} data-testid="top-recommendations">
             <Typography
+              component="summary"
               variant="caption"
-              sx={{ fontWeight: 700, letterSpacing: 0.3, display: 'block', mb: 0.25 }}
+              sx={{ fontWeight: 700, letterSpacing: 0.3, cursor: 'pointer', mb: 0.25 }}
             >
               Top recommendations
             </Typography>

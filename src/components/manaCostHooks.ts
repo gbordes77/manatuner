@@ -16,6 +16,7 @@ export interface UnconditionalMultiManaGroup {
 }
 
 export interface ManaCostRowProps {
+  reportRow?: (row: import('../utils/castabilityRecipe').RecipeRow) => void
   probabilityModel?: 'exact' | 'estimate'
   /** Null means physical source metadata is incomplete: show no percentage. */
   physicalLands?: LandMetadata[] | null
@@ -472,7 +473,10 @@ export const useAcceleratedCastability = (
       const producersForEngine =
         showAcceleration && producers && producers.length > 0 ? producers : []
 
-      return computeAcceleratedCastability(deckProfile, spellCost, producersForEngine, ctx)
+      return {
+        ...computeAcceleratedCastability(deckProfile, spellCost, producersForEngine, ctx),
+        spellCost,
+      }
     } catch (error) {
       console.error('Error calculating accelerated castability:', error)
       return null

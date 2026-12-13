@@ -1,7 +1,11 @@
 import { calculateStabilityScore } from '../components/export/manaStability'
 import type { AnalysisResult } from '../services/deckAnalyzer'
 import { hasIncompleteLibrary, hasVerifiedZeroPayment } from './manaAssessment'
-import { BLUEPRINT_SOURCE_ACCESS_MODEL, getBlueprintSourceAccess, SOURCE_ROW_LABEL } from './blueprintSourceAccess'
+import {
+  BLUEPRINT_SOURCE_ACCESS_MODEL,
+  getBlueprintSourceAccess,
+  SOURCE_ROW_LABEL,
+} from './blueprintSourceAccess'
 import { COMPARISON_MODEL } from './comparison'
 import { SCORE_DEFINITIONS } from '../data/scoreDefinitions'
 import { version } from '../../package.json'
@@ -28,9 +32,12 @@ export function analysisContextText(result: AnalysisResult, name?: string): stri
   const incomplete = hasIncompleteLibrary(result)
   return [
     'ManaTuner analysis context',
+    'Original deck snapshot · no post-board swaps.',
     name ? `Deck: ${name}` : '',
     `Library: ${result.totalCards} cards; ${result.totalLands} ${incomplete ? 'confirmed lands' : 'lands'}. Commander: ${count('commander')}; sideboard: ${count('sideboard')}.`,
-    ...(incomplete ? ['Library card metadata is incomplete. Land and spell counts include confirmed cards only.'] : []),
+    ...(incomplete
+      ? ['Library card metadata is incomplete. Land and spell counts include confirmed cards only.']
+      : []),
     ...(result.inputWarnings ?? []),
     `Question: potential to cast a listed spell by its mana-value turn, excluding the chance of drawing that spell.`,
     `Model: ${result.spellAnalysisModel || 'Unavailable'}; report engine ${version}. ${result.spellAnalysisModel === 'physical-v1' ? COMPARISON_MODEL : 'Saved comparison contract unavailable. Reanalyze this deck under the current snapshot model.'}`,
@@ -45,7 +52,11 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
   const incomplete = hasIncompleteLibrary(result)
   const notApplicable = incomplete ? undefined : result.manaAssessmentNotApplicable
   const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
-  const averageManaValue = incomplete ? 'Unavailable' : notApplicable === 'no-spells' ? 'Not applicable' : result.averageCMC.toFixed(2)
+  const averageManaValue = incomplete
+    ? 'Unavailable'
+    : notApplicable === 'no-spells'
+      ? 'Not applicable'
+      : result.averageCMC.toFixed(2)
   const percent = (n: number | undefined) =>
     typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(2)}%` : 'Unavailable'
   const pct = (n: number | undefined) => (typeof n === 'number' ? percent(n * 100) : 'Unavailable')
@@ -75,8 +86,12 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
     if (access.unsupportedPayments) lines.push('Some payments use symbols outside this matrix.')
     if (!access.rows.length) lines.push('No color source rows.')
     for (const row of access.rows) {
-      const turns = [0, 1, 2, 3].map((i) => `T${i + 1} ${row.probabilities ? pct(row.probabilities[i]) : '—'}`)
-      lines.push(`${row.colors.join('/')} (${SOURCE_ROW_LABEL[row.status]}, ${row.sources} source${row.sources === 1 ? '' : 's'}): ${turns.join('; ')}`)
+      const turns = [0, 1, 2, 3].map(
+        (i) => `T${i + 1} ${row.probabilities ? pct(row.probabilities[i]) : '—'}`
+      )
+      lines.push(
+        `${row.colors.join('/')} (${SOURCE_ROW_LABEL[row.status]}, ${row.sources} source${row.sources === 1 ? '' : 's'}): ${turns.join('; ')}`
+      )
     }
   }
   lines.push('', 'SAVED SPELL POTENTIAL — percentage, under the model above')
@@ -92,7 +107,9 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
   lines.push(
     '',
     'SUGGESTIONS — heuristics only, not mathematical certainties',
-    ...(incomplete ? ['Unavailable until all library cards are identified.'] : result.recommendations)
+    ...(incomplete
+      ? ['Unavailable until all library cards are identified.']
+      : result.recommendations)
   )
   lines.push('', 'DECK BY ZONE', analysisDeckText(result))
   return lines.join('\n')

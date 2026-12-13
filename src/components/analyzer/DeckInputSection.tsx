@@ -15,6 +15,7 @@ interface DeckInputSectionProps {
   autoFocusDeckList?: boolean
   deckList: string
   deckName: string
+  exampleName?: string
   setDeckList: (value: string) => void
   onDeckListEdit?: () => void
   onPageHide?: () => void
@@ -36,6 +37,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
     autoFocusDeckList = false,
     deckList,
     deckName,
+    exampleName,
     setDeckList,
     onDeckListEdit,
     onPageHide,
@@ -190,7 +192,9 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                 fullWidth
                 size="small"
                 label="Deck Name (optional)"
-                placeholder="e.g. Rakdos Midrange, Mono-Red Aggro..."
+                placeholder={
+                  localDeckList === deckList && exampleName ? exampleName : 'e.g. Rakdos Midrange'
+                }
                 value={deckName}
                 onChange={(e) => setDeckName(e.target.value)}
                 inputProps={{ maxLength: DECK_NAME_MAX_LENGTH }}
@@ -200,7 +204,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                 fullWidth
                 multiline
                 inputRef={deckInputRef}
-                rows={isMobile ? 10 : 12}
+                rows={isMobile ? 7 : 12}
                 label="Deck List"
                 placeholder="Paste your decklist here...&#10;Format: 4 Lightning Bolt&#10;3 Counterspell&#10;..."
                 value={localDeckList}
@@ -215,7 +219,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                   maxLength: 20000,
                 }}
                 FormHelperTextProps={{ id: 'deck-format-hint' }}
-                helperText="Supported: MTGA, Moxfield, Archidekt, MTGGoldfish. Sideboard auto-detected."
+                helperText="One card per line, e.g. 4 Lightning Bolt. Use Sideboard for your reserve and *CMDR* after each commander."
                 sx={{
                   mb: 2,
                   '& .MuiInputBase-root': {
@@ -307,7 +311,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                       fontSize: isMobile ? '0.75rem' : undefined,
                     }}
                   >
-                    Calculating hypergeometric probabilities...
+                    Looking up cards and checking mana payments…
                   </Typography>
                 </Box>
               )}

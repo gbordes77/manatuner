@@ -1,0 +1,869 @@
+{
+  "schema": "manatuner.compare/1",
+  "model": "tempo-v1",
+  "assumptions": "One land per turn with foresight through the target turn. Life always available for shocks and pain. No surveil or scry decisions, ramp, mulligan or target draw requirement. Printed payment, X=2. Duel.",
+  "parameters": {
+    "event": "tempo-with-foresight",
+    "scope": "main",
+    "playDraw": "PLAY",
+    "multiplayer": false,
+    "openingHand": 7,
+    "mulligans": 0,
+    "ramp": false,
+    "requireTarget": false,
+    "x": 2,
+    "turnRule": "max(1, payment MV)",
+    "budget": {
+      "maxTurn": 8,
+      "maxCards": 250,
+      "maxStatesPerDraw": 50000,
+      "timeoutMs": 20000
+    },
+    "seed": 20261213,
+    "samples": 10000
+  },
+  "rng": "mulberry32",
+  "uncertainty": "95% Chernoff per marginal and conservative paired difference in points",
+  "coverage": 1,
+  "rows": [
+    {
+      "name": "Thoughtseize",
+      "cost": "{B}",
+      "turn": 1,
+      "A": {
+        "percentage": 91.7,
+        "interval": [90.93014163587598, 92.42885017461623]
+      },
+      "B": {
+        "percentage": 90.04,
+        "interval": [89.20693237350237, 90.83369125569045]
+      },
+      "delta": -1.66,
+      "gains": 0,
+      "losses": 166,
+      "margin": 0.40690865251998276
+    }
+  ],
+  "version": "2.8.0",
+  "plans": [
+    {
+      "originalDeck": "Deck\n4 Blood Crypt\n4 Blackcleave Cliffs\n4 Blightstep Pathway\n4 Haunted Ridge\n5 Swamp\n3 Mountain\n4 Thoughtseize\n4 Fatal Push\n4 Bloodtithe Harvester\n4 Bonecrusher Giant\n4 Fable of the Mirror-Breaker\n3 Sheoldred, the Apocalypse\n3 Graveyard Trespasser\n2 Go for the Throat\n2 Duress\n2 Reckoner Bankbuster\n4 Unholy Annex\n\nSideboard\n2 Duress\n2 Extinction Event\n3 Abrade\n2 Unlicensed Hearse\n2 Go Blank\n2 Hidetsugu Consumes All\n2 Rending Volley",
+      "swaps": []
+    },
+    {
+      "originalDeck": "Deck\n4 Blood Crypt\n4 Blackcleave Cliffs\n4 Blightstep Pathway\n4 Haunted Ridge\n4 Swamp\n4 Mountain\n4 Thoughtseize\n4 Fatal Push\n4 Bloodtithe Harvester\n4 Bonecrusher Giant\n4 Fable of the Mirror-Breaker\n3 Sheoldred, the Apocalypse\n3 Graveyard Trespasser\n2 Go for the Throat\n2 Duress\n2 Reckoner Bankbuster\n4 Unholy Annex\n\nSideboard\n2 Duress\n2 Extinction Event\n3 Abrade\n2 Unlicensed Hearse\n2 Go Blank\n2 Hidetsugu Consumes All\n2 Rending Volley",
+      "swaps": []
+    }
+  ],
+  "populations": [
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 24
+    },
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 24
+    }
+  ],
+  "selected": "Thoughtseize",
+  "changes": [
+    {
+      "section": "main",
+      "name": "Swamp",
+      "quantity": -1
+    },
+    {
+      "section": "main",
+      "name": "Mountain",
+      "quantity": 1
+    }
+  ],
+  "revisions": [
+    {
+      "timestamp": 1797167256311,
+      "deck": "Deck\n4 Blood Crypt\n4 Blackcleave Cliffs\n4 Blightstep Pathway\n4 Haunted Ridge\n5 Swamp\n3 Mountain\n4 Thoughtseize\n4 Fatal Push\n4 Bloodtithe Harvester\n4 Bonecrusher Giant\n4 Fable of the Mirror-Breaker\n3 Sheoldred, the Apocalypse\n3 Graveyard Trespasser\n2 Go for the Throat\n2 Duress\n2 Reckoner Bankbuster\n4 Unholy Annex\n\nSideboard\n2 Duress\n2 Extinction Event\n3 Abrade\n2 Unlicensed Hearse\n2 Go Blank\n2 Hidetsugu Consumes All\n2 Rending Volley",
+      "cards": [
+        {
+          "name": "Blood Crypt",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "ravland": true,
+          "landMetadata": {
+            "name": "Blood Crypt",
+            "category": "shock",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "pay_life",
+                "amount": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp", "Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Blackcleave Cliffs",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "fastland": true,
+          "landMetadata": {
+            "name": "Blackcleave Cliffs",
+            "category": "fast",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "control_lands_max",
+                "threshold": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Blightstep Pathway",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Blightstep Pathway",
+            "category": "pathway",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "isMDFC": true,
+            "otherFace": "Searstep Pathway",
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Haunted Ridge",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Haunted Ridge",
+            "category": "slow",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "control_lands_min",
+                "threshold": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Swamp",
+          "quantity": 5,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Swamp",
+            "category": "basic",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Mountain",
+          "quantity": 3,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Mountain",
+            "category": "basic",
+            "produces": ["R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Thoughtseize",
+          "quantity": 4,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Fatal Push",
+          "quantity": 4,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Bloodtithe Harvester",
+          "quantity": 4,
+          "manaCost": "{B}{R}",
+          "colors": ["B", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Bonecrusher Giant",
+          "quantity": 4,
+          "manaCost": "{2}{R} // {1}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Fable of the Mirror-Breaker",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "quantity": 3,
+          "manaCost": "{2}{B}{B}",
+          "colors": ["B", "B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Graveyard Trespasser",
+          "quantity": 3,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go for the Throat",
+          "quantity": 2,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Duress",
+          "quantity": 2,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Reckoner Bankbuster",
+          "quantity": 2,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Unholy Annex",
+          "quantity": 4,
+          "manaCost": "{2}{B} // {3}{B}{B}",
+          "colors": ["B", "B", "B"],
+          "isLand": false,
+          "cmc": 8,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Duress",
+          "quantity": 2,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Extinction Event",
+          "quantity": 2,
+          "manaCost": "{3}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 4,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Abrade",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Unlicensed Hearse",
+          "quantity": 2,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go Blank",
+          "quantity": 2,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Hidetsugu Consumes All",
+          "quantity": 2,
+          "manaCost": "{1}{B}{R}",
+          "colors": ["B", "R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Rending Volley",
+          "quantity": 2,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 24,
+      "sourceModel": "physical-v1"
+    },
+    {
+      "timestamp": 1797167256478,
+      "deck": "Deck\n4 Blood Crypt\n4 Blackcleave Cliffs\n4 Blightstep Pathway\n4 Haunted Ridge\n4 Swamp\n4 Mountain\n4 Thoughtseize\n4 Fatal Push\n4 Bloodtithe Harvester\n4 Bonecrusher Giant\n4 Fable of the Mirror-Breaker\n3 Sheoldred, the Apocalypse\n3 Graveyard Trespasser\n2 Go for the Throat\n2 Duress\n2 Reckoner Bankbuster\n4 Unholy Annex\n\nSideboard\n2 Duress\n2 Extinction Event\n3 Abrade\n2 Unlicensed Hearse\n2 Go Blank\n2 Hidetsugu Consumes All\n2 Rending Volley",
+      "cards": [
+        {
+          "name": "Blood Crypt",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "ravland": true,
+          "landMetadata": {
+            "name": "Blood Crypt",
+            "category": "shock",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "pay_life",
+                "amount": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp", "Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Blackcleave Cliffs",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "fastland": true,
+          "landMetadata": {
+            "name": "Blackcleave Cliffs",
+            "category": "fast",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "control_lands_max",
+                "threshold": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Blightstep Pathway",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Blightstep Pathway",
+            "category": "pathway",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "isMDFC": true,
+            "otherFace": "Searstep Pathway",
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Haunted Ridge",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B", "R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Haunted Ridge",
+            "category": "slow",
+            "produces": ["B", "R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "conditional",
+              "condition": {
+                "type": "control_lands_min",
+                "threshold": 2
+              }
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Swamp",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["B"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Swamp",
+            "category": "basic",
+            "produces": ["B"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Swamp"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Mountain",
+          "quantity": 4,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Mountain",
+            "category": "basic",
+            "produces": ["R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Thoughtseize",
+          "quantity": 4,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Fatal Push",
+          "quantity": 4,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Bloodtithe Harvester",
+          "quantity": 4,
+          "manaCost": "{B}{R}",
+          "colors": ["B", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Bonecrusher Giant",
+          "quantity": 4,
+          "manaCost": "{2}{R} // {1}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Fable of the Mirror-Breaker",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "quantity": 3,
+          "manaCost": "{2}{B}{B}",
+          "colors": ["B", "B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 4,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Graveyard Trespasser",
+          "quantity": 3,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go for the Throat",
+          "quantity": 2,
+          "manaCost": "{1}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Duress",
+          "quantity": 2,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Reckoner Bankbuster",
+          "quantity": 2,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Unholy Annex",
+          "quantity": 4,
+          "manaCost": "{2}{B} // {3}{B}{B}",
+          "colors": ["B", "B", "B"],
+          "isLand": false,
+          "cmc": 8,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Duress",
+          "quantity": 2,
+          "manaCost": "{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Extinction Event",
+          "quantity": 2,
+          "manaCost": "{3}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 4,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Abrade",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Unlicensed Hearse",
+          "quantity": 2,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Go Blank",
+          "quantity": 2,
+          "manaCost": "{2}{B}",
+          "colors": ["B"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Hidetsugu Consumes All",
+          "quantity": 2,
+          "manaCost": "{1}{B}{R}",
+          "colors": ["B", "R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Rending Volley",
+          "quantity": 2,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 24,
+      "sourceModel": "physical-v1"
+    }
+  ]
+}

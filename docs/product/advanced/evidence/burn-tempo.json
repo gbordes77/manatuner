@@ -1,0 +1,506 @@
+{
+  "schema": "manatuner.compare/1",
+  "model": "tempo-v1",
+  "assumptions": "One land per turn with foresight through the target turn. Life always available for shocks and pain. No surveil or scry decisions, ramp, mulligan or target draw requirement. Printed payment, X=2. Duel.",
+  "parameters": {
+    "event": "tempo-with-foresight",
+    "scope": "main",
+    "playDraw": "PLAY",
+    "multiplayer": false,
+    "openingHand": 7,
+    "mulligans": 0,
+    "ramp": false,
+    "requireTarget": false,
+    "x": 2,
+    "turnRule": "max(1, payment MV)",
+    "budget": {
+      "maxTurn": 8,
+      "maxCards": 250,
+      "maxStatesPerDraw": 50000,
+      "timeoutMs": 20000
+    },
+    "seed": 20261213,
+    "samples": 10000
+  },
+  "rng": "mulberry32",
+  "uncertainty": "95% Chernoff per marginal and conservative paired difference in points",
+  "coverage": 1,
+  "rows": [
+    {
+      "name": "Eidolon of the Great Revel",
+      "cost": "{R}{R}",
+      "turn": 2,
+      "A": {
+        "percentage": 82.27,
+        "interval": [81.21688372244778, 83.29138000823993]
+      },
+      "B": {
+        "percentage": 79.35,
+        "interval": [78.2362217758499, 80.43491348128066]
+      },
+      "delta": -2.92,
+      "gains": 0,
+      "losses": 292,
+      "margin": 0.5261975293068799
+    }
+  ],
+  "version": "2.8.0",
+  "plans": [
+    {
+      "originalDeck": "Deck\n20 Mountain\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lightning Bolt\n4 Lava Spike\n4 Rift Bolt\n4 Skewer the Critics\n4 Searing Blaze\n4 Skullcrack\n4 Shard Volley\n\nSideboard\n3 Smash to Smithereens\n3 Roiling Vortex\n3 Searing Blood\n3 Tormod's Crypt\n3 Dragon's Claw",
+      "swaps": []
+    },
+    {
+      "originalDeck": "Deck\n19 Mountain\n1 Lightning Strike\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lightning Bolt\n4 Lava Spike\n4 Rift Bolt\n4 Skewer the Critics\n4 Searing Blaze\n4 Skullcrack\n4 Shard Volley\n\nSideboard\n3 Smash to Smithereens\n3 Roiling Vortex\n3 Searing Blood\n3 Tormod's Crypt\n3 Dragon's Claw",
+      "swaps": []
+    }
+  ],
+  "populations": [
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 20
+    },
+    {
+      "scope": "main",
+      "cards": 60,
+      "lands": 19
+    }
+  ],
+  "selected": "Eidolon of the Great Revel",
+  "changes": [
+    {
+      "section": "main",
+      "name": "Mountain",
+      "quantity": -1
+    },
+    {
+      "section": "main",
+      "name": "Lightning Strike",
+      "quantity": 1
+    }
+  ],
+  "revisions": [
+    {
+      "timestamp": 1797167269935,
+      "deck": "Deck\n20 Mountain\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lightning Bolt\n4 Lava Spike\n4 Rift Bolt\n4 Skewer the Critics\n4 Searing Blaze\n4 Skullcrack\n4 Shard Volley\n\nSideboard\n3 Smash to Smithereens\n3 Roiling Vortex\n3 Searing Blood\n3 Tormod's Crypt\n3 Dragon's Claw",
+      "cards": [
+        {
+          "name": "Mountain",
+          "quantity": 20,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Mountain",
+            "category": "basic",
+            "produces": ["R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Goblin Guide",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Eidolon of the Great Revel",
+          "quantity": 4,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Lightning Bolt",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Lava Spike",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Rift Bolt",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Skewer the Critics",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Searing Blaze",
+          "quantity": 4,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Skullcrack",
+          "quantity": 4,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Shard Volley",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Smash to Smithereens",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Roiling Vortex",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Searing Blood",
+          "quantity": 3,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Tormod's Crypt",
+          "quantity": 3,
+          "manaCost": "{0}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 0,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Dragon's Claw",
+          "quantity": 3,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 20,
+      "sourceModel": "physical-v1"
+    },
+    {
+      "timestamp": 1797167270364,
+      "deck": "Deck\n19 Mountain\n1 Lightning Strike\n4 Goblin Guide\n4 Monastery Swiftspear\n4 Eidolon of the Great Revel\n4 Lightning Bolt\n4 Lava Spike\n4 Rift Bolt\n4 Skewer the Critics\n4 Searing Blaze\n4 Skullcrack\n4 Shard Volley\n\nSideboard\n3 Smash to Smithereens\n3 Roiling Vortex\n3 Searing Blood\n3 Tormod's Crypt\n3 Dragon's Claw",
+      "cards": [
+        {
+          "name": "Mountain",
+          "quantity": 19,
+          "manaCost": "",
+          "colors": [],
+          "isLand": true,
+          "producedMana": ["R"],
+          "cmc": 0,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok",
+          "etbTapped": false,
+          "producesMana": true,
+          "landMetadata": {
+            "name": "Mountain",
+            "category": "basic",
+            "produces": ["R"],
+            "producesAny": false,
+            "etbBehavior": {
+              "type": "always_untapped"
+            },
+            "isFetch": false,
+            "isCreatureLand": false,
+            "hasChannel": false,
+            "basicLandTypes": ["Mountain"],
+            "confidence": 100
+          }
+        },
+        {
+          "name": "Lightning Strike",
+          "quantity": 1,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Goblin Guide",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Eidolon of the Great Revel",
+          "quantity": 4,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "isCreature": true,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Lightning Bolt",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Lava Spike",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Rift Bolt",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Skewer the Critics",
+          "quantity": 4,
+          "manaCost": "{2}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 3,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Searing Blaze",
+          "quantity": 4,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Skullcrack",
+          "quantity": 4,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Shard Volley",
+          "quantity": 4,
+          "manaCost": "{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 1,
+          "isSideboard": false,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Smash to Smithereens",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Roiling Vortex",
+          "quantity": 3,
+          "manaCost": "{1}{R}",
+          "colors": ["R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Searing Blood",
+          "quantity": 3,
+          "manaCost": "{R}{R}",
+          "colors": ["R", "R"],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Tormod's Crypt",
+          "quantity": 3,
+          "manaCost": "{0}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 0,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        },
+        {
+          "name": "Dragon's Claw",
+          "quantity": 3,
+          "manaCost": "{2}",
+          "colors": [],
+          "isLand": false,
+          "cmc": 2,
+          "isSideboard": true,
+          "resolved": true,
+          "resolution": "ok"
+        }
+      ],
+      "totalCards": 60,
+      "totalLands": 19,
+      "sourceModel": "physical-v1"
+    }
+  ]
+}

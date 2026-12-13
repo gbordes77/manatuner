@@ -320,9 +320,22 @@ export const GuidePage: React.FC = () => {
             How to Use ManaTuner
           </Typography>
           <Typography variant="h5" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto', mb: 3 }}>
-            Master your manabase analysis in 3 minutes
+            Try a one-land change in Compare
           </Typography>
 
+          <Typography sx={{ maxWidth: 680, mx: 'auto', mb: 2 }}>
+            Analyze 20 Mountain and 40 Eidolon of the Great Revel as a practice list. Open Compare a
+            change and replace one Mountain with one more Eidolon. On the play the chance to pay RR
+            on turn two drops from 82.4% to 79.6%. That is about three fewer hands in a hundred,
+            even before asking whether you drew Eidolon.
+          </Typography>
+          <details style={{ marginBottom: 20 }}>
+            <summary>Compare two sideboard plans or repeat a test</summary>
+            Apply exchanges to A or B in Compare. Check each active library and the spells they
+            share. Private JSON includes both lists. Import it in Compare to resolve current card
+            data and recalculate. For a seeded mulligan, analyze the identical list first and open
+            Replay &amp; export. A deck link alone carries no results.
+          </details>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Button
               variant="contained"

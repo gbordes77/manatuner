@@ -26,7 +26,7 @@
  * @see docs/LAND_SYSTEM_REDESIGN.md
  */
 
-import type { LandMetadata } from '@/types/lands'
+import type { LandManaColor, LandMetadata } from '@/types/lands'
 
 // =============================================================================
 // HELPER TYPES
@@ -34,6 +34,18 @@ import type { LandMetadata } from '@/types/lands'
 
 /** Partial land metadata for seed data (name and confidence are auto-filled) */
 type SeedLandData = Omit<LandMetadata, 'name' | 'confidence'>
+
+function verge(primary: LandManaColor, secondary: LandManaColor): SeedLandData {
+  return {
+    category: 'utility',
+    produces: [primary, secondary],
+    producesAny: false,
+    etbBehavior: { type: 'always_untapped' },
+    isFetch: false,
+    isCreatureLand: false,
+    hasChannel: false,
+  }
+}
 
 // =============================================================================
 // SEED DATA
@@ -2333,61 +2345,21 @@ const SEED_DATA: Record<string, SeedLandData> = {
   },
 
   // ===========================================================================
-  // SURVEIL LANDS - Duskmourn (10)
+  // Verges enter untapped. Only tempo-v1 enforces the second activation.
   // ===========================================================================
 
-  'Gloomlake Verge': {
-    category: 'utility',
-    produces: ['U', 'B'],
-    producesAny: false,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'control_basic', basicTypes: ['Island', 'Swamp'] },
-    },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
+  'Gloomlake Verge': verge('U', 'B'),
+  'Blazemire Verge': verge('B', 'R'),
+  'Floodfarm Verge': verge('W', 'U'),
+  'Thornspire Verge': verge('R', 'G'),
+  'Hushwood Verge': verge('G', 'W'),
+  'Riverpyre Verge': verge('R', 'U'),
+  'Sunbillow Verge': verge('W', 'R'),
+  'Bleachbone Verge': verge('B', 'W'),
+  'Wastewood Verge': verge('G', 'B'),
+  'Willowrush Verge': verge('U', 'G'),
 
-  'Blazemire Verge': {
-    category: 'utility',
-    produces: ['B', 'R'],
-    producesAny: false,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'control_basic', basicTypes: ['Swamp', 'Mountain'] },
-    },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
-
-  'Thornspire Verge': {
-    category: 'utility',
-    produces: ['R', 'G'],
-    producesAny: false,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'control_basic', basicTypes: ['Mountain', 'Forest'] },
-    },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
-
-  'Riftstone Verge': {
-    category: 'utility',
-    produces: ['G', 'W'],
-    producesAny: false,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'control_basic', basicTypes: ['Forest', 'Plains'] },
-    },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
-
+  // Surveil duals (Murders at Karlov Manor)
   'Shadowy Backstreet': {
     category: 'utility',
     produces: ['W', 'B'],
@@ -2821,7 +2793,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['W', 'U'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2830,7 +2802,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['R', 'W'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2839,7 +2811,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['B', 'G'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2848,7 +2820,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['W', 'B'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2857,7 +2829,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['G', 'W'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2866,7 +2838,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['U', 'B'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2875,7 +2847,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['R', 'G'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2884,7 +2856,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['U', 'R'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2893,7 +2865,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['G', 'U'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
@@ -2902,7 +2874,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['B', 'R'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,

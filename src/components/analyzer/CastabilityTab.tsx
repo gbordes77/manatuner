@@ -16,7 +16,7 @@ import {
 import { hasVerifiedZeroPayment, isUnresolvedCard } from '../../utils/manaAssessment'
 import React, { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { useAcceleration } from '../../contexts/accelerationState'
-import { aggregateDeckCards, deckCardNameKey } from '../../services/deckCardAggregation'
+import { aggregateDeckCards } from '../../services/deckCardAggregation'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 import { manaProducerService, producerCacheService } from '../../services/manaProducerService'
 import type { Card, ManaColor } from '../../types'
@@ -29,10 +29,24 @@ import {
   landCountGuidance,
 } from '../../utils/deckFormat'
 import ManaCostRow from '../ManaCostRow'
+import { CommanderIdentity } from './CommanderIdentity'
+import { RampCoverage } from './RampCoverage'
 import { AccelerationSettings } from './AccelerationSettings'
 import { SideboardSwapEditor, type SideboardSwap } from './SideboardSwapEditor'
 
+import {
+  applySwaps,
+  recipeModels,
+  recipeSchema,
+  readControls,
+  type RecipeRow,
+} from '../../utils/castabilityRecipe'
+import { analysisDeckText } from '../../utils/analysisText'
+import { version } from '../../../package.json'
+
 interface CastabilityTabProps {
+  multiplayer: boolean
+  setMultiplayer: (value: boolean) => void
   analysisResult: AnalysisResult
   initialModel?: 'estimate' | 'exact'
 }
@@ -42,9 +56,18 @@ const PaymentPolicyPanel = lazy(() => import('./PaymentPolicyPanel'))
 type BoardScope = 'main' | 'postboard'
 
 export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
-  ({ analysisResult, initialModel = 'estimate' }) => {
+  ({ multiplayer, setMultiplayer, analysisResult, initialModel = 'estimate' }) => {
     // Get acceleration context
-    const { settings, accelContext, detectedFamily, suggestFromDeckSize } = useAcceleration()
+    const {
+      settings,
+      accelContext,
+      detectedFamily,
+      suggestFromDeckSize,
+      setPlayDraw,
+      setCustomRemovalRate,
+      setFormat,
+      setShowAcceleration,
+    } = useAcceleration()
 
     // P1-8: board scope — main only vs post-board (swaps)
     const [showPolicy, setShowPolicy] = useState(false)
@@ -65,40 +88,14 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       () => aggregateDeckCards(analysisResult?.cards || []),
       [analysisResult?.cards]
     )
-    const maindeckCards = useMemo(
-      () => groupedCards.filter((c) => !c.isSideboard),
-      [groupedCards]
-    )
-    const sideboardCards = useMemo(
-      () => groupedCards.filter((c) => c.isSideboard),
-      [groupedCards]
-    )
+    const maindeckCards = useMemo(() => groupedCards.filter((c) => !c.isSideboard), [groupedCards])
+    const sideboardCards = useMemo(() => groupedCards.filter((c) => c.isSideboard), [groupedCards])
 
     // Apply sideboard swaps only in post-board scope
-    const effectiveCards = useMemo(() => {
-      if (boardScope === 'main' || activeSwaps.length === 0) return maindeckCards
-      const commanders = maindeckCards.filter((c) => c.isCommander)
-      const library = maindeckCards.filter((c) => !c.isCommander)
-      const counts = new Map<string, number>()
-      for (const { cardIn, cardOut, quantity } of activeSwaps) {
-        const inKey = deckCardNameKey(cardIn)
-        const outKey = deckCardNameKey(cardOut)
-        counts.set(outKey, (counts.get(outKey) ?? 0) - quantity)
-        counts.set(inKey, (counts.get(inKey) ?? 0) + quantity)
-      }
-
-      const remaining = library.map((card) => {
-        const key = deckCardNameKey(card.name)
-        const quantity = card.quantity + (counts.get(key) ?? 0)
-        counts.delete(key)
-        return { ...card, quantity }
-      })
-      const additions = sideboardCards.flatMap((card) => {
-        const quantity = counts.get(deckCardNameKey(card.name)) ?? 0
-        return quantity > 0 ? [{ ...card, isSideboard: false, quantity }] : []
-      })
-      return [...commanders, ...remaining.filter((card) => card.quantity > 0), ...additions]
-    }, [maindeckCards, sideboardCards, activeSwaps, boardScope])
+    const effectiveCards = useMemo(
+      () => (boardScope === 'main' ? maindeckCards : applySwaps(groupedCards, activeSwaps)),
+      [boardScope, maindeckCards, groupedCards, activeSwaps]
+    )
 
     const mainCount = useMemo(
       () => maindeckCards.reduce((s, c) => s + (c.quantity || 1), 0),
@@ -191,12 +188,14 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       })
     }, [detectedFamily, commanderNames, librarySize, listSize])
 
+    const [resolvedFor, setResolvedFor] = useState<typeof libraryCards>()
     // Detect mana producers in the deck (sync seed/cache + async Scryfall fallback)
     const [producersInDeck, setProducersInDeck] = useState<ProducerInDeck[]>([])
 
     useEffect(() => {
       // Use effective board (main or post-board), not raw analysis list
       if (!libraryCards.length) {
+        setResolvedFor(libraryCards)
         setProducersInDeck([])
         return
       }
@@ -216,6 +215,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       }
 
       setProducersInDeck(syncProducers)
+      setResolvedFor(unknownCards.length ? undefined : libraryCards)
 
       // Phase 2: Async Scryfall lookup for cards not in seed/cache.
       // Audit fix M1 (2026-04-13): cleanup flag + Promise.all so that fast
@@ -231,6 +231,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           )
         ).then((results) => {
           if (controller.signal.aborted) return
+          setResolvedFor(libraryCards)
           const fresh = results.filter((r): r is ProducerInDeck => r !== null)
           if (fresh.length > 0) {
             setProducersInDeck((prev) => [...prev, ...fresh])
@@ -346,9 +347,111 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
     }, [effectiveCards])
 
     const incomplete = libraryCards.some(isUnresolvedCard)
-    const freeSpells = incomplete && librarySize >= 7
-      ? libraryCards.filter((card) => !card.isLand && hasVerifiedZeroPayment(card))
-      : []
+    const freeSpells =
+      incomplete && librarySize >= 7
+        ? libraryCards.filter((card) => !card.isLand && hasVerifiedZeroPayment(card))
+        : []
+
+    // Each batch owns its own row registry. Never mix a pending worker with a previous board.
+    const rows = new Map<number, RecipeRow>()
+    const [recipeStatus, setRecipeStatus] = useState('')
+    const [editorRevision, setEditorRevision] = useState(0)
+    const [restoredProducers, setRestoredProducers] = useState<string>()
+    const [file, setFile] = useState<File>()
+    useEffect(() => {
+      if (!file) return
+      let cancelled = false
+      const restore = async () => {
+        try {
+          if (file.size > 5_000_000) throw new Error('Recipe exceeds 5 MB.')
+          const raw = await file.text()
+          if (cancelled) return
+          const restored = readControls(raw, groupedCards)
+          setRestoredProducers(restored.producerRevision)
+          setActiveSwaps(restored.swaps)
+          setBoardScope(restored.scope)
+          setEditorRevision((v) => v + 1)
+          setProbabilityModel(restored.model)
+          setFormat(restored.settings.format)
+          setCustomRemovalRate(restored.settings.customRemovalRate)
+          setPlayDraw(restored.settings.playDraw)
+          setShowAcceleration(restored.settings.showAcceleration)
+          setRecipeStatus('Settings and applied swaps loaded. Results are recomputed locally.')
+        } catch (e) {
+          if (!cancelled)
+            setRecipeStatus(
+              e instanceof SyntaxError
+                ? 'Invalid recipe JSON.'
+                : e instanceof Error
+                  ? e.message
+                  : 'Could not load this recipe.'
+            )
+        } finally {
+          if (!cancelled) setFile(undefined)
+        }
+      }
+      void restore()
+      return () => {
+        cancelled = true
+      }
+    }, [file, groupedCards, setFormat, setCustomRemovalRate, setPlayDraw, setShowAcceleration])
+
+    const downloadRecipe = () => {
+      const results = nonLandCards.map((card, index) => {
+        const row: RecipeRow = incomplete
+          ? freeSpells.includes(card)
+            ? { status: 'exact', turn: 1, probability: 1 }
+            : { status: 'unavailable', reason: 'Incomplete library metadata' }
+          : (rows.get(index) ?? { status: 'pending' })
+        return {
+          name: card.name,
+          zone: card.isCommander ? 'commander' : 'library',
+          manaCost: card.manaCost,
+          ...row,
+        }
+      })
+      if (resolvedFor !== libraryCards || results.some((r) => r.status === 'pending')) {
+        setRecipeStatus('Download deferred. Try again once all rows finish.')
+        return
+      }
+      const recipe = {
+        schema: recipeSchema,
+        version,
+        originalDeck: analysisDeckText(analysisResult),
+        originalCards: groupedCards,
+        scope: boardScope,
+        swaps: activeSwaps,
+        effectiveCards,
+        librarySize,
+        model: probabilityModel,
+        settings,
+        effectiveContext: probabilityContext,
+        modelVersion: recipeModels[probabilityModel],
+        event: 'Mana available on target turn, excluding target draw and mulligans',
+        mulligans: false,
+        targetSpellDrawIncluded: false,
+        xValue: 2,
+        priorityHorizon: horizon,
+        multiplayer: 'No table simulation. DRAW includes a turn-one draw.',
+        budget: probabilityModel === 'exact' ? { states: 1_000_000 } : { maxOnlineProducers: 3 },
+        producers: producersInDeck,
+        rampApplied: settings.showAcceleration && producersInDeck.length > 0 && !incomplete,
+        coverage: {
+          calculated: results.filter((r) => r.probability !== undefined).length,
+          total: results.length,
+        },
+        results,
+      }
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(recipe, null, 2)], { type: 'application/json' })
+      )
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `manatuner-${boardScope}-${probabilityModel}.json`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setRecipeStatus('Castability recipe prepared with the complete original deck.')
+    }
 
     return (
       <>
@@ -395,7 +498,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Suspense>
         )}
         {/* Acceleration Settings Panel */}
-        {!incomplete && <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize} />}
+        {!incomplete && (
+          <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize} />
+        )}
 
         {!incomplete && detectedFamily && analysisResult && (
           <Alert severity="info" sx={{ mb: 2 }} data-testid="format-family-banner">
@@ -406,8 +511,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 : detectedFamily === 'limited'
                   ? 'Limited'
                   : 'Constructed'}{' '}
-              —{' '}
-              {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
+              — {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
               {horizon ? ` · Priority horizon ${horizon.label}` : ''}
             </Typography>
             {horizon && (
@@ -425,7 +529,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 sx={{ mt: 0.5, opacity: 0.9, fontStyle: 'italic' }}
                 data-testid="edh-command-zone-note"
               >
-                {edhCaveat.commandZone}{' '}
+                {edhCaveat.commandZone} Use Draw for a first-turn draw in multiplayer. Table
+                interactions are excluded. The priority horizon sorts rows without changing target
+                turns.{' '}
                 <Box component="a" href="/guide#commander" sx={{ color: 'inherit' }}>
                   Details in the Guide
                 </Box>
@@ -451,6 +557,45 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               chip if you locked a format and want detection again.
             </Typography>
           </Alert>
+        )}
+
+        {(detectedFamily === 'edh' || commanderCards.length > 0) && (
+          <Box>
+            <Paper variant="outlined" sx={{ p: 1.5, mb: 1 }}>
+              <strong>
+                Pod settings ·{' '}
+                {settings.playDraw === 'DRAW' ? 'Draw on turn one' : 'Skip first draw'}
+              </strong>
+              <Typography variant="body2">
+                Castability uses {settings.format} ramp settings. Table effects and commander tax
+                are excluded. Mulligan ·{' '}
+                {multiplayer ? 'free redraw and turn-one draw' : 'duel on the play'}. Compare uses
+                duel rules.
+              </Typography>
+              <Button
+                onClick={() => {
+                  setPlayDraw('DRAW')
+                  setMultiplayer(true)
+                }}
+              >
+                Use pod rules · draw on turn one + free mulligan
+              </Button>
+              <Button
+                onClick={() => {
+                  setPlayDraw('PLAY')
+                  setMultiplayer(false)
+                }}
+              >
+                Reset both to duel on the play
+              </Button>
+            </Paper>
+            <CommanderIdentity
+              key={JSON.stringify(
+                effectiveCards.map((c) => [c.name, c.quantity, c.isCommander, c.resolved])
+              )}
+              cards={effectiveCards}
+            />
+          </Box>
         )}
 
         {/* P1-8: Main vs post-board scope */}
@@ -498,7 +643,8 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             </Box>
             {boardScope === 'postboard' && (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                Define IN/OUT swaps below. Castability uses the post-board 60 (or 100) after swaps.
+                Apply equal IN/OUT quantities below. Only Castability changes. Blueprint, saved
+                analysis and deck links keep the original list.
               </Typography>
             )}
             {boardScope === 'main' && (
@@ -509,6 +655,32 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Paper>
         )}
 
+        {/* Sideboard swap editor — only when analyzing post-board */}
+        {sideboardCards.length > 0 && boardScope === 'postboard' && (
+          <SideboardSwapEditor
+            key={editorRevision}
+            initialSwaps={activeSwaps}
+            maindeckCards={maindeckCards.filter((card) => !card.isCommander)}
+            sideboardCards={sideboardCards}
+            onSwapsChange={setActiveSwaps}
+          />
+        )}
+        {boardScope === 'postboard' && activeSwaps.length > 0 && (
+          <Box sx={{ mt: 1, p: 1.5, bgcolor: 'info.main', borderRadius: 1, opacity: 0.9 }}>
+            <Typography variant="caption" color="info.contrastText" fontWeight={600}>
+              Post-board castability — {activeSwaps.reduce((s, sw) => s + sw.quantity, 0)} card(s)
+              swapped in from sideboard
+            </Typography>
+          </Box>
+        )}
+        {boardScope === 'postboard' && activeSwaps.length === 0 && sideboardCards.length > 0 && (
+          <Chip
+            size="small"
+            sx={{ mt: 1 }}
+            label="No applied swaps · main deck odds"
+            variant="outlined"
+          />
+        )}
         {Object.keys(analysisResult.unsupportedSpellAnalysis ?? {}).length > 0 && (
           <Alert severity="info" sx={{ mb: 2 }}>
             The saved lands-only calculation excludes some mechanics in this deck:{' '}
@@ -529,44 +701,74 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <ToggleButton value="estimate">Mana estimates</ToggleButton>
           <ToggleButton value="exact">Exact goldfish potential</ToggleButton>
         </ToggleButtonGroup>
+        <Box
+          component="details"
+          sx={{ mb: 2, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2 }}
+        >
+          <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
+            Save or restore Castability · {boardScope === 'main' ? 'Main deck' : 'Post-board'} ·{' '}
+            {librarySize} in library
+          </Box>
+          <Typography variant="body2" sx={{ mt: 1 }}>
+            This JSON includes your complete deck, card data, applied swaps, settings and unrounded
+            results. Blueprint and ordinary deck links omit these settings and swaps. To replay,
+            analyze the original list in the same order, then restore here. Restoring replaces your
+            format and ramp preferences. Data or engine changes can affect results.
+          </Typography>
+          <Button disabled={resolvedFor !== libraryCards} onClick={downloadRecipe}>
+            Download recipe
+          </Button>
+          <Box component="label" sx={{ display: 'block', fontSize: '0.875rem' }}>
+            Restore recipe
+            <input
+              type="file"
+              accept=".json,application/json"
+              style={{ display: 'block', maxWidth: '100%' }}
+              onChange={(event) => {
+                setFile(event.target.files?.[0])
+                event.target.value = ''
+              }}
+            />
+          </Box>
+          <Typography role="status" variant="body2">
+            {recipeStatus}
+          </Typography>
+          {restoredProducers &&
+            resolvedFor === libraryCards &&
+            restoredProducers !== JSON.stringify(producersInDeck) && (
+              <Alert severity="warning">
+                Current ramp data differs from the imported recipe. The result may differ.
+              </Alert>
+            )}
+        </Box>
+        {boardScope === 'postboard' &&
+          activeSwaps.map((swap, i) => (
+            <Typography key={i} variant="body2">
+              IN {swap.quantity} × {swap.cardIn} · OUT {swap.quantity} × {swap.cardOut}
+            </Typography>
+          ))}
         <Alert severity="warning" sx={{ mb: 2 }}>
           {probabilityModel === 'estimate'
             ? 'Source-count estimates approximate mana availability with the selected ramp and removal settings. They do not model every legal payment sequence or source overlap exactly. Perfect land drops conditions on having enough lands. Neither number includes mulligans or drawing the target spell.'
             : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. No mulligans or chance of drawing the target spell. This mode applies 0% removal and 100% ramp survival, regardless of the estimate settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}
         </Alert>
-        {/* Ramp detection banner */}
-        {producersInDeck.length > 0 && (
-          <Paper
-            sx={{
-              mb: 2,
-              p: 1.5,
-              bgcolor: 'success.main',
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 1,
-              borderRadius: 1,
-              '& .MuiTypography-root': {
-                color: '#fff !important',
-              },
-            }}
-          >
-            <Typography variant="body2" fontWeight="bold">
-              {producersInDeck.reduce((sum, p) => sum + p.copies, 0)} mana rocks/dorks detected
-            </Typography>
-            <Typography variant="caption" sx={{ opacity: 0.9 }}>
-              — {producersInDeck.map((p) => `${p.copies}x ${p.def.name}`).join(', ')}. Castability
-              includes ramp acceleration.
-            </Typography>
-          </Paper>
+        {!incomplete && resolvedFor === libraryCards && (
+          <RampCoverage
+            cards={libraryCards}
+            producers={producersInDeck}
+            enabled={settings.showAcceleration}
+            exact={probabilityModel === 'exact'}
+          />
         )}
 
         {incomplete && (
           <Alert severity="info" sx={{ my: 2 }}>
-            Mana-dependent castability is unavailable until all cards in this library are identified.
+            Mana-dependent castability is unavailable until all cards in this library are
+            identified.
             {freeSpells.length > 0 && (
               <Typography variant="body2">
-                Verified zero-cost payment: {freeSpells.map(({ name }) => name).join(', ')} (100% mana-only potential).
+                Verified zero-cost payment: {freeSpells.map(({ name }) => name).join(', ')} (100%
+                mana-only potential).
               </Typography>
             )}
           </Alert>
@@ -660,65 +862,40 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               </Grid>
             </Grid>
 
-            {!incomplete && nonLandCards.map((card, index) => (
-              <ManaCostRow
-                key={`${card.name}-${index}`}
-                probabilityModel={probabilityModel}
-                cardName={card.name}
-                quantity={card.quantity || 1}
-                physicalLands={physicalLands}
-                deckSources={effectiveSources}
-                totalLands={physicalLands?.length ?? effectiveLands}
-                // Commander sits in the command zone: library size excludes commander copies
-                // for all castability rows (including the commander row — mana-only odds).
-                totalCards={librarySize}
-                producers={producersInDeck}
-                accelContext={probabilityContext}
-                showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
-                unconditionalMultiMana={unconditionalMultiMana}
-                initialCardData={cardDataMap.get(card.name) ?? null}
-                isCreature={card.isCreature}
-                creatureOnlyExtraSources={creatureOnlyExtraSources}
-                isCommander={!!card.isCommander}
-                inFormatHorizon={
-                  !!card.isCommander ||
-                  (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))
-                }
-                horizonLabel={card.isCommander ? 'Command zone' : horizon?.label}
-              />
-            ))}
-
-            {/* Sideboard swap editor — only when analyzing post-board */}
-            {sideboardCards.length > 0 && boardScope === 'postboard' && (
-              <SideboardSwapEditor
-                maindeckCards={maindeckCards.filter((card) => !card.isCommander)}
-                sideboardCards={sideboardCards}
-                onSwapsChange={setActiveSwaps}
-              />
-            )}
-            {boardScope === 'postboard' && activeSwaps.length > 0 && (
-              <Box sx={{ mt: 1, p: 1.5, bgcolor: 'info.main', borderRadius: 1, opacity: 0.9 }}>
-                <Typography variant="caption" color="info.contrastText" fontWeight={600}>
-                  Post-board castability — {activeSwaps.reduce((s, sw) => s + sw.quantity, 0)}{' '}
-                  card(s) swapped in from sideboard
-                </Typography>
-              </Box>
-            )}
-            {boardScope === 'postboard' &&
-              activeSwaps.length === 0 &&
-              sideboardCards.length > 0 && (
-                <Chip
-                  size="small"
-                  sx={{ mt: 1 }}
-                  label="Post-board mode: add swaps below, or odds stay maindeck-identical"
-                  variant="outlined"
+            {!incomplete &&
+              nonLandCards.map((card, index) => (
+                <ManaCostRow
+                  key={`${card.name}-${index}`}
+                  reportRow={(row) => rows.set(index, row)}
+                  probabilityModel={probabilityModel}
+                  cardName={card.name}
+                  quantity={card.quantity || 1}
+                  physicalLands={physicalLands}
+                  deckSources={effectiveSources}
+                  totalLands={physicalLands?.length ?? effectiveLands}
+                  // Commander sits in the command zone: library size excludes commander copies
+                  // for all castability rows (including the commander row — mana-only odds).
+                  totalCards={librarySize}
+                  producers={producersInDeck}
+                  accelContext={probabilityContext}
+                  showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
+                  unconditionalMultiMana={unconditionalMultiMana}
+                  initialCardData={cardDataMap.get(card.name) ?? null}
+                  isCreature={card.isCreature}
+                  creatureOnlyExtraSources={creatureOnlyExtraSources}
+                  isCommander={!!card.isCommander}
+                  inFormatHorizon={
+                    !!card.isCommander ||
+                    (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))
+                  }
+                  horizonLabel={card.isCommander ? 'Command zone' : horizon?.label}
                 />
-              )}
+              ))}
           </Box>
         ) : (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <Typography variant="body1" color="text.secondary">
-              No deck list available. Please enter a deck list and analyze it first.
+              No nonland spells on this board.
             </Typography>
           </Box>
         )}

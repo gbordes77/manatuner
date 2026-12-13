@@ -88,7 +88,8 @@ export function ShareContext({
   return (
     <Box>
       <Typography variant="body2">
-        Share links contain deck, name and tab, not model settings.
+        The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the
+        list, name and tab to anyone with it. Recipients must reapply settings and analyze again.
       </Typography>
       <Box component="details" sx={{ my: 2 }} onToggle={() => setStatus('')}>
         <Box component="summary" sx={{ cursor: 'pointer' }}>

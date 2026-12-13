@@ -86,7 +86,11 @@ export const BetaBanner: React.FC = () => {
               <Typography
                 variant="body2"
                 component="span"
-                sx={{ fontWeight: 'medium', fontSize: '0.8rem' }}
+                sx={{
+                  display: { xs: 'none', sm: 'inline' },
+                  fontWeight: 'medium',
+                  fontSize: '0.8rem',
+                }}
               >
                 Help us improve ManaTuner! (dismiss = hide banner; feedback stays in the footer)
               </Typography>
