@@ -13,6 +13,7 @@ import {
 import type { AnalysisResult } from '../../services/deckAnalyzer'
 import { DeckAnalyzer } from '../../services/deckAnalyzer'
 import { reportAnalysisCompleted } from '../../services/analysisMetrics'
+import { DECK_NAME_MAX_LENGTH, normalizeDeckName } from '../../lib/deckName'
 import { PrivacyStorage, type AnalysisRecord } from '../../lib/privacy'
 import { analysisDeckText } from '../../utils/analysisText'
 import { COMPARISON_MODEL } from '../../utils/comparison'
@@ -23,10 +24,12 @@ import { CompareView } from './CompareView'
 export function CompareChange({
   result,
   name,
+  deckList,
   onClose,
 }: {
   result: AnalysisResult
   name: string
+  deckList?: string
   onClose: () => void
 }) {
   // This component is mounted only on explicit entry: A is an immutable snapshot,
@@ -35,12 +38,17 @@ export function CompareChange({
     id: 'original',
     timestamp: Date.now(),
     deckName: name || 'Original',
-    deckList: analysisDeckText(result),
+    deckList: deckList ?? analysisDeckText(result),
     analysis: structuredClone(result),
     consistency: result.consistency,
   }))
   const [draft, setDraft] = useState(a.deckList)
-  const [variantName, setVariantName] = useState(`${a.deckName} — variant`)
+  const suffix = ' — variant'
+  const defaultName =
+    a.deckName.slice(0, DECK_NAME_MAX_LENGTH - suffix.length).replace(/[\uD800-\uDBFF]$/u, '') +
+    suffix
+  const [variantName, setVariantName] = useState(defaultName)
+  const effectiveName = normalizeDeckName(variantName.trim()) || defaultName
   const [b, setB] = useState<AnalysisRecord | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -90,7 +98,7 @@ export function CompareChange({
       setB({
         id: 'draft',
         timestamp: Date.now(),
-        deckName: variantName,
+        deckName: effectiveName,
         deckList: draft,
         analysis,
         consistency: analysis.consistency,
@@ -111,7 +119,7 @@ export function CompareChange({
     try {
       PrivacyStorage.saveAnalysis({
         ...b,
-        deckName: variantName.trim() || `${a.deckName} — variant`,
+        deckName: effectiveName,
       })
       setSaved(true)
       setError('')
@@ -178,7 +186,7 @@ export function CompareChange({
             setSaved(false)
           }}
           fullWidth
-          inputProps={{ maxLength: 1000 }}
+          inputProps={{ maxLength: DECK_NAME_MAX_LENGTH }}
           sx={{ mb: 2 }}
         />
         <TextField
@@ -238,11 +246,11 @@ export function CompareChange({
         {error && <Alert severity="error">{error}</Alert>}
         {b && (
           <>
-            <CompareView a={a} b={{ ...b, deckName: variantName }} />
+            <CompareView a={a} b={{ ...b, deckName: effectiveName }} />
             <ShareContext
               result={a.analysis}
               name={a.deckName}
-              comparison={{ ...b, deckName: variantName }}
+              comparison={{ ...b, deckName: effectiveName }}
             />
           </>
         )}

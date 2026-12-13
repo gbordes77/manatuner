@@ -1,6 +1,20 @@
 import { Alert, AlertColor, CssBaseline, GlobalStyles, Snackbar } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
-import React, { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import {
+  getServerStorageStatus,
+  isBrowserStorageUnavailable,
+  readBrowserStorage,
+  subscribeToBrowserStorage,
+  writeBrowserStorage,
+} from '../../lib/browserStorage'
 import { darkTheme, lightTheme } from '../../theme'
 import { CombinedContext, CombinedContextType } from './notificationContext'
 
@@ -19,16 +33,15 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     severity: 'info',
   })
 
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('manatuner-theme')
-    if (saved) return saved === 'dark'
-
-    // Force light theme by default for all users
-    return false
-  })
+  const [isDark, setIsDark] = useState(() => readBrowserStorage('manatuner-theme') === 'dark')
+  const storageUnavailable = useSyncExternalStore(
+    subscribeToBrowserStorage,
+    isBrowserStorageUnavailable,
+    getServerStorageStatus
+  )
 
   useEffect(() => {
-    localStorage.setItem('manatuner-theme', isDark ? 'dark' : 'light')
+    writeBrowserStorage('manatuner-theme', isDark ? 'dark' : 'light')
   }, [isDark])
 
   const showNotification = useCallback((message: string, severity: AlertColor = 'info') => {
@@ -75,6 +88,12 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
             },
           }}
         />
+        {storageUnavailable && (
+          <Alert severity="warning">
+            Browser storage is unavailable or full. You can still analyze, compare and export decks.
+            Changes may be lost when you reload or close this page.
+          </Alert>
+        )}
         {children}
 
         <Snackbar

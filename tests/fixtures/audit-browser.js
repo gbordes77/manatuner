@@ -4,7 +4,13 @@ import records from './scryfall-audit.json' with { type: 'json' }
 // independent of live Scryfall latency and rate limits. Core flow suites retain live coverage.
 export const test = base.extend({
   page: async ({ page }, use) => {
-    await page.addInitScript(() => localStorage.setItem('manatuner-onboarding-completed', 'true'))
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('manatuner-onboarding-completed', 'true')
+      } catch {
+        // Storage failure scenarios cannot persist this test preference.
+      }
+    })
     await page.route('https://api.scryfall.com/**', async route => {
       const request = route.request()
       if (request.url().includes('/cards/collection')) {

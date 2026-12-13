@@ -1,0 +1,22 @@
+# ManaTuner — Remédiation post-audit du 13 décembre 2026
+
+Candidat local 2.7.9 sur `main`, à partir de `95849dffe7209f77860dad2347c0c57d72dcdb3e`. Les parcours ont été recoupés avec Graphify et les sources. [Audit de référence](AUDIT_POST_ASTRA_2026-12-13.md)
+
+| Point | Correction et contrôle                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N01   | Le verdict, Share, Compare A, l’historique et les exports utilisent la révision soumise. Une édition invalide immédiatement le résultat, y compris si le texte revient à son état initial. Le brouillon conserve sa temporisation et se synchronise au rechargement. Les tests couvrent les saisies rapides, les listes vides, l’annulation et une réponse tardive ignorée malgré un transport qui n’honore pas l’abandon. |
+| N02   | Le thème clair sert de secours. L’analyse, la comparaison et l’export du résultat courant restent disponibles en mémoire. Un avertissement signale la perte de persistance. Lecture bloquée, écriture refusée et quota saturé ont été testés avec un enregistrement existant, retrouvé après rétablissement du stockage.                                                                                                   |
+| N03   | Share et le bouton Manabase proposent le véritable lien dans un champ sélectionnable si Clipboard est absent ou refuse l’accès. Le scénario de copie réussie confirme la notification. Les liens `#d=` restaurent le texte, le nom Unicode et l’onglet dans un contexte vierge.                                                                                                                                            |
+| F05   | Le nom proposé de B réserve la place du suffixe dans la limite de 1 000 unités UTF-16. Les tests à 990, 991 et 1 000 couvrent la coupure au milieu d’un emoji, le champ vidé, la sauvegarde, le rechargement, l’export et l’intégrité de A.                                                                                                                                                                                |
+| N04   | Le test contrôle le message visible dans `noscript` sur l’accueil et Analyzer. La suppression du message dans une réponse HTTP de test a fait échouer l’assertion au point attendu.                                                                                                                                                                                                                                        |
+
+## Qualification du candidat local
+
+- ESLint et TypeScript réussis. Vitest **955/955** dans 98 fichiers. Scripts Node **7/7**.
+- Audit npm complet avec 17 avis modérés, zéro élevé ou critique. Audit des dépendances de production sans avis.
+- Build, budgets et contrat HTML validés. **101 routes** prérendues, zéro source map publique et 1 150 815 octets de JavaScript initial au maximum.
+- Performance Chromium **16/16**.
+- Build isolé sous Node 26.10.0. SHA-256 du manifeste trié des 160 fichiers, selon la méthode de l’audit de référence, `4107a1b1707927419c60ceec647d6dbf1ba3e9686a8e784e2a6ca75cb27e3244`.
+- Livraison Chromium **45/45**. Audit et Compare Chromium **58/58 cumulés sur le même build**. Le passage complet a validé 57 scénarios. Le test d’annulation a ensuite réussi seul après déplacement de l’écoute de l’événement réseau avant la saisie qui déclenche désormais l’abandon. Le code applicatif et le build sont identiques entre les deux passages.
+- WebKit **6/6** sur les pannes de stockage et les trois scénarios Clipboard.
+- **GO technique local.** Le candidat servi correspond au HTML prérendu et a été ouvert dans Google Chrome pour validation visuelle. [Ouvrir Analyzer](http://127.0.0.1:4196/analyzer)

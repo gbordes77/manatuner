@@ -1,3 +1,4 @@
+import { markBrowserStorageUnavailable } from './browserStorage'
 /**
  * Simple Storage for ManatunerPro
  *
@@ -124,6 +125,7 @@ export class PrivacyStorage {
     try {
       localStorage.setItem(this.ANALYSES_KEY, JSON.stringify(records))
     } catch (error) {
+      markBrowserStorageUnavailable()
       if (
         (error instanceof Error || error instanceof DOMException) &&
         error.name === 'QuotaExceededError'
@@ -141,7 +143,13 @@ export class PrivacyStorage {
     let blocked = false
     const read = (key: string): unknown[] => {
       try {
-        const text = localStorage.getItem(key)
+        let text: string | null
+        try {
+          text = localStorage.getItem(key)
+        } catch (error) {
+          markBrowserStorageUnavailable()
+          throw error
+        }
         if (!text) return []
         const value: unknown = JSON.parse(text)
         if (!Array.isArray(value)) throw new Error('Expected array')
@@ -361,9 +369,7 @@ export class PrivacyStorage {
 
     // T11: wipe Scryfall IndexedDB cache without blocking localStorage wipe
     void Promise.allSettled([
-      import('../services/scryfall')
-        .then((m) => m.clearCache())
-        .catch(() => undefined),
+      import('../services/scryfall').then((m) => m.clearCache()).catch(() => undefined),
     ])
   }
 

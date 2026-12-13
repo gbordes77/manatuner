@@ -158,8 +158,14 @@ test.describe('Tests de Performance Réseau', () => {
   test('JavaScript disabled shows an explicit fallback', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
     const page = await context.newPage()
-    await page.goto('/')
-    await expect(page.locator('body')).toContainText('ManaTuner requires JavaScript to analyze decks.', { useInnerText: true })
+    for (const route of ['/', '/analyzer']) {
+      await page.goto(route)
+      const fallback = page.locator('noscript')
+      await expect(fallback).toBeVisible()
+      expect(await fallback.textContent()).toBe(
+        'Enable JavaScript and reload this page to use ManaTuner’s deck analyzer.'
+      )
+    }
     await context.close()
   });
 });

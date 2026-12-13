@@ -15,17 +15,22 @@ import {
   Button,
   Chip,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Paper,
   Snackbar,
   Tab,
   Tabs,
+  TextField,
   Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, useStore } from 'react-redux'
 import { AnalyzerSkeleton } from '../components/analyzer/AnalyzerSkeleton'
 import { DeckInputSection } from '../components/analyzer/DeckInputSection'
 import { computeColorDeltas, summarizeColorDeltas } from '../components/analyzer/karstenDeltas'
@@ -39,10 +44,11 @@ import { SAMPLE_DECKS } from '../data/sampleDecks'
 import { PrivacyStorage } from '../lib/privacy'
 import { reportAnalysisCompleted } from '../services/analysisMetrics'
 import { AnalysisCancelledError, DeckAnalyzer, type DeckCard } from '../services/deckAnalyzer'
-import { AppDispatch, RootState } from '../store'
+import { AppDispatch, persistor, RootState } from '../store'
 import {
   clearAnalyzer,
   hideSnackbar,
+  invalidateAnalysis,
   setActiveTab,
   setAnalysisResult,
   setDeckList,
@@ -50,6 +56,7 @@ import {
   setIsAnalyzing,
   setIsDeckMinimized,
   showSnackbar,
+  type DeckRevision,
 } from '../store/slices/analyzerSlice'
 import { detectDeckFormatFamily } from '../utils/deckFormat'
 import { buildShareUrl, parseShareParams } from '../utils/urlCodec'
@@ -88,13 +95,26 @@ const AnalyzerPage: React.FC = () => {
 
   // Redux state
   const dispatch = useDispatch<AppDispatch>()
-  const { deckList, deckName, analysisResult, isAnalyzing, isDeckMinimized, activeTab, snackbar } =
-    useSelector((state: RootState) => state.analyzer)
+  const analyzerStore = useStore<RootState>()
+  const {
+    deckList,
+    deckName,
+    analysisResult,
+    analyzedDeck,
+    isAnalyzing,
+    isDeckMinimized,
+    activeTab,
+    snackbar,
+  } = useSelector((state: RootState) => state.analyzer)
 
   // Commander preset state — set when arriving via /analyzer?format=commander
   // (the CTA from the Library's Commander Pod track). Drives a persistent
   // info banner so Thibault sees the preset is actually active, and auto-
   // loads the Atraxa EDH sample if no deck is in state yet.
+  const shareLinkInput = useRef<HTMLInputElement>(null)
+  const [shareFallback, setShareFallback] = useState<{ deck: DeckRevision; url: string } | null>(
+    null
+  )
   const [compareOpen, setCompareOpen] = useState(false)
   const [focusDeckEditor, setFocusDeckEditor] = useState(false)
   const [commanderPreset, setCommanderPreset] = useState(false)
@@ -207,27 +227,26 @@ const AnalyzerPage: React.FC = () => {
     clearCommanderPresetFlag,
   ])
 
-  const handleShare = useCallback(() => {
-    if (!deckList.trim()) return
-    const url = buildShareUrl({ deckList, deckName, tab: activeTab })
+  const handleShare = async (tab = activeTab) => {
+    if (!analyzedDeck?.deckList) return
+    const url = buildShareUrl({ ...analyzedDeck, tab })
     if (!url) return
-    // P1-2: Discord hint + honesty that the link embeds the deck (SEC-2026-08-01)
-    const shareToastMessage = 'Share link copied — paste in Discord (link includes your deck)'
-    navigator.clipboard.writeText(url).then(
-      () => {
-        dispatch(showSnackbar({ message: shareToastMessage, severity: 'success' }))
-      },
-      () => {
-        // Clipboard may fail in insecure contexts; still surface the URL intent
+    const isCurrent = () => analyzerStore.getState().analyzer.analyzedDeck === analyzedDeck
+    try {
+      await navigator.clipboard.writeText(url)
+      if (isCurrent()) {
+        setShareFallback(null)
         dispatch(
           showSnackbar({
-            message: 'Could not copy automatically — use the address bar to share',
-            severity: 'warning',
+            message: 'Share link copied — paste in Discord (link includes your deck)',
+            severity: 'success',
           })
         )
       }
-    )
-  }, [deckList, deckName, activeTab, dispatch])
+    } catch {
+      if (isCurrent()) setShareFallback({ deck: analyzedDeck, url })
+    }
+  }
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     dispatch(setActiveTab(newValue))
@@ -257,30 +276,50 @@ const AnalyzerPage: React.FC = () => {
   // Leaving the route cancels pending work; the persisted draft is retained.
   useEffect(() => () => cancelAnalysis(), [cancelAnalysis])
 
-  // Memoized analyze handler. Optional `listOverride` is the flushed local
-  // draft from DeckInputSection (T01 debounce) so we never analyze a stale
-  // redux value still waiting on the 300 ms persist debounce.
+  const handleDeckListEdit = useCallback(() => {
+    cancelAnalysis()
+    dispatch(invalidateAnalysis())
+    setCompareOpen(false)
+  }, [cancelAnalysis, dispatch])
+
+  const handleDeckListChange = useCallback(
+    (value: string) => {
+      dispatch(setDeckList(value))
+    },
+    [dispatch]
+  )
+
+  const flushDraftPersistence = useCallback(() => {
+    void persistor.flush()
+  }, [])
+
   const handleAnalyze = useCallback(
     async (listOverride?: string) => {
-      const list = (listOverride ?? deckList).trim()
-      if (!list) return
-
-      // Keep redux in sync when called with a flushed draft
-      if (listOverride !== undefined && listOverride !== deckList) {
-        dispatch(setDeckList(listOverride))
+      if (listOverride !== undefined) dispatch(setDeckList(listOverride))
+      flushDraftPersistence()
+      const { deckList: draft, deckName: name, deckRevision } = analyzerStore.getState().analyzer
+      const submittedDeck: DeckRevision = {
+        revision: deckRevision,
+        deckList: draft.trim(),
+        deckName: name,
       }
+      if (!submittedDeck.deckList) return
 
-      // Cancel previous analysis (generation + AbortSignal)
       analyzeAbortRef.current?.abort()
       const abortController = new AbortController()
       analyzeAbortRef.current = abortController
       const ownsAnalysis = () =>
-        analyzeAbortRef.current === abortController && !abortController.signal.aborted
+        analyzeAbortRef.current === abortController &&
+        !abortController.signal.aborted &&
+        analyzerStore.getState().analyzer.deckRevision === submittedDeck.revision
 
+      setCompareOpen(false)
       dispatch(setIsAnalyzing(true))
 
       try {
-        const result = await DeckAnalyzer.analyzeDeck(list, { signal: abortController.signal })
+        const result = await DeckAnalyzer.analyzeDeck(submittedDeck.deckList, {
+          signal: abortController.signal,
+        })
         if (!ownsAnalysis()) return
         // P1-9: auto Format from main deck size (exclude sideboard so 60+15 ≠ 75)
         const mainSize =
@@ -292,7 +331,27 @@ const AnalyzerPage: React.FC = () => {
             markCommanderPreset()
           }
         }
-        dispatch(setAnalysisResult(result))
+        // Generate a descriptive name from colors if user didn't set one
+        const colorNames: Record<string, string> = {
+          W: 'White',
+          U: 'Blue',
+          B: 'Black',
+          R: 'Red',
+          G: 'Green',
+        }
+        // WUBRG only — never count colorless as a deck color (P0-EDH-1)
+        const activeColors = result.colorDistribution
+          ? (['W', 'U', 'B', 'R', 'G'] as const)
+              .filter((k) => (result.colorDistribution[k] || 0) > 0)
+              .map((k) => colorNames[k] || k)
+          : []
+        const colorLabel =
+          activeColors.length > 0 ? `${activeColors.length}C ${activeColors.join('/')}` : 'Deck'
+        const resultName = submittedDeck.deckName.trim()
+          ? submittedDeck.deckName
+          : `${colorLabel} - ${new Date().toLocaleDateString()}`
+        const resultDeck = { ...submittedDeck, deckName: resultName }
+        dispatch(setAnalysisResult(result, resultDeck))
         void reportAnalysisCompleted()
 
         // Auto-minimize deck on mobile to show results
@@ -315,26 +374,9 @@ const AnalyzerPage: React.FC = () => {
 
         // Auto-save to PrivacyStorage
         try {
-          // Generate a descriptive name from colors if user didn't set one
-          const colorNames: Record<string, string> = {
-            W: 'White',
-            U: 'Blue',
-            B: 'Black',
-            R: 'Red',
-            G: 'Green',
-          }
-          // WUBRG only — never count colorless as a deck color (P0-EDH-1)
-          const activeColors = result.colorDistribution
-            ? (['W', 'U', 'B', 'R', 'G'] as const)
-                .filter((k) => (result.colorDistribution[k] || 0) > 0)
-                .map((k) => colorNames[k] || k)
-            : []
-          const colorLabel =
-            activeColors.length > 0 ? `${activeColors.length}C ${activeColors.join('/')}` : 'Deck'
-          const saveName = deckName.trim() || `${colorLabel} - ${new Date().toLocaleDateString()}`
           PrivacyStorage.saveAnalysis({
-            deckName: saveName,
-            deckList: list,
+            deckName: resultDeck.deckName,
+            deckList: resultDeck.deckList,
             analysis: result,
             consistency: result.consistency,
           })
@@ -373,11 +415,19 @@ const AnalyzerPage: React.FC = () => {
         }
       }
     },
-    [deckList, deckName, dispatch, suggestFromDeckSize, markCommanderPreset, isMobile]
+    [
+      analyzerStore,
+      dispatch,
+      flushDraftPersistence,
+      suggestFromDeckSize,
+      markCommanderPreset,
+      isMobile,
+    ]
   )
   const handleClear = useCallback(() => {
     setExactExample(false)
     cancelAnalysis()
+    setCompareOpen(false)
     setCommanderPreset(false)
     clearCommanderPresetFlag()
     dispatch(clearAnalyzer())
@@ -390,13 +440,14 @@ const AnalyzerPage: React.FC = () => {
   }, [dispatch, clearCommanderPresetFlag, cancelAnalysis])
 
   const handleLoadSample = useCallback(() => {
+    handleDeckListEdit()
     setExactExample(false)
     // Midrange 60-card sample — leave Commander mode if it was active
     setCommanderPreset(false)
     clearCommanderPresetFlag()
     dispatch(setDeckList(SAMPLE_DECK))
     dispatch(setDeckName(SAMPLE_DECKS.midrange.name))
-  }, [dispatch, clearCommanderPresetFlag])
+  }, [dispatch, clearCommanderPresetFlag, handleDeckListEdit])
 
   return (
     <>
@@ -692,8 +743,13 @@ const AnalyzerPage: React.FC = () => {
                 autoFocusDeckList={focusDeckEditor}
                 deckList={deckList}
                 deckName={deckName}
-                setDeckList={(value: string) => dispatch(setDeckList(value))}
-                setDeckName={(value: string) => dispatch(setDeckName(value))}
+                setDeckList={handleDeckListChange}
+                onDeckListEdit={handleDeckListEdit}
+                onPageHide={flushDraftPersistence}
+                setDeckName={(value: string) => {
+                  handleDeckListEdit()
+                  dispatch(setDeckName(value))
+                }}
                 isAnalyzing={isAnalyzing}
                 analysisResult={analysisResult}
                 isDeckMinimized={isDeckMinimized}
@@ -802,7 +858,8 @@ const AnalyzerPage: React.FC = () => {
                     <Suspense fallback={<Typography>Loading comparison…</Typography>}>
                       <CompareChange
                         result={analysisResult}
-                        name={deckName}
+                        name={analyzedDeck?.deckName ?? ''}
+                        deckList={analyzedDeck?.deckList}
                         onClose={() => setCompareOpen(false)}
                       />
                     </Suspense>
@@ -824,7 +881,7 @@ const AnalyzerPage: React.FC = () => {
                       size="small"
                       variant="outlined"
                       clickable
-                      onClick={handleShare}
+                      onClick={() => void handleShare()}
                       sx={{ fontSize: '0.75rem' }}
                     />
                     {!isDeckMinimized && !isMobile && (
@@ -847,7 +904,7 @@ const AnalyzerPage: React.FC = () => {
                     )}
                   </Typography>
 
-                  <ShareContext result={analysisResult} name={deckName} />
+                  <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
 
                   {/* One-phrase verdict — Léo persona ask: "tell me plainly
                       whether my deck is good before I read 5 tabs". */}
@@ -855,9 +912,13 @@ const AnalyzerPage: React.FC = () => {
                     analysisResult={analysisResult}
                     manabaseVerdict={manabaseVerdict}
                     onReviewManabase={() => dispatch(setActiveTab(3))}
-                    onRetry={analysisResult.cards?.some((card: DeckCard) => card.resolution === 'unavailable')
-                      ? () => void handleAnalyze()
-                      : undefined}
+                    onRetry={
+                      analysisResult.cards?.some(
+                        (card: DeckCard) => card.resolution === 'unavailable'
+                      )
+                        ? () => void handleAnalyze()
+                        : undefined
+                    }
                   />
 
                   {/* P3-7: engine provenance for screenshots / Discord debates */}
@@ -1062,11 +1123,11 @@ const AnalyzerPage: React.FC = () => {
                     <TabPanel value={activeTab} index={3}>
                       <ErrorBoundary label="AnalyzerTab.Manabase">
                         <ManabaseFullTab
-                          deckList={deckList}
+                          deckList={analyzedDeck?.deckList ?? ''}
                           analysisResult={analysisResult}
                           isMobile={isMobile}
                           isSmallMobile={isSmallMobile}
-                          deckName={deckName}
+                          onCopyLink={() => void handleShare(3)}
                         />
                       </ErrorBoundary>
                     </TabPanel>
@@ -1075,7 +1136,7 @@ const AnalyzerPage: React.FC = () => {
                       <ErrorBoundary label="AnalyzerTab.Blueprint">
                         <ManaBlueprint
                           analysisResult={analysisResult}
-                          deckName={deckName || 'Unnamed Deck'}
+                          deckName={analyzedDeck?.deckName || 'Unnamed Deck'}
                         />
                       </ErrorBoundary>
                     </TabPanel>
@@ -1092,6 +1153,37 @@ const AnalyzerPage: React.FC = () => {
             <PrivacySettings />
           </Suspense>
         </Box>
+
+        {shareFallback && shareFallback.deck === analyzedDeck && (
+          <Dialog
+            open
+            fullWidth
+            onClose={() => setShareFallback(null)}
+            aria-labelledby="share-link-title"
+            TransitionProps={{
+              onEntered: () => {
+                shareLinkInput.current?.focus()
+                shareLinkInput.current?.select()
+              },
+            }}
+          >
+            <DialogTitle id="share-link-title">Share deck</DialogTitle>
+            <DialogContent>
+              <TextField
+                inputRef={shareLinkInput}
+                fullWidth
+                margin="dense"
+                label="Share link"
+                value={shareFallback.url}
+                helperText="Automatic copying is unavailable. Select and copy this link to share your deck."
+                InputProps={{ readOnly: true }}
+              />
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setShareFallback(null)}>Close</Button>
+            </DialogActions>
+          </Dialog>
+        )}
 
         {/* Snackbar */}
         <Snackbar

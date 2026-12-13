@@ -8,20 +8,30 @@ interface SnackbarState {
   severity: 'success' | 'warning' | 'error' | 'info'
 }
 
+export interface DeckRevision {
+  readonly revision: number
+  readonly deckList: string
+  readonly deckName: string
+}
+
 interface AnalyzerState {
   deckList: string
   deckName: string
   analysisResult: AnalysisResult | null
+  analyzedDeck: DeckRevision | null
+  deckRevision: number
   isAnalyzing: boolean
   isDeckMinimized: boolean
   activeTab: number
   snackbar: SnackbarState
 }
 
-const initialState: AnalyzerState = {
+export const initialAnalyzerState: AnalyzerState = {
   deckList: '',
   deckName: '',
   analysisResult: null,
+  analyzedDeck: null,
+  deckRevision: 0,
   isAnalyzing: false,
   isDeckMinimized: false,
   activeTab: 0,
@@ -32,22 +42,60 @@ const initialState: AnalyzerState = {
   },
 }
 
+function invalidateDeck(state: AnalyzerState) {
+  state.deckRevision += 1
+  state.analysisResult = null
+  state.analyzedDeck = null
+  state.isAnalyzing = false
+  state.isDeckMinimized = false
+}
+
 const analyzerSlice = createSlice({
   name: 'analyzer',
-  initialState,
+  initialState: initialAnalyzerState,
   reducers: {
+    invalidateAnalysis: (state) => {
+      invalidateDeck(state)
+    },
+
     setDeckList: (state, action: PayloadAction<string>) => {
+      if (state.deckList === action.payload) return
       state.deckList = action.payload
+      invalidateDeck(state)
     },
 
     setDeckName: (state, action: PayloadAction<string>) => {
-      state.deckName = normalizeDeckName(action.payload)
+      const name = normalizeDeckName(action.payload)
+      if (state.deckName === name) return
+      state.deckName = name
+      invalidateDeck(state)
     },
 
-    setAnalysisResult: (state, action: PayloadAction<AnalysisResult | null>) => {
-      state.analysisResult = action.payload
-      state.isAnalyzing = false
-      state.isDeckMinimized = Boolean(action.payload)
+    setAnalysisResult: {
+      prepare: (result: AnalysisResult | null, deck?: DeckRevision) => ({
+        payload: { result, deck },
+      }),
+      reducer: (
+        state,
+        {
+          payload: { result, deck },
+        }: PayloadAction<{
+          result: AnalysisResult | null
+          deck?: DeckRevision
+        }>
+      ) => {
+        if (deck && deck.revision !== state.deckRevision) return
+        state.analysisResult = result
+        state.analyzedDeck = result
+          ? (deck ?? {
+              revision: state.deckRevision,
+              deckList: state.deckList.trim(),
+              deckName: state.deckName,
+            })
+          : null
+        state.isAnalyzing = false
+        state.isDeckMinimized = Boolean(result)
+      },
     },
 
     setIsAnalyzing: (state, action: PayloadAction<boolean>) => {
@@ -77,8 +125,7 @@ const analyzerSlice = createSlice({
     clearAnalyzer: (state) => {
       state.deckList = ''
       state.deckName = ''
-      state.analysisResult = null
-      state.isDeckMinimized = false
+      invalidateDeck(state)
       state.activeTab = 0
     },
   },
@@ -86,6 +133,7 @@ const analyzerSlice = createSlice({
 
 export const {
   setDeckList,
+  invalidateAnalysis,
   setDeckName,
   setAnalysisResult,
   setIsAnalyzing,

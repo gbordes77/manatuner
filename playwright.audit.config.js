@@ -12,6 +12,8 @@ export default defineConfig({
     'core-flows/mulligan-worker-recovery.spec.js',
     'core-flows/privacy-audit.spec.js',
     'core-flows/final-audit.spec.js',
+    'core-flows/post-audit-remediation.spec.js',
+    'core-flows/compare-change.spec.js',
   ],
   retries: 0,
   workers: 1,

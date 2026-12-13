@@ -1,6 +1,6 @@
 import { test, expect } from '../../fixtures/audit-browser.js'
 
-test('F05 Clear during metadata resolution aborts the pending request and remains empty after reload', async ({
+test('N01 editing aborts metadata resolution and Clear discards the queued draft after reload', async ({
   page,
 }) => {
   let release
@@ -21,13 +21,13 @@ test('F05 Clear during metadata resolution aborts the pending request and remain
   await editor.fill('24 Mountain\n36 Lightning Bolt')
   await page.getByRole('button', { name: /analyze manabase/i }).click()
   await seen
-  // Queue the editor's 300 ms persistence debounce while A is in flight.
-  await editor.fill('24 Mountain\n35 Lightning Bolt')
+  // Editing now aborts A synchronously while the new draft awaits persistence.
   const cancelled = page.waitForEvent('requestfailed', request => request.url().includes('/cards/collection'))
+  await editor.fill('24 Mountain\n35 Lightning Bolt')
+  await cancelled
   await page.getByRole('button', { name: /clear/i, exact: true }).click()
   await expect(editor).toHaveValue('')
   await expect(page.getByRole('button', { name: /analyze manabase/i })).toBeDisabled()
-  await cancelled
   release()
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))

@@ -112,6 +112,25 @@ describe('F05 analysis generation ownership', () => {
     expect(frames).toHaveLength(framesBeforeResolution)
   })
 
+  it('invalidates A before a rapid edit and undo reach the persisted draft', async () => {
+    const pending = deferred()
+    harness.analyze.mockReturnValueOnce(pending.promise)
+    const { store } = renderWithProviders(<AnalyzerPage />)
+    start()
+    const submitted = store.getState().analyzer.deckList
+    act(() => {
+      harness.input.onDeckListEdit()
+      harness.input.onDeckListEdit()
+    })
+    expect(store.getState().analyzer.deckList).toBe(submitted)
+    expect(store.getState().analyzer.isAnalyzing).toBe(false)
+    expect(harness.analyze.mock.calls[0][1].signal.aborted).toBe(true)
+    await act(async () => pending.resolve(result(60)))
+    expect(store.getState().analyzer.analysisResult).toBeNull()
+    expect(harness.save).not.toHaveBeenCalled()
+    expect(sendMetric).not.toHaveBeenCalled()
+  })
+
   it('B finishing before A retains B and saves only B', async () => {
     const a = deferred(),
       b = deferred()

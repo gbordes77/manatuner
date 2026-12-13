@@ -19,7 +19,7 @@ export const cardSchema = z.object({
 
 /**
  * T10 — slim redux-persist analyzer shape (no analysisResult payload).
- * Used on rehydrate; failure → initial state + purge corrupt key.
+ * Used on rehydrate; invalid drafts fall back to the initial state.
  * `analysisResult` is accepted as any and discarded (T01 always null).
  */
 export const persistedAnalyzerSchema = z

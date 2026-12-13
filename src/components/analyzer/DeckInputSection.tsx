@@ -16,6 +16,8 @@ interface DeckInputSectionProps {
   deckList: string
   deckName: string
   setDeckList: (value: string) => void
+  onDeckListEdit?: () => void
+  onPageHide?: () => void
   setDeckName: (value: string) => void
   isAnalyzing: boolean
   analysisResult: AnalysisResult | null
@@ -35,6 +37,8 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
     deckList,
     deckName,
     setDeckList,
+    onDeckListEdit,
+    onPageHide,
     setDeckName,
     isAnalyzing,
     analysisResult,
@@ -79,7 +83,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
     }, [deckList])
 
     useEffect(() => {
-      return () => {
+      const flushPendingDraft = () => {
         if (debounceRef.current) clearTimeout(debounceRef.current)
         debounceRef.current = null
         // SPA route departure must not discard the last <300 ms of typing.
@@ -92,7 +96,16 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
           setDeckListRef.current(draft)
         }
       }
-    }, [])
+      const handlePageHide = () => {
+        flushPendingDraft()
+        onPageHide?.()
+      }
+      window.addEventListener('pagehide', handlePageHide)
+      return () => {
+        window.removeEventListener('pagehide', handlePageHide)
+        flushPendingDraft()
+      }
+    }, [onPageHide])
 
     const flushDeckList = useCallback((value: string) => {
       if (debounceRef.current) {
@@ -106,17 +119,21 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
       }
     }, [])
 
-    const handleDeckListChange = useCallback((value: string) => {
-      setLocalDeckList(value)
-      pendingDraftRef.current = value
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-      debounceRef.current = setTimeout(() => {
-        debounceRef.current = null
-        pendingDraftRef.current = null
-        lastFlushedRef.current = value
-        setDeckListRef.current(value)
-      }, DECKLIST_PERSIST_DEBOUNCE_MS)
-    }, [])
+    const handleDeckListChange = useCallback(
+      (value: string) => {
+        onDeckListEdit?.()
+        setLocalDeckList(value)
+        pendingDraftRef.current = value
+        if (debounceRef.current) clearTimeout(debounceRef.current)
+        debounceRef.current = setTimeout(() => {
+          debounceRef.current = null
+          pendingDraftRef.current = null
+          lastFlushedRef.current = value
+          setDeckListRef.current(value)
+        }, DECKLIST_PERSIST_DEBOUNCE_MS)
+      },
+      [onDeckListEdit]
+    )
 
     const handleClearClick = useCallback(() => {
       // Clear also cancels an unpersisted draft when the parent is already empty.

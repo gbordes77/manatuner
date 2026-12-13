@@ -6,9 +6,13 @@ import {
   persistStore,
   type MigrationManifest,
 } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import {
+  markBrowserStorageUnavailable,
+  readBrowserStorage,
+  writeBrowserStorage,
+} from '../lib/browserStorage'
 import { persistedAnalyzerSchema } from '../lib/validations'
-import analyzerReducer from './slices/analyzerSlice'
+import analyzerReducer, { initialAnalyzerState } from './slices/analyzerSlice'
 
 /**
  * Transform: strip volatile UI + heavy analysis payload from the persisted blob.
@@ -22,59 +26,19 @@ const analyzerPersistTransform = createTransform(
   // outbound = serialize to storage
   (inbound: any) => {
     if (!inbound || typeof inbound !== 'object') return inbound
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- strip intentionally
-    const { snackbar: _s, isAnalyzing: _a, analysisResult: _r, ...rest } = inbound
     return {
-      ...rest,
-      // A persisted result is discarded: its collapsed editor state must be too.
-      isDeckMinimized: false,
-      isAnalyzing: false,
-      analysisResult: null,
-      snackbar: { open: false, message: '', severity: 'success' as const },
+      ...initialAnalyzerState,
+      deckList: inbound.deckList,
+      deckName: inbound.deckName,
+      activeTab: inbound.activeTab,
     }
   },
-  // inbound = rehydrate from storage → zod slim schema (T10) + force null analysis
+  // Rehydrate only the editable draft. A verdict must be computed again.
   (outbound: any) => {
-    if (!outbound || typeof outbound !== 'object') {
-      return {
-        deckList: '',
-        deckName: '',
-        analysisResult: null,
-        isAnalyzing: false,
-        isDeckMinimized: false,
-        activeTab: 0,
-        snackbar: { open: false, message: '', severity: 'success' as const },
-      }
-    }
     const parsed = persistedAnalyzerSchema.safeParse(outbound)
-    if (!parsed.success) {
-      // Corrupt blob — return initial-ish state (redux-persist will keep running)
-      try {
-        storage.removeItem('persist:root')
-      } catch {
-        // ignore
-      }
-      return {
-        deckList: '',
-        deckName: '',
-        analysisResult: null,
-        isAnalyzing: false,
-        isDeckMinimized: false,
-        activeTab: 0,
-        snackbar: { open: false, message: '', severity: 'success' as const },
-      }
-    }
-    const data = parsed.data
-    return {
-      deckList: data.deckList,
-      deckName: data.deckName,
-      activeTab: data.activeTab,
-      // Also repairs already-saved v2 sessions without deleting the deck.
-      isDeckMinimized: false,
-      isAnalyzing: false,
-      analysisResult: null,
-      snackbar: { open: false, message: '', severity: 'success' as const },
-    }
+    if (!parsed.success) return initialAnalyzerState
+    const { deckList, deckName, activeTab } = parsed.data
+    return { ...initialAnalyzerState, deckList, deckName, activeTab }
   },
   { whitelist: ['analyzer'] }
 )
@@ -115,7 +79,17 @@ const migrations: MigrationManifest = {
 
 const persistConfig = {
   key: 'root',
-  storage,
+  storage: {
+    getItem: async (key: string) => readBrowserStorage(key),
+    setItem: async (key: string, value: string) => writeBrowserStorage(key, value),
+    removeItem: async (key: string) => {
+      try {
+        localStorage.removeItem(key)
+      } catch {
+        markBrowserStorageUnavailable()
+      }
+    },
+  },
   version: 2,
   whitelist: ['analyzer'],
   transforms: [analyzerPersistTransform],
