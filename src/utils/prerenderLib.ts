@@ -3,6 +3,8 @@
  * Keep this file dependency-free so Node can load it via esbuild at build time.
  */
 
+import { calculatorRoutes } from '../pages/calculators/routes'
+
 /** Static marketing / shell routes always prerendered. */
 export const STATIC_ROUTES = [
   '/',
@@ -14,6 +16,7 @@ export const STATIC_ROUTES = [
   '/privacy',
   '/library',
   '/my-analyses',
+  ...calculatorRoutes.map(({ path }) => path),
 ] as const
 
 /**

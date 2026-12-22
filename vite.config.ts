@@ -39,6 +39,14 @@ export default defineConfig(({ mode, command }) => {
     Boolean(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT)
   const sentryOutDir = process.env.PRERENDER_DIST || 'dist'
   return {
+    define: {
+      // Only a boolean reaches the browser. The Blob credential stays server-side.
+      'import.meta.env.VITE_FEEDBACK_ENABLED': JSON.stringify(
+        process.env.VERCEL_ENV === 'production'
+          ? Boolean(process.env.BLOB_READ_WRITE_TOKEN)
+          : !process.env.VERCEL && process.env.MANATUNER_FEEDBACK_PREVIEW === '1'
+      ),
+    },
     plugins: [
       react(),
       {

@@ -31,6 +31,7 @@ import { DeckAnalysis } from '../types'
 import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 interface EnhancedChartsProps {
+  curveRef?: React.RefCallback<HTMLElement>
   analysis: DeckAnalysis
   consistencyUnavailable?: boolean
   manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
@@ -39,6 +40,7 @@ interface EnhancedChartsProps {
 
 const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
   analysis,
+  curveRef,
   consistencyUnavailable,
   manaAssessmentNotApplicable,
 }) => {
@@ -261,10 +263,12 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
           <Paper className="mtg-card" sx={{ p: 3, height: 350 }}>
             <Typography
               variant="h6"
+              ref={curveRef}
+              tabIndex={-1}
               fontWeight="600"
               mb={2}
               color="text.primary"
-              sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+              sx={{ display: 'flex', alignItems: 'center', gap: 1, scrollMarginTop: 92 }}
             >
               <BarChartIcon fontSize="small" aria-hidden />
               Mana Curve Analysis

@@ -1,7 +1,7 @@
 import { Box, Button, Container, Typography } from '@mui/material'
 import React, { Suspense } from 'react'
 import { Helmet, HelmetProvider } from 'react-helmet-async'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useMatch } from 'react-router-dom'
 import { BetaBanner } from './components'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { NotificationProvider } from './components/common/NotificationProvider'
@@ -10,6 +10,7 @@ import { Header } from './components/layout/Header'
 import { AccelerationProvider } from './contexts/AccelerationContext'
 
 // Only HomePage is loaded immediately (landing page)
+import { calculatorRoutes } from './pages/calculators/routes'
 import { HomePage } from './pages/HomePage'
 
 // MTG-themed loading messages
@@ -80,6 +81,7 @@ function BootReady() {
 }
 
 // Lazy-loaded pages - loaded only when navigating to them
+const CalculatorPage = React.lazy(() => import('./pages/calculators/CalculatorPage'))
 const AnalyzerPage = React.lazy(() => import('./pages/AnalyzerPage'))
 const GuidePage = React.lazy(() =>
   import('./pages/GuidePage').then((m) => ({ default: m.GuidePage }))
@@ -133,6 +135,7 @@ const NotFoundPage = () => (
 )
 
 function App() {
+  const analyzer = useMatch('/analyzer')
   return (
     <HelmetProvider>
       <ErrorBoundary>
@@ -148,6 +151,7 @@ function App() {
               {/* Skip navigation for keyboard/screen reader users */}
               <Box
                 component="a"
+                lang="en"
                 href="#main-content"
                 sx={{
                   position: 'absolute',
@@ -178,7 +182,7 @@ function App() {
                 Skip to main content
               </Box>
 
-              <BetaBanner />
+              {(!analyzer || !import.meta.env.VITE_FEEDBACK_ENABLED) && <BetaBanner />}
               <Header />
 
               <Box
@@ -194,6 +198,13 @@ function App() {
                   <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/analyzer" element={<AnalyzerPage />} />
+                    {calculatorRoutes.map(({ path, lang, topic }) => (
+                      <Route
+                        key={path}
+                        path={path}
+                        element={<CalculatorPage key={path} lang={lang} topic={topic} />}
+                      />
+                    ))}
                     <Route path="/guide" element={<GuidePage />} />
                     <Route path="/mathematics" element={<MathematicsPage />} />
                     <Route path="/my-analyses" element={<MyAnalysesPage />} />

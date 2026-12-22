@@ -27,7 +27,7 @@ import {
   useTheme as useMuiTheme,
 } from '@mui/material'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link as RouterLink, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
@@ -101,6 +101,14 @@ export const ReferenceArticlesPage: React.FC = () => {
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('sm'))
   const [searchParams, setSearchParams] = useSearchParams()
   const progress = useLibraryProgress()
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!hash.startsWith('#track-')) return
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [hash])
 
   // ---------------------- URL-backed filter state ----------------------
   const filter = (searchParams.get('cat') ?? 'all') as CategoryFilter
@@ -120,7 +128,11 @@ export const ReferenceArticlesPage: React.FC = () => {
     error?: boolean
   }>(null)
   useEffect(() => {
+    // A no-op replace after mount would discard an incoming track fragment
+    // and could undo navigation to another lazy route while it is loading.
+    if (searchInput.trim() === queryFromUrl) return
     const id = setTimeout(() => {
+      if (window.location.pathname.replace(/\/$/, '') !== '/library') return
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
@@ -337,8 +349,8 @@ export const ReferenceArticlesPage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title="MTG Competitive Reading Library — 40+ Essential Articles | ManaTuner"
-        description="The definitive reading list for competitive Magic: The Gathering players. Karsten, PVDDR, Reid Duke, Saito, Chapin, Fortier, Dagen — plus Commander and Limited canon. Curated, categorized, and restored from link rot via archive.org."
+        title={`Competitive MTG Library · ${articlesReferenceSeed.length} Resources | ManaTuner`}
+        description="Find MTG strategy articles, podcasts and videos by format and skill level. Read Karsten on mana, PVDDR on mulligans, or follow a Commander or Draft track."
         path="/library"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -424,6 +436,8 @@ export const ReferenceArticlesPage: React.FC = () => {
           <Typography
             variant="h2"
             component="h1"
+            className="mt-page-title"
+            color="text.primary"
             gutterBottom
             sx={{
               fontWeight: 800,

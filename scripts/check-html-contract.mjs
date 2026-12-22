@@ -67,6 +67,9 @@ export async function checkHtmlContract(dist = 'dist') {
     throw new Error('Editorial contract: RSS does not match JSON content and order')
   rss.window.close()
 
+  const origin = 'https://www.manatuner.app'
+  const alternatives = new Map()
+  const links = new Map()
   const titles = new Set()
   const descriptions = new Set()
   for (const route of routes) {
@@ -93,6 +96,12 @@ export async function checkHtmlContract(dist = 'dist') {
       'meta[name="twitter:title"]',
       'meta[name="twitter:description"]',
       'meta[name="twitter:url"]',
+      'meta[name="robots"]',
+      'meta[property="og:image"]',
+      'meta[property="og:image:alt"]',
+      'meta[property="og:image:width"]',
+      'meta[property="og:image:height"]',
+      'meta[property="og:locale"]',
     ]) {
       if (doc.querySelectorAll(selector).length !== 1) fail(`expected exactly one ${selector}`)
     }
@@ -127,11 +136,73 @@ export async function checkHtmlContract(dist = 'dist') {
       const url = asset.getAttribute('src') || asset.getAttribute('href')
       if (url.startsWith('/') && !existsSync(join(dist, url))) fail(`missing asset ${url}`)
     }
+    const url = origin + route
+    const noindex = doc.querySelector('meta[name="robots"]').content.includes('noindex')
+    if (
+      noindex === indexable.includes(route) ||
+      doc.querySelector('meta[name="bingbot"],meta[name="googlebot"]')
+    )
+      fail('ambiguous index policy')
+    const image = new URL(doc.querySelector('meta[property="og:image"]').content)
+    if (
+      image.origin !== origin ||
+      !existsSync(join(dist, image.pathname)) ||
+      !doc.querySelector('meta[property="og:image"] + meta[property^="og:image:"]') ||
+      !doc.querySelector('meta[property="og:image:alt"]').content.trim() ||
+      doc.querySelector('meta[name="twitter:image"]')?.content !== image.href
+    )
+      fail('missing or inconsistent preview')
+    const localized = [...doc.querySelectorAll('head link[hreflang]')]
+    const lang = route.startsWith('/fr/') ? 'fr' : 'en'
+    if (
+      doc.documentElement.lang.split('-')[0] !== lang ||
+      doc.querySelector('meta[property="og:locale"]').content.split('_')[0] !== lang
+    )
+      fail('incorrect document language')
+    if (localized.length || lang === 'fr') {
+      const pair = Object.fromEntries(localized.map((el) => [el.hreflang, el.href]))
+      if (
+        localized.length !== 3 ||
+        pair[lang] !== url ||
+        pair['x-default'] !== pair.en ||
+        !pair.en ||
+        !pair.fr ||
+        pair.en === pair.fr ||
+        localized.some((el) => el.rel !== 'alternate')
+      )
+        fail('missing or wrong language alternatives')
+      alternatives.set(url, pair)
+    }
+    if (
+      doc.querySelector('.mt-calc') &&
+      [...doc.querySelectorAll('.mt-calc select')].some(
+        (select) => !select.querySelector('option[selected]')
+      )
+    )
+      fail('missing selected value in the calculator snapshot')
+    const structuredData = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
+      (script) => JSON.parse(script.textContent)
+    )
+    const trail = structuredData.find((item) => item['@type'] === 'BreadcrumbList')?.itemListElement
+    if (
+      route !== '/' &&
+      !noindex &&
+      (trail?.length !== (route.startsWith('/library/') ? 3 : 2) ||
+        trail.at(-1).item !== url ||
+        !trail.at(-1).name ||
+        trail.at(-1).name.startsWith('library/'))
+    )
+      fail('invalid navigation trail')
+    const targets = [...doc.querySelectorAll('#root a[href]')].map(
+      (el) => new URL(el.getAttribute('href'), url)
+    )
+    links.set(
+      route,
+      targets.filter((target) => target.origin === origin).map((target) => target.pathname)
+    )
     const article = articles.get(route)
     if (article) {
-      const structured = [...doc.querySelectorAll('script[type="application/ld+json"]')]
-        .map((script) => JSON.parse(script.textContent))
-        .find((value) => value.headline === article.title)
+      const structured = structuredData.find((value) => value.headline === article.title)
       if (
         !structured ||
         structured.author?.name !== article.author ||
@@ -142,6 +213,24 @@ export async function checkHtmlContract(dist = 'dist') {
     }
     dom.window.close()
   }
+  for (const [url, pair] of alternatives) {
+    for (const href of [pair.en, pair.fr]) {
+      const other = alternatives.get(href)
+      if (other?.en !== pair.en || other?.fr !== pair.fr)
+        throw new Error(`HTML contract: non-reciprocal language links for ${url}`)
+    }
+  }
+  // Start at home, following actual HTML anchors, never the sitemap.
+  const reachable = new Set(['/'])
+  for (const route of reachable) {
+    for (const target of links.get(route) || []) {
+      if (!links.has(target))
+        throw new Error(`HTML contract: unknown page ${target} linked from ${route}`)
+      reachable.add(target)
+    }
+  }
+  const orphaned = indexable.filter((route) => !reachable.has(route))
+  if (orphaned.length) throw new Error(`HTML contract: unreachable pages ${orphaned.join(', ')}`)
   const missing = new JSDOM(readFileSync(join(dist, '404.html'), 'utf8')).window.document
   if (
     !missing.querySelector('h1') ||

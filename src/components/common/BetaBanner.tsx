@@ -35,6 +35,7 @@ export const BetaBanner: React.FC = () => {
   return (
     <Box
       component="aside"
+      lang="en"
       role="region"
       aria-label="Feedback banner"
       sx={{

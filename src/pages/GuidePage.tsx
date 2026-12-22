@@ -160,8 +160,8 @@ export const GuidePage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title="How to Build an MTG Mana Base (Standard → Commander) | ManaTuner"
-        description="3-minute walkthrough to evaluating an MTG mana base — Standard, Pioneer, Modern, Legacy, and 100-card Commander. Castability math, Monte Carlo mulligan, and Blueprint export."
+        title="How to Analyze an MTG Mana Base | ManaTuner Guide"
+        description="Learn to test a land swap, interpret mana estimates, mark a commander and compare mulligans. Includes a turn-two example and export tips."
         path="/guide"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -307,14 +307,12 @@ export const GuidePage: React.FC = () => {
           <Typography
             variant="h2"
             component="h1"
+            className="mt-page-title"
+            color="text.primary"
             gutterBottom
             sx={{
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3rem' },
-              background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 50%, #9c27b0 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
             }}
           >
             How to Use ManaTuner
@@ -328,6 +326,17 @@ export const GuidePage: React.FC = () => {
             change and replace one Mountain with one more Eidolon. On the play the chance to pay RR
             on turn two drops from 82.4% to 79.6%. That is about three fewer hands in a hundred,
             even before asking whether you drew Eidolon.
+          </Typography>
+          <Typography sx={{ mb: 2 }}>
+            No decklist yet?{' '}
+            <a href="/land-calculator" style={{ color: 'inherit' }}>
+              Compare land counts
+            </a>{' '}
+            or{' '}
+            <a href="/mana-sources" style={{ color: 'inherit' }}>
+              check your colored sources
+            </a>{' '}
+            before you import.
           </Typography>
           <details style={{ marginBottom: 20 }}>
             <summary>Compare two sideboard plans or repeat a test</summary>
@@ -369,6 +378,7 @@ export const GuidePage: React.FC = () => {
           mb: 5,
           borderRadius: 3,
           background: 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)',
+          color: '#143c25',
           border: '2px solid #4caf50',
         }}
       >
@@ -376,8 +386,8 @@ export const GuidePage: React.FC = () => {
           Quick Start
         </Typography>
         <Typography variant="body1">
-          Paste your decklist → Click "Analyze Manabase" → Get your Health Score instantly. That's
-          it!
+          Paste a decklist and choose Analyze Manabase. Open View mana curve to check your spell
+          costs, then use Castability to inspect a specific turn.
         </Typography>
       </Paper>
 
@@ -863,6 +873,12 @@ export const GuidePage: React.FC = () => {
           Thibault persona ask #1: "don't make me read between the lines to
           know whether ManaTuner covers EDH". */}
       <Box id="commander" sx={{ mb: 6, scrollMarginTop: '80px' }}>
+        <Typography sx={{ mb: 2 }}>
+          <a href="/commander-lands" style={{ color: 'inherit' }}>
+            Test a Commander land drop
+          </a>{' '}
+          with one or two commanders outside your library.
+        </Typography>
         <Box sx={{ textAlign: 'center', mb: 3 }}>
           <Chip
             label="New in v2.5.6"

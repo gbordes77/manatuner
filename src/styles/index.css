@@ -573,6 +573,12 @@ h1 {
   background-clip: text;
 }
 
+/* Keep the theme's foreground on reading and reference pages. */
+h1.mt-page-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
 h2 {
   font-size: 2rem;
   color: var(--mtg-blue-dark);

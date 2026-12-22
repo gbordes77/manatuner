@@ -2,13 +2,25 @@
 
 > Free, open-source MTG mana-base calculator with model-based castability estimates, mana acceleration support, and a curated competitive library.
 
+## MTG mana curve calculator
+
+[Paste a decklist](https://www.manatuner.app/analyzer), choose Analyze Manabase and then View mana curve. The chart groups identified spells by mana value, with seven and higher together. Unresolved library cards prevent the chart from being shown. A curve describes spell costs. Use Castability for mana availability by turn.
+
+## Draw calculators · English and French
+
+- [Land drops in 40 or 60 cards](https://www.manatuner.app/land-calculator) · [Calculateur de terrains](https://www.manatuner.app/fr/calculateur-terrains)
+- [Colored mana sources](https://www.manatuner.app/mana-sources) · [Sources de mana coloré](https://www.manatuner.app/fr/sources-de-mana)
+- [Commander land drops](https://www.manatuner.app/commander-lands) · [Terrains en Commander](https://www.manatuner.app/fr/terrains-commander)
+
+Compare K and K+1 hits at fixed library size. These are hypergeometric draw probabilities from seven random cards plus natural draws, with an explicit turn-one draw setting. No mulligans, smoothing, ramp, extra draws, sequencing or target spell requirement. Commander uses 99 or 98 drawable cards for one or two commanders. The optional #odds= link contains only numeric settings. No card lookup is needed here. The full analyzer is in English.
+
 ## Product contracts
 
 - **Health Score**: heuristic average of turn-two access to each required fixed color or hybrid alternative group. It is not the percentage of spells cast on curve, a win probability, or a tournament-readiness certification. Shared bands: 85+ Excellent, 70–84 Good, 55–69 Average, below 55 Needs work.
 - **Castability**: the default is an estimate. Exact modes enumerate only their stated supported resource and sequencing model; unsupported cases or exhausted work budgets do not produce an exact probability. Ramp estimates are not generally exact.
 - **Mulligan**: defaults to 10,000 samples per kept-hand size, configurable to 50,000. London redraws seven, then bottoms cards after keeping. The model stops at four cards, uses heuristic bottoming and hand quality, and offers a free first mulligan in multiplayer mode. Bellman recursion optimizes the sampled reward model, not win rate.
 - **Deck input**: supports explicit Deck, Sideboard and Commander sections, inline SB prefixes and supported export syntax. Blank-line separation is a legacy heuristic with warnings. Maybeboard and Companion are excluded from analysis. Commander identification requires an explicit marker or section.
-- **Results**: Castability, Analysis, Mulligan, Manabase and Blueprint. Export PNG, PDF or JSON; compare saved analyses and explore post-board swaps.
+- **Results**: Castability, Analysis, Mulligan, Manabase and Blueprint. Export PNG, PDF, CSV or JSON; compare saved analyses and explore post-board swaps.
 - **Library**: curated articles, podcasts, videos and references. The live count is derived from the library data; lost and archived resources are labeled.
 
 ## Privacy and storage

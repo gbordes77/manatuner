@@ -316,6 +316,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
         <Typography
           variant={compact ? 'subtitle1' : 'h6'}
           component="h3"
+          color="text.primary"
           sx={{
             fontWeight: 700,
             lineHeight: 1.25,

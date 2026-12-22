@@ -108,8 +108,11 @@ const AnalysisCard: React.FC<{
   const totalLands = analysis.analysis?.totalLands || 0
   const incomplete = hasIncompleteLibrary(analysis.analysis)
   const notApplicable = getManaAssessmentNotApplicable(analysis.analysis)
-  const avgCMC =
-    incomplete ? 'Unavailable' : notApplicable === 'no-spells' ? 'Not applicable' : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
+  const avgCMC = incomplete
+    ? 'Unavailable'
+    : notApplicable === 'no-spells'
+      ? 'Not applicable'
+      : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
   const consistency = analysis.consistency ?? analysis.analysis?.consistency ?? 0
   const date = analysis.date
     ? new Date(analysis.date).toLocaleDateString()
@@ -372,11 +375,17 @@ const MyAnalysesPage: React.FC = () => {
     .sort((a, b) => {
       if (sortBy === 'score') {
         const scoreA =
-          a.recoveryOnly || hasIncompleteLibrary(a.analysis) || a.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(a.analysis)
+          a.recoveryOnly ||
+          hasIncompleteLibrary(a.analysis) ||
+          a.analysis?.consistencyUnavailable ||
+          getManaAssessmentNotApplicable(a.analysis)
             ? -1
             : (a.consistency ?? a.analysis?.consistency ?? 0)
         const scoreB =
-          b.recoveryOnly || hasIncompleteLibrary(b.analysis) || b.analysis?.consistencyUnavailable || getManaAssessmentNotApplicable(b.analysis)
+          b.recoveryOnly ||
+          hasIncompleteLibrary(b.analysis) ||
+          b.analysis?.consistencyUnavailable ||
+          getManaAssessmentNotApplicable(b.analysis)
             ? -1
             : (b.consistency ?? b.analysis?.consistency ?? 0)
         return scoreB - scoreA
@@ -417,14 +426,12 @@ const MyAnalysesPage: React.FC = () => {
           <Typography
             variant="h2"
             component="h1"
+            className="mt-page-title"
+            color="text.primary"
             gutterBottom
             sx={{
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3rem' },
-              background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 50%, #9c27b0 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -465,7 +472,7 @@ const MyAnalysesPage: React.FC = () => {
               {analyses.length} {analyses.length === 1 ? 'analysis' : 'analyses'} saved
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, minWidth: 0 }}>
             {!compareMode ? (
               <>
                 <Button

@@ -1,6 +1,6 @@
 # ManaTuner — Product and Model Reference
 
-Updated: 2026-09-06. This document describes the current source contracts; it does not certify a deployed configuration, legal compliance or all MTG interactions.
+Updated: 2026-12-14. This document describes the current source contracts; it does not certify a deployed configuration, legal compliance or all MTG interactions.
 
 ManaTuner is a free, open-source Magic: The Gathering mana-base analyzer. It offers model-based probabilities, heuristic recommendations, opening-hand simulations, local history and a curated library.
 
@@ -8,6 +8,18 @@ URL: https://www.manatuner.app
 Source: https://github.com/gbordes77/manatuner
 License: MIT
 Author: Guillaume Bordes
+
+## MTG mana curve calculator
+
+[Paste a decklist](https://www.manatuner.app/analyzer), choose Analyze Manabase and then View mana curve. The chart groups identified spells by mana value, with seven and higher together. Unresolved library cards prevent the chart from being shown. A curve describes spell costs. Use Castability for mana availability by turn.
+
+## Draw calculators · English and French
+
+- [Land drops in 40 or 60 cards](https://www.manatuner.app/land-calculator) · [Calculateur de terrains](https://www.manatuner.app/fr/calculateur-terrains)
+- [Colored mana sources](https://www.manatuner.app/mana-sources) · [Sources de mana coloré](https://www.manatuner.app/fr/sources-de-mana)
+- [Commander land drops](https://www.manatuner.app/commander-lands) · [Terrains en Commander](https://www.manatuner.app/fr/terrains-commander)
+
+Compare K and K+1 hits at fixed library size. These are hypergeometric draw probabilities from seven random cards plus natural draws, with an explicit turn-one draw setting. No mulligans, smoothing, ramp, extra draws, sequencing or target spell requirement. Commander uses 99 or 98 drawable cards for one or two commanders. The optional #odds= link contains only numeric settings. No card lookup is needed here. The full analyzer is in English.
 
 ## Health Score
 
@@ -53,9 +65,13 @@ The main deck drives analysis. Sideboard remains separate for explicit post-boar
 
 Commander identification requires an explicit marker such as *CMDR* or a Commander section. An unmarked list does not acquire a commander from its first non-land card. Commander copies are excluded from the library; command-zone payment appears separately. Multiple commanders should be entered on separate lines in that section. Multiplayer politics and commander tax are outside the displayed castability model.
 
+## Checking a decision in the analyzer
+
+Start at https://www.manatuner.app/guide for a worked land swap. Compare changes between supported builds by common spell. Read coverage and model limits before inferring an improvement. The tempo model tests supported land sequencing with foresight and available life. Fetches, table effects and ramp are excluded there. A shared #d= link contains recoverable deck data and does not reproduce all analysis settings. Compare and seeded mulligan recipes are separate exports.
+
 ## Navigation, history and export
 
-The five result tabs are Castability, Analysis, Mulligan, Manabase and Blueprint. PNG, PDF and JSON exports preserve the distinction between heuristic score, available model probability and unavailable result. Saved analyses stay in browser storage. History imports merge atomically by identifier; existing duplicates are kept, validation failures are reported, and storage failure must not silently discard history.
+The five result tabs are Castability, Analysis, Mulligan, Manabase and Blueprint. PNG, PDF, CSV and JSON exports preserve the distinction between heuristic score, available model probability and unavailable result. Saved analyses stay in browser storage. History imports merge atomically by identifier; existing duplicates are kept, validation failures are reported, and storage failure must not silently discard history.
 
 The library includes articles, podcasts, videos and references. Its current count is derived from articlesReferenceSeed in the application rather than duplicated here. Archived and lost sources are labeled; an HTTP 200 response alone does not certify the article content or access without a paywall.
 

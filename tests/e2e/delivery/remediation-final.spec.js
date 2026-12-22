@@ -110,3 +110,21 @@ for (const theme of ['light', 'dark']) {
     ).toEqual([])
   })
 }
+
+test('mana curve shortcut focuses the existing chart and excludes the sideboard', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await analyze(page, '56 Plains\n4 Savannah Lions\n\nSideboard\n1 Opt')
+  const shortcut = page.getByRole('button', { name: 'View mana curve' })
+  await shortcut.press('Enter')
+  const title = page.getByText('Mana Curve Analysis', { exact: true })
+  await expect(title).toBeFocused()
+  await expect(title).toBeInViewport()
+  await expect(page.getByRole('list', { name: 'Spell counts by mana value' })).toContainText(
+    'Mana value 1: 4'
+  )
+  await page.getByTestId('analysis-subtab-spells').click()
+  await shortcut.click()
+  await expect(title).toBeFocused()
+})

@@ -321,6 +321,7 @@ export class PrivacyStorage {
   ] as const
 
   private static readonly APP_SESSION_KEYS = [
+    'manatuner-decision-feedback-hidden',
     'manatuner-commander-preset',
     'mt-sw-cleared',
   ] as const

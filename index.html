@@ -11,22 +11,12 @@
     <meta name="theme-color" content="#1976d2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0D0D0F" media="(prefers-color-scheme: dark)" />
 
-    <!-- Browser tab title — kept short + beginner-friendly for Léo persona
-             (overridden per-page by react-helmet-async when a page sets its own). -->
-    <title>ManaTuner — Will your deck cast its spells on curve?</title>
-
-    <!-- Social/crawler fallback tags below (og:*, twitter:*, meta
-             description). Discord, Slack, Facebook, LinkedIn, etc. do NOT
-             execute JavaScript, so they read THESE static tags — not the
-             react-helmet-async values set inside HomePage.tsx / AnalyzerPage.tsx.
-             Any change to the positioning (calculator + reading library dual
-             pitch) MUST be mirrored here, otherwise social previews regress
-             while the live site looks fine. Restored 2026-04-18 after the
-             library mention was dropped in v2.5.3 and went unnoticed. -->
+    <!-- Helmet replaces the fallback with the active route before prerendering. -->
+    <title>MTG Mana Base Calculator &amp; Strategy Library | ManaTuner</title>
     <meta
       data-rh="true"
       name="description"
-      content="Free MTG mana estimates with explicit model limits, supported rocks and dorks, heuristic mulligan analysis, and a competitive reading library."
+      content="Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed."
     />
 
     <!-- Canonical fallback (overridden per-page by react-helmet-async) -->
@@ -38,42 +28,40 @@
     <meta
       data-rh="true"
       property="og:title"
-      content="ManaTuner — MTG Mana Calculator + Competitive Library"
+      content="MTG Mana Base Calculator &amp; Strategy Library | ManaTuner"
     />
     <meta
       data-rh="true"
       property="og:description"
-      content="Free MTG mana estimates with explicit model limits, supported rocks and dorks, heuristic mulligan analysis, and a competitive reading library."
+      content="Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed."
     />
-    <meta data-rh="true" property="og:image" content="https://www.manatuner.app/og-image-v4.jpg" />
+    <meta data-rh="true" property="og:image" content="https://www.manatuner.app/og-manatuner.jpg" />
     <meta data-rh="true" property="og:image:width" content="1200" />
     <meta data-rh="true" property="og:image:height" content="630" />
     <meta
       data-rh="true"
       property="og:image:alt"
-      content="ManaTuner — MTG mana calculator with the canon of competitive MTG (Karsten, PVDDR, Saito, Chapin, Budde)"
+      content="ManaTuner · MTG mana base calculator and competitive reading library"
     />
     <meta data-rh="true" property="og:site_name" content="ManaTuner" />
     <meta data-rh="true" property="og:locale" content="en_US" />
 
     <meta data-rh="true" name="twitter:card" content="summary_large_image" />
-    <meta data-rh="true" name="twitter:site" content="@manatuner" />
-    <meta data-rh="true" name="twitter:creator" content="@manatuner" />
     <meta
       data-rh="true"
       name="twitter:title"
-      content="ManaTuner — MTG Mana Calculator + Competitive Library"
+      content="MTG Mana Base Calculator &amp; Strategy Library | ManaTuner"
     />
     <meta
       data-rh="true"
       name="twitter:description"
-      content="Free MTG mana estimates with explicit model limits, supported rocks and dorks, heuristic mulligan analysis, and a competitive reading library."
+      content="Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed."
     />
-    <meta data-rh="true" name="twitter:image" content="https://www.manatuner.app/og-image-v4.jpg" />
+    <meta data-rh="true" name="twitter:image" content="https://www.manatuner.app/og-manatuner.jpg" />
     <meta
       data-rh="true"
       name="twitter:image:alt"
-      content="ManaTuner mana calculator + the canon of competitive MTG"
+      content="ManaTuner · MTG mana base calculator and competitive reading library"
     />
 
     <!-- SEO directives -->
@@ -82,9 +70,6 @@
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="bingbot" content="index, follow" />
-    <meta name="google" content="notranslate" />
     <meta name="author" content="Guillaume Bordes" />
     <meta name="application-name" content="ManaTuner" />
 
@@ -225,7 +210,7 @@
             "url": "https://www.manatuner.app/",
             "name": "ManaTuner",
             "description": "Free MTG mana estimates with explicit model limits, supported rocks and dorks, and heuristic mulligan thresholds under a stated hand-scoring policy.",
-            "inLanguage": "en-US",
+            "inLanguage": ["en", "fr"],
             "publisher": { "@id": "https://www.manatuner.app/#organization" }
           },
           {
@@ -236,8 +221,8 @@
             "logo": {
               "@type": "ImageObject",
               "url": "https://www.manatuner.app/favicon.svg",
-              "width": 512,
-              "height": 512
+              "width": 32,
+              "height": 32
             },
             "sameAs": ["https://github.com/gbordes77/manatuner"]
           },
@@ -260,7 +245,8 @@
               "Mana acceleration detection (13 ramp types, K=3 engine)",
               "Monte Carlo mulligan simulator (10,000 hands, Bellman thresholds)",
               "Land breakdown and color production matrix",
-              "Export analysis as PNG, PDF, or JSON",
+              "Export analysis as PNG, PDF, JSON or CSV",
+              "Land and colored source draw calculators in English and French",
               "Deck analysis runs in your browser without an account"
             ],
             "offers": {

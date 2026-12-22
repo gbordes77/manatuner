@@ -21,14 +21,18 @@ const ChartLoader = () => (
 )
 
 interface AnalysisTabProps {
+  curveRef?: React.RefCallback<HTMLElement>
   analysisResult: AnalysisResult
   isMobile: boolean
   cards?: DeckCard[]
 }
 
 export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
-  ({ analysisResult, isMobile, cards }) => {
-    const [subTab, setSubTab] = useState(0)
+  ({ analysisResult, isMobile, cards, curveRef }) => {
+    const [subTab, setSubTab] = useState(curveRef ? 1 : 0)
+    React.useEffect(() => {
+      if (curveRef) setSubTab(1)
+    }, [curveRef])
     const atRiskSpells = useMemo(() => computeAtRiskSpells(analysisResult), [analysisResult])
 
     const incomplete = hasIncompleteLibrary(analysisResult)
@@ -92,6 +96,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
         {subTab === 1 && !incomplete && (
           <Suspense fallback={<ChartLoader />}>
             <EnhancedCharts
+              curveRef={curveRef}
               cards={cards}
               consistencyUnavailable={analysisResult.consistencyUnavailable}
               manaAssessmentNotApplicable={analysisResult.manaAssessmentNotApplicable}

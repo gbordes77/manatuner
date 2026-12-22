@@ -162,6 +162,20 @@ async function prerender() {
         .locator('#root :is(button,input,textarea,select)')
         .evaluateAll((elements) => elements.forEach((el) => el.setAttribute('disabled', '')))
 
+      // A controlled select's current value is a DOM property. HTML snapshots
+      // need the corresponding attributes to show the same scenario without JS.
+      await page.evaluate(() => {
+        // Helmet can reuse the dimensions but replace the image. Keep the
+        // structured properties directly after their parent for social parsers.
+        const image = document.head.querySelector('meta[property="og:image"]')
+        image?.after(...document.head.querySelectorAll('meta[property^="og:image:"]'))
+        for (const select of document.querySelectorAll('#root select')) {
+          const selected = new Set(select.selectedOptions)
+          for (const option of select.options)
+            option.toggleAttribute('selected', selected.has(option))
+        }
+      })
+
       const html = await page.content()
       const markedHtml = injectPrerenderMarker(html)
 

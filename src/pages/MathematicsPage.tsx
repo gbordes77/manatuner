@@ -57,7 +57,7 @@ const MathematicsPage: React.FC = () => {
           headline: 'The Mathematics Behind MTG Mana Base Optimization',
           description:
             "Hypergeometric distribution, Monte Carlo simulation, and the Bellman equation applied to Magic: The Gathering mana base analysis — based on Frank Karsten's research.",
-          image: 'https://www.manatuner.app/og-image-v3.jpg',
+          image: 'https://www.manatuner.app/og-manatuner.jpg',
           datePublished: '2025-10-01',
           dateModified: '2026-04-13',
           author: {
@@ -112,14 +112,12 @@ const MathematicsPage: React.FC = () => {
           <Typography
             variant="h2"
             component="h1"
+            className="mt-page-title"
+            color="text.primary"
             gutterBottom
             sx={{
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3rem' },
-              background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 50%, #9c27b0 100%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
             }}
           >
             The Mathematics Behind ManaTuner

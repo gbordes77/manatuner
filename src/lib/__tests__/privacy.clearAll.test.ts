@@ -26,6 +26,7 @@ describe('PrivacyStorage.clearAllLocalData (SEC-2026-08-02)', () => {
     localStorage.setItem('manatuner-onboarding-completed', 'true')
     localStorage.setItem('manatuner-feedback-banner-dismissed-v1', '1')
     sessionStorage.setItem('manatuner-commander-preset', '1')
+    sessionStorage.setItem('manatuner-decision-feedback-hidden', '1')
     sessionStorage.setItem('mt-sw-cleared', '1')
 
     PrivacyStorage.clearAllLocalData()
@@ -42,6 +43,7 @@ describe('PrivacyStorage.clearAllLocalData (SEC-2026-08-02)', () => {
     gone(localStorage.getItem('manatuner-theme'))
     gone(localStorage.getItem('manatuner-onboarding-completed'))
     gone(sessionStorage.getItem('manatuner-commander-preset'))
+    gone(sessionStorage.getItem('manatuner-decision-feedback-hidden'))
     gone(sessionStorage.getItem('mt-sw-cleared'))
   })
 

@@ -402,8 +402,9 @@ export const PrivacyPage: React.FC = () => (
       <Typography paragraph>
         Card lookups send card names, identifiers or search terms to api.scryfall.com to retrieve
         card rules and metadata, including during analysis and card-image lookup. Card images load
-        from cards.scryfall.io. These requests can reveal which cards you are looking up; the analysis
-        result and saved history are not uploaded by these lookups. Local caches reduce repeat requests.
+        from cards.scryfall.io. These requests can reveal which cards you are looking up; the
+        analysis result and saved history are not uploaded by these lookups. Local caches reduce
+        repeat requests.
       </Typography>
       <Typography paragraph>
         Google Fonts (fonts.googleapis.com and fonts.gstatic.com) supplies the display font.
@@ -417,18 +418,18 @@ export const PrivacyPage: React.FC = () => (
       </Typography>
       <Typography paragraph>
         Local storage holds saved analyses, the current deck, preferences and library progress until
-        you delete them or your browser clears them. Public card metadata is cached in IndexedDB
-        (30 days), land metadata in local storage (30 days), and mana-producer metadata in local
-        storage (7 days). Expiration is checked when caches are read; it is not a scheduled erasure.
-        Session storage holds temporary navigation and recovery flags for the browser session.
+        you delete them or your browser clears them. Public card metadata is cached in IndexedDB (30
+        days), land metadata in local storage (30 days), and mana-producer metadata in local storage
+        (7 days). Expiration is checked when caches are read; it is not a scheduled erasure. Session
+        storage holds temporary navigation and recovery flags for the browser session.
       </Typography>
       <Typography paragraph>
         Reset requests deletion of ManaTuner local and session storage and asynchronously clears its
         IndexedDB cache. This is best effort if browser storage is blocked; it does not verify every
-        deletion. Reload after resetting to release in-memory caches. For a broader cleanup, use your
-        browser’s site-data controls. Reset does not delete exported files, shared links, browser
-        history, third-party logs or copies on other devices. Export a backup first if needed; browser
-        storage can also be lost in private browsing or when site data is cleared.
+        deletion. Reload after resetting to release in-memory caches. For a broader cleanup, use
+        your browser’s site-data controls. Reset does not delete exported files, shared links,
+        browser history, third-party logs or copies on other devices. Export a backup first if
+        needed; browser storage can also be lost in private browsing or when site data is cleared.
       </Typography>
       <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
         Sharing
@@ -439,6 +440,22 @@ export const PrivacyPage: React.FC = () => (
         local analysis does not revoke those copies. Legacy links can contain deck data in the URL
         query, which may reach the hosting service and its logs.
       </Typography>
+      {import.meta.env.VITE_FEEDBACK_ENABLED && (
+        <>
+          <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
+            Optional feedback after analysis
+          </Typography>
+          <Typography paragraph>
+            Only Send feedback submits your choice and optional comment. Leave out personal
+            information, links and decklists. No deck or result is attached. We send no cookies or
+            referrer. A random key for that submission prevents duplicate retries. We keep its
+            digest, your answer, comment and UTC date in private Vercel Blob storage in Paris to
+            review suggestions and measure trends. There is no automatic expiry. Vercel may log
+            connection metadata. Dismissing or submitting hides the question for this tab session.
+            Clearing browser data does not delete submitted feedback.
+          </Typography>
+        </>
+      )}
       <Typography variant="h6" component="h2" gutterBottom fontWeight={700} color="text.primary">
         Daily analysis count
       </Typography>
@@ -462,15 +479,16 @@ export const PrivacyPage: React.FC = () => (
       <Typography paragraph>
         {import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN
           ? 'The Sentry SDK is configured in this build. Delivery depends on network access and the site’s Content Security Policy; configuration alone does not confirm that events are received.'
-          : 'Error monitoring is disabled in this build. Sentry initializes only in a production build with a configured DSN.'}
-        {' '}There is no session replay configured.
+          : 'Error monitoring is disabled in this build. Sentry initializes only in a production build with a configured DSN.'}{' '}
+        There is no session replay configured.
       </Typography>
       <Typography paragraph>
-        Before enabling Sentry, the operator must review the actual event payloads with non-sensitive
-        fixtures, confirm redaction and retention, verify the permitted monitoring destination in the Content Security Policy, determine the required information and user controls
-        with a competent reviewer, and update this policy. Redaction is a safeguard, not a guarantee
-        that arbitrary error text contains no sensitive data. This technical description does not
-        constitute a declaration of legal compliance.
+        Before enabling Sentry, the operator must review the actual event payloads with
+        non-sensitive fixtures, confirm redaction and retention, verify the permitted monitoring
+        destination in the Content Security Policy, determine the required information and user
+        controls with a competent reviewer, and update this policy. Redaction is a safeguard, not a
+        guarantee that arbitrary error text contains no sensitive data. This technical description
+        does not constitute a declaration of legal compliance.
       </Typography>
     </Paper>
   </Container>

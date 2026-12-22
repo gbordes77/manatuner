@@ -18,20 +18,32 @@ interface BreadcrumbItem {
   item: string
 }
 
-export function buildBreadcrumbs(path: string): Record<string, unknown> {
+export function buildBreadcrumbs(
+  path: string,
+  label?: string,
+  lang = 'en'
+): Record<string, unknown> {
   const items: BreadcrumbItem[] = [
     {
       '@type': 'ListItem',
       position: 1,
-      name: 'Home',
+      name: lang === 'fr' ? 'Accueil' : 'Home',
       item: `${BASE_URL}/`,
     },
   ]
-  if (path && path !== '/') {
+  if (path.startsWith('/library/')) {
     items.push({
       '@type': 'ListItem',
       position: 2,
-      name: PAGE_TITLES[path] || path.replace(/^\//, ''),
+      name: PAGE_TITLES['/library'],
+      item: BASE_URL + '/library',
+    })
+  }
+  if (path && path !== '/') {
+    items.push({
+      '@type': 'ListItem',
+      position: items.length + 1,
+      name: label || PAGE_TITLES[path] || path.replace(/^\//, ''),
       item: `${BASE_URL}${path}`,
     })
   }

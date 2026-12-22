@@ -95,16 +95,37 @@ describe('SEO component', () => {
     })
   })
 
-  test('default page (no noindex, no jsonLd) still emits breadcrumb JSON-LD', async () => {
+  test('home omits a one-item trail and subsequent routes give readers a meaningful path', async () => {
     renderSEO({ title: 'Home', description: 'd', path: '/' })
     await waitFor(() => {
-      const ldScripts = Array.from(
-        document.head.querySelectorAll('script[type="application/ld+json"]')
+      expect(document.title).toBe('Home')
+    })
+    expect(document.head.textContent).not.toContain('BreadcrumbList')
+    const trail = buildBreadcrumbs('/library/author/frank-karsten', 'Frank Karsten')
+    expect(trail.itemListElement).toMatchObject([
+      { position: 1, name: 'Home' },
+      { position: 2, name: 'Reading Library', item: BASE_URL + '/library' },
+      { position: 3, name: 'Frank Karsten' },
+    ])
+  })
+
+  test('keeps canonical and localized alternates distinct even when x-default uses English', async () => {
+    renderSEO({
+      title: 'Terrains',
+      description: 'd',
+      path: '/fr/test',
+      lang: 'fr',
+      alternates: { en: '/test', fr: '/fr/test' },
+    })
+    await waitFor(() => {
+      expect(document.documentElement.lang).toBe('fr')
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+        BASE_URL + '/fr/test'
       )
-      const breadcrumb = ldScripts.find((s) => s.textContent?.includes('BreadcrumbList'))
-      expect(breadcrumb).toBeTruthy()
-      const parsed = JSON.parse(breadcrumb!.textContent!)
-      expect(parsed['@type']).toBe('BreadcrumbList')
+      expect(document.querySelectorAll('link[hreflang]')).toHaveLength(3)
+      expect(document.querySelector('link[hreflang="x-default"]')?.getAttribute('href')).toBe(
+        BASE_URL + '/test'
+      )
     })
   })
 })

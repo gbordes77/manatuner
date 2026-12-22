@@ -113,6 +113,9 @@ export const Header: React.FC = () => {
 
   const learnNav = [
     { label: 'Guide', path: '/guide', icon: GuideIcon },
+    { label: 'Land calculator', path: '/land-calculator', icon: LandscapeIcon },
+    { label: 'Mana sources', path: '/mana-sources', icon: FunctionsIcon },
+    { label: 'Commander lands', path: '/commander-lands', icon: AnalyticsIcon },
     { label: 'Mathematics', path: '/mathematics', icon: FunctionsIcon },
     { label: 'Land Glossary', path: '/land-glossary', icon: LandscapeIcon },
     { label: 'About', path: '/about', icon: InfoIcon },
@@ -128,6 +131,7 @@ export const Header: React.FC = () => {
 
   return (
     <AppBar
+      lang="en"
       position="sticky"
       elevation={0}
       sx={{

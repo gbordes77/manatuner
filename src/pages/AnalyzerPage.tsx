@@ -1,3 +1,4 @@
+import { hasIncompleteLibrary } from '../utils/manaAssessment'
 import { ShareContext } from '../components/analyzer/ShareContext'
 import { ANALYZER_TABS } from '../data/analyzerTabs'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
@@ -37,6 +38,7 @@ import { computeColorDeltas, summarizeColorDeltas } from '../components/analyzer
 import { QuickVerdict } from '../components/analyzer/QuickVerdict'
 import { TabPanel } from '../components/analyzer/TabPanel'
 import { ErrorBoundary } from '../components/common/ErrorBoundary'
+import { DecisionFeedback } from '../components/feedback/DecisionFeedback'
 import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
@@ -116,7 +118,15 @@ const AnalyzerPage: React.FC = () => {
     null
   )
   const [multiplayer, setMultiplayer] = useState(false)
+  const [curveRequested, setCurveRequested] = useState(false)
+  const focusCurve = useCallback((heading: HTMLElement | null) => {
+    if (!heading) return
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ block: 'start' })
+    setCurveRequested(false)
+  }, [])
   const [compareOpen, setCompareOpen] = useState(false)
+  const [hasAnalyzed, setHasAnalyzed] = useState(false)
   const [focusDeckEditor, setFocusDeckEditor] = useState(false)
   const [commanderPreset, setCommanderPreset] = useState(false)
   const commanderCount =
@@ -255,6 +265,7 @@ const AnalyzerPage: React.FC = () => {
   }
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
+    setCurveRequested(false)
     dispatch(setActiveTab(newValue))
   }
 
@@ -320,6 +331,7 @@ const AnalyzerPage: React.FC = () => {
         analyzerStore.getState().analyzer.deckRevision === submittedDeck.revision
 
       setCompareOpen(false)
+      setCurveRequested(false)
       setMultiplayer(false)
       dispatch(setIsAnalyzing(true))
 
@@ -364,6 +376,7 @@ const AnalyzerPage: React.FC = () => {
             )?.name ?? `${colorLabel} - ${new Date().toLocaleDateString()}`)
         const resultDeck = { ...submittedDeck, deckName: resultName }
         dispatch(setAnalysisResult(result, resultDeck))
+        setHasAnalyzed(true)
         void reportAnalysisCompleted()
 
         // Auto-minimize deck on mobile to show results
@@ -463,8 +476,8 @@ const AnalyzerPage: React.FC = () => {
   return (
     <>
       <SEO
-        title="MTG Deck Analyzer — Paste Deck, See Castability | ManaTuner"
-        description="Free MTG deck analyzer. Paste your decklist (MTGO, MTGA, Moxfield) and get model-based castability estimates per spell, including mana rocks and dorks. Exact modes state their supported scope. No signup."
+        title="MTG Deck Analyzer & Mana Curve Calculator | ManaTuner"
+        description="Paste an MTG decklist to see your mana curve and estimate mana for each spell by turn. Test land swaps, ramp and mulligans. Free, no account needed."
         path="/analyzer"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -585,7 +598,7 @@ const AnalyzerPage: React.FC = () => {
                   color: '#1976d2',
                 }}
               />
-              ManaTuner
+              MTG Deck Analyzer
             </Typography>
             <Typography
               variant={isMobile ? 'body1' : 'h6'}
@@ -598,7 +611,8 @@ const AnalyzerPage: React.FC = () => {
                 mb: 2,
               }}
             >
-              Paste your list or choose an example, then select Analyze Manabase.
+              Paste your list or choose an example, then select Analyze Manabase. Open View mana
+              curve to see your spells by mana value.
             </Typography>
 
             {/* Feature Tags */}
@@ -947,9 +961,22 @@ const AnalyzerPage: React.FC = () => {
                     }
                   />
 
-                  <Button variant="contained" onClick={() => setCompareOpen(true)} sx={{ mb: 2 }}>
-                    Compare a change
-                  </Button>
+                  <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
+                    <Button variant="contained" onClick={() => setCompareOpen(true)}>
+                      Compare a change
+                    </Button>
+                    {!hasIncompleteLibrary(analysisResult) && (
+                      <Button
+                        variant="outlined"
+                        onClick={() => {
+                          setCurveRequested(true)
+                          dispatch(setActiveTab(1))
+                        }}
+                      >
+                        View mana curve
+                      </Button>
+                    )}
+                  </Box>
                   <Typography variant="body2" sx={{ mb: 1 }}>
                     Swap a spell for a basic land and check your key turn. A gain of 3 points means
                     about 3 more payable hands per 100 trials.
@@ -1144,6 +1171,7 @@ const AnalyzerPage: React.FC = () => {
                     <TabPanel value={activeTab} index={1}>
                       <ErrorBoundary label="AnalyzerTab.Analysis">
                         <AnalysisTab
+                          curveRef={curveRequested ? focusCurve : undefined}
                           analysisResult={analysisResult}
                           isMobile={isMobile}
                           cards={analysisResult.cards}
@@ -1183,6 +1211,7 @@ const AnalyzerPage: React.FC = () => {
                       </ErrorBoundary>
                     </TabPanel>
                   </>
+                  {import.meta.env.VITE_FEEDBACK_ENABLED && hasAnalyzed && <DecisionFeedback />}
                 </div>
               )}
             </Paper>

@@ -33,6 +33,31 @@ import { useLibraryProgress } from '../hooks/useLibraryProgress'
 import { CATEGORY_LABELS, TRACK_METADATA, type ReferenceArticle } from '../types/referenceArticle'
 import { slugifyAuthor, toBibTeX } from '../utils/libraryHelpers'
 
+// Connect a reference to a reproducible question without presenting our model as the author's.
+const exercises: Record<string, [string, string]> = {
+  'karsten-how-many-lands-2022': [
+    '/land-calculator',
+    'Compare 23 and 24 lands for your third land drop',
+  ],
+  'karsten-colored-sources-2022': [
+    '/mana-sources',
+    'Test double blue on turn two before mulligans',
+  ],
+  'karsten-colored-sources-2018-archive': [
+    '/mana-sources',
+    'Compare draw odds with the conditional 2022 benchmark',
+  ],
+  'karsten-hypergeometric-intro': [
+    '/mana-sources',
+    'Try a hypergeometric draw calculation with one more source',
+  ],
+  'karsten-commander-manabase': [
+    '/commander-lands',
+    'Test 36 and 37 lands with your commander outside the library',
+  ],
+  'karsten-london-mulligan': ['/guide', 'Explore the mulligan simulator and its assumptions'],
+}
+
 const LANGUAGE_LABEL: Record<string, string> = {
   en: '🇬🇧 English',
   fr: '🇫🇷 Français',
@@ -73,6 +98,7 @@ export const ArticleDetailPage: React.FC = () => {
     return <Navigate to="/library" replace />
   }
 
+  const practice = exercises[article.id]
   const isRead = progress.isRead(article.id)
   const isBookmarked = progress.isBookmarked(article.id)
   const track = article.curatorTrack ? TRACK_METADATA[article.curatorTrack] : null
@@ -130,6 +156,7 @@ export const ArticleDetailPage: React.FC = () => {
         title={`${article.title}${article.subtitle ? ` — ${article.subtitle}` : ''} — ${article.author} | ManaTuner Library`}
         description={descriptionForSeo}
         path={canonicalPath}
+        breadcrumb={article.title}
         jsonLd={jsonLd}
       />
 
@@ -195,6 +222,8 @@ export const ArticleDetailPage: React.FC = () => {
         <Typography
           variant="h3"
           component="h1"
+          className="mt-page-title"
+          color="text.primary"
           sx={{
             fontWeight: 800,
             fontFamily: '"Cinzel", serif',
@@ -270,6 +299,15 @@ export const ArticleDetailPage: React.FC = () => {
         <Typography variant="body1" sx={{ fontSize: '1.05rem', lineHeight: 1.7, mb: 3 }}>
           {article.description}
         </Typography>
+
+        {practice && (
+          <Typography sx={{ mb: 3 }}>
+            <strong>Try it in ManaTuner. </strong>
+            <MuiLink href={practice[0]} color="inherit">
+              {practice[1]} →
+            </MuiLink>
+          </Typography>
+        )}
 
         {article.curatorNote && (
           <Box

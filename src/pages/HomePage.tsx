@@ -19,7 +19,7 @@ import {
   useTheme,
 } from '@mui/material'
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { articlesReferenceSeed } from '../data/articlesReferenceSeed'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { SEO } from '../components/common/SEO'
@@ -124,7 +124,7 @@ export const HomePage: React.FC = () => {
       icon: <AnalyticsIcon sx={{ fontSize: 40 }} />,
       title: 'Analysis Dashboard',
       description:
-        'Visual breakdown of your spells by category, curve insights, and performance diagnostics at a glance.',
+        'Count spells by mana value in the mana curve chart. Check color sources and land drops by turn.',
       color: theme.palette.mana.green,
       manaColor: 'g' as const,
     },
@@ -162,9 +162,9 @@ export const HomePage: React.FC = () => {
       borderColor: theme.palette.mana.blue,
     },
     {
-      title: 'Proven Land Targets',
-      desc: 'How many color sources you need to cast your spells on curve',
-      formula: '90%',
+      title: 'Colored Source Targets',
+      desc: 'Compare your sources with published benchmarks for specific costs and turns',
+      formula: 'By cost',
       techTerm: 'Frank Karsten tables',
       manaColor: 'g' as const,
       color: isDark ? 'rgba(0, 115, 62, 0.15)' : '#e8f5e9',
@@ -184,21 +184,9 @@ export const HomePage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ position: 'relative' }}>
       <SEO
-        title="ManaTuner — MTG Mana Calculator + Competitive Library"
-        description="Free MTG mana estimates with explicit model limits, supported rocks and dorks, heuristic mulligan analysis, and a competitive reading library."
+        title="MTG Mana Base Calculator & Strategy Library | ManaTuner"
+        description="Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed."
         path="/"
-        jsonLd={{
-          '@context': 'https://schema.org',
-          '@type': 'WebApplication',
-          name: 'ManaTuner',
-          url: 'https://www.manatuner.app',
-          description:
-            'Free MTG mana base calculator with mana rocks and dorks support. Hypergeometric probabilities, Monte Carlo mulligan simulation, and Bellman equation optimization.',
-          applicationCategory: 'UtilityApplication',
-          operatingSystem: 'Any',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          author: { '@type': 'Person', name: 'Guillaume Bordes' },
-        }}
       />
       {/* Floating mana symbols background */}
       <FloatingManaSymbols />
@@ -252,8 +240,8 @@ export const HomePage: React.FC = () => {
             color="text.secondary"
             sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, maxWidth: 580, mx: 'auto', mb: 1 }}
           >
-            Check your odds turn by turn. Swap a land and see which spells get easier or harder to
-            cast.
+            Check your mana curve and test a land swap. See which spells get easier or harder to
+            cast each turn.
           </Typography>
           <Typography variant="body2" sx={{ mb: 2.5, fontWeight: 700 }}>
             Free · No account required · Calculated in your browser
@@ -399,32 +387,27 @@ export const HomePage: React.FC = () => {
             <a href="/privacy">See our privacy policy.</a>
           </Typography>
 
-          {/* Format coverage caption — replaces the 3 sample-deck shortcuts
-              + Guide link (2026-04-21). Samples were pulled after a tester
-              thought Mono-Red's Lightning Helix was an analyzer bug. Plain
-              non-clickable caption now signals "handles 40/60/100 card decks"
-              without pushing any specific sample. Guide link kept separately
-              below (Leo safety net, per marketing-writer recommendation). */}
-          <Typography
-            variant="body2"
+          <Box
+            component="nav"
+            aria-label="Quick mana calculators"
             sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '8px 18px',
               mt: 2,
-              textAlign: 'center',
-              color: 'text.secondary',
-              fontSize: '0.88rem',
-              lineHeight: 1.55,
-              maxWidth: 580,
-              mx: 'auto',
-              fontStyle: 'italic',
-              letterSpacing: '0.01em',
+              fontSize: '.94rem',
+              '& a': { color: 'inherit', textUnderlineOffset: '4px', fontWeight: 600, py: 0.75 },
             }}
           >
-            40-card pools, 60-card lists, 100-card singletons — one engine, same rigor.
-          </Typography>
-
-          {/* Guide link removed 2026-04-21 — already present in the
-              header nav, no need to duplicate in the hero. Leo can
-              still reach it via the top bar. */}
+            <a href="/analyzer">Mana curve calculator</a>
+            <RouterLink to="/land-calculator">How many lands?</RouterLink>
+            <RouterLink to="/mana-sources">Colored sources</RouterLink>
+            <RouterLink to="/commander-lands">Commander lands</RouterLink>
+            <RouterLink to="/fr/calculateur-terrains" lang="fr">
+              Calculateurs en français
+            </RouterLink>
+          </Box>
         </Box>
       </AnimatedContainer>
 
@@ -546,13 +529,14 @@ export const HomePage: React.FC = () => {
                 Saito&apos;s
               </Box>{' '}
               tournament mindset — {articlesReferenceSeed.length} curated references organized by
-              skill level. Dead links restored via archive.org.
+              skill level. Archive links included where available.
             </Typography>
 
             <Button
               variant="contained"
               size="large"
-              onClick={() => navigate('/library')}
+              component={RouterLink}
+              to="/library"
               startIcon={<AutoStoriesIcon />}
               sx={{
                 px: 4,
@@ -818,8 +802,16 @@ export const HomePage: React.FC = () => {
             <Grid item xs={12} sm={6} md={4} key={track.id}>
               <AnimatedContainer animation="fadeInUp" delay={idx * 0.1}>
                 <Card
-                  onClick={() => navigate(track.href)}
+                  component={RouterLink}
+                  to={track.href}
                   sx={{
+                    display: 'block',
+                    textDecoration: 'none',
+                    '&:focus-visible': {
+                      outline: '3px solid',
+                      outlineColor: 'primary.main',
+                      outlineOffset: 3,
+                    },
                     height: '100%',
                     borderRadius: 3,
                     cursor: 'pointer',
@@ -910,7 +902,8 @@ export const HomePage: React.FC = () => {
           <Button
             variant="outlined"
             size="large"
-            onClick={() => navigate('/library')}
+            component={RouterLink}
+            to="/library"
             startIcon={<AutoStoriesIcon />}
             endIcon={<ArrowForwardIcon />}
             sx={{
@@ -1083,7 +1076,7 @@ export const HomePage: React.FC = () => {
               {
                 num: '3',
                 title: 'Know Your Mulligans',
-                desc: 'Optimal thresholds for your archetype',
+                desc: 'Explore keep thresholds under the chosen scoring model',
                 mana: 'g',
               },
             ].map((step, index) => (
@@ -1153,7 +1146,8 @@ export const HomePage: React.FC = () => {
           </Typography>
         </Box>
         <Button
-          onClick={() => navigate('/mathematics')}
+          component={RouterLink}
+          to="/mathematics"
           endIcon={<ArrowForwardIcon />}
           sx={{
             fontWeight: 600,

@@ -80,6 +80,7 @@ export const AuthorPage: React.FC = () => {
         title={`${displayName} — ${articles.length} article${articles.length > 1 ? 's' : ''} | ManaTuner Library`}
         description={`Every curated piece by ${displayName} in the ManaTuner Competitive MTG Library — ${articles.length} article${articles.length > 1 ? 's' : ''} from ${yearRange}, restored from archive.org where needed.`}
         path={canonicalPath}
+        breadcrumb={displayName}
         jsonLd={jsonLd}
       />
 
@@ -110,6 +111,8 @@ export const AuthorPage: React.FC = () => {
         <Typography
           variant="h2"
           component="h1"
+          className="mt-page-title"
+          color="text.primary"
           sx={{
             fontWeight: 800,
             fontFamily: '"Cinzel", serif',
@@ -122,6 +125,26 @@ export const AuthorPage: React.FC = () => {
         <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, mb: 2 }}>
           {articles.length} article{articles.length > 1 ? 's' : ''} · {yearRange}
         </Typography>
+
+        {slug === 'frank-karsten' && (
+          <Typography sx={{ maxWidth: 680, mx: 'auto', mb: 3 }}>
+            Start with land counts for your curve, then check the colors your hardest spell needs.
+            Try a{' '}
+            <MuiLink color="inherit" href="/land-calculator">
+              land drop
+            </MuiLink>
+            ,{' '}
+            <MuiLink color="inherit" href="/mana-sources">
+              double blue on turn two
+            </MuiLink>{' '}
+            or a{' '}
+            <MuiLink color="inherit" href="/commander-lands">
+              Commander library
+            </MuiLink>
+            . These examples use random draws before mulligans. Karsten’s targets use their own
+            assumptions.
+          </Typography>
+        )}
 
         <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" sx={{ gap: 1 }}>
           {tracks.map((t) => {

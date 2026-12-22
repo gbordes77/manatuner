@@ -50,6 +50,7 @@ export const Footer: React.FC = () => {
   return (
     <Box
       component="footer"
+      lang="en"
       sx={{
         bgcolor: isDark ? 'rgba(13, 13, 15, 0.95)' : 'background.paper',
         py: 3,
@@ -115,6 +116,8 @@ export const Footer: React.FC = () => {
               {[
                 { label: 'Analyzer', path: '/analyzer' },
                 { label: 'Guide', path: '/guide' },
+                { label: 'Land calculator', path: '/land-calculator' },
+                { label: 'Français', path: '/fr/calculateur-terrains' },
                 { label: 'Mathematics', path: '/mathematics' },
                 { label: 'Land Glossary', path: '/land-glossary' },
                 { label: 'About', path: '/about' },
@@ -124,6 +127,7 @@ export const Footer: React.FC = () => {
                   key={item.path}
                   component={RouterLink}
                   to={item.path}
+                  lang={item.path.startsWith('/fr/') ? 'fr' : 'en'}
                   color="inherit"
                   sx={{
                     transition: 'color 0.2s ease',
@@ -232,9 +236,7 @@ export const Footer: React.FC = () => {
             >
               Probability mathematics based on{' '}
               <Link
-                href="https://www.channelfireball.com/articles/how-many-lands-do-you-need-to-consistently-hit-your-land-drops/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/library/author/frank-karsten"
                 color="inherit"
                 sx={{ textDecoration: 'underline' }}
               >

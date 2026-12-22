@@ -5,6 +5,11 @@ import { createServer } from 'node:http'
 import { readFileSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
 const root = resolve(process.env.PRERENDER_DIST || 'dist')
+const port = Number(process.env.CANDIDATE_PORT || 4175)
+const receiveFeedback =
+  process.argv.includes('--feedback') && !process.env.VERCEL
+    ? (await import('./feedback/local.mjs')).validationEndpoint(port)
+    : null
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -17,6 +22,7 @@ const types = {
   '.woff2': 'font/woff2',
 }
 createServer((req, res) => {
+  if (receiveFeedback && req.url === '/api/feedback') return receiveFeedback(req, res)
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
     const aliases = { '/reading-list': '/library', '/mes-analyses': '/my-analyses' }
@@ -40,6 +46,4 @@ createServer((req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' })
     res.end(readFileSync(join(root, '404.html')))
   }
-}).listen(Number(process.env.CANDIDATE_PORT || 4175), '127.0.0.1', () =>
-  console.log(`Strict candidate server: ${root}`)
-)
+}).listen(port, '127.0.0.1', () => console.log(`Strict candidate server: ${root}`))

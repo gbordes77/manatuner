@@ -268,8 +268,8 @@ export const LandGlossaryPage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title="MTG Dual Lands Ranked — Fetch, Shock, Fast, Check | ManaTuner"
-        description="S-tier fetches to F-tier checks. Every MTG dual land type explained for aggro, midrange, and control decks — with a DefinedTermSet for each category."
+        title="MTG Dual Lands Guide · Fetch, Shock, Fast & Check | ManaTuner"
+        description="Compare MTG land types and see when each enters tapped. Check examples of fetchlands, shocklands, fastlands and checklands before changing your mana base."
         path="/land-glossary"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -279,9 +279,9 @@ export const LandGlossaryPage: React.FC = () => {
               headline: 'MTG Dual Land Types Ranked from Best to Worst',
               description:
                 'Complete ranking of all MTG dual land types: fetchlands, shocklands, fastlands, checklands, triomes, and more with explanations.',
-              image: 'https://www.manatuner.app/og-image-v3.jpg',
+              image: 'https://www.manatuner.app/og-manatuner.jpg',
               datePublished: '2025-10-01',
-              dateModified: '2026-04-13',
+              dateModified: '2026-12-14',
               author: {
                 '@type': 'Person',
                 name: 'Guillaume Bordes',
@@ -329,14 +329,12 @@ export const LandGlossaryPage: React.FC = () => {
             <Typography
               variant="h2"
               component="h1"
+              className="mt-page-title"
+              color="text.primary"
               gutterBottom
               sx={{
                 fontWeight: 800,
                 fontSize: { xs: '2rem', md: '3rem' },
-                background: 'linear-gradient(135deg, #1976d2 0%, #42a5f5 50%, #9c27b0 100%)',
-                backgroundClip: 'text',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -344,11 +342,15 @@ export const LandGlossaryPage: React.FC = () => {
               }}
             >
               <TerrainIcon sx={{ fontSize: { xs: 40, md: 56 }, color: '#1976d2' }} />
-              Land Type Glossary
+              MTG Land Type Glossary
             </Typography>
             <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 700, mx: 'auto' }}>
-              Understanding land types is crucial for building an optimal manabase. Ranked from most
-              to least powerful for competitive play.
+              A dual land can count toward two colors but usually pays for one at a time. Compare
+              when each land enters tapped, then{' '}
+              <a href="/mana-sources" style={{ color: 'inherit' }}>
+                test your colored sources
+              </a>
+              .
             </Typography>
             <details style={{ maxWidth: 720, margin: '12px auto' }}>
               <summary>What changes in Compare · Tempo?</summary>A Restless Reef drawn on turn four
@@ -370,7 +372,7 @@ export const LandGlossaryPage: React.FC = () => {
           p: 3,
           mb: 5,
           borderRadius: 3,
-          background: 'linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%)',
+          bgcolor: 'background.paper',
           border: '1px solid',
           borderColor: 'divider',
         }}
@@ -422,7 +424,9 @@ export const LandGlossaryPage: React.FC = () => {
             <Grid item xs={12} key={category.name}>
               <AnimatedContainer animation="fadeInUp" delay={index * 0.05}>
                 <Card
+                  id={category.name.toLowerCase().replace(/\s+/g, '-')}
                   sx={{
+                    scrollMarginTop: 85,
                     borderRadius: 3,
                     overflow: 'hidden',
                     transition: 'all 0.3s ease',

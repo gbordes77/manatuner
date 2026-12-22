@@ -6,6 +6,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
+    "feedback:preview": "MANATUNER_FEEDBACK_PREVIEW=1 npm run build:prerender && CANDIDATE_PORT=5186 node scripts/serve-candidate.mjs --feedback",
+    "feedback:owner": "node scripts/feedback/owner.mjs",
     "build": "vite build",
     "build:prerender": "npm run build -- --outDir \"${PRERENDER_DIST:-dist}\" && npm run prerender && npm run check:budget",
     "build:prerender:static": "npm run build:prerender",
@@ -58,6 +60,7 @@
     "@reduxjs/toolkit": "^1.9.3",
     "@sentry/react": "^10.47.0",
     "@types/react-transition-group": "^4.4.12",
+    "@vercel/blob": "2.9.0",
     "html2canvas": "^1.4.1",
     "idb-keyval": "^6.2.2",
     "jspdf": "^4.2.1",
@@ -71,6 +74,11 @@
     "recharts": "^2.15.3",
     "redux-persist": "^6.0.0",
     "zod": "^4.6.7"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
