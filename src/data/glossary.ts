@@ -12,17 +12,16 @@ export const GLOSSARY: Record<string, { short: string; long?: string }> = {
     long: 'The hypergeometric distribution calculates the exact probability of drawing k successes from a population of N cards when you draw n cards without replacement.',
   },
   'monte-carlo': {
-    short:
-      '10,000 random opening hands are tested to find patterns and optimal mulligan decisions.',
-    long: 'A Monte Carlo simulation shuffles your deck thousands of times and evaluates each opening hand to estimate keep/mulligan rates and expected game outcomes.',
+    short: '10,000 random opening hands are drawn to see how your deck usually starts.',
+    long: 'A Monte Carlo simulation shuffles your deck thousands of times and describes each opening hand: lands, early plays and colors. It does not play whole games.',
   },
   bellman: {
-    short: 'Math that finds your best mulligan decision at each hand size (7, 6, 5, 4).',
-    long: "Bellman's equation uses backward induction: it calculates the expected value of keeping a 4-card hand first, then uses that to decide whether a 5-card hand is worth keeping, and so on up to 7.",
+    short: 'Math that compares keeping a hand with drawing again.',
+    long: "Bellman's equation uses backward induction: it calculates the expected value of keeping a 4-card hand first, then uses that to decide whether a 5-card hand is worth keeping, and so on up to 7. ManaTuner no longer shows keep thresholds, because its hand score did not charge the lost card.",
   },
   'health-score': {
     short: 'Overall grade for your mana base — higher is better.',
-    long: 'A heuristic average of turn-two access to required colors, not a percentage of spells cast on curve.',
+    long: 'The average chance that your lands can pay for a spell on the turn equal to its mana value, before ramp and mulligans.',
   },
   'best-case': {
     short: 'Perfect land drops: chance of the right colors if you hit a land every turn on curve.',

@@ -1,6 +1,8 @@
 /**
  * MulliganTab - Advanced Mulligan Strategy Analysis
  *
+ * Describes random opening hands. Keep and mulligan advice was withdrawn on 2026-12-23.
+ *
  * Features:
  * - Archetype Selector (Aggro/Midrange/Control/Combo)
  * - Hand Score Breakdown with visual metrics
@@ -17,10 +19,7 @@ import LandscapeIcon from '@mui/icons-material/Landscape'
 import PaletteIcon from '@mui/icons-material/Palette'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch'
-import ShowChartIcon from '@mui/icons-material/ShowChart'
-import TrackChangesIcon from '@mui/icons-material/TrackChanges'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
-import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined'
 import {
   Accordion,
   AccordionDetails,
@@ -63,7 +62,9 @@ import { toCloneableDeckCards } from '../../services/mulliganSimulatorAdvanced'
 import {
   ARCHETYPE_CONFIGS,
   suggestArchetypeFromDeck,
+  getScoreCategory,
   SCORE_LEGEND,
+  type ScoreCategory,
   type AdvancedMulliganResult,
   type Archetype,
   type SampleHand,
@@ -100,8 +101,8 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
         <InfoTooltip title={TOOLTIPS.archetype} />
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-        Scores keep/mull decisions for how your deck wins. Change anytime — Aggro is stricter on
-        early action; Control wants more lands.
+        Sets what a smooth opening hand looks like for your deck. Aggro looks for early plays,
+        Control for more lands.
       </Typography>
 
       <Grid container spacing={1}>
@@ -186,75 +187,10 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
 }
 
 // =============================================================================
-// SCORE LEGEND
-// =============================================================================
-
-const ScoreLegendSection: React.FC = () => {
-  return (
-    <Accordion defaultExpanded={false}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <ShowChartIcon fontSize="small" aria-hidden />
-          Score Legend — What do the numbers mean?
-        </Typography>
-      </AccordionSummary>
-      <AccordionDetails>
-        <Grid container spacing={1}>
-          {Object.entries(SCORE_LEGEND).map(([key, value]) => (
-            <Grid item xs={12} sm={6} md={2.4} key={key}>
-              <Box
-                sx={{
-                  p: 1.5,
-                  borderRadius: 1,
-                  backgroundColor: `${value.color}22`,
-                  borderLeft: 4,
-                  borderColor: value.color,
-                }}
-              >
-                <Typography variant="subtitle2" fontWeight="bold" sx={{ color: value.color }}>
-                  {value.min}+ {value.label}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {value.description}
-                </Typography>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
-      </AccordionDetails>
-    </Accordion>
-  )
-}
-
-// =============================================================================
 // TOOLTIPS - Explanations for all technical terms
 // =============================================================================
 
 const TOOLTIPS = {
-  expectedScore7: `Average Score at 7 Cards
-
-Expected heuristic score at the initial keep-or-redraw decision, including the free redraw in multiplayer.`,
-
-  expectedScore6: `Average Score at 6 Cards
-
-Expected heuristic score at six cards, including the option to redraw to five.
-
-Thanks to London Mulligan, this score often stays close to 7-card score because you choose the best 6.`,
-
-  threshold7: `Decision Threshold to Keep 7 Cards
-
-If your 7-card hand scores BELOW this threshold, you should mulligan.
-
-This compares the current heuristic score with the expected continuation after a paid mulligan; it does not guarantee a better hand.
-
-In practice: Mentally compare your hand to this threshold to decide.`,
-
-  threshold6: `Decision Threshold to Keep 6 Cards
-
-If your 6-card hand scores BELOW this threshold, you should mulligan to 5.
-
-Warning: Going to 5 cards is risky, so this threshold is usually low.`,
-
   manaEfficiency: `Mana Efficiency (0-100%)
 
 Estimates mana use in the supported lands-only plan over the first four turns; no ramp or opponent interaction.
@@ -299,26 +235,10 @@ Aggro: 2-3 lands ideal (4+ = flood)
 Midrange: 3-4 lands ideal
 Control: 4-5 lands ideal (less = screw)`,
 
-  distribution: `Distribution Chart
+  distribution: `Distribution of hand scores
 
-Shows the probability of getting each hand quality level.
-
-• Green Curve (7 cards): Sampled opening scores
-• Blue Curve (6 cards): After 1 paid mulligan
-• Orange Curve (5 cards): After 2 paid mulligans
-
-The more the curve is to the right, the better the hands.
-The more "peaked" it is, the more predictable the results.`,
-
-  optimalStrategy: `Optimal Strategy
-
-These bars optimize a simulated heuristic hand score, not win probability.
-
-How to use them:
-1. Evaluate your hand (the tool does it for you in "Sample Hands")
-2. Compare to the corresponding threshold
-3. If your hand is BELOW the threshold → Mulligan
-4. If your hand is ABOVE the threshold → Keep`,
+Share of random seven-card hands at each score, before any mulligan.
+The further right the curve, the smoother the first turns in this model.`,
 
   sampleHands: `Sample Hands
 
@@ -326,25 +246,18 @@ These are REAL hands your deck can generate, drawn from the simulation.
 
 Each hand shows:
 • The cards (lands in green, spells outlined)
-• The calculated score and recommendation
+• The hand score and its band
 • The turn-by-turn game plan (T1-T4)
-• Detailed reasoning for the decision`,
+• What raises or lowers the score`,
 
   archetype: `Deck Archetype
 
-Your deck's strategy type completely changes mulligan criteria:
+Your deck's strategy changes what the hand score rewards:
 
 ⚡ Aggro: Priority on 1-drops, 2-3 lands max
 ⚖️ Midrange: Balanced curve, 3-4 lands
 🛡️ Control: Answers + lands, 4+ lands OK
 🔮 Combo: Combo pieces + mana to cast them`,
-
-  deckQuality: `Deck Quality
-
-Expected hand-quality value after modeled mulligans; these bands differ from the deck Health Score:
-
-Excellent (80+), Good (65–79), Average (50–64), Poor (under 50).
-These bands measure fit for a strategy. They do not measure how often to keep.`,
 }
 
 // Helper component for tooltip with question mark
@@ -369,167 +282,88 @@ const InfoTooltip: React.FC<{ title: string }> = ({ title }) => (
 )
 
 // =============================================================================
-// EXPECTED VALUES DISPLAY
+// OPENING HANDS SUMMARY
 // =============================================================================
 
-interface ExpectedValuesProps {
-  result: AdvancedMulliganResult
+const BAND_COLORS: Record<ScoreCategory, string> = {
+  excellent: '#2e7d32',
+  good: '#1565c0',
+  marginal: '#b26a00',
+  poor: '#c62828',
 }
 
-const ExpectedValues: React.FC<ExpectedValuesProps> = ({ result }) => {
-  const getScoreColor = (score: number): string => {
-    if (score >= 85) return '#4caf50'
-    if (score >= 70) return '#8bc34a'
-    if (score >= 55) return '#ff9800'
-    if (score >= 40) return '#f44336'
-    return '#b71c1c'
-  }
-
-  const metrics = [
-    {
-      label: 'Expected Score at First Seven',
-      shortLabel: 'Expected (first seven)',
-      value: result.expectedScores.hand7,
-      highlight: true,
-      tooltip: TOOLTIPS.expectedScore7,
-    },
-    {
-      label: 'Expected Score at Six',
-      shortLabel: 'Expected (6 cards)',
-      value: result.expectedScores.hand6,
-      tooltip: TOOLTIPS.expectedScore6,
-    },
-    {
-      label: 'Keep 7 Threshold',
-      shortLabel: 'Mull if below',
-      value: Math.ceil(result.policyValues?.keepSeven ?? result.thresholds.keep7),
-      isThreshold: true,
-      tooltip: result.multiplayer
-        ? 'Before the free mulligan: compare this heuristic hand score with the expected continuation. The first redraw still keeps seven; later mulligans require bottoming.'
-        : TOOLTIPS.threshold7,
-    },
-    {
-      label: 'Keep 6 Threshold',
-      shortLabel: 'Mull to 5 if below',
-      value: Math.ceil(result.policyValues?.five ?? result.thresholds.keep6),
-      isThreshold: true,
-      tooltip: TOOLTIPS.threshold6,
-    },
-  ]
-
-  return (
-    <Grid container spacing={2} sx={{ mb: 3 }}>
-      {metrics.map((item, i) => (
-        <Grid item xs={6} md={3} key={i}>
-          <Paper
-            elevation={item.highlight ? 3 : 1}
-            sx={{
-              p: 2,
-              textAlign: 'center',
-              border: item.highlight ? 2 : 0,
-              borderColor: 'primary.main',
-            }}
-          >
-            <Typography variant="h4" fontWeight="bold" sx={{ color: getScoreColor(item.value) }}>
-              {item.value}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Typography variant="caption" color="text.secondary">
-                {item.shortLabel}
-              </Typography>
-              <InfoTooltip title={item.tooltip} />
-            </Box>
-          </Paper>
-        </Grid>
-      ))}
-    </Grid>
-  )
-}
-
-// =============================================================================
-// OPTIMAL STRATEGY BARS
-// =============================================================================
-
-interface OptimalStrategyProps {
-  result: AdvancedMulliganResult
-}
-
-const OptimalStrategy: React.FC<OptimalStrategyProps> = ({ result }) => {
-  const strategies = [
-    {
-      label: 'Keep 7 cards',
-      description: 'Your hand is good enough',
-      threshold: Math.ceil(result.policyValues?.keepSeven ?? result.thresholds.keep7),
-      color: '#4caf50',
-    },
-    {
-      label: 'Keep 6 cards',
-      description: result.multiplayer
-        ? 'After the free redraw and one paid mulligan'
-        : 'After one paid mulligan',
-      threshold: Math.ceil(result.policyValues?.five ?? result.thresholds.keep6),
-      color: '#2196f3',
-    },
-    {
-      label: 'Keep 5 cards',
-      description: result.multiplayer
-        ? 'After the free redraw and two paid mulligans'
-        : 'After two paid mulligans',
-      threshold: Math.ceil(result.policyValues?.four ?? result.thresholds.keep5),
-      color: '#ff9800',
-    },
-  ]
-
-  return (
-    <Paper sx={{ p: 2, mb: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-        <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <TrackChangesIcon fontSize="small" aria-hidden />
-          Decision Thresholds
-        </Typography>
-        <InfoTooltip title={TOOLTIPS.optimalStrategy} />
-      </Box>
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-        These are the smallest whole scores that meet the simulated redraw value. Sample labels also
-        flag close calls.
+const ShareRow: React.FC<{ label: string; detail?: string; share: number; color: string }> = ({
+  label,
+  detail,
+  share,
+  color,
+}) => (
+  <Box sx={{ mb: 1.25 }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.25 }}>
+      <Typography variant="body2">
+        {label}
+        {detail && (
+          <Typography component="span" variant="caption" color="text.secondary">
+            {' '}
+            · {detail}
+          </Typography>
+        )}
       </Typography>
-      {strategies.map((s, i) => (
-        <Box key={i} sx={{ mb: 1.5 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              mb: 0.5,
-            }}
-          >
-            <Box>
-              <Typography variant="body2" component="span" fontWeight="medium">
-                {s.label}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
-                ({s.description})
-              </Typography>
-            </Box>
-            <Typography variant="body2" fontWeight="bold">
-              ≥ {s.threshold}
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={s.threshold}
-            sx={{
-              height: 10,
-              borderRadius: 5,
-              backgroundColor: 'action.hover',
-              '& .MuiLinearProgress-bar': {
-                backgroundColor: s.color,
-                borderRadius: 5,
-              },
-            }}
-          />
-        </Box>
-      ))}
+      <Typography variant="body2" fontWeight="bold">
+        {Math.round(share * 100)}%
+      </Typography>
+    </Box>
+    <LinearProgress
+      variant="determinate"
+      aria-label={label}
+      value={Math.min(100, share * 100)}
+      sx={{
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: 'action.hover',
+        '& .MuiLinearProgress-bar': { backgroundColor: color, borderRadius: 4 },
+      }}
+    />
+  </Box>
+)
+
+const OpeningHandsSummary: React.FC<{ result: AdvancedMulliganResult }> = ({ result }) => {
+  const { average, bands, lands } = result.openingHands
+  const between = (from: number, to: number) =>
+    lands.slice(from, to + 1).reduce((sum, share) => sum + share, 0)
+  return (
+    <Paper sx={{ p: 2, mb: 3 }} data-testid="opening-hands">
+      <Typography variant="subtitle1" component="h3" color="text.primary" fontWeight="bold">
+        Your random seven-card hands
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Average score {Math.round(average)}/100 for {result.archetypeConfig.name}, before any
+        mulligan.
+      </Typography>
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" gutterBottom>
+            Lands in hand
+          </Typography>
+          <ShareRow label="0–1 land" share={between(0, 1)} color={BAND_COLORS.poor} />
+          <ShareRow label="2–4 lands" share={between(2, 4)} color={BAND_COLORS.excellent} />
+          <ShareRow label="5 lands or more" share={between(5, 7)} color={BAND_COLORS.marginal} />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" gutterBottom>
+            Hand score
+          </Typography>
+          {(Object.keys(SCORE_LEGEND) as ScoreCategory[]).map((key) => (
+            <ShareRow
+              key={key}
+              label={`${SCORE_LEGEND[key].label} (${key === 'poor' ? `below ${SCORE_LEGEND.marginal.min}` : `${SCORE_LEGEND[key].min}+`})`}
+              detail={SCORE_LEGEND[key].description}
+              share={bands[key]}
+              color={BAND_COLORS[key]}
+            />
+          ))}
+        </Grid>
+      </Grid>
     </Paper>
   )
 }
@@ -543,11 +377,9 @@ interface DistributionChartProps {
 }
 
 const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
-  const data = result.distributions.hand7.map((d7, i) => ({
+  const data = result.distributions.hand7.map((d7) => ({
     score: d7.score,
-    '7 Cards': d7.frequency * 100,
-    '6 Cards': result.distributions.hand6[i].frequency * 100,
-    '5 Cards': result.distributions.hand5[i].frequency * 100,
+    'Seven-card hands': d7.frequency * 100,
   }))
 
   return (
@@ -566,9 +398,7 @@ const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
           <YAxis label={{ value: 'Frequency %', angle: -90, position: 'insideLeft' }} />
           <RechartsTooltip formatter={(value) => Number(value).toFixed(2) + '%'} />
           <Legend />
-          <Area type="monotone" dataKey="7 Cards" stackId="1" stroke="#4caf50" fill="#4caf5066" />
-          <Area type="monotone" dataKey="6 Cards" stackId="2" stroke="#2196f3" fill="#2196f366" />
-          <Area type="monotone" dataKey="5 Cards" stackId="3" stroke="#ff9800" fill="#ff980066" />
+          <Area type="monotone" dataKey="Seven-card hands" stroke="#1565c0" fill="#1565c066" />
         </AreaChart>
       </ResponsiveContainer>
     </Paper>
@@ -665,35 +495,7 @@ interface SampleHandCardProps {
 }
 
 const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
-  const getRecommendationColor = (rec: SampleHand['recommendation']): string => {
-    switch (rec) {
-      case 'SNAP_KEEP':
-        return '#4caf50'
-      case 'KEEP':
-        return '#8bc34a'
-      case 'MARGINAL':
-        return '#ff9800'
-      case 'MULLIGAN':
-        return '#f44336'
-      case 'SNAP_MULL':
-        return '#b71c1c'
-    }
-  }
-
-  const getRecommendationLabel = (rec: SampleHand['recommendation']): string => {
-    switch (rec) {
-      case 'SNAP_KEEP':
-        return '✅ SNAP KEEP'
-      case 'KEEP':
-        return '👍 KEEP'
-      case 'MARGINAL':
-        return '⚠️ MARGINAL'
-      case 'MULLIGAN':
-        return '👎 MULLIGAN'
-      case 'SNAP_MULL':
-        return '❌ SNAP MULL'
-    }
-  }
+  const category = getScoreCategory(hand.score)
 
   return (
     <Card variant="outlined" sx={{ mb: 2 }}>
@@ -704,21 +506,14 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
             Sample Hand #{index + 1}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography
-              variant="h6"
-              fontWeight="bold"
-              sx={{ color: getRecommendationColor(hand.recommendation) }}
-            >
+            <Typography variant="h6" component="span" fontWeight="bold">
               {hand.score}
             </Typography>
             <Chip
-              label={getRecommendationLabel(hand.recommendation)}
+              label={SCORE_LEGEND[category].label}
               size="small"
-              sx={{
-                backgroundColor: `${getRecommendationColor(hand.recommendation)}22`,
-                color: getRecommendationColor(hand.recommendation),
-                fontWeight: 'bold',
-              }}
+              variant="outlined"
+              sx={{ borderColor: BAND_COLORS[category], borderWidth: 2, fontWeight: 'bold' }}
             />
           </Box>
         </Box>
@@ -736,8 +531,8 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
                 size="small"
                 variant={card.isLand ? 'filled' : 'outlined'}
                 sx={{
-                  backgroundColor: card.isLand ? 'success.light' : 'transparent',
-                  color: card.isLand ? 'success.contrastText' : 'text.primary',
+                  backgroundColor: card.isLand ? '#2e7d32' : 'transparent',
+                  color: card.isLand ? '#fff' : 'text.primary',
                 }}
               />
             ))}
@@ -854,6 +649,34 @@ function newSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0]
 }
 
+/** The withdrawn stopping values are not exported: they read as keep or mulligan advice. */
+function publishedResult(result: AdvancedMulliganResult) {
+  const { openingHands, archetype, multiplayer, iterations, distributions, sampleHands } = result
+  const hands = Object.fromEntries(
+    Object.entries(sampleHands).map(([band, list]) => [
+      band,
+      list.map(({ cards, score, breakdown, reasoning, turnByTurn }) => ({
+        cards,
+        score,
+        breakdown,
+        reasoning,
+        turnByTurn,
+      })),
+    ])
+  )
+  return {
+    openingHands,
+    archetype,
+    multiplayer,
+    iterations,
+    distributions: { hand7: distributions.hand7 },
+    sampleHands: hands,
+    keepThresholds: null,
+    keepThresholdsNote:
+      'Withdrawn on 2026-12-23. The stopping model did not charge the card lost by a mulligan.',
+  }
+}
+
 function saveSimulation(request: MulliganWorkerRequest, result: AdvancedMulliganResult) {
   const { cards, seed, multiplayer, archetype } = request
   const record = {
@@ -870,7 +693,7 @@ function saveSimulation(request: MulliganWorkerRequest, result: AdvancedMulligan
       scoreUsesFutureDraws: false,
       bottoming: 'heuristic',
     },
-    result,
+    result: publishedResult(result),
   }
   const link = document.createElement('a')
   link.download = 'manatuner-mulligan-v1.json'
@@ -917,9 +740,9 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
     }, [])
 
     const ITERATION_PRESETS = [
-      { value: 3000, label: 'Quick (3k)', desc: '3,000 samples per hand size' },
-      { value: 10000, label: 'Standard (10k)', desc: '10,000 samples per hand size' },
-      { value: 50000, label: 'Precise (50k)', desc: '50,000 samples per hand size' },
+      { value: 3000, label: 'Quick (3k)', desc: '3,000 random opening hands' },
+      { value: 10000, label: 'Standard (10k)', desc: '10,000 random opening hands' },
+      { value: 50000, label: 'Precise (50k)', desc: '50,000 random opening hands' },
     ]
 
     const [restoreStatus, setRestoreStatus] = useState('')
@@ -1065,7 +888,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         {/* Header */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <CasinoIcon /> Mulligan Strategy Analysis
+            <CasinoIcon /> Opening Hands and Mulligans
           </Typography>
           <Button
             variant="outlined"
@@ -1095,24 +918,16 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         )}
 
         <Alert severity="info" sx={{ mb: 2 }}>
-          Hand scores and keep thresholds optimize a heuristic opening-hand score, not win
-          probability. The policy stops at four cards and uses heuristic bottoming. Plans allow one
-          land per turn and no ramp. In multiplayer mode the first mulligan is free and turn one
-          includes a draw; the seven-card threshold applies before the free mulligan.
+          This tab describes your opening hands. It does not tell you when to mulligan. The earlier
+          keep threshold ignored the card you lose and rejected about half of all seven-card hands,
+          so it was withdrawn until it can be checked against real games. After a mulligan you draw
+          seven again, then put one card on the bottom for each mulligan taken. In multiplayer mode
+          the first mulligan is free and turn one includes a draw.
         </Alert>
         <FormControlLabel
           control={<Switch checked={multiplayer} onChange={(_, value) => setMultiplayer(value)} />}
           label="Multiplayer: free first mulligan and turn-one draw"
         />
-        {multiplayer && result?.multiplayer && (
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            After the free mulligan, keep-seven threshold:{' '}
-            {result.policyValues
-              ? Math.ceil(result.policyValues.six)
-              : (result.paidSevenThreshold ?? 'unavailable')}
-            .
-          </Typography>
-        )}
         {/* Simulation Precision */}
         <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           <Typography variant="subtitle2" color="text.secondary">
@@ -1140,16 +955,15 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   How Monte Carlo Simulation Works
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                  We shuffle your deck thousands of times and simulate opening hands to calculate
-                  mulligan thresholds statistically.
+                  We shuffle your deck thousands of times and describe each opening hand.
                 </Typography>
                 <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
                   What is the margin?
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
                   For an observed hand frequency near 72%, 10,000 independent samples give an
-                  approximate 95% interval of 71.1–72.9%. This interval does not apply to heuristic
-                  scores or Bellman thresholds, and does not include model error.
+                  approximate 95% interval of 71.1–72.9%. This interval does not apply to hand
+                  scores and does not include model error.
                 </Typography>
                 <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
                   Which precision to choose?
@@ -1158,7 +972,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   <strong>Quick (3k)</strong> — Fast overview, good enough for casual testing
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 0.5 }}>
-                  <strong>Standard (10k)</strong> — Reliable for deckbuilding decisions
+                  <strong>Standard (10k)</strong> — Default, stable to about one point
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
                   <strong>Precise (50k)</strong> — Reduce sampling noise. May take a few seconds.
@@ -1175,7 +989,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
               </Box>
             }
           >
-            <IconButton size="small" sx={{ p: 0.5 }}>
+            <IconButton size="small" aria-label="How the simulation works" sx={{ p: 0.5 }}>
               <HelpIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
             </IconButton>
           </Tooltip>
@@ -1189,7 +1003,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             Re-run repeats the same shuffles. Try another seed to see sampling variation. Near 50%,
             a single hand frequency has an approximate 95% margin of ±
             {(98 / Math.sqrt(iterations)).toFixed(2)} percentage points. This excludes model error
-            and does not apply to scores or thresholds.
+            and does not apply to hand scores.
           </Typography>
           <details>
             <summary style={{ cursor: 'pointer', marginTop: 8 }}>Replay &amp; export</summary>
@@ -1303,20 +1117,13 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
               balance. Only example plans see future draws. A higher score means a better fit for
               this archetype.
             </Typography>
-            {result?.policyValues && (
-              <Typography variant="body2" sx={{ mt: 1 }}>
-                Expected policy score {result.policyValues.firstSeven.toFixed(2)} / 100 · first keep
-                threshold {result.policyValues.keepSeven.toFixed(2)}. Keep minimums round up to
-                whole scores. The summary score rounds to the nearest point.
-              </Typography>
-            )}
             {result && completed && (
               <Box>
                 <Typography variant="body2" sx={{ my: 1 }}>
                   Replay summary · london-bellman-v1 · Mulberry32 · seed {seed} · {iterations}{' '}
                   samples per size · {archetype} ·{' '}
                   {multiplayer ? 'free redraw, draw T1' : 'duel, play'} · {totalCards} library cards
-                  · score {result.qualityScore}/100. No ramp.
+                  · average hand score {Math.round(result.openingHands.average)}/100. No ramp.
                 </Typography>
                 <Button onClick={() => saveSimulation(completed.request, result)}>
                   Export mulligan JSON (includes full deck)
@@ -1346,105 +1153,8 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         {/* Results */}
         {result && !isAnalyzing && (
           <>
-            {/* Quality Badge */}
-            <Alert
-              severity={
-                result.deckQuality === 'excellent'
-                  ? 'success'
-                  : result.deckQuality === 'good'
-                    ? 'info'
-                    : result.deckQuality === 'average'
-                      ? 'warning'
-                      : 'error'
-              }
-              sx={{ mb: 3 }}
-            >
-              <Typography variant="body2">
-                <strong>
-                  {result.archetypeConfig.icon} {result.archetypeConfig.name} Deck Quality:{' '}
-                </strong>
-                {result.deckQuality.toUpperCase()} (Score: {result.qualityScore}/100)
-              </Typography>
-            </Alert>
-
-            {/* Pedagogical Introduction */}
-            <Accordion defaultExpanded sx={{ mb: 3 }}>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography variant="subtitle2">How to use this analysis</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <Box>
-                    <Typography variant="body2" fontWeight="bold" gutterBottom>
-                      What is a Mulligan?
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      London mulligan: shuffle your hand into the library and draw seven again. Once
-                      you keep, put one card on the bottom for each counted mulligan. The simulator
-                      evaluates kept hands from seven down to a forced keep at four cards. Enable
-                      multiplayer mode to model a free first mulligan.
-                    </Typography>
-                  </Box>
-
-                  <Box>
-                    <Typography variant="body2" fontWeight="bold" gutterBottom>
-                      Understanding the Scores (0–100)
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Each hand gets a heuristic score for its first turns. These hand-quality bands
-                      differ from the deck-level Health Score because they measure a different
-                      quantity.
-                      <strong> 85+</strong> = excellent hand, <strong>70-84</strong> = good,
-                      <strong> 55-69</strong> = playable but risky, <strong>&lt;55</strong> =
-                      consider mulligan.
-                    </Typography>
-                  </Box>
-
-                  <Box>
-                    <Typography variant="body2" fontWeight="bold" gutterBottom>
-                      The Key Decision
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Compare your hand's score to the <strong>"Mull if below"</strong> threshold.
-                      {multiplayer
-                        ? 'Before the free mulligan, the first redraw still keeps seven cards. Use the after-free threshold for the next decision.'
-                        : 'A paid mulligan draws seven again; keep six after bottoming one card.'}{' '}
-                      The threshold optimizes the simulated heuristic score and does not guarantee a
-                      better hand or a win.
-                    </Typography>
-                  </Box>
-                </Box>
-              </AccordionDetails>
-            </Accordion>
-
-            {/* Expected Values */}
-            <ExpectedValues result={result} />
-
-            {/* Optimal Strategy */}
-            <OptimalStrategy result={result} />
-
-            {/* Distribution Chart */}
+            <OpeningHandsSummary result={result} />
             <DistributionChart result={result} />
-
-            {/* Score Legend */}
-            <ScoreLegendSection />
-
-            {/* Recommendations */}
-            <Paper sx={{ p: 2, mb: 3, mt: 2 }}>
-              <Typography
-                variant="subtitle2"
-                gutterBottom
-                sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
-              >
-                <LightbulbOutlinedIcon fontSize="small" aria-hidden />
-                Recommendations
-              </Typography>
-              {result.recommendations.map((rec, i) => (
-                <Typography key={i} variant="body2" sx={{ mb: 0.5 }}>
-                  {rec}
-                </Typography>
-              ))}
-            </Paper>
 
             {/* Sample Hands */}
             <SampleHandsSection sampleHands={result.sampleHands} />
@@ -1455,8 +1165,8 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
               color="text.secondary"
               sx={{ display: 'block', mt: 2, textAlign: 'center' }}
             >
-              Based on {result.iterations.toLocaleString()} samples per hand size (four sizes) using
-              a heuristic reward and finite-horizon stopping model
+              Based on {result.iterations.toLocaleString()} random seven-card hands. The score
+              describes the first turns. It is not a win probability.
             </Typography>
           </>
         )}

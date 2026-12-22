@@ -5,7 +5,7 @@ import { Alert, Box, Button, Chip, Paper, Typography } from '@mui/material'
 import CompareIcon from '@mui/icons-material/CompareArrows'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
-import { healthScoreBand } from '../../utils/healthScore'
+import { hasCurrentHealth, healthScoreBand, OLDER_HEALTH } from '../../utils/healthScore'
 import {
   getManaAssessmentNotApplicable,
   hasIncompleteLibrary,
@@ -44,12 +44,14 @@ const DeltaChip: React.FC<{ value: number; suffix?: string }> = ({ value, suffix
 const HealthBadge: React.FC<{
   consistency: number
   unavailable?: boolean
+  outdated?: boolean
   notApplicable?: ManaAssessmentNotApplicable
   size?: 'small' | 'large'
-}> = ({ consistency, unavailable, notApplicable, size = 'large' }) => {
+}> = ({ consistency, unavailable, outdated, notApplicable, size = 'large' }) => {
   if (notApplicable)
     return <Typography color="text.secondary">Health Score not applicable</Typography>
   if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
+  if (outdated) return <Typography color="text.secondary">{OLDER_HEALTH}</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
   const color = severity === 'info' ? 'primary' : severity
@@ -85,6 +87,7 @@ export const CompareView: React.FC<{
     incomplete: hasIncompleteLibrary(record.analysis),
     unavailable:
       Boolean(record.analysis?.consistencyUnavailable) || hasIncompleteLibrary(record.analysis),
+    outdated: !hasCurrentHealth(record.analysis),
     notApplicable: getManaAssessmentNotApplicable(record.analysis),
     consistency: record.consistency ?? record.analysis?.consistency ?? 0,
     totalCards: record.analysis?.totalCards || 0,
@@ -177,7 +180,9 @@ export const CompareView: React.FC<{
       ? 'Not applicable'
       : stats.unavailable
         ? 'Unavailable'
-        : `${(stats.consistency * 100).toFixed(1)}%`
+        : stats.outdated
+          ? 'Older score'
+          : `${(stats.consistency * 100).toFixed(1)}%`
   const averageValue = (stats: typeof sa) =>
     stats.incomplete
       ? 'Unavailable'
@@ -243,8 +248,9 @@ export const CompareView: React.FC<{
 
         {!healthComparable && !sa.incomplete && !sb.incomplete && (
           <Alert severity="info">
-            The spell costs change the question used by Health Score. Health and Consistency deltas
-            are hidden; each value remains a separate heuristic.
+            {sa.outdated || sb.outdated
+              ? 'A saved Health Score uses the older method. Analyze both lists again to compare it.'
+              : 'The two lists have different spell costs, so the Health Score delta is hidden. It would mix the effect of the lands with a different curve.'}
           </Alert>
         )}
         {/* Health Score comparison */}
@@ -257,6 +263,7 @@ export const CompareView: React.FC<{
             <HealthBadge
               consistency={sa.consistency}
               unavailable={sa.unavailable}
+              outdated={sa.outdated}
               notApplicable={sa.notApplicable}
             />
             <Box>
@@ -267,6 +274,7 @@ export const CompareView: React.FC<{
             <HealthBadge
               consistency={sb.consistency}
               unavailable={sb.unavailable}
+              outdated={sb.outdated}
               notApplicable={sb.notApplicable}
             />
           </Box>
@@ -322,7 +330,7 @@ export const CompareView: React.FC<{
             }
           />
           <StatRow
-            label="Consistency"
+            label="Health Score"
             va={scoreValue(sa)}
             vb={scoreValue(sb)}
             delta={healthComparable && scoreAvailable ? consistencyDelta : undefined}

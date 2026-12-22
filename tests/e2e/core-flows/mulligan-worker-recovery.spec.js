@@ -23,8 +23,8 @@ test('F13 failed worker asset is recoverable; real worker runs again at 50k prec
   await expect(page.getByRole('button', { name: 'Re-run Analysis', exact: true })).toBeEnabled()
   // A new precision selection triggers a fresh worker after the platform failure.
   await page.getByText('Precise (50k)', { exact: true }).click()
-  await expect(page.getByText('How to use this analysis', { exact: true })).toBeVisible({ timeout: 30000 })
-  await expect(page.getByText(/Based on 50,000 samples per hand size/)).toBeVisible()
+  await expect(page.getByText('Your random seven-card hands', { exact: true })).toBeVisible({ timeout: 30000 })
+  await expect(page.getByText(/Based on 50,000 random seven-card hands/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Re-run Analysis', exact: true })).toBeEnabled()
   expect(workerRequests).toBeGreaterThanOrEqual(2)
   expect(errors).toEqual([])

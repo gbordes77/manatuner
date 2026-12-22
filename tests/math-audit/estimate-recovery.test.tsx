@@ -30,7 +30,7 @@ it('an explicit estimate remains numeric with default Limited removal, with an i
   expect(
     screen.getByText(`Mana availability estimate: ${Math.round(exactTail(40, 10, 7, 1) * 100)}%`)
   ).toBeTruthy()
-  expect(screen.getByText(/Source-count heuristic/)).toBeTruthy()
+  expect(screen.getByText(/All colors paid at once by different lands/)).toBeTruthy()
   expect(screen.queryByText('Calculation unavailable')).toBeNull()
 })
 it('exact mode keeps its refusal instead of silently substituting an estimate', () => {

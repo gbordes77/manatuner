@@ -62,7 +62,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
       } else if (
         lowerRec.includes('important') ||
         lowerRec.includes('should') ||
-        (!analysis.consistencyUnavailable && analysis.consistency < 0.75)
+        (!analysis.consistencyUnavailable && analysis.consistency < 0.7)
       ) {
         categories.high.push(rec)
       } else if (lowerRec.includes('consider') || lowerRec.includes('might')) {
@@ -113,8 +113,8 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
 
     // Consistency penalty
     if (!analysis.consistencyUnavailable && analysis.consistency < 0.6) score -= 30
-    else if (!analysis.consistencyUnavailable && analysis.consistency < 0.75) score -= 15
-    else if (analysis.consistency < 0.85) score -= 5
+    else if (!analysis.consistencyUnavailable && analysis.consistency < 0.7) score -= 15
+    else if (analysis.consistency < 0.8) score -= 5
 
     // At-risk spells penalty (fraction of spells below 80% castability)
     if (analysis.atRiskSpells !== null && analysis.atRiskSpells > 0.3) score -= 20
@@ -183,7 +183,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                       : `${Math.round(analysis.consistency * 100)}%`}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Consistency
+                    Health Score
                   </Typography>
                 </Box>
               </Grid>

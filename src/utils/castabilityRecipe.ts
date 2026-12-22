@@ -4,7 +4,9 @@ import { aggregateDeckCards } from '../services/deckCardAggregation'
 import { FORMAT_REMOVAL_RATES, type ProducerManaCost } from '../types/manaProducers'
 import type { SideboardSwap } from '../components/analyzer/SideboardSwapEditor'
 
-export const recipeModels = { exact: 'goldfish-v1', estimate: 'source-count-v1' } as const
+export const recipeModels = { exact: 'goldfish-v1', estimate: 'joint-lands-v1' } as const
+/** Only settings and swaps are restored, so older estimate recipes remain readable. */
+const readableModels = { exact: ['goldfish-v1'], estimate: ['joint-lands-v1', 'source-count-v1'] }
 export const recipeSchema = 'manatuner.castability/v1'
 
 export interface RecipeRow {
@@ -61,7 +63,7 @@ export function readControls(raw: string, cards: DeckCard[]): RecipeControls {
   if (
     !['main', 'postboard'].includes(scope) ||
     !['exact', 'estimate'].includes(model) ||
-    data.modelVersion !== recipeModels[model as keyof typeof recipeModels] ||
+    !readableModels[model as keyof typeof readableModels].includes(data.modelVersion) ||
     !Array.isArray(data.producers) ||
     !Array.isArray(swaps) ||
     swaps.length > cards.reduce((sum, c) => sum + (c.isSideboard ? c.quantity : 0), 0) ||

@@ -1,3 +1,4 @@
+import { HEALTH_MODEL } from '../healthScore'
 import { expect, it } from 'vitest'
 import { variantChanges } from '../variant'
 import { analysisDeckText } from '../analysisText'
@@ -62,14 +63,18 @@ it('refuses population, legacy-model and commander deltas instead of inventing c
   )
 })
 
-it('does not compare Health when the spell costs change its color-access question', () => {
-  const r = (cost: string): AnalysisRecord => ({
+it('does not compare Health when the spell costs or the score version differ', () => {
+  const r = (cost: string, healthModel: string | undefined = HEALTH_MODEL): AnalysisRecord => ({
     id: 'test',
     timestamp: 0,
     deckName: '',
     deckList: '',
-    analysis: { cards: [{ name: 'Spell', manaCost: cost }] },
+    analysis: { healthModel, cards: [{ name: 'Spell', manaCost: cost }] },
   })
   expect(sameHealthQuestion(r('{U}'), r('{R}'))).toBe(false)
   expect(sameHealthQuestion(r('{U}'), r('{U}'))).toBe(true)
+  expect(sameHealthQuestion(r('{U}', 'older'), r('{U}'))).toBe(false)
+  const legacy = r('{U}')
+  delete legacy.analysis.healthModel
+  expect(sameHealthQuestion(legacy, legacy)).toBe(false)
 })

@@ -130,11 +130,11 @@ export const HomePage: React.FC = () => {
     },
     {
       icon: <CasinoIcon sx={{ fontSize: 40 }} />,
-      title: 'Mulligan Simulator',
+      title: 'Opening Hand Simulator',
       description: (
         <>
-          <Term id="monte-carlo">10,000 simulated hands</Term> help compare whether to keep or
-          mulligan.
+          <Term id="monte-carlo">10,000 simulated hands</Term> show how often you start with enough
+          lands.
         </>
       ),
       color: '#9c27b0',
@@ -171,10 +171,10 @@ export const HomePage: React.FC = () => {
       borderColor: theme.palette.mana.green,
     },
     {
-      title: 'Smart Mulligan Advice',
-      desc: '10,000 sampled hands explore heuristic keep/mull thresholds under a stated scoring policy',
-      formula: 'Keep / Mull',
-      techTerm: 'Monte Carlo + Bellman',
+      title: 'Opening Hands',
+      desc: '10,000 random hands sorted by land count and first-turns quality',
+      formula: '7 cards',
+      techTerm: 'Monte Carlo simulation',
       manaColor: 'r' as const,
       color: isDark ? 'rgba(211, 32, 42, 0.15)' : '#fff3e0',
       borderColor: theme.palette.mana.red,
@@ -347,8 +347,8 @@ export const HomePage: React.FC = () => {
               What if my Health Score is excellent?
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: 1.45, mb: 1 }}>
-              It measures access to colors, not the percentage of spells cast on curve. Check your
-              key spell before cutting a land.
+              On average, your lands pay for a spell on its turn at least 80% of the time. One key
+              spell can still be far below: check it before cutting a land.
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
               <Chip size="small" label="Check spells by turn" variant="outlined" />
@@ -1075,8 +1075,8 @@ export const HomePage: React.FC = () => {
               },
               {
                 num: '3',
-                title: 'Know Your Mulligans',
-                desc: 'Explore keep thresholds under the chosen scoring model',
+                title: 'Know Your Opening Hands',
+                desc: 'See how often you start with two to four lands',
                 mana: 'g',
               },
             ].map((step, index) => (

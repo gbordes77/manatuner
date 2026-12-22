@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { computeAcceleratedCastability } from '../services/castability'
 import { cardsSeenByTurn, hypergeom } from '../services/castability/hypergeom'
+import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import type { Card as MTGCard } from '../types'
 import type { LandMetadata } from '../types/lands'
 import type {
   AccelContext,
   DeckManaProfile,
+  LandPaymentGroup,
   ProducerInDeck,
   ProducerManaCost,
 } from '../types/manaProducers'
@@ -35,6 +37,8 @@ export interface ManaCostRowProps {
   }
   /** Whether to show acceleration data */
   showAcceleration?: boolean
+  /** Lands grouped by payment, for the joint estimate. Creature-only colors already applied. */
+  landGroups?: LandPaymentGroup[]
   /** v1.1: Unconditional multi-mana lands (Ancient Tomb, Bounce lands, etc.) */
   unconditionalMultiMana?: UnconditionalMultiManaGroup
   /** Pre-fetched card data to avoid N+1 Scryfall calls */
@@ -385,7 +389,8 @@ export const useAcceleratedCastability = (
   producers?: ProducerInDeck[],
   accelContext?: ManaCostRowProps['accelContext'],
   showAcceleration?: boolean,
-  unconditionalMultiMana?: UnconditionalMultiManaGroup
+  unconditionalMultiMana?: UnconditionalMultiManaGroup,
+  landGroups?: LandPaymentGroup[]
 ) => {
   return useMemo(() => {
     // Always compute SSOT base path when we have context (unifies dual engines).
@@ -437,7 +442,9 @@ export const useAcceleratedCastability = (
       })
 
       const totalPips = Object.values(colorCounts).reduce((a, b) => a + b, 0)
-      const spellCost: ProducerManaCost = {
+      // Hybrid symbols stay alternatives when land identities are known. The aggregate
+      // fallback can only commit each of them to its best supplied color.
+      const aggregateCost: ProducerManaCost = {
         mv: manaCost.includes('{X}') ? generic + totalPips : (cardData?.cmc ?? generic + totalPips),
         generic,
         pips: {
@@ -450,7 +457,10 @@ export const useAcceleratedCastability = (
         },
       }
 
+      const spellCost = landGroups ? parsePhysicalCost(manaCost) : aggregateCost
+
       const deckProfile: DeckManaProfile = {
+        landGroups,
         deckSize: totalCards ?? 60,
         totalLands: totalLands ?? 24,
         landColorSources: {
@@ -490,6 +500,7 @@ export const useAcceleratedCastability = (
     accelContext,
     showAcceleration,
     unconditionalMultiMana,
+    landGroups,
   ])
 }
 

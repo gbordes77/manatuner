@@ -7,6 +7,8 @@ import {
   fetchCardFromScryfall as resolveCardFromScryfall,
   fetchCardFromScryfallWithMeta as resolveCardFromScryfallWithMeta,
 } from './cardResolver'
+import { payableSpells, type PayableSpells } from './payableSpells'
+import { HEALTH_MODEL } from '../utils/healthScore'
 import { hypergeom } from './castability/hypergeom'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import { calculatePhysical, calculateTempo } from './castability/physicalWorkerClient'
@@ -190,6 +192,9 @@ export interface AnalysisResult {
   consistency: number
   /** Numeric zero retained for storage compatibility when the score is unavailable. */
   consistencyUnavailable?: boolean
+  /** Question answered by `consistency`. Absent on analyses saved before 2026-12-23. */
+  healthModel?: string
+  payableSpells?: PayableSpells
   manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
   colorAccessNotes?: string[]
   colorAccessByTurn?: { turn2: number; turn4: number }
@@ -850,10 +855,10 @@ export class DeckAnalyzer {
     if (
       !analysis.consistencyUnavailable &&
       analysis.consistency !== undefined &&
-      analysis.consistency < 0.7
+      analysis.consistency < 0.6
     ) {
       recommendations.push(
-        `🎲 Low mana consistency (${Math.round(analysis.consistency * 100)}%). Add more dual lands or mana fixing.`
+        `🎲 Your lands pay for a spell on its turn only ${Math.round(analysis.consistency * 100)}% of the time on average. Check the land count first, then the colors of your most fragile spells.`
       )
     }
 
@@ -1030,21 +1035,18 @@ export class DeckAnalyzer {
       totalLands,
       cards: nonLands,
     })
-    const hasUnsupportedPayment = parsedPayments.some(({ cost }) => cost.unsupportedSymbols)
-    const consistencyUnavailable =
-      resolutionIncomplete || Boolean(manaAssessmentNotApplicable) || hasUnsupportedPayment
+    const payable =
+      resolutionIncomplete || manaAssessmentNotApplicable ? undefined : payableSpells(cards)
+    const consistencyUnavailable = payable?.average == null
     const colorAccessNotes = [
-      ...(parsedPayments.some(({ cost }) => cost.hybrid?.length)
-        ? [
-            'Hybrid access counts each land once in the union of its payment colors. This marginal score does not measure repeated pips or simultaneous payment.',
-          ]
-        : []),
       ...(resolutionIncomplete
         ? ['Mana calculations are unavailable until all library cards are resolved.']
         : []),
-      ...(hasUnsupportedPayment
+      ...(payable?.skipped
         ? [
-            'Color access score unavailable: a main-deck payment uses unrepresented symbols (such as phyrexian or snow). See individual castability limitations.',
+            payable.counted
+              ? `${payable.skipped} card${payable.skipped > 1 ? 's' : ''} left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.`
+              : 'Health Score unavailable: every payment uses symbols outside the model, such as Phyrexian or snow mana.',
           ]
         : []),
     ]
@@ -1066,14 +1068,14 @@ export class DeckAnalyzer {
     const colorAccessByTurn = consistencyUnavailable
       ? undefined
       : { turn2: accessAtTurn(2), turn4: accessAtTurn(4) }
-    const consistency = colorAccessByTurn?.turn2 ?? 0
+    const consistency = payable?.average ?? 0
 
     // Détermination du rating
     let rating: AnalysisResult['rating']
-    if (resolutionIncomplete || manaAssessmentNotApplicable) rating = null
-    else if (consistency >= 0.9) rating = 'excellent'
-    else if (consistency >= 0.8) rating = 'good'
-    else if (consistency >= 0.7) rating = 'average'
+    if (consistencyUnavailable) rating = null
+    else if (consistency >= 0.8) rating = 'excellent'
+    else if (consistency >= 0.7) rating = 'good'
+    else if (consistency >= 0.6) rating = 'average'
     else rating = 'poor'
 
     const partialAnalysis = {
@@ -1084,6 +1086,8 @@ export class DeckAnalyzer {
       manaRequirements,
       consistency,
       consistencyUnavailable,
+      healthModel: HEALTH_MODEL,
+      payableSpells: payable,
       resolutionIncomplete,
       manaAssessmentNotApplicable,
       colorAccessNotes,

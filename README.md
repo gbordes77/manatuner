@@ -7,7 +7,7 @@
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
 [![Version](https://img.shields.io/badge/Version-2.8.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
-**MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Mulligan simulations use a hand-scoring model. Free to use, no account required.
+**MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Opening-hand simulations describe your deck and give no keep or mulligan rule. Free to use, no account required.
 
 [Live Demo](https://manatuner.app) | [Docs index](./docs/README.md) | [Product status](./docs/product/STATUS.md) | [Guide](https://manatuner.app/guide)
 
@@ -32,7 +32,7 @@ ManaTuner answers the fundamental question every Magic player asks: **"Can I cas
 Built on Frank Karsten's mathematical research, it provides:
 
 - Exact hypergeometric probabilities for every spell
-- Monte Carlo mulligan simulations (10,000 hands, configurable up to 50k)
+- Simulated opening hands (10,000, configurable up to 50k)
 - Turn-by-turn castability analysis
 - Optimal land count recommendations
 - A curated reading library of **54 essential MTG resources** across **5 format-aware tracks** (Your First FNM · Preparing for an RCQ · Pro Tour · 👑 Commander Pod · 📦 Limited Draft/Sealed), with full-text search, URL-stateful filters (category × level × language × medium), localStorage reading progress, per-article detail pages (`/library/:slug`), author indexes (`/library/author/:slug`), BibTeX citation export, and RSS + JSON feeds. Karsten, PVDDR, Saito, Chapin, Reid Duke, Zvi, Wizards Brackets 2024, Command Zone, Game Knights, EDHREC, Limited Resources, 17lands, Le Podcaster Mage FR, Battle Chads — many recovered via archive.org.
@@ -57,7 +57,7 @@ Built on Frank Karsten's mathematical research, it provides:
 | **Creature-Aware Sources** | Lands like Cavern of Souls correctly count as colored sources only for creature spells                                                                                                                                                                                                                                                                                                                                                  |
 | **Analysis Dashboard**     | Visual breakdown of spells by category, curve insights, performance diagnostics                                                                                                                                                                                                                                                                                                                                                         |
 | **Mana Acceleration**      | Detects 13 ramp types: dorks, rocks, rituals, land auras, land ramp, doublers, landfall, and more                                                                                                                                                                                                                                                                                                                                       |
-| **Mulligan Simulator**     | Monte Carlo simulation with optimal keep/mulligan thresholds                                                                                                                                                                                                                                                                                                                                                                            |
+| **Opening hands**          | Random hands by land count and first-turns score, no keep rule                                                                                                                                                                                                                                                                                                                                                                          |
 | **Reading Library**        | 54 curated MTG resources in **5 tracks** (First FNM / RCQ / Pro Tour / 👑 Commander Pod / 📦 Limited). Full-text search, URL-stateful multi-axis filters, localStorage reading progress + bookmarks (privacy-first), per-article detail pages at `/library/:slug`, author indexes at `/library/author/:slug`, BibTeX + Markdown exports, RSS + JSON feeds, dynamic sitemap. Many live; archive.org + mirror fallbacks for the classics. |
 | **Export Blueprint**       | Download analysis as PNG, PDF, or JSON for sharing                                                                                                                                                                                                                                                                                                                                                                                      |
 | **Multi-Format Support**   | First-class sample decks for all three format families: Limited (40 — Selesnya draft), Constructed (60 — Aggro / Midrange / Control), Commander (100 — Atraxa Superfriends). QuickVerdict calibrates tier bands per format.                                                                                                                                                                                                             |
@@ -100,7 +100,7 @@ npm run test:e2e               # Extended Playwright suite
 ## How It Works
 
 ```
-1. Paste Your Deck     2. Get Probabilities     3. Know Your Mulligans
+1. Paste Your Deck     2. Get Probabilities     3. Know Your Hands
    MTGO, MTGA, or         Cast chances for          Optimal thresholds
    Moxfield format        every spell/turn          for your archetype
 ```

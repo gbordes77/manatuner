@@ -12,6 +12,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
+import { SCORE_DEFINITIONS } from '../data/scoreDefinitions'
 import React from 'react'
 import {
   Bar,
@@ -377,10 +378,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                   Health Score
-                  <MuiTooltip
-                    title="Heuristic average of turn-two access to required colors. It does not measure joint spell castability."
-                    arrow
-                  >
+                  <MuiTooltip title={SCORE_DEFINITIONS.health} arrow>
                     <IconButton size="small" sx={{ ml: 0.5, p: 0 }}>
                       <HelpOutlineIcon fontSize="small" sx={{ fontSize: 14, opacity: 0.7 }} />
                     </IconButton>

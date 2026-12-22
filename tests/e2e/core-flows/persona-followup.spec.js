@@ -220,9 +220,9 @@ test('T03 real midrange persists explicit unsupported reasons across reload', as
   const before = (await saved(page))[0]
   expect(before.analysis.totalCards).toBe(60)
   await expect(page.getByTestId('priority-source-deficit')).toContainText('Karsten target')
-  await page.getByText('Why the three scores differ', { exact: true }).click()
+  await page.getByText('How the scores are calculated', { exact: true }).click()
   await expect(page.getByTestId('quick-verdict')).toContainText('Blueprint')
-  await expect(page.getByTestId('quick-verdict')).toContainText('Mulligan')
+  await expect(page.getByTestId('quick-verdict')).toContainText('Hand scores describe')
   await page.getByRole('button', { name: 'Review mana sources', exact: true }).click()
   await expect(page.getByTestId('tab-manabase')).toHaveAttribute('aria-selected', 'true')
   expect(Object.keys(before.analysis.unsupportedSpellAnalysis).length).toBeGreaterThan(0)
@@ -346,7 +346,7 @@ test('T04/T07 public Atraxa example keeps 99 plus commander, four colors, EDH ho
   await page.screenshot({ path: testInfo.outputPath('atraxa-blueprint.png'), fullPage: true })
 })
 
-test('T05 real 3k worker distinguishes free and paid mulligan results and guidance', async ({
+test('T05 real 3k worker describes opening hands and never gives a keep rule', async ({
   page,
 }, testInfo) => {
   await fixture(page)
@@ -357,33 +357,21 @@ test('T05 real 3k worker distinguishes free and paid mulligan results and guidan
   const multiplayer = page.getByRole('checkbox', {
     name: 'Multiplayer: free first mulligan and turn-one draw',
   })
-  await multiplayer.check()
-  await expect(page.getByText(/Based on 3,000 samples per hand size/)).toBeVisible()
-  const help = page.getByRole('button', { name: 'How to use this analysis', exact: true })
-  await expect(help).toBeVisible()
-  if ((await help.getAttribute('aria-expanded')) === 'false') await help.click()
-  await expect(
-    page.getByText(/Before the free mulligan, the first redraw still keeps seven cards/)
-  ).toBeVisible()
-  await expect(page.getByText(/After the free mulligan, keep-seven threshold: \d+/)).toBeVisible()
-  await expect(
-    page.getByText('(After the free redraw and one paid mulligan)', { exact: true })
-  ).toBeVisible()
-  await expect(
-    page.getByText('(After the free redraw and two paid mulligans)', { exact: true })
-  ).toBeVisible()
-  await page.screenshot({ path: testInfo.outputPath('multiplayer-3k.png'), fullPage: true })
-  await multiplayer.uncheck()
-  await expect(page.getByText(/Based on 3,000 samples per hand size/)).toBeVisible()
-  await expect(
-    page.getByText(/A paid mulligan draws seven again; keep six after bottoming one card/)
-  ).toBeVisible()
-  await expect(page.getByText('(After one paid mulligan)', { exact: true })).toBeVisible()
-  await expect(
-    page.getByText('(After the free redraw and one paid mulligan)', { exact: true })
-  ).toHaveCount(0)
-  await expect(page.getByText(/After the free mulligan, keep-seven threshold:/)).toHaveCount(0)
-  await page.screenshot({ path: testInfo.outputPath('duel-3k.png'), fullPage: true })
+  const hands = page.getByTestId('opening-hands')
+  for (const pod of [true, false]) {
+    await multiplayer.setChecked(pod)
+    await expect(page.getByText(/Based on 3,000 random seven-card hands/)).toBeVisible()
+    // 24 lands in 60: two to four lands in 77.5% of hands, sampled here with 3,000 draws.
+    const share = Number(
+      await hands.getByRole('progressbar', { name: '2–4 lands' }).getAttribute('aria-valuenow')
+    )
+    expect(Math.abs(share - 77.5)).toBeLessThan(4)
+    await expect(page.getByText(/It does not tell you when to mulligan/)).toBeVisible()
+    await expect(
+      page.getByText(/Mull if below|Decision Thresholds|Keep 7 cards|SNAP (?:KEEP|MULL)|you should mulligan/i)
+    ).toHaveCount(0)
+    await page.screenshot({ path: testInfo.outputPath(`opening-hands-${pod}.png`), fullPage: true })
+  }
 })
 
 async function compareRecords(page, records) {

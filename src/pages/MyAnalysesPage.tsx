@@ -1,5 +1,5 @@
 import { CompareView } from '../components/analyzer/CompareView'
-import { healthScoreBand } from '../utils/healthScore'
+import { hasCurrentHealth, healthScoreBand, OLDER_HEALTH } from '../utils/healthScore'
 import { getManaAssessmentNotApplicable, hasIncompleteLibrary } from '../utils/manaAssessment'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
 import CheckIcon from '@mui/icons-material/CheckCircle'
@@ -63,9 +63,11 @@ const MANA_COLORS_MAP: Record<string, string> = {
 const HealthBadge: React.FC<{
   consistency: number
   unavailable?: boolean
+  outdated?: boolean
   size?: 'small' | 'large'
-}> = ({ consistency, unavailable, size = 'large' }) => {
+}> = ({ consistency, unavailable, outdated, size = 'large' }) => {
   if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
+  if (outdated) return <Typography color="text.secondary">{OLDER_HEALTH}</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
   const color = severity === 'info' ? 'primary' : severity
@@ -188,6 +190,7 @@ const AnalysisCard: React.FC<{
           <HealthBadge
             consistency={consistency}
             unavailable={analysis.analysis?.consistencyUnavailable || incomplete}
+            outdated={!hasCurrentHealth(analysis.analysis)}
             size="small"
           />
         )}
@@ -378,6 +381,7 @@ const MyAnalysesPage: React.FC = () => {
           a.recoveryOnly ||
           hasIncompleteLibrary(a.analysis) ||
           a.analysis?.consistencyUnavailable ||
+          !hasCurrentHealth(a.analysis) ||
           getManaAssessmentNotApplicable(a.analysis)
             ? -1
             : (a.consistency ?? a.analysis?.consistency ?? 0)
@@ -385,6 +389,7 @@ const MyAnalysesPage: React.FC = () => {
           b.recoveryOnly ||
           hasIncompleteLibrary(b.analysis) ||
           b.analysis?.consistencyUnavailable ||
+          !hasCurrentHealth(b.analysis) ||
           getManaAssessmentNotApplicable(b.analysis)
             ? -1
             : (b.consistency ?? b.analysis?.consistency ?? 0)

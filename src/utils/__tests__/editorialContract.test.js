@@ -6,7 +6,7 @@ import { articlesReferenceSeed } from '../../data/articlesReferenceSeed'
 const source = (file) => readFileSync(`src/${file}`, 'utf8')
 
 describe('F10 editorial contracts', () => {
-  it.each([[54, 'Needs work'], [55, 'Average'], [69, 'Average'], [70, 'Good'], [84, 'Good'], [85, 'Excellent'], [100, 'Excellent']])('labels the shared boundary %s consistently', (score, label) => {
+  it.each([[59, 'Needs work'], [60, 'Fragile'], [69, 'Fragile'], [70, 'Good'], [79, 'Good'], [80, 'Excellent'], [100, 'Excellent']])('labels the shared boundary %s consistently', (score, label) => {
     expect(healthScoreBand(Number(score)).label).toBe(label)
   })
   it('keeps public AI references aligned with model and privacy contracts', () => {
@@ -19,7 +19,8 @@ describe('F10 editorial contracts', () => {
       expect(copy).toContain('Sentry initializes only in a production build with a configured DSN')
       expect(copy).toContain('best effort')
       expect(copy).toContain('Commander identification requires an explicit marker')
-      expect(copy).toContain('55–69 Average')
+      expect(copy).toContain('60–69 Fragile')
+      expect(copy).toContain('withdrawn on 2026-12-23')
     }
   })
   it('uses one score definition for verdict, history and export', () => {
@@ -31,14 +32,16 @@ describe('F10 editorial contracts', () => {
     expect(publicCopy).not.toMatch(/casts 87% of spells|first non-land|exact hypergeometric castability|Exact results, not approximations/)
     expect(publicCopy).toContain('default is an estimate')
     expect(publicCopy).toContain('only when explicitly marked')
-    expect(publicCopy).toContain('not the percentage of spells cast on curve')
+    expect(publicCopy).toContain('It is not a win rate')
+    expect(publicCopy).not.toMatch(/turn-two (?:color )?access|keep\/mull|keep thresholds under|learn your keep/)
   })
-  it('explains seven-card redraw and bottoming, separately from deck Health Score', () => {
-    const help = source('components/analyzer/MulliganTab.tsx')
+  it('explains seven-card redraw and bottoming, without any keep or mulligan rule', () => {
+    const help = source('components/analyzer/MulliganTab.tsx').replace(/\s+/g, ' ')
     expect(help).toContain('draw seven again')
     expect(help).toContain('put one card on the bottom')
     expect(help).not.toContain('draw a new hand with 1 fewer card')
-    expect(help).toContain('differ from the deck-level Health Score')
+    expect(help).toContain('It does not tell you when to mulligan')
+    expect(help).not.toMatch(/Keep 7|you should mulligan|SNAP|Decision Threshold|result\.thresholds|policyValues/)
   })
   it('derives reference counts and keeps the advertised tab count equal to accessible tabs', () => {
     const home = source('pages/HomePage.tsx')

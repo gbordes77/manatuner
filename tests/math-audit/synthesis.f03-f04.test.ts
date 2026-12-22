@@ -28,16 +28,17 @@ const analyze = async (cards: DeckCard[]) => {
   return DeckAnalyzer.analyzeDeck(cards.map((c) => `${c.quantity} ${c.name}`).join('\n'))
 }
 afterEach(() => vi.restoreAllMocks())
+// A {1}{R/G} spell needs two lands by turn two, at least one of them red or green.
 it('F03 hybrid green support has no mandatory red target or score penalty', async () => {
   const result = await analyze([land('Forest', 24), spell('{1}{R/G}')])
   expect(computeColorDeltas(result)).toEqual([])
   expect(result.manaRequirements.R).toBe(0)
-  expect(result.consistency).toBeCloseTo(exactTail(60, 24, 8, 1), 12)
+  expect(result.consistency).toBeCloseTo(exactTail(60, 24, 8, 2), 12)
 })
-it('F03 strict multicolor retains both targets and missing-red access', async () => {
+it('F03 strict multicolor retains both targets and cannot be paid without red', async () => {
   const result = await analyze([land('Forest', 24), spell('{R}{G}')])
   expect(computeColorDeltas(result).map((d) => d.color)).toEqual(['R', 'G'])
-  expect(result.consistency).toBeCloseTo(exactTail(60, 24, 8, 1) / 2, 12)
+  expect(result.consistency).toBe(0)
 })
 it('F03 hybrid union counts distinct physical land copies, including shared duals once', async () => {
   const dual = {
@@ -46,7 +47,7 @@ it('F03 hybrid union counts distinct physical land copies, including shared dual
     producedMana: ['R', 'G'] as DeckCard['producedMana'],
   }
   const result = await analyze([dual, land('Mountain', 12), spell('{1}{R/G}')])
-  expect(result.consistency).toBeCloseTo(exactTail(60, 24, 8, 1), 12)
+  expect(result.consistency).toBeCloseTo(exactTail(60, 24, 8, 2), 12)
 })
 it('F03 phyrexian payment never creates mandatory color targets', async () => {
   const result = await analyze([land('Forest', 24), spell('{G/P}')])
@@ -83,7 +84,7 @@ it('F03 unsupported payment marks score unavailable and never emits low-consiste
   const result = await analyze([land('Forest', 24), spell('{G/P}')])
   expect(result.consistencyUnavailable).toBe(true)
   expect(result.colorAccessNotes?.join(' ')).toMatch(/unavailable/)
-  expect(result.recommendations.join(' ')).not.toMatch(/Low mana consistency/)
+  expect(result.recommendations.join(' ')).not.toMatch(/Your lands pay for a spell/)
   expect(result.unsupportedSpellAnalysis?.['Test Spell']).toBeTruthy()
 })
 it('F04 effective post-board population adds target only after entering library, then restores', () => {
@@ -110,6 +111,9 @@ it('F04 effective post-board population adds target only after entering library,
 it('F03 blueprint shares hybrid access events at T2 and T4', async () => {
   const { calculateStabilityScore } = await import('../../src/components/export/manaStability')
   const result = await analyze([land('Forest', 24), spell('{1}{R/G}')])
-  const expected = Math.round(65 * exactTail(60, 24, 8, 1) + 20 + 15 * exactTail(60, 24, 10, 1))
+  // 40% payable spells, 20% land ratio (24/60 is ideal), 25% and 15% color access at T2 and T4.
+  const expected = Math.round(
+    40 * exactTail(60, 24, 8, 2) + 20 + 25 * exactTail(60, 24, 8, 1) + 15 * exactTail(60, 24, 10, 1)
+  )
   expect(calculateStabilityScore(result)).toBe(expected)
 })

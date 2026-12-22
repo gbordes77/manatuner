@@ -216,6 +216,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     accelContext,
     showAcceleration = false,
     unconditionalMultiMana,
+    landGroups,
     physicalLands,
     initialCardData,
     isCreature,
@@ -268,7 +269,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       producers,
       probabilityModel === 'estimate' ? accelContext : undefined,
       showAcceleration,
-      unconditionalMultiMana
+      unconditionalMultiMana,
+      landGroups
     )
 
     const rowRef = useRef<HTMLDivElement>(null)
@@ -349,7 +351,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     const unavailable =
       physicalLands == null
         ? 'Physical land metadata is incomplete'
-        : 'Missing metadata or cost outside the source-count model. Special costs can be explored in the policy model.'
+        : 'Missing metadata or cost outside the estimate model. Special costs can be explored in the policy model.'
 
     // Register the exact displayed branch at commit time, never an old worker response.
     React.useLayoutEffect(() => {
@@ -680,7 +682,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     {displayPercent(acceleratedResult.base.p1)}%
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
-                    Source-count heuristic.{' '}
+                    All colors paid at once by different lands.{' '}
                     {showAcceleration
                       ? `Ramp included; creature removal ${Math.round((accelContext?.removalRate ?? 0) * 100)}%. `
                       : 'Lands only. '}

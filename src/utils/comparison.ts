@@ -1,5 +1,6 @@
 import type { AnalysisRecord } from '../lib/privacy'
 import type { DeckCard } from '../services/deckAnalyzer'
+import { hasCurrentHealth } from './healthScore'
 import { hasIncompleteLibrary, hasVerifiedZeroPayment } from './manaAssessment'
 
 /** Saved snapshots have one fixed contract, independent of interactive estimates. */
@@ -139,9 +140,11 @@ export function comparisonBlockReason(
   return undefined
 }
 
-/** Conservative event check for the heuristic Health average, whose groups
- * depend on spell costs. Spell-specific potential keeps its own contract. */
+/** Conservative check for the Health average: same version of the score, and the
+ * same set of spell costs, so that a delta reflects the lands rather than a
+ * different curve. Spell-specific potential keeps its own contract. */
 export function sameHealthQuestion(a: AnalysisRecord, b: AnalysisRecord): boolean {
+  if (!hasCurrentHealth(a.analysis) || !hasCurrentHealth(b.analysis)) return false
   const costs = (r: AnalysisRecord) =>
     [
       ...new Set<string>(

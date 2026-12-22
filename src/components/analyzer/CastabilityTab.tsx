@@ -28,6 +28,7 @@ import {
   isInCastabilityHorizon,
   landCountGuidance,
 } from '../../utils/deckFormat'
+import { landPaymentGroups } from '../../services/castability/jointPayment'
 import ManaCostRow from '../ManaCostRow'
 import { CommanderIdentity } from './CommanderIdentity'
 import { RampCoverage } from './RampCoverage'
@@ -282,6 +283,14 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         delta: avgDelta,
       }
     }, [libraryCards])
+
+    const landGroups = useMemo(
+      () => ({
+        spell: landPaymentGroups(libraryCards),
+        creature: landPaymentGroups(libraryCards, true),
+      }),
+      [libraryCards]
+    )
 
     // Calculate extra colored sources available only for creature spells
     const creatureOnlyExtraSources = useMemo<Record<string, number>>(() => {
@@ -749,7 +758,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           ))}
         <Alert severity="warning" sx={{ mb: 2 }}>
           {probabilityModel === 'estimate'
-            ? 'Source-count estimates approximate mana availability with the selected ramp and removal settings. They do not model every legal payment sequence or source overlap exactly. Perfect land drops conditions on having enough lands. Neither number includes mulligans or drawing the target spell.'
+            ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Perfect land drops conditions on having enough lands. Neither number includes mulligans or drawing the target spell.'
             : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. No mulligans or chance of drawing the target spell. This mode applies 0% removal and 100% ramp survival, regardless of the estimate settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}
         </Alert>
         {!incomplete && resolvedFor === libraryCards && (
@@ -806,7 +815,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 }}
               >
                 {probabilityModel === 'estimate'
-                  ? 'Mana availability: source-count estimates, not exact payment probabilities.'
+                  ? 'Mana availability: chance that your lands and ramp can pay the whole cost on that turn.'
                   : 'Potential castability: one legal sequence must pay every cost using distinct physical sources.'}
               </Typography>
             </Box>
@@ -843,7 +852,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                   <Tooltip
                     title={
                       probabilityModel === 'estimate'
-                        ? 'Heuristic source-count estimates; no mulligan or drawing the target spell.'
+                        ? 'Estimated chance to pay the whole cost; no mulligan or drawing the target spell.'
                         : 'Exact potential castability in the supported goldfish model; not a mulligan-adjusted win probability.'
                     }
                     arrow
@@ -880,6 +889,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                   accelContext={probabilityContext}
                   showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
                   unconditionalMultiMana={unconditionalMultiMana}
+                  landGroups={card.isCreature ? landGroups.creature : landGroups.spell}
                   initialCardData={cardDataMap.get(card.name) ?? null}
                   isCreature={card.isCreature}
                   creatureOnlyExtraSources={creatureOnlyExtraSources}
@@ -904,7 +914,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         <Box sx={{ mt: 2, px: 0.5 }}>
           <Typography variant="caption" color="text.secondary">
             {probabilityModel === 'estimate'
-              ? 'Source-count estimates use the selected board. Missing metadata and costs outside this model remain unavailable.'
+              ? 'Estimates use the selected board. Missing metadata and costs outside this model remain unavailable.'
               : 'Unsupported cards or rules are explicitly reported; no estimated fallback is displayed in these rows.'}
           </Typography>
         </Box>

@@ -86,5 +86,7 @@ it('recommendations use computed land ratio and curve, including zero consistenc
   )
   expect(result.recommendations.join(' ')).toContain('current: 0%')
   expect(result.recommendations.join(' ')).toContain('High mana curve (5.0)')
-  expect(result.recommendations.join(' ')).toContain('Low mana consistency (0%)')
+  expect(result.recommendations.join(' ')).toContain(
+    'Your lands pay for a spell on its turn only 0% of the time'
+  )
 })

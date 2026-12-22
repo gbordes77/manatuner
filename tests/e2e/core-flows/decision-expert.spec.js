@@ -45,6 +45,8 @@ test('optional Commander identity, ramp details and reproducible worker result',
   const first = await download()
   expect(first.input.seed).toBe(0)
   expect(first.result.iterations).toBe(10000)
+  expect(first.result.keepThresholds).toBeNull()
+  expect(JSON.stringify(first.result)).not.toMatch(/keepSeven|"recommendation"|policyValues/)
   await page.getByRole('button', { name: 'Re-run Analysis' }).click()
   expect(await download()).toEqual(first)
   await page.screenshot({ path: testInfo.outputPath('seed.png') })

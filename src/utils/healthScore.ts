@@ -1,8 +1,23 @@
-/** Shared editorial bands for the heuristic color-access score, in every format. */
-export const HEALTH_SCORE_BANDS = '85+ Excellent · 70–84 Good · 55–69 Average · below 55 Needs work'
+/** Version of the Health Score question. Saved scores without it used turn-two color access. */
+export const HEALTH_MODEL = 'payable-spells-v1'
+
+/**
+ * Editorial bands, set on 2026-12-23 by looking at eleven project lists (65–98)
+ * and two deliberately broken manabases (59 and 62). Not based on match results.
+ */
+export const HEALTH_SCORE_BANDS = '80+ Excellent · 70–79 Good · 60–69 Fragile · below 60 Needs work'
+
 export function healthScoreBand(percent: number) {
-  if (percent >= 85) return { label: 'Excellent', severity: 'success' as const }
+  if (percent >= 80) return { label: 'Excellent', severity: 'success' as const }
   if (percent >= 70) return { label: 'Good', severity: 'info' as const }
-  if (percent >= 55) return { label: 'Average', severity: 'warning' as const }
+  if (percent >= 60) return { label: 'Fragile', severity: 'warning' as const }
   return { label: 'Needs work', severity: 'error' as const }
 }
+
+/** A saved score is shown and compared only if it answers the current question. */
+export function hasCurrentHealth(analysis?: { healthModel?: string } | null): boolean {
+  return analysis?.healthModel === HEALTH_MODEL
+}
+
+export const OLDER_HEALTH =
+  'Older Health Score. Load this deck and analyze it again to get the current one.'

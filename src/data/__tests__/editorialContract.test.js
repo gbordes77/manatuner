@@ -39,9 +39,10 @@ describe('editorial confidence contract', () => {
     const manifest = JSON.parse(source('public/manifest.json'))
     expect(manifest.description).toContain('supported exact calculations')
     expect(manifest.description).toContain('explicit model limits')
-    expect(manifest.description).toContain('heuristic keep/mulligan')
+    expect(manifest.description).toContain('simulated opening hands')
     expect(manifest.description).not.toMatch(/only mana|Exact probabilities|Smart mulligan/i)
-    expect(html).toContain('heuristic keep/mulligan')
+    expect(html).toContain('simulated opening hands')
+    expect(html + manifest.description).not.toMatch(/keep\/mull/i)
     expect(source('src/pages/HomePage.tsx')).not.toContain('optimal keep/mull')
   })
   it('dates the Brackets introduction without changing its existing ID', () => {

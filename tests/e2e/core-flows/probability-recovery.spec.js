@@ -15,16 +15,16 @@ test('Selesnya Limited: numeric estimates, play/draw, ramp and operational exact
   await expect(estimates).toHaveCount(17)
   await expect(page.getByText('2 mana rocks/dorks detected', { exact: true })).toBeVisible()
   await expect(page.getByText('Calculation unavailable', { exact: true })).toHaveCount(0)
-  // T1 white source-count oracle: 1 - C(30,7)/C(40,7) = 89.085...
+  // T1: the two Guildgates enter tapped, so only 8 Plains pay W. 1 - C(32,7)/C(40,7) = 81.946281%.
   const pathRow = page
     .locator('.MuiPaper-root')
     .filter({ has: page.getByText(/^1x Path to Exile/) })
     .last()
-  await expect(pathRow.getByText('Mana availability estimate: 89%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'On the draw', exact: true }).click()
-  await expect(pathRow.getByText('Mana availability estimate: 92%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
   await page.getByRole('checkbox', { name: 'Count rocks & dorks' }).uncheck()
-  await expect(pathRow.getByText(/Lands only: 92%/)).toBeVisible()
+  await expect(pathRow.getByText(/Lands only: 86%/)).toBeVisible()
   await page.getByRole('checkbox', { name: 'Count rocks & dorks' }).check()
   await page.getByRole('button', { name: 'Exact goldfish potential', exact: true }).click()
   await expect(estimates).toHaveCount(0)
@@ -45,7 +45,7 @@ test('Selesnya Limited: numeric estimates, play/draw, ramp and operational exact
   await expect(page.getByText('Calculation unavailable', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Mana estimates', exact: true }).click()
   await expect(estimates).toHaveCount(17)
-  await expect(pathRow.getByText('Mana availability estimate: 92%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
   await expect(page.getByText('15% removal', { exact: true })).toBeVisible()
 })
 
@@ -152,7 +152,7 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
     .locator('.MuiPaper-root')
     .filter({ has: page.getByText(/^1x Path to Exile/) })
     .last()
-  await expect(pathRow.getByText('Mana availability estimate: 89%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Post-board', exact: true }).click()
   await page.getByText('Post-Board Analysis', { exact: true }).click()
   await expect(
@@ -170,10 +170,10 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
   await removeOath.click()
   await expect(page.getByText('Balanced: 1 in / 1 out', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /Apply/ }).click()
-  // Independent source-count marginal: 1 - C(29,7)/C(40,7).
-  await expect(pathRow.getByText('Mana availability estimate: 92%', { exact: true })).toBeVisible()
+  // Nine untapped Plains after the swap: 1 - C(31,7)/C(40,7) = 85.90%.
+  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Main only', exact: true }).click()
-  await expect(pathRow.getByText('Mana availability estimate: 89%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
 })
 
 test('Transform spell front-face cost reaches the table and saved analysis', async ({ page }) => {

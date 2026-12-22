@@ -6,11 +6,8 @@ import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { computeColorDeltas } from './karstenDeltas'
 import { Button } from '@mui/material'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
-import { healthScoreBand } from '../../utils/healthScore'
+import { HEALTH_SCORE_BANDS, healthScoreBand } from '../../utils/healthScore'
 import { AnalysisResult } from '../../services/deckAnalyzer'
-
-const HEALTH_SCORE_HELP =
-  'Health Score is a heuristic average of turn-two access to each fixed color or hybrid alternative group. It is not a probability of casting spells on curve. Land sequencing, simultaneous pips and ramp are not measured by this score.'
 
 interface QuickVerdictProps {
   analysisResult: AnalysisResult
@@ -95,7 +92,8 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
 
   const { label: healthBand, severity } = healthScoreBand(consistencyPct)
   const { measured, unavailable, total } = decisionSummary(analysisResult)
-  const lowest = measured[0]
+  // A partial set of exact results cannot name the most fragile spell of the deck.
+  const lowest = measured.length === total ? measured[0] : undefined
   const firstMissing = unavailable[0]
 
   const colorClause = (() => {
@@ -108,10 +106,11 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
     return `${n} color${n > 1 ? 's' : ''} close to limit`
   })()
 
+  const weakest = analysisResult.payableSpells?.weakest
   const phrase = (
     <>
-      Average turn-two access to required colors. Even excellent access can leave you short of lands
-      or multiple symbols of one color. This score measures neither spell payment nor win rate.
+      On average, your lands can pay for a spell on its turn {consistencyPct}% of the time. Lands
+      only, before ramp and mulligans.
       {colorClause && <strong> {colorClause}.</strong>}
     </>
   )
@@ -154,7 +153,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           : analysisResult.consistencyUnavailable
             ? 'Health Score unavailable'
             : `Health Score ${consistencyPct}% · ${healthBand}`}
-        <Tooltip title={HEALTH_SCORE_HELP}>
+        <Tooltip title={`${SCORE_DEFINITIONS.health} ${HEALTH_SCORE_BANDS}.`}>
           <HelpOutlineIcon
             fontSize="inherit"
             sx={{ fontSize: '1rem', cursor: 'help', opacity: 0.8 }}
@@ -169,24 +168,29 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           : notApplicable === 'zero-mana-costs'
             ? 'The modeled spell costs require no mana.'
             : analysisResult.consistencyUnavailable
-              ? 'Unrepresented payment symbols prevent a meaningful color access score. Review individual spell limitations.'
+              ? 'No spell payment could be measured. Review individual spell limitations.'
               : phrase}
       </Typography>
       {total > 0 && !notApplicable && (
         <Box sx={{ mt: 1, overflowWrap: 'anywhere' }} data-testid="decision-summary">
           <Typography variant="body2" fontWeight={700}>
             {lowest
-              ? `Lowest exact mana chance · ${lowest.name} by T${lowest.turn} · ${displayOdds(lowest.percentage)}`
-              : `Check ${firstMissing.name}${firstMissing.turn ? ` by T${firstMissing.turn}` : ''} in Castability. Exact result unavailable.`}
+              ? `Most fragile spell · ${lowest.name} by T${lowest.turn} · ${displayOdds(lowest.percentage)}`
+              : weakest
+                ? `Most fragile spell · ${weakest.name} by T${weakest.turn} · about ${Math.round(weakest.probability * 100)}%`
+                : `Check ${firstMissing.name}${firstMissing.turn ? ` by T${firstMissing.turn}` : ''} in Castability. Exact result unavailable.`}
           </Typography>
           <Typography variant="caption" display="block">
-            Initial calculation · {measured.length}/{total} distinct library spells · lands only, on
-            the play, no mulligan, X = 2. Measures mana availability, not drawing the spell.
+            {lowest
+              ? `Exact calculation for ${measured.length}/${total} distinct library spells`
+              : 'Estimated'}{' '}
+            · lands only, on the play, no mulligan, X = 2. Measures mana availability, not drawing
+            the spell.
           </Typography>
           {unavailable.length > 0 && (
             <Box component="details">
               <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-                {unavailable.length} unavailable · check Mana estimates in Castability
+                {unavailable.length} without an exact result · estimates in Castability
               </Typography>
               {unavailable.map(({ name, turn, reason }) => (
                 <Typography key={name} variant="caption" display="block">
@@ -196,7 +200,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
               ))}
             </Box>
           )}
-          {(unavailable.length > 0 || lowest?.percentage < 100) && (
+          {(unavailable.length > 0 || (lowest?.percentage ?? 0) < 100) && (
             <Typography variant="body2" sx={{ mt: 0.5 }}>
               Try replacing a flexible spell with a land that pays this cost. Use{' '}
               <strong>Compare a change</strong> to check the trade-off.
@@ -220,7 +224,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
       )}
       <Box component="details" sx={{ mt: 1 }}>
         <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-          Why the three scores differ
+          How the scores are calculated
         </Typography>
         {Object.values(SCORE_DEFINITIONS).map((text) => (
           <Typography key={text} variant="caption" display="block">
@@ -265,7 +269,8 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         >
           EDH: priority horizon T4–T8 · Karsten color targets scaled to {analysisResult.totalCards}{' '}
           cards · command zone only when explicitly marked; commander payment is shown separately in
-          Castability.{' '}
+          Castability. The Health Score leaves ramp out, so four-color or ramp-heavy lists score
+          lower than they play; Castability includes it.{' '}
           <a href="/guide#commander" style={{ color: 'inherit' }}>
             Guide
           </a>

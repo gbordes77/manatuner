@@ -49,7 +49,7 @@ const MathematicsPage: React.FC = () => {
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
         title="MTG Manabase Math — Hypergeometric, Karsten, Bellman | ManaTuner"
-        description="Understand default mana estimates, supported exact goldfish potential, saved comparisons and heuristic mulligan thresholds, with formulas and research references."
+        description="Understand default mana estimates, supported exact goldfish potential, saved comparisons and opening-hand simulation, with formulas and research references."
         path="/mathematics"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -239,10 +239,10 @@ const MathematicsPage: React.FC = () => {
       </Box>
 
       <Alert severity="warning" sx={{ mb: 4 }}>
-        Exact hypergeometric draws do not make every casting estimate exact. Mana estimates
-        approximate source overlap and sequencing; exact mode refuses unsupported cases or those
-        exceeding its calculation budget. Mulligan thresholds optimize a heuristic score, not win
-        rate.
+        Exact hypergeometric draws do not make every casting estimate exact. Mana estimates pay
+        every colored symbol with a different land and approximate conditional lands and ramp; exact
+        mode refuses unsupported cases or those exceeding its calculation budget. Hand scores
+        describe opening hands, not win rate.
       </Alert>
       {/* ================================================================
           SECTION 3 — Three Engines, Three Questions
@@ -297,15 +297,15 @@ const MathematicsPage: React.FC = () => {
             },
             {
               tab: 'Mulligan Tab',
-              engine: 'Monte Carlo + Bellman Equation',
+              engine: 'Monte Carlo simulation',
               icon: <CasinoIcon sx={{ fontSize: 32 }} />,
-              question: 'Should I keep or mulligan?',
+              question: 'What do my opening hands look like?',
               detail:
-                'By default, 10,000 sampled hands per kept-hand size from your main deck. Bellman recursion calculates keep thresholds for the selected archetype’s heuristic hand score, not a win probability.',
+                '10,000 random seven-card hands from your main deck by default, sorted by land count and by a first-turns score for the selected archetype. The score is not a win probability.',
               color: '#9c27b0',
               bgColor: '#f3e5f5',
               example:
-                'Duel: compare keeping seven with a redraw followed by bottoming one. Multiplayer may allow a free first redraw.',
+                'A 60-card deck with 24 lands draws two to four lands in about 77% of its opening hands.',
             },
           ].map((item, index) => (
             <Grid item xs={12} md={4} key={index}>
@@ -412,8 +412,9 @@ const MathematicsPage: React.FC = () => {
               </Typography>
               <Typography variant="body2">
                 This estimates mana availability from the opening hand and draws through the target
-                turn. It assumes the spell is available and applies no mulligan policy. In Estimate
-                mode, color, tempo and acceleration calculations include approximations.
+                turn. It assumes the spell is available and applies no mulligan policy. All colored
+                symbols are paid at once, each by a different land. Conditional lands and
+                acceleration are approximated.
               </Typography>
             </Paper>
           </Grid>
@@ -484,8 +485,8 @@ const MathematicsPage: React.FC = () => {
               </Typography>
               <Typography variant="body2" paragraph>
                 Realistic includes land-draw uncertainty. Perfect drops conditions on having enough
-                lands. Source overlap, color payments and ramp sequencing are approximated using the
-                selected ramp and removal settings.
+                lands. Colored and hybrid symbols are paid together by distinct lands. Conditional
+                lands and ramp are approximated using the selected ramp and removal settings.
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 These are two views within Estimate mode, not the choice between Estimate and Exact.
@@ -763,10 +764,9 @@ const MathematicsPage: React.FC = () => {
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body1" paragraph>
-              The simulator samples 10,000 hands for each kept-hand size from four to seven by
-              default. It shuffles the main deck, draws seven, chooses a heuristic subset, and
-              evaluates opening-hand quality. Bellman recursion compares keeping with another
-              mulligan; this is not a simulation of complete games or win rate.
+              The simulator shuffles the main deck and draws 10,000 opening hands by default. It
+              counts their lands and scores their first turns. This is not a simulation of complete
+              games or win rate.
             </Typography>
 
             <Grid container spacing={2} sx={{ my: 2 }}>
@@ -778,13 +778,13 @@ const MathematicsPage: React.FC = () => {
                 },
                 {
                   step: '2',
-                  title: 'Draw & Decide',
-                  text: 'Draw seven, then select a heuristic subset for the kept-hand size.',
+                  title: 'Draw',
+                  text: 'Seven cards are drawn, as at the start of a game.',
                 },
                 {
                   step: '3',
-                  title: 'Score & Compare',
-                  text: 'Score first-turn plans under the stated model; compare sampled keep and mulligan values.',
+                  title: 'Describe',
+                  text: 'Count the lands, then score mana use, curve, colors and early plays for your archetype.',
                 },
               ].map((item, i) => (
                 <Grid item xs={12} md={4} key={i}>
@@ -827,7 +827,7 @@ const MathematicsPage: React.FC = () => {
               <Typography variant="body2" fontWeight={600} color="#7b1fa2">
                 <strong>Why both?</strong> The hypergeometric formula gives exact draw probabilities
                 under sampling without replacement. Monte Carlo can check simple draw events against
-                those answers. Mulligan results additionally depend on the reward model and sampling
+                those answers. Hand scores additionally depend on the scoring model and sampling
                 uncertainty; this does not establish the accuracy of every castability estimate.
               </Typography>
             </Paper>
@@ -981,7 +981,7 @@ const MathematicsPage: React.FC = () => {
                   Bellman Equation (Mulligan Math)
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  Optimal stopping theory for keep/mulligan decisions
+                  Why ManaTuner withdrew its keep thresholds
                 </Typography>
               </Box>
             </Box>
@@ -989,14 +989,14 @@ const MathematicsPage: React.FC = () => {
           <AccordionDetails>
             <Typography variant="body1" paragraph>
               The hardest question in a game of Magic: "Is this hand good enough, or should I
-              mulligan and risk getting a worse 6-card hand?" Bellman recursion compares keeping
-              with continuing under the chosen reward model. Here that reward is a heuristic hand
-              score.
+              mulligan and risk getting a worse 6-card hand?" Bellman recursion answers it by
+              comparing the value of keeping with the value of drawing again. The method is sound.
+              The answer is only as good as the values it compares.
             </Typography>
             <Typography variant="body1" paragraph>
-              It works backwards from a forced keep at four cards, then computes the continuation
-              values for five, six and seven cards using sampled hand scores. The recursion is exact
-              for those sample distributions; the scores are not win probabilities.
+              ManaTuner used a score of the first turns as that value. A six-card hand is the best
+              six out of seven, so it often scored higher than seven random cards, and the lost card
+              cost nothing. The resulting threshold rejected about half of all seven-card hands.
             </Typography>
 
             <Paper
@@ -1017,11 +1017,11 @@ const MathematicsPage: React.FC = () => {
                 variant="h6"
                 sx={{ fontFamily: 'monospace', color: '#a83b00', fontWeight: 700 }}
               >
-                Keep if hand score {'>'} continuation value
+                Keep if value of this hand {'>'} value of drawing again
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                The continuation value includes later redraws. London redraws seven, then bottoms
-                cards for counted mulligans; a free multiplayer redraw keeps seven.
+                London mulligan: draw seven again, then put one card on the bottom for each mulligan
+                taken. A free multiplayer mulligan costs no card.
               </Typography>
             </Paper>
 
@@ -1035,10 +1035,9 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="body2" fontWeight={600} color="#a83b00">
-                <strong>In practice:</strong> ManaTuner samples 10,000 hands per kept-hand size by
-                default and derives thresholds from the selected archetype’s scores. A keep or
-                mulligan indication applies to that heuristic model, not to all strategic factors in
-                a real game.
+                <strong>In practice:</strong> the thresholds were withdrawn on 23 December 2026.
+                They will return only with a cost for the lost card measured on real games. Until
+                then the Mulligan tab describes hands and leaves the decision to you.
               </Typography>
             </Paper>
           </AccordionDetails>

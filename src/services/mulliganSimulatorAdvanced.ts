@@ -224,7 +224,23 @@ export interface TurnPlan {
   manaAvailable: number
 }
 
+export interface OpeningHands {
+  /** Mean score of random seven-card hands, before any mulligan. */
+  average: number
+  /** Share of those hands in each descriptive band. */
+  bands: Record<ScoreCategory, number>
+  /** Share of those hands with exactly 0 to 7 lands. */
+  lands: number[]
+}
+
+/**
+ * `expectedScores`, `thresholds`, `policyValues`, `deckQuality` and `qualityScore`
+ * come from a stopping model whose reward does not charge the card lost by a
+ * mulligan. It rejects about half of all seven-card hands, so none of them may
+ * be shown as advice. They stay available to study and calibrate that model.
+ */
 export interface AdvancedMulliganResult {
+  openingHands: OpeningHands
   archetype: Archetype
   archetypeConfig: ArchetypeConfig
   multiplayer?: boolean
@@ -287,7 +303,7 @@ export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
       '1-drop on T1 is critical',
       'Curve out T1-T2-T3',
       '2-3 lands is ideal, 4+ is flood',
-      'Mulligan aggressively for action',
+      'Early plays matter more than late power',
     ],
   },
   midrange: {
@@ -376,45 +392,21 @@ export function suggestArchetypeFromDeck(
 // SCORE LEGEND
 // =============================================================================
 
+/** Descriptive bands of the hand score. They do not say whether to keep the hand. */
 export const SCORE_LEGEND = {
-  snapKeep: {
-    min: 90,
-    label: 'SNAP KEEP',
-    description: 'Perfect hand - keep without thinking',
-    color: '#4caf50',
-  },
-  keep: {
-    min: 75,
-    label: 'KEEP',
-    description: 'Good hand - plays well on curve',
-    color: '#8bc34a',
-  },
-  marginal: {
-    min: 60,
-    label: 'MARGINAL',
-    description: 'Risky hand - depends on draws',
-    color: '#ff9800',
-  },
-  mulligan: {
-    min: 40,
-    label: 'MULLIGAN',
-    description: 'Weak hand - will struggle',
-    color: '#f44336',
-  },
-  snapMull: {
-    min: 0,
-    label: 'SNAP MULL',
-    description: 'Unplayable - mulligan immediately',
-    color: '#b71c1c',
-  },
-}
+  excellent: { min: 85, label: 'Excellent', description: 'Smooth first turns in this model' },
+  good: { min: 70, label: 'Good', description: 'Few wasted turns' },
+  marginal: { min: 55, label: 'Marginal', description: 'Playable, depends on the next draws' },
+  poor: { min: 0, label: 'Poor', description: 'Too few or too many lands, colors or early plays' },
+} as const
 
-export function getScoreCategory(score: number): keyof typeof SCORE_LEGEND {
-  if (score >= SCORE_LEGEND.snapKeep.min) return 'snapKeep'
-  if (score >= SCORE_LEGEND.keep.min) return 'keep'
+export type ScoreCategory = keyof typeof SCORE_LEGEND
+
+export function getScoreCategory(score: number): ScoreCategory {
+  if (score >= SCORE_LEGEND.excellent.min) return 'excellent'
+  if (score >= SCORE_LEGEND.good.min) return 'good'
   if (score >= SCORE_LEGEND.marginal.min) return 'marginal'
-  if (score >= SCORE_LEGEND.mulligan.min) return 'mulligan'
-  return 'snapMull'
+  return 'poor'
 }
 
 // =============================================================================
@@ -1143,6 +1135,8 @@ export function analyzeWithArchetype(
   const sampleHandsCollected: { hand: SimulatedHand; score: number; library: SimulatedCard[] }[] =
     []
 
+  const openingLands = new Array(8).fill(0)
+  const openingBands: OpeningHands['bands'] = { excellent: 0, good: 0, marginal: 0, poor: 0 }
   for (const handSize of [4, 5, 6, 7]) {
     const scores: number[] = []
     const distribution = new Array(11).fill(0)
@@ -1163,6 +1157,11 @@ export function analyzeWithArchetype(
 
       const bucket = Math.min(10, Math.floor(breakdown.total / 10))
       distribution[bucket]++
+
+      if (handSize === 7) {
+        openingLands[fullHand.landCount] += 1 / iterations
+        openingBands[getScoreCategory(breakdown.total)] += 1 / iterations
+      }
 
       // Collect sample hands (only for 7-card)
       if (handSize === 7 && sampleHandsCollected.length < 100) {
@@ -1258,6 +1257,7 @@ export function analyzeWithArchetype(
   }
 
   return {
+    openingHands: { average: rawEv7, bands: openingBands, lands: openingLands },
     archetype,
     archetypeConfig: config,
     multiplayer: options?.multiplayer ?? false,

@@ -170,9 +170,8 @@ test('CMP03 changed spell cost groups hide heuristic deltas but preserve common-
   await start(page)
   await calculate(page, '20 Mountain\n39 Lightning Bolt\n1 Counterspell')
   const comparison = dialog(page).getByRole('region', { name: 'Saved build comparison' })
-  await expect(comparison).toContainText('The spell costs change the question used by Health Score.')
-  await expect(comparison.getByText('Health Score', { exact: true }).locator('..').locator('.MuiChip-root').filter({ hasText: /points/ })).toHaveCount(0)
-  await expect(comparison.getByText('Consistency', { exact: true }).locator('..').locator('.MuiChip-root')).toHaveCount(0)
+  await expect(comparison).toContainText('The two lists have different spell costs, so the Health Score delta is hidden.')
+  await expect(comparison.getByText('Health Score', { exact: true }).first().locator('..').locator('.MuiChip-root').filter({ hasText: /points/ })).toHaveCount(0)
   await expect(comparison.getByTestId('comparison-spell')).toContainText(/Lightning Bolt.*-\d+\.\d+ points/)
 })
 

@@ -34,13 +34,13 @@ export const AboutPage: React.FC = () => {
     {
       icon: <CasinoIcon sx={{ fontSize: 32 }} />,
       title: 'Monte Carlo Simulation',
-      description: '10,000 hand simulations for accurate mulligan decisions.',
+      description: '10,000 random opening hands show how your deck starts.',
       color: '#9c27b0',
     },
     {
       icon: <FunctionsIcon sx={{ fontSize: 32 }} />,
-      title: 'Bellman Equation',
-      description: 'Optimal stopping theory for mathematically perfect keep/mulligan thresholds.',
+      title: 'Joint Color Payment',
+      description: 'Every colored symbol is paid by a different land, all at the same time.',
       color: '#ff9800',
     },
   ]

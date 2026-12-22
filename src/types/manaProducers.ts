@@ -211,7 +211,24 @@ export interface UnconditionalMultiManaGroup {
 /**
  * Mana profile of a deck for castability calculations
  */
+/** Lands that produce the same mana and enter the battlefield alike. */
+export interface LandPaymentGroup {
+  count: number
+  /** Colors one activation can choose from, WUBRGC bits. Zero for no mana. */
+  mask: number
+  /** Mana per activation, 1 by default. */
+  amount?: number
+  /** First and last turns on which this land enters untapped. */
+  untappedFrom?: number
+  untappedTo?: number
+}
+
 export interface DeckManaProfile {
+  /**
+   * When present, estimates use the joint payment of all pips by distinct lands.
+   * Without it only per-color totals are known, and the result is an upper bound.
+   */
+  landGroups?: LandPaymentGroup[]
   /** One entry per physical land, preserving overlap and entry behavior. */
   physicalLands?: LandMetadata[]
   /** Deck size (60 for constructed, 99 for Commander) */

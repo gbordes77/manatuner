@@ -66,13 +66,13 @@ const getStabilityLevel = (
     return {
       label: 'Unavailable',
       color: BLUEPRINT_COLORS.textMuted,
-      description: 'Unrepresented payment symbols',
+      description: 'No spell payment could be measured',
     }
   const { label, severity } = healthScoreBand(score)
   return {
     label,
     color: severity === 'info' ? BLUEPRINT_COLORS.cyan : BLUEPRINT_COLORS[severity],
-    description: 'Weighted color access and land balance; not spell castability',
+    description: 'Weighted Health Score, land balance and color access',
   }
 }
 

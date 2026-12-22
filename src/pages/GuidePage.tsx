@@ -77,7 +77,7 @@ export const GuidePage: React.FC = () => {
       icon: <CasinoIcon sx={{ fontSize: 32 }} />,
       title: 'Mulligan',
       description:
-        'Heuristic keep/mull thresholds from 10,000 sampled hands under a stated scoring policy; not a guarantee of the best play.',
+        'Describes 10,000 random opening hands: lands, early plays and a first-turns score. It gives no keep or mulligan rule.',
       color: '#9c27b0',
       badge: 'Heuristic',
     },
@@ -85,7 +85,7 @@ export const GuidePage: React.FC = () => {
       icon: <AnalyticsIcon sx={{ fontSize: 32 }} />,
       title: 'Analysis',
       description:
-        'Three sub-tabs under Analysis: Spells & Tempo (per-spell castability with tempo impact from tapped lands), Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score summarizes heuristic turn-two color access. Blueprint Stability also weighs land ratio and later color access; Mulligan measures opening-hand quality. These indices answer different questions, not win probability.',
+        'Three sub-tabs under Analysis: Spells & Tempo (per-spell castability with tempo impact from tapped lands), Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score is the average chance that your lands pay for a spell on its turn. Blueprint Stability also weighs land ratio and color access; Mulligan describes opening hands. These indices answer different questions, not win probability.',
       color: '#a83b00',
     },
     {
@@ -131,18 +131,18 @@ export const GuidePage: React.FC = () => {
       details: 'Each hand scored on mana efficiency, curve, colors, early game, and land balance',
     },
     {
-      title: 'Smart Mulligan',
-      formula: 'E[V₇]',
-      desc: 'Keep or mulligan thresholds for a heuristic score',
+      title: 'Opening Hands',
+      formula: '7 cards',
+      desc: 'What your random seven-card hands look like',
       color: '#fff3e0',
       borderColor: '#a83b00',
       details:
-        'Bellman equation: compare the hand score with the next redraw value, including any free multiplayer mulligan',
+        'Share of hands by land count and first-turns score. Keep thresholds are withdrawn until they are checked against real games.',
     },
     {
       title: 'Health Score',
       formula: '0-100',
-      desc: 'Heuristic average of turn-two access to each required color or hybrid group',
+      desc: 'Average chance that your lands pay for a spell on its turn',
       color: '#e0f7fa',
       borderColor: '#006064',
       details: HEALTH_SCORE_BANDS,
@@ -174,7 +174,7 @@ export const GuidePage: React.FC = () => {
                   name: 'What makes ManaTuner different?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'ManaTuner combines hypergeometric draw calculations, Monte Carlo mulligan simulation (10,000 hands), and Bellman equation for heuristic-score keep/mulligan thresholds across 4 deck archetypes. It also factors in mana rocks and dorks, not just lands.',
+                    text: 'ManaTuner combines hypergeometric draw calculations, and a simulation of 10,000 opening hands for 4 deck archetypes. It also factors in mana rocks and dorks, not just lands.',
                   },
                 },
                 {
@@ -214,7 +214,7 @@ export const GuidePage: React.FC = () => {
                   name: 'How many lands should I run in an aggro MTG deck?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Aggro decks typically run 18-22 lands. The exact number depends on your curve peak and how many sub-2-mana plays you have. Paste your list into ManaTuner — inspect the land ratio and land-drop probabilities alongside the heuristic Health Score.',
+                    text: 'Aggro decks typically run 18-22 lands. The exact number depends on your curve peak and how many sub-2-mana plays you have. Paste your list into ManaTuner — inspect the land ratio and land-drop probabilities alongside the Health Score.',
                   },
                 },
                 {
@@ -273,7 +273,7 @@ export const GuidePage: React.FC = () => {
                   '@type': 'HowToStep',
                   position: 2,
                   name: 'Read your Health Score',
-                  text: 'After Analyze, the Health Score (0–100%) sits above the result tabs with a plain-English verdict. Bands in every format: 85+ Excellent, 70–84 Good, 55–69 Average, below 55 Needs work. It is a heuristic color-access score, not the proportion of spells cast on curve.',
+                  text: 'After Analyze, the Health Score (0–100%) sits above the result tabs with a plain-English verdict. Bands in every format: 80+ Excellent, 70–79 Good, 60–69 Fragile, below 60 Needs work. It averages the chance that your lands pay for each spell on its turn, before ramp and mulligans. It is not a win rate.',
                 },
                 {
                   '@type': 'HowToStep',
@@ -284,8 +284,8 @@ export const GuidePage: React.FC = () => {
                 {
                   '@type': 'HowToStep',
                   position: 4,
-                  name: 'Run the Monte Carlo mulligan',
-                  text: 'The Mulligan tab simulates 10,000 opening hands with the Bellman equation to tell you a sampled-model keep/mulligan threshold for your deck and archetype.',
+                  name: 'Look at your opening hands',
+                  text: 'The Mulligan tab simulates 10,000 opening hands and shows how many have two to four lands, early plays and the right colors. It gives no keep or mulligan rule.',
                 },
                 {
                   '@type': 'HowToStep',
@@ -650,8 +650,8 @@ export const GuidePage: React.FC = () => {
               cost for your key spells. Read the assumptions before interpreting a percentage.
             </Typography>
             <Typography variant="body1" paragraph>
-              Explore <strong>Mulligan Strategy</strong> - select your archetype and learn your keep
-              thresholds under the selected heuristic score.
+              Open <strong>Mulligan</strong> to see what your random opening hands look like for
+              your archetype. The tab does not tell you when to mulligan.
             </Typography>
             <Paper
               sx={{
@@ -1087,7 +1087,7 @@ export const GuidePage: React.FC = () => {
         {[
           {
             q: 'What makes ManaTuner different?',
-            a: 'ManaTuner combines hypergeometric draw calculations, Monte Carlo mulligan simulation (10,000 hands, configurable up to 50k), and Bellman equation for heuristic-score keep/mulligan thresholds across 4 deck archetypes.',
+            a: 'ManaTuner combines hypergeometric draw calculations, and a simulation of opening hands (10,000 by default, up to 50,000) for 4 deck archetypes.',
           },
           {
             q: 'What do Best Case and Realistic mean in Castability?',

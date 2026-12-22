@@ -1,10 +1,15 @@
 # ManaTuner · 15 décembre 2026
 
+## Lot 2 · 23 décembre 2026 · commit local, non publié
+
+- [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-2-COMPTE-RENDU.md), à lire en premier. Estimation par paiement conjoint (`jointPayment.ts`), Health Score fondé sur les sorts payables (`payableSpells.ts`, `healthModel`), seuils de mulligan retirés de l'interface et des exports.
+- `build:vercel` réussi (1 066 Vitest, 13 Node, 107 pages, 51 Chromium), 107 parcours et 13 contrôles d'accessibilité en local. Validation visuelle du propriétaire attendue. Mettre à jour le journal des versions avant publication, car la plupart des pourcentages baissent.
+- Suite · lot 3, écran de résultat.
+
 ## Lot 1 · 22 décembre 2026 · local, non publié
 
 - [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-1-COMPTE-RENDU.md), à lire en premier pour reprendre. Commits locaux `171e800` (travail du 15 décembre) et `b4790be` (exemples, `jsdom`, tests nocturnes).
 - `build:vercel` réussi (1 037 Vitest, 13 Node, 107 pages, 51 Chromium) et batterie nocturne réussie en local. CI non lancée. Publier ce commit activerait aussi la question de satisfaction si `BLOB_READ_WRITE_TOKEN` est présent.
-- Suite · lot 2, fiabiliser l'estimation multicolore, les hybrides, le mulligan et le Health Score.
 
 ## Audit complet · 22 décembre 2026
 

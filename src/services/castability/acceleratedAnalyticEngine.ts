@@ -27,6 +27,7 @@ import type {
 } from '../../types/manaProducers'
 import { colorsFromMask, maskHasColor, netManaPerTurn } from '../../types/manaProducers'
 import { Hypergeom, cardsSeenByTurn, hypergeom } from './hypergeom'
+import { jointPayment, landOutcomes, type FreeSource } from './jointPayment'
 
 // =============================================================================
 // CONSTANTS (no magic numbers in calculations)
@@ -39,6 +40,30 @@ const legacyMethod = {
   method: 'heuristic' as const,
   assumptions:
     'Legacy aggregate source/producer estimate; p1 conditions on perfect land drops. Not an exact joint payment probability.',
+}
+
+const jointMethod = {
+  method: 'heuristic' as const,
+  assumptions:
+    'Joint payment by distinct lands drawn by the target turn. Entry conditions of conditional lands and ramp availability are approximated.',
+}
+
+/** Joint payment when land identities are known, undefined for aggregate profiles. */
+function jointCastability(
+  deck: DeckManaProfile,
+  spell: ProducerManaCost,
+  turn: number,
+  ctx: AccelContext,
+  free: FreeSource[] = []
+): CastabilityResult | undefined {
+  if (!deck.landGroups) return undefined
+  const pips = [...(spell.hybrid ?? [])]
+  for (const [color, count] of Object.entries(spell.pips))
+    for (let i = 0; i < (count ?? 0); i++) pips.push(1 << 'WUBRGC'.indexOf(color))
+  if (deck.deckSize < 1) return { ...jointMethod, p1: 0, p2: 0 }
+  const seen = Math.min(deck.deckSize, cardsSeenByTurn(turn, ctx.playDraw))
+  const lands = landOutcomes(deck.landGroups, deck.deckSize, seen, turn, pips)
+  return { ...jointMethod, ...jointPayment(lands, spell.mv, turn, free) }
 }
 
 /** Default rock removal factor (rocks are ~30% as likely to be removed as creatures) */
@@ -273,6 +298,8 @@ function computeBaseCastability(
   turn: number,
   ctx: AccelContext
 ): CastabilityResult {
+  const joint = jointCastability(deck, spell, turn, ctx)
+  if (joint) return joint
   // One land drop per turn; extra lands drawn cannot pay a spell early.
   if (spell.mv > turn && !deck.unconditionalMultiMana) return { ...legacyMethod, p1: 0, p2: 0 }
   const cardsSeen = cardsSeenByTurn(turn, ctx.playDraw)
@@ -493,6 +520,15 @@ function castabilityGivenOnlineSet(
   ctx: AccelContext,
   onlineSet: ProducerInDeck[]
 ): CastabilityResult {
+  const joint = jointCastability(deck, spell, turn, ctx, [
+    ...onlineSet.map(({ def }) => ({
+      mask: def.producesAny ? 31 : def.producesMask,
+      amount: netManaPerTurn(def),
+    })),
+    ...buildEnhancerVirtualSlots(onlineSet).map((slot) => ({ mask: slot.producesMask, amount: 1 })),
+  ])
+  if (joint) return joint
+
   // Calculate extra mana: base production + ENHANCER synergy bonus
   const baseMana = onlineSet.reduce((s, p) => s + netManaPerTurn(p.def), 0)
   const bonusMana = enhancerBonusMana(onlineSet)

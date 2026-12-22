@@ -23,19 +23,19 @@ Compare K and K+1 hits at fixed library size. These are hypergeometric draw prob
 
 ## Health Score
 
-Health Score is a heuristic average of turn-two access to each required fixed color or hybrid alternative group. Physical sources are counted once within a hybrid union. It does not measure simultaneous payment of all pips, land sequencing or ramp. It is not the percentage of spells cast on curve, a win probability or a tournament-readiness certification.
+Health Score is the average chance that the lands can pay for a spell on the turn equal to its mana value, counting every copy. It assumes seven cards on the play, X=2, no ramp and no mulligan, and excludes drawing the spell. Zero-cost spells are left out. It is not a win probability or a tournament-readiness certification. Scores saved before 2026-12-23 measured turn-two color access and are not comparable.
 
 Every format uses the same editorial bands:
-- 85+ Excellent
-- 70–84 Good
-- 55–69 Average
-- Below 55 Needs work
+- 80+ Excellent
+- 70–79 Good
+- 60–69 Fragile
+- Below 60 Needs work
 
-Unrepresented payment symbols can make the score unavailable. The UI and exports must preserve that state; an unavailable score is not a measured zero. Commander payment is shown separately; sideboard and command-zone cards do not contribute to the main-deck score.
+A card whose payment uses unrepresented symbols is left out and reported. The score is unavailable when no payment can be measured. The UI and exports must preserve that state; an unavailable score is not a measured zero. Commander payment is shown separately; sideboard and command-zone cards do not contribute to the main-deck score.
 
 ## Castability and acceleration
 
-The default is an estimate. The aggregate model approximates color access, land availability and acceleration. Mana rocks and dorks may contribute to that estimate; their inclusion does not make it exact.
+The default is an estimate. It pays every colored and hybrid symbol at once, each with a different land, from the exact distribution of drawn lands. Entry conditions of conditional lands and acceleration are approximated. Mana rocks and dorks may contribute to that estimate; their inclusion does not make it exact.
 
 Exact modes enumerate only their stated supported resource and sequencing model. Physical mana enumeration measures whether at least one legal sequence exists for a drawn history. This potential-castability event can overestimate the performance of a player who cannot foresee future draws. The separate payment-policy model uses a non-clairvoyant resource policy under its explicit assumptions. Neither is a complete gameplay or win-probability simulation.
 
@@ -47,15 +47,15 @@ N is library size, K desired cards, n cards drawn and k successes. Exact draw ma
 
 Karsten source targets are reference comparisons, not a guarantee. Published rows depend on mana value, target reliability, mulligan and land-count assumptions. Scaling by N/60 outside published rows is approximate. Fixed-color targets and hybrid alternatives answer different questions; read the displayed limitations.
 
-## Mulligan simulation
+## Opening hands and mulligans
 
-The standard setting uses 10,000 samples per kept-hand size, configurable up to 50,000. For each size from four to seven, the simulator shuffles the main deck, draws seven and selects a heuristic subset. In the London mulligan, each redraw is seven cards; after keeping, cards are put on the bottom for counted mulligans. Multiplayer mode models a free first mulligan and a turn-one draw.
+The standard setting draws 10,000 random seven-card hands, configurable up to 50,000, and reports their land counts and first-turns scores. In the London mulligan, each redraw is seven cards; after keeping, cards are put on the bottom for counted mulligans. Multiplayer mode models a free first mulligan and a turn-one draw.
 
-Hand quality is a heuristic reward. Bellman backward induction computes stopping values for the sampled reward distributions, with a forced keep at four. The recursion is exact for those sampled distributions; estimated rewards and bottoming policy are not generally optimal gameplay. Plans use the displayed resource restrictions, including no ramp in the opening-hand plan model.
+The tab gives no keep or mulligan rule. Earlier thresholds came from a Bellman recursion whose hand score did not charge the card lost by a mulligan. They rejected about half of all seven-card hands and were withdrawn on 2026-12-23. Example plans use the displayed resource restrictions, including no ramp in the opening-hand plan model.
 
-Sample-hand bands are 85+ Excellent, 70–84 Good, 55–69 Marginal, below 55 Poor. The separate deck-quality summary uses expected hand-quality value after modeled mulligans with bands 80/65/50. These describe different quantities from the deck-level Health Score.
+Sample-hand bands are 85+ Excellent, 70–84 Good, 55–69 Marginal, below 55 Poor. They describe a different quantity from the deck-level Health Score.
 
-Sampling uncertainty depends on the measured quantity and sample count. There is no universal ±1% accuracy guarantee for hand-quality scores, thresholds or model validity. The simulation does not play complete games or calculate win rate.
+Sampling uncertainty depends on the measured quantity and sample count. There is no universal ±1% accuracy guarantee for hand scores or model validity. The simulation does not play complete games or calculate win rate.
 
 ## Input populations and Commander
 
