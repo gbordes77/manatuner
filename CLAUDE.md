@@ -1,5 +1,9 @@
 # ManaTuner - Instructions Claude
 
+@AGENTS.md
+
+> En cas de contradiction avec ce fichier, `AGENTS.md` prime.
+
 ## Latest (2026-08-02) — lire en premier
 
 - **Prod live :** **v2.7.9** · stamp **Engine v2.7.9** · SHA **`fdef163`** · https://www.manatuner.app

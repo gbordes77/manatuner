@@ -1,5 +1,9 @@
 # Journal des sessions
 
+## 2026-12-14 et 15 — visibilité organique
+
+[Travaux, commandes, corrections et contrôles](docs/history/2026-12-15-visibilite-organique.md). Candidat local uniquement. Les données d’audience et le rapport privé restent hors dépôt.
+
 ## 2026-09-09 — mobilisation des experts
 
 Durée : non chronométrée précisément.
@@ -160,6 +164,10 @@ Les482fichiers préexistants ont été contrôlés intacts avant les ajouts aux 
 
 Après présentation du candidat final-08, le propriétaire a donné l’instruction explicite « ok commit push ». L’attente de confirmation est levée par cette instruction ; aucune inspection visuelle humaine supplémentaire n’est prétendue. Le commit applicatif6bc960f est validé, ses208fichiers source correspondent toujours au manifeste final-08. Publication par push normal origin/main puis intégration Vercel native existante ; CI, identité du déploiement et smoke seront consignés dans publication-verifiee/ après exécution. Les mentions d’attente antérieures sont historiques. Les réserves humaines, Firefox et protocoles partiels restent inchangées.
 
+## Publication achevée — 14 septembre 2026
+
+Push origin/main vérifié : `4158053c41f88156a112c84e3f31f60543545e7f` (application `6bc960f`). CI34815323850 SUCCESS, Vercel dpl_JDbxg5bZZNNDv1KdR5qJvxuUBxdA READY sur le même SHA, alias www.manatuner.app actif. Smoke public analyse/Compare/original,6routes200+404noindex,partage4/4,exports3/3 acquis. Preuves post-publication locales : `docs/engineering/implementation-publication-2026-09-14/publication-verifiee/FINAL.md`. Les réserves humaines/Firefox/juridiques et communication large restent ouvertes. Cette entrée remplace les attentes de publication historiques ci-dessus.
+
 ## 7 décembre 2026 — compteur quotidien d’analyses
 
 Durée de session approximative : 12 minutes.
@@ -180,3 +188,54 @@ Le projet garde une notice sans étape supplémentaire dans le parcours. La tran
 Contrôles exécutés avec `npm run build:vercel`, les tests Vitest ciblés et les étapes indépendantes de prérendu et Playwright. Lint et TypeScript passent. Le contrôle réunit 887 tests Vitest et 3 tests du pipeline. `npm audit --audit-level=high` bloque après le build Vite et le budget de bundle. Audit du `package.json` et lockfile de `4158053` dans un dossier temporaire, 27 alertes également, dont 19 modérées, 7 élevées et 1 critique. Prérendu et contrat HTML exécutés séparément sur 101 routes, puis 16 tests de livraison Chromium réussis. Les deux builds Vite ont confirmé la présence du POST uniquement avec le booléen client activé et l’absence des valeurs serveur de test dans les bundles.
 
 Chromium et WebKit ont testé en local **Analyzer 204 → Compare 503 avec résultat visible → rechargement sans POST** avec l’adaptateur Vercel et Redis simulé. Le premier essai du proxy HTTP local nécessitait l’en-tête `X-Forwarded-Proto: http` que l’adaptateur attend. `vercel build --standalone` a produit la Function `nodejs22.x` dans une copie de vérification avec l’artefact statique préparé localement. Le nouveau titre de confidentialité mesure 17,40:1 de contraste en clair et 15,91:1 en sombre. Firefox n’a pas démarré dans la sonde de compatibilité. Validation effectuée en local, sans déploiement, création de service externe ni achat.
+
+### Reprise Preview du 7 décembre 2026
+
+Environ 16 minutes. `vercel inspect --logs` confirme l’arrêt à `npm audit --audit-level=high` pour `f59ded3`, avec 27 alertes. Le commit `5d48dc1` met à jour Vite 7.3.8, React Router DOM 7.18.7, Zod 4.6.7 et cinq dépendances transitives signalées. Les schémas de résultats sauvegardés et les diagnostics de validation ont été adaptés à Zod 4. Le build et les protections du compteur sont conservés.
+
+`npm ci`, 79 tests ciblés et `npm run build:vercel` local réussis. L’audit signale 17 alertes modérées et zéro élevée ou critique. Le gate local passe 887 tests Vitest, 3 tests du pipeline, 101 routes prérendues et 16 tests Chromium. Le déploiement distant `dpl_3L3Qja4xbb7aEzqUpqJ2TRCV7eje` est Ready à 13:29 UTC sur le même commit, avec audit, prérendu et Chromium réussis.
+
+Base Upstash de recette temporaire gratuite et quatre variables limitées à la branche Preview. Sur la Preview Ready, GET Analyzer et POST métrique sans cookie renvoient `302` Vercel SSO. Deux lectures REST de la clé quotidienne autour de ces sondes retournent une valeur absente. La recette applicative et la vérification d’environnement à l’exécution restent bloquées par la protection privée sans accès d’automatisation autorisé. Aucun secret d’automatisation créé, aucune modification de protection et aucun changement de `main` ou de production.
+
+## 12 décembre 2026 — ASTRA LOT 1
+
+Session de reproduction, correction et recette de F01, F09 et S01. Installation isolée Node 22.24.0, `npm ci`, `npm run test:unit -- --configLoader runner --no-cache`, `npm run build:vercel`, audits complet et hors développement, Playwright de livraison et suites ciblées. Le premier passage a détecté deux assertions sur la sémantique du titre des recommandations. Le niveau du titre a été restauré. La revue indépendante a ensuite confirmé et fait corriger une barre Blueprint à zéro pour un indice sans objet.
+
+Dernière exécution avec 915 tests Vitest, 101 routes, 32 tests Chromium de livraison, 16 WebKit, 16 Firefox, 33 d’audit Chromium, 15 Compare et 7 personas ciblés réussis. L’audit npm remonte 17 modérées en développement et zéro élevée ou critique. Aucun changement de référence Git ou d’infrastructure. La validation visuelle propriétaire et une décision de publication restent attendues. [Rapport et preuves](docs/audits/REMEDIATION_LOT_01.md)
+
+### LOT 1 bis du 12 décembre 2026
+
+Lecture Vercel seule. Plan Hobby, WAF par défaut sans règle personnalisée, variables de la seule Preview historique, GET authentifié 405. Aucune mesure terrain accessible via les sources connues. Proposition de 30 POST/IP/60 s uniquement sur la route métrique, à valider sur une recette privée avec base séparée et réglages soumis au propriétaire.
+
+49 tests Vitest ciblés sur Node 22.24.0 et build Vite local activé. 16 cas Chromium/WebKit via adaptateur et deux processus Redis 7.4.7 locaux distincts. Premier essai du harnais interrompu par un libellé de bouton après sauvegarde. Recette rejouée sur deux bases vides. Les cas de panne, requête ambiguë, annulation et échec ont été vérifiés. `429` simulé, aucun POST hébergé, aucune modification distante. Activation conjointe NO-GO en attente de qualification hébergée et des accords correspondants. [Rapport et preuves](docs/audits/REMEDIATION_LOT_01_BIS.md)
+
+### LOT 1 bis — exécution autorisée de la recette distante
+
+Base Upstash provisoire gratuite créée, réponses `PING` et écriture éphémère vérifiées. Séquence distante `1 → 2 → 3` pour Analyzer puis Compare depuis la Function locale. Premier passage arrêté par un écart de type entre chaîne REST et entier attendu, corrigé dans le harnais. Deux modes S01 validés chacun par un Playwright ciblé. Export isolé et déploiement Preview privé via CLI, variables Preview seules. Règle WAF 30/60 active sur quatre conditions exactes. L’essai borné anonyme se termine avec 32 réponses 302. La console Upstash demande la connexion du propriétaire pour créer la base permanente. [Rapport de reprise](docs/audits/REMEDIATION_LOT_01_BIS_PREVIEW.md)
+
+Le premier build natif a détecté deux fixtures de tests mathématiques exclues par l’export filtré. Les deux JSON suivis ont été remis dans l’export isolé et le build natif a été relancé. Le brouillon WAF du second candidat modifie uniquement le filtre d’hôte.
+
+Le second candidat `dpl_8Wij3erNtpZpxYM3BpJ5W9q7Yfqi` est READY. Gate natif final réussi avec 894 Vitest, 101 routes et 32 Chromium. Analyzer authentifié 200, Function GET 405 et SSO anonyme 302. Mise en production conjointe NO-GO tant que la recette authentifiée du POST et la création de la base permanente restent ouvertes.
+
+## 12 décembre 2026 — préparation de livraison du LOT 1
+
+- Avance linéaire de main local et commit `9f67e49`. Les documents et preuves préexistants hors lot sont restés dans le checkout.
+- `git diff --check`, empreintes source/lockfile/dist, scénario Chromium S01 désactivé et contrôle local Function 404 acquis. Les reformattages du hook ont été retirés pour retrouver exactement les sources qualifiées.
+- Aucun push. Repli identifié dans le rapport LOT 1, attente de l’accord de publication.
+
+### Publication autorisée du LOT 1
+
+Push normal sur `origin/main`, CI GitHub 49005829884 réussie et Vercel `dpl_7jLzAkaPQQd7FpJ8xShH3Pq354Vu` READY. Analyzer HTTP 200, Compare affiche le score sans objet, lien réouvert en contexte séparé, 404 noindex. Les 17 chargements JS suivis passent et le scénario Chromium n’émet aucune requête métrique ni erreur de page. Les notes de publication restent locales pour éviter un second déploiement.
+
+## 12 décembre 2026 — qualification LOT 2
+
+- Reproductions avant/après F02, F03, F04, F06, F08 et revue indépendante. Le gate a validé lint, TypeScript, Vitest, build et pré-rendu. Deux assertions du harnais Chromium ont été corrigées et rejouées sur le même build.
+- Total 928 Vitest, 35 cas Chromium de livraison, 36 Chromium complémentaires et 3 WebKit. Les exports PNG et PDF ont été contrôlés par OCR. Preuves dans `/tmp/manatuner-lot02.qd5VOc`, avec détails dans le rapport LOT 2.
+
+### Livraison LOT 2 en Preview
+
+Validation visuelle reçue. Commit `3914039` vérifié par empreintes puis poussé sur la seule branche de recette. Gate Vercel Preview READY. Aucun test local rejoué ni changement applicatif. Rollback documenté vers le LOT 1.
+
+## 13 décembre 2026 · Decision Experience
+
+Travail local sur main, environ 15 minutes entre l’installation initiale et le contrôle du tableau. Quatre lots, oracles, parcours des six profils simulés et protocole humain. Voir [suivi](docs/product/DECISION_EXPERIENCE_PROGRESS.md) et [commandes et résultats](docs/product/DECISION_EXPERIENCE_QUALIFICATION.md). Premier blocage npm levé par autorisation. Deux tests rouges corrigés avant validation intégrale. Profil Firefox indisponible. Aucun commit, push ni déploiement.

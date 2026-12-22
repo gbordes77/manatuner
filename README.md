@@ -7,9 +7,11 @@
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
 [![Version](https://img.shields.io/badge/Version-2.8.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
-**Advanced MTG Manabase Analyzer** - Calculate exact probabilities for casting spells on curve and make optimal mulligan decisions.
+**MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Mulligan simulations use a hand-scoring model. Free to use, no account required.
 
 [Live Demo](https://manatuner.app) | [Docs index](./docs/README.md) | [Product status](./docs/product/STATUS.md) | [Guide](https://manatuner.app/guide)
+
+**Local candidate** · [Draw calculators](./src/pages/calculators) in English and French compare one extra land or colored source at a fixed library size, including 99 or 98 drawable cards in Commander. They use natural draws before mulligans. Their optional `#odds=` links contain only numeric settings. The full deck analyzer remains in English and can look up card names through Scryfall.
 
 **Engineering handoff:** see [session handoff](./HANDOFF.md) for the current candidate and production status. The [final ASTRA remediation report](./docs/audits/REMEDIATION_FINALE.md) records the qualification and publication decision. Release and test figures below are historical; consult the [September correction register](./docs/engineering/SUIVI-CORRECTIONS-MANATUNER-2026-09-06.md) for correction evidence.
 
@@ -35,7 +37,7 @@ Built on Frank Karsten's mathematical research, it provides:
 - Optimal land count recommendations
 - A curated reading library of **54 essential MTG resources** across **5 format-aware tracks** (Your First FNM · Preparing for an RCQ · Pro Tour · 👑 Commander Pod · 📦 Limited Draft/Sealed), with full-text search, URL-stateful filters (category × level × language × medium), localStorage reading progress, per-article detail pages (`/library/:slug`), author indexes (`/library/author/:slug`), BibTeX citation export, and RSS + JSON feeds. Karsten, PVDDR, Saito, Chapin, Reid Duke, Zvi, Wizards Brackets 2024, Command Zone, Game Knights, EDHREC, Limited Resources, 17lands, Le Podcaster Mage FR, Battle Chads — many recovered via archive.org.
 
-**100% client-side** — no ManaTuner server stores decks; Scryfall resolves card names; share links use a URL hash (`#d=`).
+**Client-side deck analysis** runs in your browser. Scryfall resolves card names and share links use a URL hash (`#d=`).
 
 **Current release:** **v2.8.0** (2026-12-13)
 
@@ -253,6 +255,7 @@ npm run type-check       # TypeScript validation
 
 ## Privacy
 
+- The local candidate includes optional feedback after a new analysis. Selecting Yes, Partly or No opens an optional comment field. Only **Send feedback** submits the choice and comment. No deck, analysis result or player identifier is attached. Please leave out decklists, links and personal information. [Feedback design and validation](docs/history/2026-12-15-satisfaction.md)
 - Calculations run in the browser, and saving an analysis stores it on the device. Scryfall receives card lookups.
 - ManaTuner requires no account. When enabled, the daily counter receives an empty completion signal and stores a total per UTC day. The signal carries no deck data, cookies, referrer or user identifier. See the [operator guide](docs/privacy/ANALYSIS-METRICS.md) and [privacy policy](https://www.manatuner.app/privacy).
 
@@ -313,6 +316,26 @@ Le candidat local ajoute une comparaison depuis les résultats : conserver l'ana
 La disponibilité publique de ces changements doit être vérifiée dans le [bilan de livraison](docs/engineering/implementation-publication-2026-09-14/00-SYNTHESE.md) ; cette section ne constitue pas une annonce de déploiement. Les avis par personas sont simulés et ne remplacent pas une étude utilisateurs.
 
 Publication du candidat du14septembre autorisée après présentation. Le [registre de publication](docs/engineering/implementation-publication-2026-09-14/PUBLICATION.md) distingue la préparation des vérifications distantes.
+
+## Publication achevée — 14 septembre 2026
+
+Push origin/main vérifié : `4158053c41f88156a112c84e3f31f60543545e7f` (application `6bc960f`). CI34815323850 SUCCESS, Vercel dpl_JDbxg5bZZNNDv1KdR5qJvxuUBxdA READY sur le même SHA, alias www.manatuner.app actif. Smoke public analyse/Compare/original,6routes200+404noindex,partage4/4,exports3/3 acquis. Preuves post-publication locales : `docs/engineering/implementation-publication-2026-09-14/publication-verifiee/FINAL.md`. Les réserves humaines/Firefox/juridiques et communication large restent ouvertes. Cette entrée remplace les attentes de publication historiques ci-dessus.
+
+### Remédiation ASTRA du 12 décembre 2026
+
+Le candidat local retire la courbe de lancement à valeurs fixes et distingue une valeur de mana moyenne nulle d’une moyenne sans objet. Les dépendances de la Preview ont été qualifiées sur Node 22 avec le compteur d’analyses désactivé. La publication reste en attente. [Rapport LOT 1](docs/audits/REMEDIATION_LOT_01.md)
+
+Le compteur facultatif d’analyses terminées a fait l’objet d’une recette locale avec deux instances Redis distinctes. La règle de débit et l’isolation hébergée restent à qualifier avant son activation. Rapport LOT 1 bis (archive locale, `docs/audits/REMEDIATION_LOT_01_BIS.md`)
+
+La Preview privée de qualification comprend le LOT 1 et le compteur activable. Les écritures ont été vérifiées sur une base Upstash de recette. Suite de qualification (archive locale, `docs/audits/REMEDIATION_LOT_01_BIS_PREVIEW.md`)
+
+### Livraison ASTRA LOT 1
+
+Le LOT 1 publié corrige les résultats des decks sans sort ou à coûts nuls et met à jour les dépendances. Le compteur d’analyses reste désactivé pour cette livraison. [Qualification et reproduction du candidat](docs/audits/REMEDIATION_LOT_01.md)
+
+### Candidat ASTRA LOT 2
+
+Le candidat local améliore la fiabilité des analyses partielles, des quantités par zone, des probabilités Commander et des exigences hybrides. [Qualification du candidat](docs/audits/REMEDIATION_LOT_02.md)
 
 ### Decision Experience · Compare
 

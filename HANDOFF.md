@@ -1,21 +1,49 @@
-# ManaTuner — Continuité au 13 décembre 2026
+# ManaTuner · 15 décembre 2026
 
-## Production
+## Lot 1 · 22 décembre 2026 · local, non publié
 
-- [Production READY](https://www.manatuner.app) au SHA `95849dffe7209f77860dad2347c0c57d72dcdb3e`, déploiement Vercel `dpl_4t9ZdEBRan9uzkWG6JXiDmpVaAfm`. Statut Vercel associé au SHA et alias public vérifiés.
-- Recette publique réussie sur Analyzer, Compare et Library. Le Web Worker a affiché 100 % en mode exact sur le deck de recette. Zéro requête vers le compteur d’analyses, qui reste désactivé. S02 reste différée.
-- Repli disponible vers le LOT 2, SHA `3914039c4fbb2760f408c339ca57b2887367d398`, déploiement `dpl_ysyWVLcBL5rcP4KKeq25f5NF8WjY`. [Procédure](docs/deployment/NATIVE-DEPLOYMENT.md)
+- [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-1-COMPTE-RENDU.md), à lire en premier pour reprendre. Commits locaux `171e800` (travail du 15 décembre) et `b4790be` (exemples, `jsdom`, tests nocturnes).
+- `build:vercel` réussi (1 037 Vitest, 13 Node, 107 pages, 51 Chromium) et batterie nocturne réussie en local. CI non lancée. Publier ce commit activerait aussi la question de satisfaction si `BLOB_READ_WRITE_TOKEN` est présent.
+- Suite · lot 2, fiabiliser l'estimation multicolore, les hybrides, le mulligan et le Health Score.
 
-## Qualification de la version publiée
+## Audit complet · 22 décembre 2026
 
-- Les LOTS 3A et 3B couvrent le nom de deck à 1 000 caractères et la récupération après démarrage bloqué. La remédiation finale couvre la réserve au clavier, les scores de mulligan, les graphiques accessibles, le worker exact, la résolution mutualisée, le budget cumulé, les flux éditoriaux et la chaîne de livraison.
-- Installation depuis un export propre sous Node 22.23.5, lint, TypeScript, 954 tests Vitest, 7 tests Node, 45 scénarios Chromium et prérendu de 101 routes validés. [Rapport final et résultats](docs/audits/REMEDIATION_FINALE.md)
-- GO production lors de la qualification initiale. Audit complet avec 17 avis modérés, zéro élevé ou critique. Aucun avis hors développement. F01 confirmé, la courbe fictive reste supprimée.
+- [Compte rendu web](docs/audits/audit-complet-2026-12-22/index.html). Moteurs exact et tempo recoupés par un simulateur indépendant. 1 024 tests réussis. Aucun changement applicatif, commit ni déploiement.
+- Priorités · estimation multicolore par défaut trop haute (Esper Charm 65 % contre 39 % en exact), seuil de mulligan sans coût de carte perdue (environ une main sur deux), Health Score « Excellent » à 12 terrains, exemples Mono-Red et Azorius avec sorts hors couleurs.
+- Contrôles nocturnes en échec 60 fois sur 60, dernier succès le 6 septembre. Point traité dans le lot 1.
 
-## Remédiation post-audit locale
+## Satisfaction · candidat local sur main
 
-- N01, N02, N03, F05 et N04 corrigés dans le candidat local basé sur `95849df`. Révision commune aux résultats et aux exports, continuité en mémoire sans stockage, lien de partage sélectionnable et suffixe de variante borné.
-- GO technique local. Performance Chromium **16/16**, livraison **45/45**, audit et Compare **58/58 cumulés**, WebKit ciblé **6/6**, Vitest **955/955**, prérendu **101 routes**. [Rapport de qualification](docs/audits/REMEDIATION_POST_AUDIT.md)
-- [Candidat ouvert dans Google Chrome](http://127.0.0.1:4196/analyzer). Validation du propriétaire attendue avant toute décision de publication.
+- Question facultative après analyse et tableau local [Retours ManaTuner](Retours%20ManaTuner.command). [Décisions, six profils et recette](docs/history/2026-12-15-satisfaction.md). Blob privé à Paris configuré pour le prochain déploiement autorisé. Quatre essais synthétiques en recette, aucune réponse de production.
+- 1 024 Vitest, 13 Node, 51 Chromium, 107 routes et contrôle Chrome clair/sombre. Compteur et Sentry désactivés. Aucun commit, push ni déploiement. Conserver les changements SEO et documentaires antérieurs.
+- Attendre la validation visuelle et une autorisation distincte pour publier. Le candidat actuel intègre aussi les travaux de visibilité organique. Vérifier la fonction sur le domaine public seulement après publication autorisée.
 
-[Handoff avant la mission](docs/history/HANDOFF-2026-12-13-AVANT-REMEDIATION.md)
+## Visibilité organique · candidat local sur main
+
+- Production inchangée sur `2342ecd` (2.8.0). Trois calculateurs FR/EN, accès à la courbe, liens de lecture, métadonnées et aperçus sociaux. [Périmètre et recette locale](docs/history/2026-12-15-visibilite-organique.md).
+- 1 021 tests Vitest, 7 Node, 51 Chromium. 107 routes prérendues dont 106 dans le sitemap. Les six nouvelles pages comparent des tirages avant mulligan. L’analyseur reste en anglais.
+- Prochaine étape proposée après validation visuelle du propriétaire, qualifier le diff de livraison séparément des documents déjà modifiés. Aucun commit, déploiement, envoi ou suivi activé. Rapport privé et données Search Console conservés hors dépôt.
+
+## 2.8.0 publiée et vérifiée
+
+- [Production](https://www.manatuner.app/) · [main 2342ecd](https://github.com/gbordes77/manatuner/commit/2342ecdc7aefd58cca089e6fbd5886be757ab20b) · [CI réussie](https://github.com/gbordes77/manatuner/actions/runs/49116021049) · Vercel READY `dpl_2ZLBmfc5B5yxUJ6VSEiM7AvC1pHJ`. Node 22.23.5 en local et CI, 22.x dans le journal Vercel.
+- [Validation et annexe locale](docs/product/RELEASE_2_8_0_VALIDATION.md) · [Rapport de publication autonome](docs/product/RELEASE_2_8_0_FINAL.html) · [Modèle](docs/product/advanced/DECISION_EXPERIENCE_TEMPO_MODEL.md) · [Six profils simulés](docs/product/advanced/DECISION_EXPERIENCE_ADVANCED_PERSONAS.md).
+- 1 014 Vitest, 7 Node, 101 routes, 45 Chromium, audit Chromium/WebKit 136 et performance 32 avec recoupements. Les 46 modules JS de la CI concordent avec le build local. Contrôle public de six modules, du flux et de cinq parcours Chrome réussi.
+- Firefox non qualifié, erreur de profil. 17 alertes modérées sur le graphe de développement. Compteur et Sentry désactivés. Préserver les travaux locaux hors publication, sans ajout global. Aucun nouveau push pour les seules preuves locales.
+- Repli précédent `079b7499e86722341c316f4751a777a8f312f473`, Vercel `dpl_DU3Zi5nWw7AKVrywc57Mh1RMyXKa`. [Procédure](docs/deployment/NATIVE-DEPLOYMENT.md). Éligibilité instantanée à confirmer (liste Vercel refusée, HTTP 403). Aucune restauration effectuée.
+- [Étape initiale](docs/product/DECISION_EXPERIENCE_FINAL.html) · [Étape Advanced](docs/product/advanced/DECISION_EXPERIENCE_ADVANCED_FINAL.html). Les anciens statuts de livraison sont historiques.
+
+## Réaudit produit du 13 décembre
+
+- [Rapport interactif autonome](docs/product/PERSONA_AUDIT_2026-12-13.html) · [Analyse et listes](docs/product/PERSONA_AUDIT_2026-12-13.md). Six simulations en production dans Chrome, contextes vierges, aucun participant humain. **3,69/5** contre 3,22 le 9 septembre. Confiance en hausse de 1,33 point.
+- Acquisition ciblée recommandée auprès des joueurs FNM. Démontrer le coût d’un terrain sur un sort précis. Freins principaux autour de la couverture de Compare, de la lecture des scores et des paramètres non transmis.
+- Priorités proposées A à E dans le rapport. Aucun changement applicatif, lancement de campagne, commit ou déploiement.
+
+## Validation finale ASTRA
+
+- [Rapport et 29 anomalies](docs/audits/ASTRA_FINAL_VALIDATION.md) · **89/100** contre 70. **GO** maintien, diffusion large et clôture technique. Priorité recommandée à l’acquisition et au développement produit.
+- CI · 955 tests Vitest, 7 tests Node, 45 scénarios Chromium, 101 routes. Contre-épreuves sur l’artefact CI · 27/27 dont performance 16/16. Parcours publics et quatre modules JS vérifiés.
+- Compteur et Sentry désactivés. S02 volontairement différée avant toute activation du compteur. A01, A02 et O05 non bloquantes.
+- Entretien facultatif · contraste du titre « Share deck » en sombre et alignement de la version de Node. Aucune modification applicative ni opération de publication pendant cette validation.
+
+[Remédiation post-audit](docs/audits/REMEDIATION_POST_AUDIT.md) · [Remédiation finale](docs/audits/REMEDIATION_FINALE.md) · [Historique](docs/history/HANDOFF-2026-12-13-AVANT-REMEDIATION.md)

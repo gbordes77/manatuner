@@ -15,3 +15,7 @@ Projet existant : manatuner-pro, prj_qvKxLp2oC64vryiQUl11EuFAkEO8 ; équipe team
 CI du nouveau commit, déploiement du nouveau SHA et smoke public : NON EXÉCUTÉS tant que push absent. Les tests locaux ne valent pas validation Linux distante.
 
 Reprise après confirmation visuelle : vérifier empreintes source final-08, état main et origin/main, commit/hooks sans modification applicative, push normal origin/main ; suivre CI et déploiement natif correspondant exactement au SHA ; attendre READY et contrôler alias, puis smoke public des routes, Analyze, Compare, legacy/courant et exports. Ne pas lancer de second déploiement manuel, ne pas réactiver le job CI deploy désactivé.
+
+## Publication achevée — 14 septembre 2026
+
+Push origin/main vérifié : `4158053c41f88156a112c84e3f31f60543545e7f` (application `6bc960f`). CI34815323850 SUCCESS, Vercel dpl_JDbxg5bZZNNDv1KdR5qJvxuUBxdA READY sur le même SHA, alias www.manatuner.app actif. Smoke public analyse/Compare/original,6routes200+404noindex,partage4/4,exports3/3 acquis. Preuves post-publication locales : `docs/engineering/implementation-publication-2026-09-14/publication-verifiee/FINAL.md`. Les réserves humaines/Firefox/juridiques et communication large restent ouvertes. Cette entrée remplace les attentes de publication historiques ci-dessus.

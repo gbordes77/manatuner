@@ -80,3 +80,7 @@ Les builds, PDF, images et traces lourdes restent locaux avec manifestes. Les pr
 Candidat à confirmer : http://127.0.0.1:4198/analyzer?sample=exact → Analyze Manabase → Compare a change ; Blueprint → Text report. Autres pages : /guide, /mathematics et /library.
 
 Le §4 de la mission exige : « Si cette confirmation reste absente, termine les validations indépendantes et garde la publication en attente ». Le push déclenchant potentiellement Vercel, il reste en attente de cette confirmation visuelle. L’autorisation générale n’est pas redemandée. Après confirmation : push normal origin/main, observation du circuit natif existant, contrôle des SHA et de READY, puis smoke public ; aucun second déploiement manuel.
+
+## Publication achevée — 14 septembre 2026
+
+Push origin/main vérifié : `4158053c41f88156a112c84e3f31f60543545e7f` (application `6bc960f`). CI34815323850 SUCCESS, Vercel dpl_JDbxg5bZZNNDv1KdR5qJvxuUBxdA READY sur le même SHA, alias www.manatuner.app actif. Smoke public analyse/Compare/original,6routes200+404noindex,partage4/4,exports3/3 acquis. Preuves post-publication locales : `docs/engineering/implementation-publication-2026-09-14/publication-verifiee/FINAL.md`. Les réserves humaines/Firefox/juridiques et communication large restent ouvertes. Cette entrée remplace les attentes de publication historiques ci-dessus.

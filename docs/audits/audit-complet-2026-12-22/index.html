@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit complet ManaTuner</title>
+<meta name="claude:search" content="Compte rendu d'audit en français du site ManaTuner, un calculateur de base de mana pour Magic. On y lit le verdict, les erreurs de calcul mesurées, les défauts de parcours et de design, l'état technique, l'avis de six profils simulés et un plan d'action classé. Page longue bleue et blanche avec barres comparatives et captures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1218);--ink:light-dark(#15191f,#eceff3);--soft:light-dark(#4b5563,#aab4c0);--line:light-dark(#d5dbe2,#2b3541);--sea:light-dark(#0b4f86,#0a3d68);--seaink:light-dark(#0b4f86,#7dbdf0);--tint:light-dark(#e9f2fa,#14212e);--red:light-dark(#c2271d,#ff7d6e);--ok:light-dark(#1f6b45,#6fce9d);--track:light-dark(#dde4eb,#263340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin-inline:auto}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:14px}
+h3{font-size:23px;font-weight:700;margin-bottom:8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--seaink)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:7px;max-width:68ch}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.hero{background:var(--sea);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero p{font-size:19px;margin-top:18px}
+.fig{background:#fff;color:#15191f;padding:clamp(18px,2.6vw,30px);border-radius:6px}
+.fig h3{font-size:22px}.fig p{font-size:16px;margin:4px 0 14px;color:#4b5563}
+.lands{display:flex;gap:8px;margin-bottom:18px}
+.lands span{flex:1;padding:9px 6px;text-align:center;font-weight:700;border-radius:4px;font-size:15px}
+.big{display:grid;gap:14px}
+.big div{position:relative;height:74px;background:#dde4eb;border-radius:4px;overflow:hidden}
+.big i{position:absolute;inset:0 auto 0 0}
+.big b{position:absolute;left:16px;top:12px;color:#fff;font:800 44px/1.1 Alegreya,serif}
+.big span{position:absolute;right:14px;top:24px;font-weight:700;font-size:16px;color:#15191f}
+nav{border-bottom:1px solid var(--line);background:var(--bg);padding-inline:max(5vw,16px)}
+nav .scroll{display:flex;gap:26px;max-width:1180px;margin:auto}
+nav a{padding:14px 0;font-weight:700;text-decoration:none}
+@media(min-width:901px){nav{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
+.row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 58px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.bar{height:14px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--seaink)}
+.row strong{text-align:right;font-size:18px;font-variant-numeric:lining-nums tabular-nums}
+.tint{background:var(--tint)}
+article{padding:34px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+article h3{font-size:clamp(23px,2.6vw,29px);margin-bottom:10px}
+.lvl{display:inline-block;font-weight:800;font-size:15px;margin-bottom:6px;color:var(--red)}
+.fix{margin-top:14px;padding-top:12px;border-top:2px solid var(--ok)}
+.fix b:first-child{color:var(--ok)}
+.pair{padding:10px 0;border-bottom:1px solid var(--line)}
+.pair p{margin:0 0 6px;font-weight:700}
+.pair div{display:grid;grid-template-columns:74px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:15px;margin:3px 0}
+.pair .r i,.bar.r i{background:var(--red)}
+.pair em{font-style:normal;text-align:right;font-weight:700}
+.note{font-size:15px;color:var(--soft)}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px}
+figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+.shots{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.62fr);gap:24px;align-items:start}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:800}td:first-child{font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin:22px 0 6px}
+.nums b{display:block;font:800 40px/1 Alegreya,serif;color:var(--seaink)}.nums b,.big b{font-variant-numeric:lining-nums}.nums b.k{color:var(--red)}
+.nums span{display:block;font-size:15px;line-height:1.35;margin-top:6px;color:var(--soft)}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:700;min-height:28px}
+details>*:not(summary){margin-top:12px}
+.end{background:var(--sea);color:#fff}.end a{color:#fff}
+@media(max-width:820px){.hero .in,article,.shots{grid-template-columns:minmax(0,1fr)}.shots figure:last-child{max-width:320px}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 52px}.row .bar{grid-column:1/-1;grid-row:2}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-weight:400;color:var(--soft)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band"><div class="in">
+<div>
+<h1>ManaTuner a un excellent moteur, mais il affiche le mauvais chiffre</h1>
+<p>Les calculs exacts sont justes. Le problème vient du pourcentage montré par défaut : il est trop optimiste dès qu'un deck joue plusieurs couleurs. Les conseils de mulligan et le Health Score peuvent eux aussi induire en erreur.</p>
+<p><strong>À faire d'abord :</strong> corriger ces trois chiffres et les decks d'exemple. Ensuite, simplifier l'écran de résultat, puis publier et faire connaître le site.</p>
+</div>
+<div class="fig">
+<h3>Le même sort, deux réponses du site</h3>
+<p>Esper Charm (blanc, bleu, noir) au tour 3, dans un deck de 60 cartes avec :</p>
+<div class="lands"><span style="background:#f3ecc4;color:#15191f">8 Plains</span><span style="background:#0e68ab;color:#fff">8 Island</span><span style="background:#2a2430;color:#fff">8 Swamp</span></div>
+<div class="big">
+<div><i style="width:65%;background:#c2271d"></i><b>65 %</b><span>par défaut</span></div>
+<div><i style="width:39%;background:#0b4f86"></i><b>39 %</b><span>mode exact</span></div>
+</div>
+<p style="margin:14px 0 0">Relevé sur manatuner.app le 22 décembre 2026. Mon simulateur indépendant confirme 39 %.</p>
+</div>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll"><a href="#bilan">Bilan</a><a href="#calculs">Calculs</a><a href="#parcours">Parcours et design</a><a href="#technique">Technique</a><a href="#joueurs">Joueurs</a><a href="#evolutions">Évolutions</a><a href="#plan">Plan d'action</a><a href="#methode">Méthode</a></div></nav>
+
+<section class="band" id="bilan"><div class="in two">
+<div>
+<h2>Le projet est solide, l'utilisateur ne le voit pas assez</h2>
+<p>Ces notes sur 10 sont mon appréciation, fondée sur les mesures détaillées plus bas. Elles servent à repérer où agir.</p>
+<div id="notes"></div>
+</div>
+<div>
+<h2>Ce qu'il faut garder</h2>
+<ul>
+<li><strong>Le noyau mathématique.</strong> 20 000 tirages hypergéométriques comparés à un calcul en entiers exacts : écart maximal de 0,0000000000007.</li>
+<li><strong>Les modes « Exact » et « Tempo ».</strong> Sur quatre bases de mana (terrains de base, checklands, fastlands, slowlands, triomes), ils tombent à moins d'un demi-point de mon simulateur.</li>
+<li><strong>L'honnêteté du modèle.</strong> Le site préfère dire « indisponible » plutôt que d'inventer un pourcentage. C'est rare et précieux.</li>
+<li><strong>La vie privée.</strong> Calcul dans le navigateur, sans compte, lien de partage qui n'envoie pas la liste au serveur.</li>
+<li><strong>La discipline technique.</strong> 1 024 tests unitaires réussis, aucune erreur de types ni de style, compilation propre.</li>
+<li><strong>La bibliothèque.</strong> 65 ressources triées par niveau : un vrai atout pour attirer des visiteurs.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band tint" id="calculs"><div class="in">
+<h2>Quatre corrections de calcul passent avant tout le reste</h2>
+<p>Un outil de probabilités vit de la confiance. Un joueur averti trouvera ces écarts en quelques minutes.</p>
+
+<article>
+<div>
+<span class="lvl">Critique</span>
+<h3>L'estimation par défaut surévalue les decks multicolores</h3>
+<p><strong>Ce qui se passe.</strong> Pour un sort blanc-bleu-noir, le site calcule la chance d'avoir chaque couleur, puis garde la plus faible. Or il faut les trois <em>en même temps</em>, avec des terrains différents. Le résultat est donc un maximum théorique, pas une estimation.</p>
+<p><strong>Le cas inverse existe.</strong> Pour un coût hybride comme Sundering Growth, le site impose la même couleur aux deux symboles. Il affiche 66 % quand le mode exact donne 94 %.</p>
+<p><strong>Déjà repéré.</strong> L'audit de septembre classait ce point « élevé ». Le mode exact a été corrigé, mais l'affichage par défaut a gardé l'ancienne formule avec un avertissement.</p>
+<div class="fix"><p><b>Correction.</b> Calculer le paiement conjoint : grouper les terrains selon les couleurs qu'ils produisent, puis vérifier que chaque symbole a son propre terrain. Le mode exact contient déjà cette logique. Il faut aussi tenir compte des terrains engagés.</p>
+<p class="note"><code>acceleratedAnalyticEngine.ts:175</code> et <code>manaCostHooks.ts:429</code></p></div>
+</div>
+<div><div id="multi"></div><p class="note" style="margin-top:12px">Même hypothèse des deux côtés : terrains dégagés, sans rampe ni mulligan. « Affiché » reproduit la formule du site, « réel » vient de 60 000 à 200 000 tirages. Pour Atraxa, le site indique 67 %.</p></div>
+</article>
+
+<article>
+<div>
+<span class="lvl">Critique</span>
+<h3>L'outil conseille de mulliganer environ une main sur deux</h3>
+<p><strong>Ce qui se passe.</strong> Le site note chaque main sur 100, puis compare votre main de 7 à la valeur moyenne d'une main de 6. Mais la main de 6 est choisie parmi 7 cartes et <em>la carte perdue ne coûte rien</em>. Les mains de 6 paraissent donc meilleures que celles de 7.</p>
+<p><strong>Conséquence.</strong> En suivant le seuil « Mull if below », un deck aggro à 20 terrains renvoie 49 % de ses mains, un midrange à 25 terrains 52 %. Une règle simple, garder 2 à 5 terrains, donnerait 25 % et 14 %.</p>
+<p>La page précise que le score n'est pas une chance de victoire, mais elle dit aussi « below this threshold, you should mulligan ».</p>
+<div class="fix"><p><b>Correction.</b> Ajouter un coût par carte perdue. Avec 15 points sur 100, un deck témoin à 24 terrains passe de 45 à 18 % de mulligans en midrange. Ce coût doit être calibré sur de vraies parties. D'ici là, retirer la consigne et garder seulement la description de la main.</p>
+<p class="note"><code>mulliganSimulatorAdvanced.ts:1196</code> et <code>mulliganStopping.ts</code></p></div>
+</div>
+<div><h3 style="font-size:20px">Mains de 7 renvoyées selon le nombre de terrains</h3><p class="note">Deck midrange mono-couleur, 25 terrains, 20 000 mains</p><div id="mull"></div><p class="note" style="margin-top:12px">Même avec 3 terrains, une main sur quatre est refusée. Avec 4 terrains, une sur deux.</p></div>
+</article>
+
+<article>
+<div>
+<span class="lvl">Critique</span>
+<h3>Un deck à 12 terrains reçoit « Excellent »</h3>
+<p><strong>Ce qui se passe.</strong> Le Health Score mesure la chance d'avoir <em>au moins une</em> source de chaque couleur au tour 2. Il ignore le nombre de terrains nécessaires pour jouer vos sorts.</p>
+<p>J'ai soumis 12 Mountain et 48 sorts rouges : <strong>85 % · Excellent</strong>. Dans ce deck, la chance d'avoir 3 terrains au tour 3 est de 25 %.</p>
+<p>Autre effet : une seule carte à mana phyrexian (Tezzeret's Gambit) suffit à supprimer le score de tout le deck Commander d'exemple.</p>
+<div class="fix"><p><b>Correction.</b> Remplacer ce score par la chance moyenne de payer vos sorts à temps, pondérée par le nombre d'exemplaires, et mettre en avant le sort le plus fragile. Ignorer une carte non prise en charge au lieu de bloquer le score.</p>
+<p class="note"><code>deckAnalyzer.ts:1051</code>. Trois échelles différentes coexistent (Health, Mulligan, note interne) : n'en garder qu'une.</p></div>
+</div>
+<div><h3 style="font-size:20px">Score affiché et réalité, deck mono-couleur</h3><div id="health"></div></div>
+</article>
+
+<article>
+<div>
+<span class="lvl">Critique, très rapide à corriger</span>
+<h3>Deux decks d'exemple jouent la mauvaise couleur</h3>
+<p>Ce sont les vitrines du produit, et elles contiennent des erreurs de construction :</p>
+<ul>
+<li><strong>« Mono-Red Aggro »</strong> joue 4 Lightning Helix, une carte rouge <em>et blanche</em>, sans aucune source blanche. Résultat : 0 % et un Health Score de 48 % · Needs work.</li>
+<li><strong>« Azorius Control »</strong> (blanc-bleu) joue 2 Siphon Insight, une carte bleue <em>et noire</em>. Résultat : 35 %.</li>
+</ul>
+<div class="fix"><p><b>Correction.</b> Remplacer ces cartes par des sorts de la bonne couleur, puis ajouter un test qui refuse un exemple dont un sort est sous 50 %.</p><p class="note"><code>src/data/sampleDecks.ts</code></p></div>
+</div>
+<div>
+<span class="lvl">Important</span>
+<h3>Le mode exact s'éteint pour un seul terrain</h3>
+<p>Un terrain inconnu du modèle, et <em>aucun</em> sort du deck n'est chiffré. Quatre exemples sur six sont dans ce cas :</p>
+<div id="exact"></div>
+<div class="fix"><p><b>Correction.</b> Ajouter d'abord les familles les plus jouées : shocklands, fetchlands, manlands, terrains « surveil », Command Tower. Puis donner une fourchette au lieu d'un refus quand un terrain reste inconnu.</p></div>
+</div>
+</article>
+
+<details><summary>Autres points de calcul, moins urgents</summary>
+<ul>
+<li><strong>La rampe est sous-estimée</strong>, jusqu'à 8 points. Avec 20 Forest et 8 elfes, un sort à 5 manas au tour 5 est estimé à 54,5 % contre 62,6 % en exact. Le modèle compte au plus un exemplaire actif de chaque accélérateur.</li>
+<li><strong>Des pourcentages inventés dorment dans le code.</strong> <code>manaCostHooks.ts</code> contient encore une fonction qui renvoie 95 / 90 ou 85 / 75 en cas d'échec, et {2} pour une carte inconnue. Elle ne sert plus qu'aux tests : à supprimer pour éviter un retour accidentel.</li>
+<li><strong>La correspondance avec Karsten</strong> est cohérente avec les tables du projet. Je n'ai pas revérifié ces tables sur l'article d'origine.</li>
+</ul></details>
+</div></section>
+
+<section class="band" id="parcours"><div class="in">
+<h2>La réponse utile arrive deux à quatre écrans trop bas</h2>
+<div class="nums">
+<div><b class="k">2,1</b><span>écrans à descendre sur ordinateur avant le premier pourcentage par sort</span></div>
+<div><b class="k">3,9</b><span>écrans à descendre sur téléphone</span></div>
+<div><b class="k">3</b><span>clics avec « Try an example deck » : ouvrir, passer la visite guidée, lancer</span></div>
+<div><b>0,8 à 1,5 s</b><span>pour obtenir l'analyse, un temps très correct</span></div>
+</div>
+<div class="shots" style="margin:26px 0 34px">
+<figure><img src="analyseur.jpg" width="1100" height="688" alt="Onglet Castability : trois encadrés d'avertissement précèdent les premières barres de probabilité, et la même note est répétée sous chaque carte"><figcaption>Onglet Castability. L'avertissement est répété sous chaque sort et des symboles flottants passent sur le texte.</figcaption></figure>
+<figure><img src="mobile.jpg" width="508" height="1100" alt="Résultat sur téléphone : un long encadré de texte occupe tout le premier écran"><figcaption>Sur téléphone, le premier écran est un bloc de texte.</figcaption></figure>
+</div>
+<div class="two">
+<div>
+<h3>Ce qui gêne</h3>
+<ul>
+<li><strong>Trop de prudence écrite.</strong> Chaque chiffre est entouré de réserves. Elles sont exactes, mais elles cachent la réponse.</li>
+<li><strong>Vocabulaire d'ingénieur.</strong> « Exact goldfish potential », « policy model », « Source-count heuristic », « X = 2 » : un joueur de boutique décroche.</li>
+<li><strong>Un verdict contradictoire.</strong> « Good · 71 % » s'affiche au-dessus de « Counterspell 28,8 % ».</li>
+<li><strong>Deux appels à donner son avis</strong> dès l'accueil, avant même que le visiteur ait essayé.</li>
+<li><strong>Un habillage chargé.</strong> Dégradés, contours pointillés, coins très arrondis, symboles flottants : l'ensemble fait daté et fatigue la lecture.</li>
+<li><strong>Analyseur en anglais seulement,</strong> alors que les nouveaux calculateurs existent en français.</li>
+</ul>
+</div>
+<div>
+<h3>Ce que je propose</h3>
+<ul>
+<li><strong>Une phrase en tête :</strong> « Ton point faible : Counterspell, 29 % au tour 2. Ajoute 3 sources bleues. »</li>
+<li><strong>La liste des sorts juste dessous,</strong> du plus fragile au plus sûr, avec une barre et un chiffre.</li>
+<li><strong>Un seul lien « Comment c'est calculé »</strong> pour toutes les réserves.</li>
+<li><strong>Exemple en un clic,</strong> résultat déjà affiché, sans visite guidée.</li>
+<li><strong>Trois onglets au lieu de cinq :</strong> Mes sorts, Mes terrains, Mes mains. L'export devient un bouton.</li>
+<li><strong>Reprendre le style de vos nouveaux calculateurs.</strong> Une question, quatre réglages, une réponse : c'est votre meilleur écran.</li>
+</ul>
+</div>
+</div>
+<figure style="margin-top:34px"><img src="calculateur.jpg" width="1100" height="688" alt="Nouveau calculateur de terrains en français : une question, quatre réglages et deux barres à 75,5 et 78,9 %"><figcaption>Le calculateur de terrains déjà prêt sur votre machine, mais pas encore en ligne. C'est la direction à suivre pour tout le site.</figcaption></figure>
+</div></section>
+
+<section class="band tint" id="technique"><div class="in">
+<h2>La technique tient bon, l'entretien a pris du retard</h2>
+<div class="nums">
+<div><b>1 024</b><span>tests unitaires réussis sur 1 024</span></div>
+<div><b class="k">60 sur 60</b><span>derniers contrôles nocturnes en échec, dernier succès le 6 septembre</span></div>
+<div><b class="k">1,6 Go</b><span>dans le dossier docs, surtout des preuves d'anciens audits</span></div>
+<div><b class="k">47</b><span>fichiers suivis modifiés et non enregistrés dans Git</span></div>
+</div>
+<table class="stack">
+<thead><tr><th>Sujet</th><th>Constat</th><th>À faire</th></tr></thead>
+<tbody>
+<tr><td>Contrôles nocturnes</td><td>Ils échouent chaque nuit. Une cause est un test périmé, qui attend encore « Engine v2.7 ». Une autre est un contraste de 1,33 sur la bibliothèque en thème sombre. Je n'ai pas élucidé la troisième, sur les cartes à deux faces.</td><td>Réparer les trois. Une alarme toujours rouge ne protège plus.</td></tr>
+<tr><td>Travail non sauvegardé</td><td>Trois calculateurs en français et anglais et le module de satisfaction ne sont ni dans Git ni en ligne depuis le 15 décembre.</td><td>Relire, enregistrer dans Git, puis publier. C'est le risque de perte le plus concret.</td></tr>
+<tr><td>Accessibilité</td><td>Aucun défaut automatique sur l'accueil et Privacy. L'onglet Mulligan en a une trentaine de contraste (jusqu'à 1,9 pour 4,5 attendus) et un bouton sans nom. 12 titres peu lisibles dans le glossaire.</td><td>Foncer le vert, l'orange et le doré, nommer le bouton et les barres de progression.</td></tr>
+<tr><td>Vitesse mobile</td><td>Premier affichage vers 1 s en 4G lente simulée. 478 Ko de polices sur environ 830 Ko. La bibliothèque bouge pendant le chargement (0,33 pour 0,1 conseillé).</td><td>Héberger les polices, ne garder que les symboles utiles, réserver la hauteur du bandeau.</td></tr>
+<tr><td>Sécurité</td><td>Bonne protection du navigateur et aucune faille connue dans les composants livrés. 16 alertes dans les outils de développement, dont 2 élevées (jsdom, parse5).</td><td>Mettre à jour jsdom et les outils de test.</td></tr>
+<tr><td>Vie privée</td><td>Promesse globalement tenue et expliquée. Les polices viennent de Google et jsDelivr, qui voient donc l'adresse IP des visiteurs.</td><td>Les héberger vous-même règle aussi le point vitesse.</td></tr>
+<tr><td>Référencement</td><td>Pages lisibles par Google, vraies erreurs 404, plan du site de 100 adresses. Le site n'est pas sorti dans deux recherches ciblées.</td><td>Publier les calculateurs, qui répondent à des questions réellement posées.</td></tr>
+<tr><td>Code</td><td>Cinq fichiers sans aucun usage, soit 620 lignes. Huit fichiers dépassent 1 200 lignes hors données. React, MUI et Redux ont une à quatre versions majeures de retard.</td><td>Supprimer le code mort. Découper au fil des corrections, sans grande refonte.</td></tr>
+<tr><td>Documentation</td><td><code>CLAUDE.md</code> annonce la version 2.7.9 et 384 tests, alors que la production est en 2.8.0. 382 fichiers Markdown.</td><td>Un seul document d'état à jour. Déplacer les preuves hors du projet après votre accord.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="joueurs"><div class="in">
+<h2>Six joueurs types, six raisons de revenir ou de partir</h2>
+<p>Ce sont vos six profils de référence. Leurs avis sont <strong>simulés par moi</strong> à partir des écrans et des mesures. Aucun vrai joueur n'a été interrogé.</p>
+<table class="stack">
+<thead><tr><th>Profil</th><th>Ce qui le bloque</th><th>Ce qui le ferait revenir</th></tr></thead>
+<tbody>
+<tr><td>Léo, débutant</td><td>Il voit « Excellent », puis perd faute de terrains. Il ne comprend plus.</td><td>Une phrase : quelle carte enlever, quel terrain ajouter.</td></tr>
+<tr><td>Sarah, joueuse de boutique</td><td>Trop de texte avant de savoir si elle passe à 25 terrains.</td><td>Un avant/après en image à poster sur Discord.</td></tr>
+<tr><td>Karim, compétiteur</td><td>Ses shocklands et fetchlands coupent le mode exact.</td><td>Une couverture complète des terrains de Pioneer et Modern.</td></tr>
+<tr><td>Natsuki, joueuse intensive</td><td>Un seuil qui jette la moitié des mains : l'outil perd son crédit.</td><td>Des mulligans calibrés et une méthode vérifiable.</td></tr>
+<tr><td>David, théoricien</td><td>Il lit le code et trouve « le minimum des couleurs » en cinq minutes.</td><td>Le paiement conjoint par défaut, avec les tests publiés.</td></tr>
+<tr><td>Thibault, Commander</td><td>Atraxa est surévaluée d'environ 12 points et le Health Score est indisponible.</td><td>Un vrai mode Commander : plus de deux couleurs, rampe, partie à quatre.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band tint" id="evolutions"><div class="in">
+<h2>Des évolutions qui servent une décision</h2>
+<p>À lancer seulement quand les chiffres affichés sont fiables. Classées par intérêt.</p>
+<div class="two">
+<ul>
+<li><strong>Le conseiller de terrains.</strong> Tester automatiquement les échanges possibles et proposer les trois meilleurs : « −1 Plains, +1 Island : Counterspell +6 points ». C'est la question que tout joueur se pose, et le moteur sait déjà comparer deux listes.</li>
+<li><strong>L'image avant/après.</strong> Deux barres, le nom du deck et l'adresse du site. Chaque partage devient une publicité.</li>
+<li><strong>Mode Commander complet.</strong> Un vrai préréglage avec premier mulligan gratuit, pioche au tour 1 et contrôle de l'identité de couleur.</li>
+</ul>
+<ul>
+<li><strong>Analyseur en français.</strong> Les calculateurs ont ouvert la voie. Peu de concurrents semblent couvrir cette langue, mais je ne l'ai pas vérifié.</li>
+<li><strong>Mains d'entraînement.</strong> « Tu gardes ? » avec une main tirée du deck, puis la réponse. Ludique, et utile une fois les mulligans calibrés.</li>
+<li><strong>Import par lien Moxfield.</strong> Très demandé en général, mais vous l'aviez exclu. À rouvrir seulement si vous le décidez.</li>
+</ul>
+</div>
+<p style="margin-top:20px"><strong>À éviter pour l'instant :</strong> compte utilisateur, serveur, API payante, refonte technique complète. Rien de tout cela ne règle un problème constaté.</p>
+</div></section>
+
+<section class="band" id="plan"><div class="in">
+<h2>Plan d'action, dans l'ordre</h2>
+<table class="stack">
+<thead><tr><th>Étape</th><th>Actions</th><th>Effort</th><th>Terminé quand</th></tr></thead>
+<tbody>
+<tr><td>1. Protéger</td><td>Enregistrer le travail en attente dans Git. Corriger les deux decks d'exemple. Réparer les contrôles nocturnes.</td><td>Petit</td><td>Une nuit complète passe au vert.</td></tr>
+<tr><td>2. Rendre les chiffres fiables</td><td>Paiement conjoint par défaut. Coûts hybrides. Retrait de la consigne de mulligan. Nouveau score fondé sur les sorts.</td><td>Moyen</td><td>L'affichage par défaut est à moins de 2 points du mode exact sur les cas pris en charge.</td></tr>
+<tr><td>3. Montrer la réponse</td><td>Phrase de verdict, sorts fragiles en premier, exemple en un clic, réserves regroupées, symboles flottants retirés.</td><td>Moyen</td><td>Le premier pourcentage est visible sans défiler, même sur téléphone.</td></tr>
+<tr><td>4. Publier et mesurer</td><td>Mettre en ligne les calculateurs et la question de satisfaction. Faire essayer cinq vrais joueurs.</td><td>Petit</td><td>Cinq personnes ont choisi un terrain sans aide.</td></tr>
+<tr><td>5. Faire connaître</td><td>Appliquer <code>LAUNCH.md</code> : un exemple parlant par semaine, sur X et les Discord de joueurs.</td><td>Régulier</td><td>100 visiteurs et 20 analyses en une semaine, l'objectif du plan.</td></tr>
+<tr><td>6. Étendre</td><td>Terrains manquants du mode exact. Conseiller de terrains. Mulligans calibrés. Mode Commander.</td><td>Gros</td><td>Les six decks d'exemple sont chiffrés à 100 %.</td></tr>
+<tr><td>7. Alléger</td><td>Polices hébergées, contrastes, code mort, documentation, mises à jour majeures une par une.</td><td>Moyen</td><td>Zéro défaut automatique d'accessibilité.</td></tr>
+</tbody></table>
+<p style="margin-top:22px"><strong>Mon avis :</strong> votre plan de lancement dit que le seul problème est la distribution. Je le nuance. Je ne ferais pas venir de joueurs exigeants avant l'étape 2 : un premier mauvais chiffre se partage aussi vite qu'un bon. Les étapes 1 à 3 sont donc le vrai préalable, et rien d'autre.</p>
+</div></section>
+
+<footer class="band end" id="methode"><div class="in two">
+<div><h2>Comment j'ai vérifié</h2>
+<ul>
+<li>Lecture des moteurs de calcul et des parties sensibles du code.</li>
+<li>Tests, types, style et compilation relancés le 22 décembre 2026.</li>
+<li>Simulateur écrit à part, sans reprendre le code de calcul du projet.</li>
+<li>Site en production piloté dans Chromium, ordinateur et téléphone simulé, six decks d'exemple et trois decks fabriqués.</li>
+<li>Contrôle automatique d'accessibilité sur les cinq onglets et sept pages.</li>
+</ul></div>
+<div><h2>Ce que je n'ai pas pu établir</h2>
+<ul>
+<li>Le nombre réel de visiteurs : aucune mesure d'audience n'est active. Le dépôt GitHub compte 3 étoiles.</li>
+<li>Le comportement sur un vrai téléphone, sous Safari ou avec un lecteur d'écran.</li>
+<li>Le bon coût d'une carte perdue au mulligan : il faut des données de parties.</li>
+<li>Le détail de chaque export et de chaque carte rare.</li>
+</ul>
+<p style="margin-top:14px">Aucun fichier du site n'a été modifié pendant cette analyse.</p></div>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i)
+const row=(n,s,v,t,c='')=>`<div class="row"><div>${n}${s?`<small>${s}</small>`:''}</div><div class="bar ${c}"><i style="width:${v}%"></i></div><strong>${t}</strong></div>`
+$('notes').innerHTML=[
+['Moteur exact','juste, mais couverture limitée',9],['Sécurité et vie privée','bonne base',8.5],['Code et tests','solides, alarme nocturne à réparer',8],['Vitesse','rapide, polices trop lourdes',7],['Référencement','bien construit, peu visible',6],['Accessibilité','bonne sauf Mulligan',6],['Design','soigné mais chargé',5.5],['Parcours','la réponse est trop loin',5],['Chiffre par défaut','trop optimiste en multicolore',4],['Conseil de mulligan','trop sévère',3]
+].map(([n,s,v])=>row(n,s,v*10,String(v).replace('.',','),v<5?'r':'')).join('')
+$('multi').innerHTML=[
+['Trois couleurs, 24 terrains de base',65,39],['Trois couleurs avec 9 terrains doubles',73,59],['Atraxa, quatre couleurs, Commander',68,56],['Deux couleurs 12/12, sort WWUU',51,39],['Deux couleurs 12/12, sort WU',81,72],['Azorius avec beaucoup de duals, sort WU',97,96]
+].map(([n,a,b])=>`<div class="pair"><p>${n}</p><div class="r"><span>Affiché</span><span class="bar"><i style="width:${a}%"></i></span><em>${a} %</em></div><div><span>Réel</span><span class="bar"><i style="width:${b}%"></i></span><em>${b} %</em></div></div>`).join('')
+$('mull').innerHTML=[['0 ou 1 terrain',100],['2 terrains',44],['3 terrains',25],['4 terrains',52],['5 terrains ou plus',100]].map(([n,v])=>row(n,'',v,v+' %','r')).join('')
+$('health').innerHTML=[[12,85,25],[17,94,50],[20,97,64],[24,99,79]].map(([l,h,t])=>`<div class="pair"><p>${l} terrains sur 60</p><div class="r"><span>Health</span><span class="bar"><i style="width:${h}%"></i></span><em>${h} %</em></div><div><span>3 au T3</span><span class="bar"><i style="width:${t}%"></i></span><em>${t} %</em></div></div>`).join('')+'<p class="note" style="margin-top:12px">« 3 au T3 » : chance d\'avoir trois terrains au tour 3, en commençant, sans mulligan.</p>'
+$('exact').innerHTML=[['Limited','',17,17],['Basic Plains','démonstration du mode exact',1,1],['Mono-Red','à cause de Mishra\'s Foundry',0,11],['Nature\'s Rhythm','à cause d\'Abandoned Air Temple',0,14],['Azorius','à cause de Meticulous Archive',0,12],['Atraxa','à cause de Command Tower',0,57]].map(([n,s,a,b])=>row(n,s,100*a/b,a+'/'+b)).join('')
+}
+</script>
+</body>
+</html>
