@@ -38,7 +38,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
 4 Monstrous Rage
 4 Emberheart Challenger
 4 Manifold Mouse
-4 Lightning Helix
+4 Lightning Strike
 4 Torch the Tower
 3 Screaming Nemesis
 3 Slickshot Show-Off
@@ -57,7 +57,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
 3 The Wandering Emperor
 2 Sunfall
 2 Elspeth, Sun's Champion
-2 Siphon Insight
+2 Consult the Star Charts
 2 Portent of Calamity
 2 Memory Deluge
 1 Deduce

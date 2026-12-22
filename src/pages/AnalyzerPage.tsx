@@ -44,6 +44,7 @@ import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
 import { PrivacyStorage } from '../lib/privacy'
+import { version } from '../../package.json'
 import { reportAnalysisCompleted } from '../services/analysisMetrics'
 import { AnalysisCancelledError, DeckAnalyzer, type DeckCard } from '../services/deckAnalyzer'
 import { AppDispatch, persistor, RootState } from '../store'
@@ -997,7 +998,7 @@ const AnalyzerPage: React.FC = () => {
                       opacity: 0.85,
                     }}
                   >
-                    ManaTuner v2.8.0 · Karsten tables · hypergeom + ramp K=3 · London mulligan /
+                    ManaTuner v{version} · Karsten tables · hypergeom + ramp K=3 · London mulligan /
                     Bellman
                   </Typography>
 

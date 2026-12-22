@@ -179,7 +179,7 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
 test('Transform spell front-face cost reaches the table and saved analysis', async ({ page }) => {
   await analyzeLimited(page, false, '17 Plains\n23 Wedding Announcement')
   await expect(page.getByTestId('mana-estimate')).toHaveCount(1)
-  await expect(page.getByText('Cost: {2}{W}', { exact: true })).toBeVisible()
+  await expect(page.getByText('Cost: {2}{W} · Target T3', { exact: true })).toBeVisible()
   await expect(page.getByText('Mana availability estimate: 84%', { exact: true })).toBeVisible()
   const spell = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('manatuner_analyses'))[0].analysis.cards.find(

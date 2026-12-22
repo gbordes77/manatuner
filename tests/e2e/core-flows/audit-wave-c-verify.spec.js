@@ -2,6 +2,7 @@
  * Automated verification of audit wave C + prior P0/P1 smoke checks.
  */
 import { test, expect } from '@playwright/test'
+import { version } from '../../../package.json' with { type: 'json' }
 
 test.describe('Audit verification (automated)', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,11 +48,14 @@ test.describe('Audit verification (automated)', () => {
     await page.goto('/analyzer')
 
     await page.getByRole('button', { name: /try example/i }).click()
-    await page.getByRole('button', { name: /analyze manabase|analyze/i }).first().click()
+    await page
+      .getByRole('button', { name: /analyze manabase|analyze/i })
+      .first()
+      .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 60000 })
     await expect(page.getByTestId('quick-verdict')).toBeVisible()
     await expect(page.getByTestId('quick-verdict').locator('#health-score-label')).toBeVisible()
-    await expect(page.getByTestId('engine-stamp')).toContainText(/Engine v2\.7/)
+    await expect(page.getByTestId('engine-stamp')).toContainText(`ManaTuner v${version}`)
 
     await expect(page.getByTestId('analysis-settings')).toBeVisible({ timeout: 20000 })
     await expect(page.getByTestId('play-draw-toggle')).toBeVisible()
@@ -110,7 +114,10 @@ test.describe('Audit verification (automated)', () => {
       .poll(async () => (await deckBox.inputValue()).length, { timeout: 15000 })
       .toBeGreaterThan(20)
 
-    await page.getByRole('button', { name: /analyze manabase|analyze/i }).first().click()
+    await page
+      .getByRole('button', { name: /analyze manabase|analyze/i })
+      .first()
+      .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
     await page.getByTestId('tab-castability').click()
     await expect(page.getByTestId('format-family-banner')).toBeVisible({ timeout: 20000 })
@@ -147,7 +154,10 @@ Sideboard
     const deckBox = page.getByPlaceholder(/paste your decklist/i)
     await expect(deckBox).toBeVisible({ timeout: 15000 })
     await deckBox.fill(deck)
-    await page.getByRole('button', { name: /analyze manabase|analyze/i }).first().click()
+    await page
+      .getByRole('button', { name: /analyze manabase|analyze/i })
+      .first()
+      .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
     await page.getByTestId('tab-castability').click()
 
