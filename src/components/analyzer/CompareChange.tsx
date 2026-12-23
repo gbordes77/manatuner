@@ -25,7 +25,7 @@ import { reportAnalysisCompleted } from '../../services/analysisMetrics'
 import { DECK_NAME_MAX_LENGTH, normalizeDeckName } from '../../lib/deckName'
 import { PrivacyStorage, type AnalysisRecord } from '../../lib/privacy'
 import { analysisDeckText } from '../../utils/analysisText'
-import { COMPARISON_MODEL } from '../../utils/comparison'
+import { ESTIMATE_MODEL } from '../../utils/decision'
 import { variantChanges } from '../../utils/variant'
 import { ShareContext } from './ShareContext'
 import { CompareView } from './CompareView'
@@ -156,9 +156,12 @@ export function CompareChange({
           (r, i) => JSON.stringify(r.analysis.cards) === imported.metadata[i]
         )
         setReplay(
-          same
+          (same
             ? 'Card snapshots match. Imported scores ignored.'
-            : 'Card metadata or order changed. This is a new analysis using current data.'
+            : 'Card metadata or order changed. This is a new analysis using current data.') +
+            (imported.olderEstimate
+              ? ` This file used the older estimate (pool-v1). It was recalculated with ${ESTIMATE_MODEL}, so percentages can be lower.`
+              : '')
         )
       }
       setA(ref)
@@ -275,8 +278,8 @@ export function CompareChange({
         </Box>
         <Alert severity="info" sx={{ my: 2 }}>
           {a.deckList === (left.length ? diff.A?.deck : base) && <PreviewCoverage a={a} />}
-          {COMPARISON_MODEL} Commander stays fixed in this version. Different library sizes hide
-          exact deltas. Estimated pools use each actual size.
+          Commander stays fixed in this version. Different library sizes hide exact deltas. The
+          estimate uses each actual size.
         </Alert>
         <TextField
           label="Variant name"
@@ -362,7 +365,11 @@ export function CompareChange({
         {busy && <Typography role="status">Analyzing variant…</Typography>}
         {error && <Alert severity="error">{error}</Alert>}
         {replay && (
-          <Alert severity={replay.startsWith('Card snapshots match') ? 'info' : 'warning'}>
+          <Alert
+            severity={
+              replay === 'Card snapshots match. Imported scores ignored.' ? 'info' : 'warning'
+            }
+          >
             {replay}
           </Alert>
         )}

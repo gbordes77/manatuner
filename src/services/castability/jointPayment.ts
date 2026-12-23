@@ -65,6 +65,9 @@ const typedLands = new Map<string, number>()
 for (const family of ['basic', 'dual', 'typedTap', 'shock', 'battle'] as const)
   for (const [name, colors] of Object.entries(contracts[family]))
     typedLands.set(name, colorMask(colors) & 31)
+/** Painlands and filter lands also tap for {C}. The seed only lists their colors. */
+const tapsForColorless = (name: string, land?: LandMetadata) =>
+  Object.prototype.hasOwnProperty.call(contracts.pain, name) || land?.category === 'filter'
 const verges = new Map<string, string>(Object.entries(contracts.verge))
 
 function basicTypes(name: string, land?: LandMetadata) {
@@ -84,7 +87,10 @@ export function landPaymentGroups(cards: DeckCard[], creature = false): LandPaym
         : { from: etbTapped ? NEVER : 1, to: NEVER }
       // One activation picks one color, and a Pathway picks its face when played.
       const faces = landMetadata?.isMDFC ? auditedPathwayColors(landMetadata) : null
-      const mask = colorMask(faces ?? producedMana ?? []) | (anyColor ? 31 : 0)
+      const mask =
+        colorMask(faces ?? producedMana ?? []) |
+        (anyColor ? 31 : 0) |
+        (tapsForColorless(name, landMetadata) ? colorMask('C') : 0)
       const verge = verges.get(name)
       const primary = verge ? colorMask(verge[0]) : mask
       const types = basicTypes(name, landMetadata)

@@ -62,23 +62,6 @@ export function formatComparisonDelta(value: number, suffix = ''): string {
   return `${sign}${Math.abs(value) < 0.05 ? '<0.1' : Math.abs(value).toFixed(1)}${suffix}`
 }
 
-export function groupComparisonReasons(a: AnalysisRecord, b: AnalysisRecord, names: string[]) {
-  const groups = new Map<string, { reason: string; a: string[]; b: string[] }>()
-  for (const name of names) {
-    for (const [version, record] of [
-      ['a', a],
-      ['b', b],
-    ] as const) {
-      const { reason } = savedSpellResult(record, name)
-      if (!reason) continue
-      const group = groups.get(reason) ?? { reason, a: [], b: [] }
-      group[version].push(name)
-      groups.set(reason, group)
-    }
-  }
-  return [...groups.values()]
-}
-
 /** A delta is meaningful only inside the fixed snapshot contract. */
 export function comparisonBlockReason(
   a: AnalysisRecord,

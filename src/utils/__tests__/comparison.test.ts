@@ -1,10 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
-import {
-  savedSpellResult,
-  formatComparisonPercentage,
-  formatComparisonDelta,
-  groupComparisonReasons,
-} from '../comparison'
+import { savedSpellResult, formatComparisonPercentage, formatComparisonDelta } from '../comparison'
 import { DeckAnalyzer } from '../../services/deckAnalyzer'
 import { landService } from '../../services/landService'
 import { PrivacyStorage, type AnalysisRecord } from '../../lib/privacy'
@@ -115,23 +110,4 @@ it('formats comparison without changing saved values or hiding a signed differen
   })
   formatComparisonPercentage(savedSpellResult(snapshot, 'Lions').percentage)
   expect(savedSpellResult(snapshot, 'Lions').percentage).toBe(precise)
-})
-it('groups common reasons across versions and keeps distinct spell causes and real zero', () => {
-  const a = record({
-    spellAnalysisModel: 'physical-v1',
-    spellAnalysis: { Zero: { percentage: 0 } },
-    unsupportedSpellAnalysis: { Lions: 'Land restriction', Bear: 'Land restriction' },
-  })
-  const b = record({
-    spellAnalysisModel: 'physical-v1',
-    spellAnalysis: { Zero: { percentage: 0 } },
-    unsupportedSpellAnalysis: { Lions: 'Land restriction', Bear: 'Search budget exceeded' },
-  })
-  const before = JSON.stringify([a, b])
-  const groups = groupComparisonReasons(a, b, ['Lions', 'Bear', 'Zero'])
-  expect(groups).toHaveLength(2)
-  expect(groups[0]).toMatchObject({ a: ['Lions', 'Bear'], b: ['Lions'] })
-  expect(groups[1]).toMatchObject({ a: [], b: ['Bear'] })
-  expect(groups[1].reason).toContain('Search budget exceeded')
-  expect(JSON.stringify([a, b])).toBe(before)
 })

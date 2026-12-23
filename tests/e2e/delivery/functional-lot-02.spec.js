@@ -74,7 +74,7 @@ test('F03 Compare and Post-board preserve library quantities when copies span li
   const comparison = dialog.getByRole('region', { name: 'Saved build comparison' })
   const bolt = comparison.getByTestId('comparison-spell').filter({ hasText: 'Lightning Bolt' })
   await expect(bolt).toBeVisible()
-  await expect(bolt.getByText('0%', { exact: true })).toHaveCount(2)
+  await expect(bolt).toContainText('0% → 0%')
   await dialog.getByRole('button', { name: 'Discard variant', exact: true }).click()
   await page.getByTestId('tab-castability').click()
   await page.getByRole('button', { name: 'Post-board', exact: true }).click()

@@ -8,11 +8,12 @@ import {
   DECKLIST_NAME_MAX,
   DECKLIST_MAX_CHARACTERS,
 } from '../services/deckParser'
+import { ESTIMATE_MODEL, type Model } from './decision'
 import { variantChanges } from './variant'
 
 export type BoardPlan = { originalDeck: string; swaps: SideboardSwap[] }
 export type CompareOptions = {
-  model: 'physical-v1' | 'pool-v1' | 'tempo-v1'
+  model: Model | 'tempo-v1'
   choice: string
   seed: number
   samples: number
@@ -144,6 +145,16 @@ const recipe = z
         }),
       }),
       z.object({
+        model: z.literal(ESTIMATE_MODEL),
+        parameters: z.strictObject({
+          ...common,
+          playDraw: z.literal('PLAY'),
+          event: z.literal('joint-land-payment'),
+          budget: z.strictObject({ maxCards: z.literal(DECKLIST_MAX_CARDS) }),
+        }),
+      }),
+      // Written until 2.9.1. Only the lists and swaps are read, then recalculated.
+      z.object({
         model: z.literal('pool-v1'),
         parameters: z.strictObject({
           ...common,
@@ -177,7 +188,7 @@ const recipe = z
   )
 
 export const initialCompare: CompareOptions = {
-  model: 'physical-v1',
+  model: ESTIMATE_MODEL,
   choice: '',
   seed: 20261213,
   samples: 2000,
@@ -259,7 +270,7 @@ export function readCompare(raw: string) {
     throw new Error('The commanders differ.')
   const options: CompareOptions = {
     ...initialCompare,
-    model: data.model,
+    model: data.model === 'pool-v1' ? ESTIMATE_MODEL : data.model,
     choice: data.selected ?? '',
     ...(data.model === 'tempo-v1'
       ? {
@@ -271,5 +282,5 @@ export function readCompare(raw: string) {
   }
   // Imported metadata is compared only. No raw fields or prior results reach the engines.
   const metadata = [0, 1].map((i) => JSON.stringify(input.revisions[i].cards))
-  return { plans, boards, options, metadata }
+  return { plans, boards, options, metadata, olderEstimate: data.model === 'pool-v1' }
 }

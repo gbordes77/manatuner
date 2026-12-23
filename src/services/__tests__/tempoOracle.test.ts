@@ -3,7 +3,7 @@ import { LAND_SEED } from '../../data/landSeed'
 import type { DeckCard } from '../deckAnalyzer'
 import { parsePhysicalCost } from '../castability/parsePhysicalCost'
 import { physicalManaProbability } from '../castability/physicalManaEngine'
-import { decision } from '../../utils/decision'
+import { decision, ESTIMATE_MODEL } from '../../utils/decision'
 import { prepareTempo } from '../tempo'
 import { simulateTempo } from '../tempoSimulation'
 
@@ -89,6 +89,7 @@ function make(name: string, quantity = 1, manaCost = ''): DeckCard {
     colors: [],
     resolved: true,
     isLand: !manaCost,
+    producedMana: !manaCost ? (LAND_SEED[name].produces as DeckCard['producedMana']) : undefined,
     landMetadata: !manaCost ? LAND_SEED[name] : undefined,
   }
 }
@@ -255,17 +256,18 @@ function snapshot(cards: DeckCard[], exact = false) {
     },
   }
 }
-it('recomputes the legacy historical contracts for every common spell', () => {
+it('recomputes the Compare contracts from closed forms for every common spell', () => {
   for (const [pair, title, coverage, a, b] of [
     [burn, 'Eidolon of the Great Revel', 10, red(20), red(19)],
-    [dimir, 'Enduring Curiosity', 10, blue(16, false), blue(17, false)],
-    [rakdos, 'Thoughtseize', 9, black(21), black(20)],
+    // Same closed forms as the paired simulation: late Reefs and tapped lands count.
+    [dimir, 'Enduring Curiosity', 10, blue(16, true), blue(17, true)],
+    [rakdos, 'Thoughtseize', 9, black(17), black(16)],
   ] as const) {
     const exact = pair === burn
     const report = decision(
       snapshot(pair[0], exact),
       snapshot(pair[1], exact),
-      exact ? 'physical-v1' : 'pool-v1'
+      exact ? 'physical-v1' : ESTIMATE_MODEL
     )
     expect(report.coverage).toBe(coverage)
     if (exact) {
@@ -338,13 +340,14 @@ it('pairs the same histories in either direction and replays after reordering', 
   if (import.meta.env.VITE_TEMPO_PROOF) console.log('Rakdos T2 draw', ab)
 })
 
-it('distinguishes identical theoretical colors, a late tapland and a real 0% result', () => {
+it('the estimate and Tempo agree that a turn-one tapland pays nothing', () => {
   const [a, b] = ['Watery Grave', 'Restless Reef'].map((name) => [
     make(name, 20),
     make('Opt', 40, '{U}'),
   ])
-  const report = decision(snapshot(a), snapshot(b), 'pool-v1')
-  expect(report.rows[0].delta).toBe(0)
+  const [row] = decision(snapshot(a), snapshot(b), ESTIMATE_MODEL).rows
+  expect(row.A.percentage).toBeCloseTo(black(20), 9)
+  expect(row.B.percentage).toBe(0)
   const timed = simulateTempo(a, b, '{U}', { ...config, samples: 2000 })
   expect(timed.B.percentage).toBe(0)
   expect(timed.delta).toBeLessThan(-90)

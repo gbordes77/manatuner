@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildBoard, readCompare, compareFileLimit } from '../compareControls'
+import { buildBoard, readCompare, compareFileLimit, initialCompare } from '../compareControls'
+import { decision, ESTIMATE_MODEL } from '../decision'
 import { variantChanges } from '../variant'
 
 const originalDeck =
@@ -75,7 +76,38 @@ const tempo = {
     budget: { maxTurn: 8, maxCards: 250, maxStatesPerDraw: 50000, timeoutMs: 20000 },
   },
 }
+const pool = {
+  ...legacy,
+  model: 'pool-v1',
+  parameters: {
+    ...parameters,
+    event: 'assignable-source-pool',
+    budget: { maxTurn: 8, maxCards: 250, maxPipTypes: 2 },
+  },
+}
 describe('Local Compare inputs', () => {
+  it('opens a 2.9.1 estimate file with the current model and says so', () => {
+    const read = readCompare(JSON.stringify(pool))
+    expect(read.options.model).toBe('joint-lands-v1')
+    expect(read.olderEstimate).toBe(true)
+    expect(read).not.toHaveProperty('rows')
+    expect(readCompare(JSON.stringify(legacy)).olderEstimate).toBe(false)
+  })
+  it('reads back the parameters that Compare exports, for both models', () => {
+    const analysis = {
+      spellAnalysisModel: 'physical-v1',
+      totalCards: 60,
+      totalLands: 20,
+      cards: revision.cards,
+    }
+    const record = { id: 'a', timestamp: 0, deckName: '', deckList: '', analysis }
+    for (const model of [ESTIMATE_MODEL, 'physical-v1'] as const) {
+      const { parameters, schema } = decision(record, record, model)
+      const file = { schema, model, parameters, revisions: [revision, revision] }
+      expect(readCompare(JSON.stringify(file)).options.model).toBe(model)
+    }
+    expect(initialCompare.model).toBe(ESTIMATE_MODEL)
+  })
   it('replays legacy lists and tempo settings without trusting any prior results', () => {
     const read = readCompare(JSON.stringify(legacy))
     expect(read.plans[0].swaps).toEqual([])

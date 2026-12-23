@@ -543,11 +543,13 @@ const MathematicsPage: React.FC = () => {
                 before ramp. Mulligan describes opening hands instead.
               </Typography>
               <Typography variant="body2" sx={{ mt: 1 }}>
-                Exact asks whether some land sequence can pay with foresight. Estimated (pool-v1)
-                counts assignable sources in 6 + T cards, ignoring timing. Tempo (tempo-v1) samples
-                ordered draws and checks whether any legal sequence pays on T. Only a separate event
-                requiring the spell in hand could describe drawing and paying for it. None predicts
-                wins.
+                Estimated (joint-lands-v1) is the calculation of the Castability list, lands only:
+                among 6 + T cards, every colored symbol is paid at once by a different land, and
+                lands that enter tapped count as tapped. It opens first. Exact asks whether some
+                land sequence can pay with foresight and refuses more decks. Tempo (tempo-v1)
+                samples ordered draws and checks whether any legal sequence pays on T. Only a
+                separate event requiring the spell in hand could describe drawing and paying for it.
+                None predicts wins.
               </Typography>
               <details style={{ marginTop: 12 }}>
                 <summary>Check the calculation and its limits</summary>
@@ -560,10 +562,10 @@ const MathematicsPage: React.FC = () => {
                 </p>
                 <p>
                   Use the same payment and turn on each side. T is the printed payment value,
-                  minimum one. Pool supports up to two pip types. Pool and Tempo allow different
-                  verified sizes up to 250 and turns through eight. Exact requires equal sizes. All
-                  exclude ramp and mulligans. Tempo can also draw on turn one. Shock and pain costs
-                  assume sufficient life.
+                  minimum one. The estimate and Tempo allow different verified sizes up to 250.
+                  Tempo stops at turn eight. Exact requires equal sizes. All exclude ramp and
+                  mulligans. Tempo can also draw on turn one. Shock and pain costs assume sufficient
+                  life.
                 </p>
                 <p>
                   Tempo pairs partial shuffles using Mulberry32 and the same random ranks. Each land

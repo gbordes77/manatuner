@@ -4,26 +4,25 @@ import { version } from '../../../package.json'
 import React, { useMemo, useState } from 'react'
 import { Box, Button, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
 import type { AnalysisRecord } from '../../lib/privacy'
-import { decision, poolModel } from '../../utils/decision'
+import { decision, ESTIMATE_MODEL, estimateContract, snapshotChanges } from '../../utils/decision'
 import { formatComparisonDelta, formatComparisonPercentage as pct } from '../../utils/comparison'
 import { analysisDeckText } from '../../utils/analysisText'
-import { snapshotChanges } from '../../utils/decision'
 
 export function PreviewCoverage({ a }: { a: AnalysisRecord }) {
-  const [exact, pool] = useMemo(
-    () => [decision(a, a, 'physical-v1'), decision(a, a, 'pool-v1')],
+  const [exact, estimate] = useMemo(
+    () => [decision(a, a, 'physical-v1'), decision(a, a, ESTIMATE_MODEL)],
     [a]
   )
   return (
     <Box sx={{ my: 1 }}>
       <strong>
-        A only · {exact.coverage}/{exact.rows.length} exact · {pool.coverage}/{pool.rows.length}{' '}
-        estimated
+        A only · {estimate.coverage}/{estimate.rows.length} estimated · {exact.coverage}/
+        {exact.rows.length} exact
       </strong>
       <details>
         <summary style={{ cursor: 'pointer' }}>Model limits before editing</summary>
-        {poolModel}
-        {[...new Set([...exact.rows, ...pool.rows].map((r) => r.A.reason).filter(Boolean))].map(
+        {estimateContract}
+        {[...new Set([...estimate.rows, ...exact.rows].map((r) => r.A.reason).filter(Boolean))].map(
           (reason) => (
             <p key={reason}>{reason}</p>
           )
@@ -86,9 +85,9 @@ export function DecisionPanel({
     .join(' → ')
   const [status, setStatus] = useState('')
   const exact = useMemo(() => decision(a, b, 'physical-v1'), [a, b])
-  const pool = useMemo(() => decision(a, b, 'pool-v1'), [a, b])
-  const estimated = model === 'pool-v1'
-  const report = estimated ? pool : exact
+  const estimate = useMemo(() => decision(a, b, ESTIMATE_MODEL), [a, b])
+  const estimated = model === ESTIMATE_MODEL
+  const report = estimated ? estimate : exact
   const available = report.rows
     .filter((r) => r.delta !== undefined)
     .sort((l, r) => Math.abs(r.delta!) - Math.abs(l.delta!))
@@ -108,7 +107,7 @@ export function DecisionPanel({
               (c.section === 'main' ? '' : ' (' + c.section + ')')
           )
           .join(' · ') || 'Same list'
-  const label = estimated ? 'Estimated · source pool' : 'Exact · potential'
+  const label = estimated ? 'Estimated · lands only' : 'Exact · potential'
   const delta = (d: number) => (d === 0 ? '0 points' : formatComparisonDelta(d, ' points'))
   const lines = row
     ? [
@@ -124,7 +123,7 @@ export function DecisionPanel({
         pct(row.A.percentage) + ' → ' + pct(row.B.percentage) + '    ' + delta(row.delta!),
         scope + ' · duel · play · no ramp or mulligan · X=2',
         estimated
-          ? 'All listed colors immediately available. No timing or activation limits.'
+          ? 'Same calculation as the Castability list. Tapped lands count as tapped.'
           : 'Legal sequence with foresight. Printed payment only.',
         'No target draw requirement · mana availability only · ' + model,
       ]
@@ -222,11 +221,11 @@ export function DecisionPanel({
           },
         }}
       >
+        <ToggleButton value={ESTIMATE_MODEL}>
+          Estimated {estimate.coverage}/{estimate.rows.length}
+        </ToggleButton>
         <ToggleButton value="physical-v1">
           Exact {exact.coverage}/{exact.rows.length}
-        </ToggleButton>
-        <ToggleButton value="pool-v1">
-          Estimated {pool.coverage}/{pool.rows.length}
         </ToggleButton>
         <ToggleButton value="tempo-v1">Tempo · simulation</ToggleButton>
       </ToggleButtonGroup>
@@ -235,7 +234,7 @@ export function DecisionPanel({
           <TempoPanel
             a={a}
             b={b}
-            base={pool}
+            base={estimate}
             controls={current}
             save={save}
             scope={scope}
@@ -254,23 +253,21 @@ export function DecisionPanel({
       ) : (
         <>
           {!report.rows.length && <p>No common library spells to compare.</p>}
-          <Typography variant="body2">{report.assumptions}</Typography>
-          {estimated && (
-            <Typography variant="body2">
-              A tapland counts immediately here. Try Tempo to test whether it enters too late.
-            </Typography>
+          {estimated ? (
+            <>
+              <Typography variant="body2">
+                Same calculation as the Castability list: lands only, on the play, no ramp or
+                mulligan, X=2.
+              </Typography>
+              <details>
+                <summary style={{ cursor: 'pointer' }}>How this estimate works</summary>
+                <Typography variant="body2">{report.assumptions}</Typography>
+              </details>
+            </>
+          ) : (
+            <Typography variant="body2">{report.assumptions}</Typography>
           )}
           {report.blocked && <p>{report.blocked}</p>}
-          {!estimated && pool.coverage > exact.coverage && (
-            <Button
-              onClick={() => {
-                setModel('pool-v1')
-                setStatus('')
-              }}
-            >
-              Compare estimated sources for {pool.coverage} spells
-            </Button>
-          )}
           {row && (
             <>
               <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
@@ -345,7 +342,11 @@ export function DecisionPanel({
           <details open={estimated}>
             <summary style={{ cursor: 'pointer' }}>All {label.toLowerCase()} results</summary>
             {report.rows.map((r) => (
-              <Box key={r.name} sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}>
+              <Box
+                key={r.name}
+                data-testid="comparison-spell"
+                sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}
+              >
                 <strong>
                   {r.name} · T{r.turn ?? '?'}
                 </strong>
@@ -359,7 +360,7 @@ export function DecisionPanel({
           </details>
         </>
       )}
-      <Typography variant="caption">Below · saved scores and exact results only</Typography>
+      <Typography variant="caption">Below · Health Score and deck statistics</Typography>
     </Box>
   )
 }

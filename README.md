@@ -343,6 +343,6 @@ Le candidat local améliore la fiabilité des analyses partielles, des quantité
 
 ### Decision Experience · Compare
 
-Compare a change keeps exact payment potential separate from an optional estimate of available sources. Check the coverage before editing, share a spell with its turn and assumptions, or download the private JSON containing both lists. Castability recipes retain applied sideboard changes. Mulligan runs can be repeated with a seed. Commander color identity checks are optional and do not establish deck legality.
+Compare a change opens on the lands-only estimate of the Castability list, so both screens show the same number for the same spell. Exact payment potential stays a separate choice. Check the coverage before editing, share a spell with its turn and assumptions, or download the private JSON containing both lists. Castability recipes retain applied sideboard changes. Mulligan runs can be repeated with a seed. Commander color identity checks are optional and do not establish deck legality.
 
 [Comparison model and examples](docs/product/DECISION_EXPERIENCE_IMPLEMENTATION.md) · [Castability recipes](docs/product/DE_RECIPE.md) · [Commander and mulligan](docs/product/DE_EXPERT.md)

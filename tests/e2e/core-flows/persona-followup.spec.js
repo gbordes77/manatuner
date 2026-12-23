@@ -274,7 +274,7 @@ test('T03 compatible 24 and 20 Plains builds compare actual saved probabilities'
   for (const name of ['White 24', 'White 20']) await page.getByText(name, { exact: true }).click()
   await page.getByRole('button', { name: 'Compare Selected (2/2)', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByText('Savannah Lions (1 CMC)', { exact: true })).toBeVisible()
+  await expect(dialog.getByTestId('comparison-spell')).toContainText('Savannah Lions · T1')
   await expect(dialog.getByText('Unavailable', { exact: true })).toHaveCount(0)
   const spell = dialog.getByTestId('comparison-spell')
   for (const record of records) {
@@ -400,11 +400,11 @@ test('R03 identical saved builds show equality without an unavailable result', a
   })
   const dialog = await compareRecords(page, records)
   const row = dialog.getByTestId('comparison-spell')
-  await expect(row.getByText('=', { exact: true })).toBeVisible()
+  await expect(row).toContainText('0 points')
   await expect(row).not.toContainText('Unavailable')
 })
 
-test('R03 unsupported midrange groups shared reasons and keeps spell details accessible', async ({
+test('R03 midrange opens on a complete estimate and keeps the exact refusals readable', async ({
   page,
 }) => {
   await fixture(page, sampleCards)
@@ -418,22 +418,18 @@ test('R03 unsupported midrange groups shared reasons and keeps spell details acc
     r.deckName = `Midrange ${index}`
   })
   const dialog = await compareRecords(page, records)
-  const reasons = dialog.getByTestId('comparison-unavailable-reasons')
-  await expect(reasons).toBeVisible()
-  const distinctReasons = new Set(Object.values(original.analysis.unsupportedSpellAnalysis))
-  await expect(reasons.locator('details')).toHaveCount(distinctReasons.size)
-  await expect(dialog).toContainText(/A: 0\/\d+ calculated\. B: 0\/\d+ calculated/)
   const rows = dialog.getByTestId('comparison-spell')
-  expect(await rows.count()).toBeGreaterThan(1)
-  await expect(rows.first()).toContainText('Unavailable')
-  await expect(rows.first()).not.toContainText(
-    'This result is unavailable under the saved lands-only model'
-  )
-  const detail = reasons.locator('summary').first()
-  await detail.focus()
+  const count = await rows.count()
+  expect(count).toBeGreaterThan(1)
+  await expect(
+    dialog.getByRole('button', { name: `Estimated ${count}/${count}` })
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows.first()).not.toContainText('Unavailable')
+  await dialog.getByRole('button', { name: `Exact 0/${count}` }).click()
+  const reasons = dialog.getByText(`Unavailable spells (${count})`)
+  await reasons.focus()
   await page.keyboard.press('Enter')
-  await expect(reasons.locator('details').first()).toHaveAttribute('open', '')
-  await expect(reasons).toContainText('A')
+  await expect(dialog.getByText(/This result is unavailable under the saved/).first()).toBeVisible()
   await expect(dialog.locator('a[href="/analyzer?sample=exact"]')).toBeVisible()
 })
 
@@ -455,14 +451,12 @@ test('R03/R05 synthetic snapshot boundary keeps zero distinct from unavailable',
     'Savannah Lions': 'Synthetic missing result for display boundary',
   }
   const dialog = await compareRecords(page, records)
+  await dialog.getByRole('button', { name: 'Exact 0/1' }).click()
+  await dialog.getByText('All exact · potential results').click()
   const row = dialog.getByTestId('comparison-spell')
-  await expect(row.getByText('0%', { exact: true })).toHaveCount(1)
-  await expect(row.getByText('Unavailable', { exact: true })).toHaveCount(1)
-  await expect(row.getByText('=', { exact: true })).toHaveCount(0)
-  await expect(dialog).toContainText('A: 1/1 calculated. B: 0/1 calculated.')
-  await expect(dialog.getByTestId('comparison-unavailable-reasons')).toContainText(
-    'Synthetic missing result for display boundary'
-  )
+  await expect(row).toContainText('0% → Unavailable')
+  await expect(row).not.toContainText('0 points')
+  await expect(row).toContainText('Synthetic missing result for display boundary')
 })
 
 for (const width of [390, 1440]) {

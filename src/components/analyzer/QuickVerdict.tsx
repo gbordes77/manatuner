@@ -271,8 +271,8 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           {total > 0 && !notApplicable && (
             <Box data-testid="decision-summary">
               <Typography variant="body2">
-                Exact calculation available for {measured.length} of {total} spells, used by Compare
-                a change.
+                Exact calculation available for {measured.length} of {total} spells, offered as a
+                second choice in Compare a change.
               </Typography>
               {unavailable.map(({ name, turn, reason }) => (
                 <Typography key={name} variant="caption" display="block">

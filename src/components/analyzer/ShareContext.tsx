@@ -10,12 +10,8 @@ import {
 } from '@mui/material'
 import type { AnalysisResult } from '../../services/deckAnalyzer'
 import { analysisContextText, analysisDeckText } from '../../utils/analysisText'
-import {
-  comparisonBlockReason,
-  formatComparisonDelta,
-  formatComparisonPercentage,
-  savedSpellResult,
-} from '../../utils/comparison'
+import { formatComparisonDelta, formatComparisonPercentage } from '../../utils/comparison'
+import { decision, ESTIMATE_MODEL } from '../../utils/decision'
 import type { AnalysisRecord } from '../../lib/privacy'
 
 export function ShareContext({
@@ -45,36 +41,14 @@ export function ShareContext({
         'COMPARISON A → B',
         analysisContextText(comparison.analysis, includeName ? comparison.deckName : undefined)
       )
-      const blocked = comparisonBlockReason(a, comparison)
-      if (blocked) lines.push(blocked, 'Deltas unavailable.')
-      const names = [
-        ...new Set(
-          result.cards
-            .filter(
-              (c) =>
-                !c.isLand &&
-                !c.isCommander &&
-                !c.isSideboard &&
-                comparison.analysis.cards.some(
-                  (d: {
-                    name: string
-                    isSideboard?: boolean
-                    isCommander?: boolean
-                    isLand?: boolean
-                  }) => d.name === c.name && !d.isSideboard && !d.isCommander && !d.isLand
-                )
-            )
-            .map((c) => c.name)
-        ),
-      ]
-      for (const spell of names) {
-        const av = savedSpellResult(a, spell),
-          bv = savedSpellResult(comparison, spell)
+      const report = decision(a, comparison, ESTIMATE_MODEL)
+      lines.push('', `Spell odds: ${ESTIMATE_MODEL}. ${report.assumptions}`)
+      if (report.blocked) lines.push(report.blocked, 'Deltas unavailable.')
+      for (const { name: spell, A, B, delta } of report.rows)
         lines.push(
-          `${spell}: A ${formatComparisonPercentage(av.percentage)}; B ${formatComparisonPercentage(bv.percentage)}; ${!blocked && av.percentage !== undefined && bv.percentage !== undefined ? `${formatComparisonDelta(bv.percentage - av.percentage, ' points')}` : 'delta unavailable'}. ${av.reason || ''} ${bv.reason || ''}`
+          `${spell}: A ${formatComparisonPercentage(A.percentage)}; B ${formatComparisonPercentage(B.percentage)}; ${delta === undefined ? 'delta unavailable' : formatComparisonDelta(delta, ' points')}. ${[...new Set([A.reason, B.reason])].filter(Boolean).join(' ')}`.trim()
         )
-      }
-      if (!names.length) lines.push('No common library spells to compare.')
+      if (!report.rows.length) lines.push('No common library spells to compare.')
     }
     if (includeDeck)
       lines.push(

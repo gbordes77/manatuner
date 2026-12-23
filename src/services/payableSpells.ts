@@ -11,34 +11,54 @@ export interface PayableSpells {
   skipped: number
 }
 
+export interface LandsOnlyOdds {
+  turn: number
+  /** Chance to pay the printed cost on that turn. */
+  probability: number
+}
+
 /**
- * Lands only, on the play, no mulligan, each spell on the turn equal to its
- * mana value. Zero-cost spells are left out: they say nothing about the lands.
- * `cards` is the drawable library, without commanders or sideboard.
+ * The one lands-only question of the app: on the play, no mulligan, X=2, each
+ * spell on the turn equal to its mana value (at least one). The Castability
+ * list, Compare and the Health Score all read this number.
+ * `library` is what can be drawn, without commanders or sideboard. Returns null
+ * for a payment outside the model, such as Phyrexian mana.
  */
-export function payableSpells(cards: DeckCard[]): PayableSpells {
-  const lands = cards.filter((card) => card.isLand)
+export function landsOnlyOdds(library: DeckCard[]) {
+  const lands = library.filter((card) => card.isLand)
   const deck = {
-    deckSize: cards.reduce((sum, card) => sum + card.quantity, 0),
+    deckSize: library.reduce((sum, card) => sum + card.quantity, 0),
     totalLands: lands.reduce((sum, card) => sum + card.quantity, 0),
     landColorSources: {},
   }
   const groups = { spell: landPaymentGroups(lands), creature: landPaymentGroups(lands, true) }
   const context = { playDraw: 'PLAY' as const, removalRate: 0, defaultRockSurvival: 1 }
+  return (spell: Pick<DeckCard, 'manaCost' | 'isCreature'>): LandsOnlyOdds | null => {
+    const cost = parsePhysicalCost(spell.manaCost || '')
+    if (cost.unsupportedSymbols) return null
+    const turn = Math.max(1, cost.mv)
+    if (!cost.mv) return { turn, probability: 1 }
+    const landGroups = spell.isCreature ? groups.creature : groups.spell
+    const { p2 } = computeBaseCastabilityAtTurn({ ...deck, landGroups }, cost, turn, context)
+    return { turn, probability: p2 }
+  }
+}
+
+/** Zero-cost spells are left out of the average: they say nothing about the lands. */
+export function payableSpells(cards: DeckCard[]): PayableSpells {
+  const odds = landsOnlyOdds(cards)
   let total = 0
   let counted = 0
   let skipped = 0
   for (const card of cards) {
     if (card.isLand) continue
-    const cost = parsePhysicalCost(card.manaCost)
-    if (cost.unsupportedSymbols) {
+    const result = odds(card)
+    if (!result) {
       skipped += card.quantity
       continue
     }
-    if (!cost.mv) continue
-    const landGroups = card.isCreature ? groups.creature : groups.spell
-    const { p2 } = computeBaseCastabilityAtTurn({ ...deck, landGroups }, cost, cost.mv, context)
-    total += p2 * card.quantity
+    if (!parsePhysicalCost(card.manaCost).mv) continue
+    total += result.probability * card.quantity
     counted += card.quantity
   }
   return { average: counted ? total / counted : null, counted, skipped }

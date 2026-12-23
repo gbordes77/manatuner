@@ -9,15 +9,10 @@ import { hasCurrentHealth, healthScoreBand, OLDER_HEALTH } from '../../utils/hea
 import {
   getManaAssessmentNotApplicable,
   hasIncompleteLibrary,
-  isUnresolvedCard,
   type ManaAssessmentNotApplicable,
 } from '../../utils/manaAssessment'
 import {
-  COMPARISON_MODEL,
-  savedSpellResult,
-  formatComparisonPercentage,
   formatComparisonDelta,
-  groupComparisonReasons,
   comparisonBlockReason,
   sameHealthQuestion,
 } from '../../utils/comparison'
@@ -101,41 +96,12 @@ export const CompareView: React.FC<{
       : [],
     probabilities: record.analysis?.probabilities || null,
     cards: record.analysis?.cards || [],
-    spellAnalysisModel: (record.analysis as any)?.spellAnalysisModel,
-    spellAnalysis: (record.analysis?.spellAnalysis || {}) as Record<
-      string,
-      { castable: number; total: number; percentage: number }
-    >,
   })
 
   const blocked = comparisonBlockReason(a, b)
   const healthComparable = sameHealthQuestion(a, b)
   const sa = getStats(a)
   const sb = getStats(b)
-
-  // Find common spells for castability comparison
-  type SpellInfo = {
-    name: string
-    cmc: number
-    manaCost: string
-    isLand?: boolean
-    isSideboard?: boolean
-    isCommander?: boolean
-    resolved?: boolean
-    resolution?: 'ok' | 'not_found' | 'unavailable'
-  }
-  const spellsA = new Map<string, SpellInfo>(
-    (sa.cards as SpellInfo[])
-      .filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
-      .map((c) => [c.name, c])
-  )
-  const spellsB = new Map<string, SpellInfo>(
-    (sb.cards as SpellInfo[])
-      .filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
-      .map((c) => [c.name, c])
-  )
-  const commonSpells = [...spellsA.keys()].filter((name) => spellsB.has(name))
-  const reasonGroups = groupComparisonReasons(a, b, commonSpells)
 
   const StatRow: React.FC<{
     label: string
@@ -212,9 +178,7 @@ export const CompareView: React.FC<{
         </Alert>
       )}
       <Box sx={{ minWidth: 0 }}>
-        {blocked && (
-          <Alert severity="warning">{blocked} Saved exact and score deltas are hidden.</Alert>
-        )}
+        {blocked && <Alert severity="warning">{blocked} Exact and score deltas are hidden.</Alert>}
         {/* Header */}
         <Box
           sx={{
@@ -362,123 +326,11 @@ export const CompareView: React.FC<{
           </Paper>
         )}
 
-        <Alert severity="info" sx={{ mb: 2 }}>
-          {COMPARISON_MODEL}
-          <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {onLoad && <Button onClick={() => onLoad(a)}>Load A in Analyzer</Button>}
-            {onLoad && <Button onClick={() => onLoad(b)}>Load B in Analyzer</Button>}
-            <Button href="/analyzer?sample=exact">Try the basic-land exact example</Button>
-          </Box>
-        </Alert>
-        {commonSpells.length === 0 && (
-          <Alert severity="info">
-            No common library spells to compare. No spell delta is available.
-          </Alert>
-        )}
-        {/* Common spells castability delta */}
-        {commonSpells.length > 0 && (
-          <Paper sx={{ overflow: 'hidden' }}>
-            <Box sx={{ py: 1.5, px: 2, bgcolor: '#a43b00', color: 'white' }}>
-              <Typography variant="subtitle2">
-                Castability Comparison ({commonSpells.length} common spells)
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', py: 1, px: 2, bgcolor: 'action.selected' }}>
-              <Typography variant="caption" sx={{ flex: 1, fontWeight: 600 }}>
-                Spell
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center', fontWeight: 600 }}
-              >
-                A
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{ width: { xs: 68, sm: 100 }, textAlign: 'center', fontWeight: 600 }}
-              >
-                Delta
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center', fontWeight: 600 }}
-              >
-                B
-              </Typography>
-            </Box>
-            <Typography variant="body2" sx={{ p: 2 }}>
-              A:{' '}
-              {
-                commonSpells.filter((name) => savedSpellResult(a, name).percentage !== undefined)
-                  .length
-              }
-              /{commonSpells.length} calculated. B:{' '}
-              {
-                commonSpells.filter((name) => savedSpellResult(b, name).percentage !== undefined)
-                  .length
-              }
-              /{commonSpells.length} calculated. Missing calculations are not zero-risk spells.
-              Deltas require both values under this same model.
-            </Typography>
-            {reasonGroups.length > 0 && (
-              <Box data-testid="comparison-unavailable-reasons" sx={{ px: 2, pb: 2 }}>
-                <Typography variant="subtitle2">Why results are unavailable</Typography>
-                {reasonGroups.map((group, index) => (
-                  <Box key={group.reason} sx={{ mt: 1 }}>
-                    <Typography variant="body2">
-                      Reason {index + 1}: {group.reason}
-                    </Typography>
-                    <Box component="details">
-                      <Box component="summary" sx={{ cursor: 'pointer' }}>
-                        Affected spells — A: {group.a.length}, B: {group.b.length}
-                      </Box>
-                      {group.a.length > 0 && (
-                        <Typography variant="body2">A: {group.a.join(', ')}</Typography>
-                      )}
-                      {group.b.length > 0 && (
-                        <Typography variant="body2">B: {group.b.join(', ')}</Typography>
-                      )}
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            )}
-            {commonSpells.map((name) => {
-              const resultA = savedSpellResult(a, name)
-              const resultB = savedSpellResult(b, name)
-              const probaA = resultA.percentage
-              const probaB = resultB.percentage
-              const delta =
-                probaA === undefined || probaB === undefined ? undefined : probaB - probaA
-              const knownCard = [spellsA.get(name), spellsB.get(name)].find(
-                (card) => card && !isUnresolvedCard(card)
-              )
-              return (
-                <Box key={name} data-testid="comparison-spell">
-                  <StatRow
-                    label={knownCard ? `${name} (${knownCard.cmc} CMC)` : name}
-                    va={formatComparisonPercentage(probaA)}
-                    vb={formatComparisonPercentage(probaB)}
-                    delta={delta}
-                    suffix=" points"
-                  />
-                  {resultA.reason && (
-                    <Typography variant="caption" display="block" sx={{ px: 2, pb: 1 }}>
-                      A — Reason{' '}
-                      {reasonGroups.findIndex((group) => group.reason === resultA.reason) + 1}
-                    </Typography>
-                  )}
-                  {resultB.reason && (
-                    <Typography variant="caption" display="block" sx={{ px: 2, pb: 1 }}>
-                      B — Reason{' '}
-                      {reasonGroups.findIndex((group) => group.reason === resultB.reason) + 1}
-                    </Typography>
-                  )}
-                </Box>
-              )
-            })}
-          </Paper>
-        )}
+        <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          {onLoad && <Button onClick={() => onLoad(a)}>Load A in Analyzer</Button>}
+          {onLoad && <Button onClick={() => onLoad(b)}>Load B in Analyzer</Button>}
+          <Button href="/analyzer?sample=exact">Try the basic-land exact example</Button>
+        </Box>
       </Box>
     </Box>
   )
