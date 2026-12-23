@@ -183,6 +183,9 @@ export interface LandMetadata {
   /** First turn on which it can add mana, when a cost or a land count delays it. */
   usableFrom?: number
 
+  /** Returns a land to hand when it enters, so its second mana costs one more land drop. */
+  returnsLand?: boolean
+
   /** What it can already make before `usableFrom`. Nothing when absent. */
   before?: LandManaColor[]
 

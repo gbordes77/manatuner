@@ -172,6 +172,7 @@ export function landPaymentGroups(cards: DeckCard[], spell: SpellKind = {}): Lan
             usableFrom: land.usableFrom,
             before: colorMask(land.before ?? []),
           }),
+          ...(land?.returnsLand && amount > 1 && { returnsLand: true }),
           amount,
           untappedFrom: from,
           untappedTo: to,
@@ -217,6 +218,8 @@ interface Outcome {
   usable: number
   /** Mana beyond one per land, from lands such as Ancient Tomb. */
   extra: number
+  /** Part of it that costs one more land drop each, from bounce lands. */
+  replays: number
   untapped: boolean
   p: number
 }
@@ -276,6 +279,7 @@ export function landOutcomes(
     uses: number
     /** Pips it pays as the last draw, when that differs. -1 when it does not. */
     arrival: number
+    replays: number
   }
   const pays = (mask: number) =>
     pipMasks.reduce((bits, pip, i) => bits | (pip & mask ? 1 << i : 0), 0)
@@ -302,7 +306,17 @@ export function landOutcomes(
     const singleColor = (mask & (mask - 1)) === 0
     const uses = singleColor ? amount : 1
     const arrival = group.arrival && !waiting ? pays(group.arrival) : -1
-    const id = [types, unlocked, needs, basics, untapped, amount, uses, arrival].join()
+    const id = [
+      types,
+      unlocked,
+      needs,
+      basics,
+      untapped,
+      amount,
+      uses,
+      arrival,
+      group.returnsLand,
+    ].join()
     const kind = kinds.get(id)
     if (kind) kind.count += count
     else
@@ -316,6 +330,7 @@ export function landOutcomes(
         extra: amount - 1,
         uses,
         arrival,
+        replays: group.returnsLand && !waiting ? 1 : 0,
       })
   }
 
@@ -362,17 +377,23 @@ export function landOutcomes(
   const early = seen - 1
   const maxExtra = Math.max(0, ...[...kinds.values()].map((kind) => kind.extra)) * seen + 1
   const drawnRange = seen + 1
+  const replayRange = [...kinds.values()].some((kind) => kind.replays) ? seen + 1 : 1
   // Last draw: 0 not chosen yet, 1 a usable land, 2 a land that arrives too late.
   const pack = (
     family: number,
     drawn: number,
     extra: number,
+    replays: number,
     untapped: number,
     last: number,
     basics: number
   ) =>
-    ((((family * drawnRange + drawn) * maxExtra + extra) * 2 + untapped) * 3 + last) * 32 + basics
-  let states = new Map<number, number>([[pack(0, 0, 0, 0, 0, 0), 1]])
+    ((((family * drawnRange + drawn) * maxExtra + extra) * replayRange + replays) * 2 + untapped) *
+      3 *
+      32 +
+    last * 32 +
+    basics
+  let states = new Map<number, number>([[pack(0, 0, 0, 0, 0, 0, 0), 1]])
   const unpack = (key: number) => {
     const basics = key % 32
     let rest = (key - basics) / 32
@@ -380,10 +401,12 @@ export function landOutcomes(
     rest = (rest - last) / 3
     const untapped = rest % 2
     rest = (rest - untapped) / 2
+    const replays = rest % replayRange
+    rest = (rest - replays) / replayRange
     const extra = rest % maxExtra
     rest = (rest - extra) / maxExtra
     const drawn = rest % drawnRange
-    return { family: (rest - drawn) / drawnRange, drawn, extra, untapped, last, basics }
+    return { family: (rest - drawn) / drawnRange, drawn, extra, replays, untapped, last, basics }
   }
   // Verges last: whether a land of the right type was drawn is known by then.
   const ordered = [...kinds.values()].sort((a, b) => Number(a.needs > 0) - Number(b.needs > 0))
@@ -408,20 +431,32 @@ export function landOutcomes(
         if (k) family = advance(family, open)
         const drawn = state.drawn + k
         const extra = state.extra + k * kind.extra
+        const replays = state.replays + k * kind.replays
         const untapped = state.untapped || (k > 0 ? live : 0)
         const basics = state.basics | (k > 0 ? kind.basics : 0)
         const weight = p * ways[k]
-        add(pack(family, drawn, extra, untapped, state.last, basics), weight)
+        add(pack(family, drawn, extra, replays, untapped, state.last, basics), weight)
         const left = kind.count - k
         if (state.last || !left) continue
         if (kind.arrival >= 0) {
-          add(pack(arrive(family), drawn, extra, 1, 1, basics | kind.basics), weight * left)
+          add(
+            pack(arrive(family), drawn, extra, replays, 1, 1, basics | kind.basics),
+            weight * left
+          )
           continue
         }
         add(
           live
-            ? pack(advance(family, open), drawn, extra + kind.extra, 1, 1, basics | kind.basics)
-            : pack(family, drawn, extra, untapped, 2, basics | kind.basics),
+            ? pack(
+                advance(family, open),
+                drawn,
+                extra + kind.extra,
+                replays + kind.replays,
+                1,
+                1,
+                basics | kind.basics
+              )
+            : pack(family, drawn, extra, replays, untapped, 2, basics | kind.basics),
           weight * left
         )
       }
@@ -433,13 +468,13 @@ export function landOutcomes(
   const total = choose(deckSize, early) * (deckSize - early)
   const merged = new Map<string, Outcome>()
   for (const [key, weight] of states) {
-    const { family, drawn, extra, untapped, last } = unpack(key)
+    const { family, drawn, extra, replays, untapped, last } = unpack(key)
     const rest = early - drawn
     const p = (weight * choose(blanks, rest) * (last ? 1 : Math.max(0, blanks - rest))) / total
     if (!(p > 0)) continue
     const drops = drawn + (last ? 1 : 0) >= turn
     const usable = Math.min(turn, drawn + (last === 1 ? 1 : 0))
-    const id = [family, drops, usable, extra, untapped].join()
+    const id = [family, drops, usable, extra, replays, untapped].join()
     const same = merged.get(id)
     if (same) same.p += p
     else
@@ -448,6 +483,7 @@ export function landOutcomes(
         drops,
         usable,
         extra,
+        replays,
         untapped: untapped === 1,
         p,
       })
@@ -489,29 +525,44 @@ export function jointPayment(
   const full = demand.reduce((sum, n, i) => sum + n * strides[i], 0)
   const pipsIn = (cover: number) =>
     demand.reduce((sum, _n, i) => sum + digit(cover, i, demand, strides), 0)
+  // One land makes one color at a time, so pips that share no color need as many lands.
+  const colorsIn = (cover: number) => {
+    const together: number[] = []
+    demand.forEach((_n, i) => {
+      if (!digit(cover, i, demand, strides)) return
+      const same = together.findIndex((mask) => mask & lands.pipMasks[i])
+      if (same < 0) together.push(lands.pipMasks[i])
+      else together[same] &= lands.pipMasks[i]
+    })
+    return together.length
+  }
   // What the lands must still cover for each way of using the free sources.
   const remaining = [...freeCovers(lands, free)].map((cover) => ({
     cover: full - cover,
     pips: pipsIn(full - cover),
+    colors: colorsIn(full - cover),
   }))
   const ramp = free.reduce((sum, { amount }) => sum + amount, 0)
 
   let paid = 0
   let paidWithDrops = 0
   let drops = 0
-  for (const { covers, drops: enough, usable, extra, untapped, p } of lands.outcomes) {
+  for (const outcome of lands.outcomes) {
+    const { covers, drops: enough, usable, extra, replays, untapped, p } = outcome
     if (enough) drops += p
-    const payable = remaining.some(({ cover, pips }) => {
+    const payable = remaining.some(({ cover, pips, colors }) => {
       // Surplus ramp mana cannot replace a pip that only the lands can pay.
       const missing = Math.max(manaValue - ramp, pips)
-      // Two mana from one land still take that land: on turn one it must enter untapped.
-      const needed = missing > 0 ? Math.max(1, missing - extra) : 0
-      if (usable < needed || needed > turn) return false
+      if (missing <= 0) return Boolean((covers >> BigInt(cover * 2)) & 3n)
+      // Two mana from one land still take that land, and a bounce land takes two drops.
+      const forPips = Math.max(colors, pips - extra)
+      const needed = Math.max(1, forPips, missing - extra)
+      const slots = Math.max(needed, missing - extra + replays)
+      if (usable < needed || slots > turn) return false
       const withUntapped = (covers >> BigInt(cover * 2 + 1)) & 1n
-      if (needed < turn || withUntapped) return Boolean((covers >> BigInt(cover * 2)) & 3n)
+      if (slots < turn || withUntapped) return Boolean((covers >> BigInt(cover * 2)) & 3n)
       // Every drop is needed, and tapped lands pay the pips. Another land must arrive untapped.
-      const forPips = pips > 0 ? Math.max(1, pips - extra) : 0
-      return needed > forPips && untapped && Boolean((covers >> BigInt(cover * 2)) & 1n)
+      return slots > forPips && untapped && Boolean((covers >> BigInt(cover * 2)) & 1n)
     })
     if (!payable) continue
     paid += p

@@ -146,6 +146,22 @@ describe('odds that can be checked by hand', () => {
     expect(await odds(lands, '{R}', creature)).toBeCloseTo(1 - none(20, 7), 12)
   })
 
+  it('takes one land per color, even with two mana each', async () => {
+    // Needle on turn one, then two red. The Woodlot of the second color would arrive tapped.
+    expect(await odds('12 Sandstone Needle', '{1}{R}')).toBeCloseTo(1 - none(12, 7), 12)
+    expect(await odds('12 Sandstone Needle\n12 Thriving Isle', '{R}{U}')).toBe(0)
+  })
+
+  it('makes a bounce land cost one more land drop', async () => {
+    // Turn 1 Archive, turn 2 Chancery and the Archive comes back, turn 3 Archive, tapped again.
+    const tapped = '12 Azorius Chancery\n12 Meticulous Archive'
+    expect(await odds(tapped, '{1}{W}{U}')).toBe(0)
+    expect(await odds('12 Azorius Chancery\n12 Island', '{1}{U}')).toBeCloseTo(
+      exactTail(60, 12, 8, 2),
+      12
+    )
+  })
+
   it('unlocks the colors of Tainted Isle with a Swamp, as for a Verge', async () => {
     expect(await odds('4 Tainted Isle\n10 Swamp', '{U}')).toBe(0)
     const both = 1 - none(4, 8) - none(10, 8) + none(14, 8)

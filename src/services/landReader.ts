@@ -24,6 +24,7 @@ export type LandReading = Pick<
   | 'onArrival'
   | 'fromOwnLands'
   | 'usableFrom'
+  | 'returnsLand'
   | 'before'
   | 'etbBehavior'
   | 'isFetch'
@@ -38,6 +39,7 @@ export const LAND_LIMITS = {
   entry: 'Its entry condition was not understood, so it counts as tapped.',
   paid: 'Colors that cost mana to make are not counted.',
   variable: 'Mana that depends on the rest of the game is not counted.',
+  second: 'Only one mana is counted: it cannot make two with every color.',
   others: 'Its effect on your other lands is not counted.',
   opponentColor: "Assumes that an opponent's land makes the color you need.",
   opponents: 'Counts as untapped: assumes at least two opponents.',
@@ -263,7 +265,7 @@ export function readLand(face: LandFace): LandReading {
   const basicLandTypes = TYPES.filter((type) => new RegExp(`\\b${type}\\b`).test(typeLine))
   const limits: string[] = []
   const free = new Set<LandManaColor>(basicLandTypes.map((type) => BASICS[type]))
-  let amount = free.size ? 1 : 0
+  const outputs: Output[] = free.size ? [{ colors: [...free], amount: 1 }] : []
   let entry: ETBBehavior = UNTAPPED
   let restricted: LandReading['restricted']
   let conditional: LandReading['conditional']
@@ -272,12 +274,13 @@ export function readLand(face: LandFace): LandReading {
   let usableFrom: number | undefined
   let before: LandManaColor[] | undefined
   let sacrificed = 0
+  let returnsLand = false
   let fetch: { targets: string[]; basicOnly: boolean; tapped: boolean } | undefined
   let understood = free.size > 0
   const delay = (turn: number) => (usableFrom = Math.max(usableFrom ?? 1, turn))
   const gives = (output: Output) => {
     output.colors.forEach((color) => free.add(color))
-    amount = Math.max(amount, output.amount)
+    outputs.push(output)
     if (output.own) {
       own = true
       limits.push(LAND_LIMITS.own)
@@ -354,7 +357,7 @@ export function readLand(face: LandFace): LandReading {
         if (oneMana && output.amount === 2 && output.colors.length === 2 && !only) {
           before = [...free]
           output.colors.forEach((color) => free.add(color))
-          amount = Math.max(amount, 1)
+          outputs.push({ colors: output.colors, amount: 1 })
           delay(2)
         } else if (output.colors.some((color) => !free.has(color))) limits.push(LAND_LIMITS.paid)
         understood = true
@@ -392,10 +395,14 @@ export function readLand(face: LandFace): LandReading {
     }
 
     // Costs paid when it enters
-    if (/^When this land enters, return a land you control to its owner's hand/.test(line)) delay(3)
-    else if (/^When this land enters, sacrifice it unless you return an untapped/.test(line))
+    if (
+      /^When this land enters, (?:return a land you control|sacrifice it unless you return an untapped)/.test(
+        line
+      )
+    ) {
       delay(3)
-    else if (/^When this land enters, sacrifice it unless you return/.test(line)) delay(2)
+      returnsLand = true
+    } else if (/^When this land enters, sacrifice it unless you return/.test(line)) delay(2)
     else if (/^When this land enters, sacrifice it unless you (?:pay|tap)/.test(line)) delay(3)
     const sacrifice =
       line.match(/^When this land enters, sacrifice (a|two) lands?/) ??
@@ -425,7 +432,7 @@ export function readLand(face: LandFace): LandReading {
       if (read.limit) limits.push(read.limit)
       if (read.copy) {
         own = true
-        amount = 1
+        outputs.push({ colors: [], amount: 1 })
         understood = true
         delay(2)
       }
@@ -446,7 +453,12 @@ export function readLand(face: LandFace): LandReading {
     restricted.only[0] === 'Creature'
   const produces = unique([...itself, ...found, ...(conditional?.colors ?? [])])
   if (!understood && /\bAdd\b|\badd\b/.test(face.oracle_text ?? '')) limits.push(LAND_LIMITS.mana)
-  const net = Math.max(0, Math.max(amount, fetch ? 1 : 0) - sacrificed)
+  // Two mana count only when that ability makes every color of the land. Geothermal Crevice makes
+  // {R}, or {B}{G} once: a second mana beside its red would be invented.
+  const sure = outputs.filter(({ colors }) => itself.every((color) => colors.includes(color)))
+  const amount = Math.max(outputs.length || fetch ? 1 : 0, ...sure.map((output) => output.amount))
+  if (outputs.some((output) => output.amount > amount)) limits.push(LAND_LIMITS.second)
+  const net = Math.max(0, amount - sacrificed)
 
   return {
     produces,
@@ -457,6 +469,7 @@ export function readLand(face: LandFace): LandReading {
     ...(conditional && { conditional }),
     ...(onArrival && { onArrival }),
     ...(own && { fromOwnLands: true }),
+    ...(returnsLand && { returnsLand }),
     ...(usableFrom && usableFrom > 1 && { usableFrom, ...(before?.length && { before }) }),
     etbBehavior: entry,
     isFetch: !!fetch,

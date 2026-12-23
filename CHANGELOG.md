@@ -77,6 +77,16 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.11.1] - 2026-12-23 — Bounce lands and two-mana lands, finished
+
+Found by judging 2.11.0 on 50 tournament lists that had not been used to prepare it. Their average gap goes from 4.3 points before 2.11.0 to 0.5.
+
+### Fixed
+
+- A bounce land takes two land drops, so its second mana no longer hides a land that enters tapped.
+- Pips of two different colors need two lands, even when each land makes two mana (Sandstone Needle, Hickory Woodlot).
+- A land that makes one red, or black and green once, no longer adds a second mana to its red (Geothermal Crevice).
+
 ## [2.11.0] - 2026-12-23 — Every land read from its own card
 
 An audit compared the 1,228 printed lands with what the app understood: 375 were misread. The odds engine was right, the land sheets were not. Expect different percentages, up or down. On 60 tournament lists the average gap with an independent calculation goes from 3.7 points to 0.5.

@@ -230,6 +230,8 @@ export interface LandPaymentGroup {
   /** Before this turn it only pays `before`, which is nothing by default. */
   usableFrom?: number
   before?: number
+  /** Its second mana costs one more land drop, as on a bounce land. */
+  returnsLand?: boolean
 }
 
 export interface DeckManaProfile {

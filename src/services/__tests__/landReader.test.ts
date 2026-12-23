@@ -24,6 +24,7 @@ const facts = (sheet: LandReading) => ({
   creatures: sheet.producesAnyForCreaturesOnly ?? false,
   own: sheet.fromOwnLands ?? false,
   from: sheet.usableFrom ?? 1,
+  returnsLand: sheet.returnsLand ?? false,
   entry: condition(sheet),
   restricted: sheet.restricted,
   conditional: sheet.conditional && {
@@ -141,6 +142,17 @@ describe('mana a player can count on', () => {
     expect(read('Azorius Chancery').usableFrom).toBe(3)
     expect(read('Gateway Plaza').usableFrom).toBe(3)
     expect(read('Temple of the False God')).toMatchObject({ usableFrom: 5 })
+  })
+
+  it('counts a second mana only when it is certain', () => {
+    const crevice = land(
+      'This land enters tapped.\n{T}: Add {R}.\n{T}, Sacrifice this land: Add {B}{G}.'
+    )
+    expect(colors(crevice.produces)).toBe('BRG')
+    expect(crevice.producesAmount ?? 1).toBe(1)
+    expect(crevice.limits).toEqual([LAND_LIMITS.second])
+    expect(read('Azorius Chancery').returnsLand).toBe(true)
+    expect(read('City of Traitors').returnsLand).toBeUndefined()
   })
 
   it('reads what search lands find', () => {

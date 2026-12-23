@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.11.0",
+  "current": "2.11.1",
   "versions": [
+    {
+      "version": "2.11.1",
+      "date": "2026-12-23",
+      "title": "Bounce lands and two-mana lands, finished",
+      "highlights": [
+        "A bounce land takes two land drops, so it no longer hides a land that enters tapped.",
+        "Two different colors need two lands, even when each land makes two mana."
+      ]
+    },
     {
       "version": "2.11.0",
       "date": "2026-12-23",

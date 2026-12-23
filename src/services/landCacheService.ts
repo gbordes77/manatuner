@@ -28,7 +28,7 @@ const CACHE_KEY = 'manatuner_lands_cache'
 const CACHE_TTL_DAYS = 30
 
 /** Current cache version (for migrations) */
-const CACHE_VERSION = '3.0' // Sheets read by landReader. Older ones misread about 370 lands.
+const CACHE_VERSION = '3.1' // Sheets read by landReader. Older ones misread about 370 lands.
 
 /** Maximum entries to keep during emergency cleanup */
 const MAX_ENTRIES_EMERGENCY = 100
