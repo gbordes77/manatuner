@@ -69,8 +69,8 @@ it('David: reduced spells keep their number, leave the score and go last', async
   const [t1, t2] = [exactTail(60, 20, 7, 1), exactTail(60, 20, 8, 2)]
   // 24 one-mana spells, and Counterspell and Daze at two. Terror and Serpent are out.
   expect(analysis.consistency).toBeCloseTo((24 * t1 + 8 * t2) / 32, 9)
-  expect(analysis.healthModel).toBe('payable-spells-v2')
-  expect(HEALTH_MODEL).toBe('payable-spells-v2')
+  expect(analysis.healthModel).toBe('payable-spells-v3')
+  expect(HEALTH_MODEL).toBe('payable-spells-v3')
   expect(analysis.payableSpells).toMatchObject({
     counted: 32,
     skipped: 0,

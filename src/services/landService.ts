@@ -11,124 +11,20 @@
 import type {
   DeckContext,
   ETBCondition,
-  ETBParseResult,
   ILandService,
   LandCategory,
   LandManaColor,
   LandMetadata,
 } from '@/types/lands'
 
-import { LAND_CATEGORY_NAMES } from '@/types/lands'
+import { LAND_CATEGORY_NAMES, LAND_MANA_COLORS } from '@/types/lands'
+import { readLand } from './landReader'
 import type { CardResolveResult } from './cardResolver'
 import { processLandData } from './scryfall'
 import { throwIfAborted } from './http'
 import { LAND_SEED } from '../data/landSeed'
 import { landCacheService } from './landCacheService'
 import { fetchLandData, fetchLandDataBatch, type ScryfallLandData } from './scryfall'
-
-// =============================================================================
-// CONSTANTS
-// =============================================================================
-
-/** Mana symbol to color mapping */
-const MANA_SYMBOL_MAP: Record<string, LandManaColor> = {
-  W: 'W',
-  U: 'U',
-  B: 'B',
-  R: 'R',
-  G: 'G',
-  C: 'C',
-}
-
-// =============================================================================
-// ETB DETECTION PATTERNS
-// =============================================================================
-
-/**
- * Regular expression patterns for detecting ETB behavior from oracle text.
- * Order matters - more specific patterns should come first.
- */
-const ETB_PATTERNS: Array<{
-  pattern: RegExp
-  getCondition: (match: RegExpMatchArray) => ETBCondition
-  category?: LandCategory
-  confidence: number
-}> = [
-  // Shocklands: "As ~ enters the battlefield, you may pay 2 life. If you don't, it enters the battlefield tapped."
-  {
-    pattern: /you may pay (\d+) life.*if you don't.*enters.*tapped/i,
-    getCondition: (match) => ({ type: 'pay_life', amount: parseInt(match[1], 10) }),
-    category: 'shock',
-    confidence: 98,
-  },
-
-  // Fastlands: "~ enters the battlefield tapped unless you control two or fewer other lands."
-  {
-    pattern: /enters.*tapped unless you control (?:two|2) or fewer other lands/i,
-    getCondition: () => ({ type: 'control_lands_max', threshold: 2 }),
-    category: 'fast',
-    confidence: 95,
-  },
-
-  // Slowlands: "~ enters the battlefield tapped unless you control two or more other lands."
-  {
-    pattern: /enters.*tapped unless you control (?:two|2) or more other lands/i,
-    getCondition: () => ({ type: 'control_lands_min', threshold: 2 }),
-    category: 'slow',
-    confidence: 95,
-  },
-
-  // Battle lands: "~ enters the battlefield tapped unless you control two or more basic lands."
-  {
-    pattern: /enters.*tapped unless you control (?:two|2) or more basic lands/i,
-    getCondition: () => ({ type: 'control_basics_min', threshold: 2 }),
-    category: 'battle',
-    confidence: 95,
-  },
-
-  // Checklands: "~ enters the battlefield tapped unless you control a Plains or Island."
-  {
-    pattern:
-      /enters.*tapped unless you control (?:a |an )?([A-Z][a-z]+)(?: or (?:a |an )?([A-Z][a-z]+))?/i,
-    getCondition: (match) => {
-      const basicTypes = [match[1]]
-      if (match[2]) basicTypes.push(match[2])
-      return { type: 'control_basic', basicTypes }
-    },
-    category: 'check',
-    confidence: 95,
-  },
-
-  // Reveal lands: "you may reveal an Island card from your hand. If you don't, ~ enters the battlefield tapped."
-  {
-    pattern: /you may reveal (?:a |an )?([A-Za-z]+) card.*if you don't.*enters.*tapped/i,
-    getCondition: (match) => ({ type: 'reveal_card', cardType: match[1] }),
-    confidence: 90,
-  },
-
-  // Turn threshold (Starting Town): "~ enters the battlefield tapped unless it's your first, second, or third turn."
-  {
-    pattern: /enters.*tapped.*unless.*(?:first|second|third|fourth|fifth)/i,
-    getCondition: (match) => {
-      // Count how many turn numbers mentioned
-      const text = match[0].toLowerCase()
-      let maxTurn = 1
-      if (text.includes('second')) maxTurn = 2
-      if (text.includes('third')) maxTurn = 3
-      if (text.includes('fourth')) maxTurn = 4
-      if (text.includes('fifth')) maxTurn = 5
-      return { type: 'turn_threshold', threshold: maxTurn }
-    },
-    confidence: 92,
-  },
-
-  // Always tapped (simple pattern): "~ enters the battlefield tapped."
-  {
-    pattern: /enters (?:the battlefield )?tapped\.$/im,
-    getCondition: () => ({ type: 'pay_life', amount: 0 }), // Placeholder, will be overridden
-    confidence: 100,
-  },
-]
 
 // =============================================================================
 // CATEGORY DETECTION PATTERNS
@@ -403,188 +299,46 @@ class LandService implements ILandService {
   // ===========================================================================
 
   /**
-   * Analyze Scryfall data and create land metadata.
+   * Build the sheet of a land from its own rules text (see landReader).
+   * Cards with two faces keep their text on the faces. Only a card whose text says nothing about
+   * mana falls back to Scryfall's produced_mana, which also lists colors the player cannot count on.
    */
   private analyzeFromScryfall(data: ScryfallLandData): LandMetadata {
-    // Handle MDFC (Modal Double-Faced Cards)
-    if (data.layout === 'modal_dfc' && data.card_faces) {
-      return this.analyzeMDFC(data)
+    const isLandFace = (face: { type_line?: string }) =>
+      /\bLand\b/i.test(face.type_line?.split('—')[0] ?? '')
+    const faces = data.card_faces?.filter(isLandFace) ?? []
+    const face = faces[0] ?? data
+    const oracleText = face.oracle_text || data.oracle_text || ''
+    const typeLine = face.type_line || data.type_line || ''
+    const reading = readLand({ name: face.name, type_line: typeLine, oracle_text: oracleText })
+    const isMDFC = data.layout === 'modal_dfc'
+
+    if (isMDFC && faces.length > 1) {
+      // A Pathway: the player picks a face when playing it.
+      reading.produces = [
+        ...new Set([...reading.produces, ...readLand(faces[1]).produces]),
+      ] as LandManaColor[]
     }
-
-    // Regular land analysis
-    const oracleText = data.oracle_text || ''
-    const typeLine = data.type_line || ''
-
-    // Detect colors produced
-    let produces = this.detectProducedColors(data)
-
-    // Detect ETB behavior
-    const etbResult = this.parseETBBehavior(oracleText)
-
-    // Detect category
-    const category = this.detectCategory(data.name, typeLine, oracleText)
-
-    // Detect special abilities
-    const isFetch = this.detectFetchland(oracleText)
-    const fetchTargets = isFetch ? this.extractFetchTargets(oracleText) : undefined
-    const isCreatureLand = /becomes? (?:a |an )?\d+\/\d+.*creature/i.test(oracleText)
-    const hasChannel = /channel/i.test(oracleText)
-
-    // Fetchlands don't have produced_mana on Scryfall (they search, not produce).
-    // Derive colors from fetch targets: each basic land type maps to its color.
-    // This is the minimum — in practice a Scalding Tarn in a deck with shocklands
-    // can find any Island or Mountain (including Hallowed Fountain, Breeding Pool, etc.)
-    // but we count the fetch's own type colors as a conservative baseline.
-    if (isFetch && produces.length === 0 && fetchTargets && fetchTargets.length > 0) {
-      produces = this.colorsFromFetchTargets(fetchTargets)
+    if (!reading.produces.length && !/\badd\b/i.test(oracleText) && data.produced_mana?.length) {
+      reading.produces = data.produced_mana.filter((symbol): symbol is LandManaColor =>
+        (LAND_MANA_COLORS as string[]).includes(symbol)
+      )
+      reading.producesAny = reading.produces.length >= 5
+      reading.limits = ['Its rules text was not found, so its limits are not checked.']
     }
-
-    // Detect basic land types
-    const basicLandTypes = this.extractBasicLandTypes(typeLine)
-
-    // Override ETB for always-tapped categories
-    let etbBehavior = etbResult.behavior
-    if (category === 'triome' || category === 'bounce') {
-      etbBehavior = { type: 'always_tapped' }
-    }
-
-    const producesAny =
-      fetchTargets?.length === 5 || produces.length >= 5 || /add.*mana of any/i.test(oracleText)
 
     return {
-      name: data.name,
-      category,
-      produces,
-      producesAny,
-      etbBehavior,
-      isFetch,
-      fetchTargets,
-      isCreatureLand,
-      hasChannel,
-      basicLandTypes: basicLandTypes.length > 0 ? basicLandTypes : undefined,
-      confidence: etbResult.confidence,
-      scryfallData: {
-        oracleText: data.oracle_text,
-        typeLine: data.type_line,
-        layout: data.layout,
-      },
-    }
-  }
-
-  /**
-   * Analyze a Modal Double-Faced Card (MDFC) like Pathways.
-   */
-  private analyzeMDFC(data: ScryfallLandData): LandMetadata {
-    const faces = data.card_faces || []
-
-    // Find the first land face
-    const landFace = faces.find((f) => f.type_line?.toLowerCase().includes('land'))
-
-    if (!landFace) {
-      // No land face found, return basic unknown
-      return {
-        name: data.name,
-        category: 'unknown',
-        produces: [],
-        producesAny: false,
-        etbBehavior: { type: 'always_untapped' },
-        isFetch: false,
-        isCreatureLand: false,
-        hasChannel: false,
-        confidence: 50,
-      }
-    }
-
-    const oracleText = landFace.oracle_text || ''
-
-    // Use Scryfall's produced_mana as primary source (authoritative),
-    // fallback to oracle text regex extraction
-    let produces: LandManaColor[]
-    if (data.produced_mana && data.produced_mana.length > 0) {
-      produces = data.produced_mana
-        .map((symbol) => MANA_SYMBOL_MAP[symbol])
-        .filter((color): color is LandManaColor => color !== undefined)
-    } else {
-      produces = this.extractColorsFromOracleText(oracleText)
-    }
-
-    const producesAny = produces.length >= 5 || /any\s+color/i.test(oracleText)
-
-    // Detect ETB behavior from oracle text (not all MDFCs enter untapped)
-    const etbResult = this.parseETBBehavior(oracleText)
-
-    // Find the other face name
-    const otherFace = faces.find((f) => f.name !== landFace.name)
-
-    return {
-      name: landFace.name,
-      category: 'pathway',
-      produces,
-      producesAny,
-      etbBehavior: etbResult.behavior,
-      isFetch: false,
-      isCreatureLand: false,
-      hasChannel: false,
-      isMDFC: true,
-      otherFace: otherFace?.name,
-      confidence: etbResult.confidence,
-      scryfallData: {
-        oracleText: landFace.oracle_text,
-        typeLine: landFace.type_line,
-        layout: data.layout,
-      },
-    }
-  }
-
-  // ===========================================================================
-  // ETB DETECTION
-  // ===========================================================================
-
-  /**
-   * Parse ETB behavior from oracle text.
-   */
-  private parseETBBehavior(oracleText: string): ETBParseResult {
-    // Check for "enters the battlefield tapped" without conditions
-    if (
-      /enters (?:the battlefield )?tapped\.$/im.test(oracleText) &&
-      !/unless/i.test(oracleText) &&
-      !/you may pay/i.test(oracleText)
-    ) {
-      return {
-        behavior: { type: 'always_tapped' },
-        confidence: 100,
-        matchedPattern: 'always_tapped',
-      }
-    }
-
-    // Try each pattern
-    for (const { pattern, getCondition, confidence } of ETB_PATTERNS) {
-      const match = oracleText.match(pattern)
-      if (match) {
-        const condition = getCondition(match)
-
-        // Special case: pattern matched but it's always tapped
-        if (condition.type === 'pay_life' && condition.amount === 0) {
-          return {
-            behavior: { type: 'always_tapped' },
-            confidence,
-            matchedPattern: 'always_tapped',
-          }
-        }
-
-        return {
-          behavior: { type: 'conditional', condition },
-          confidence,
-          matchedPattern: pattern.toString(),
-        }
-      }
-    }
-
-    // Default: untapped (no ETB restriction found)
-    return {
-      behavior: { type: 'always_untapped' },
-      confidence: 70,
-      matchedPattern: 'default_untapped',
+      ...reading,
+      name: face.name,
+      category: isMDFC ? 'pathway' : this.detectCategory(face.name, typeLine, oracleText),
+      isCreatureLand: !isMDFC && /becomes? (?:a |an )?\d+\/\d+.*creature/i.test(oracleText),
+      hasChannel: !isMDFC && /channel/i.test(oracleText),
+      ...(isMDFC && {
+        isMDFC: true,
+        otherFace: data.card_faces?.find((other) => other.name !== face.name)?.name,
+      }),
+      confidence: reading.limits?.length ? 70 : 100,
+      scryfallData: { oracleText, typeLine, layout: data.layout },
     }
   }
 
@@ -652,9 +406,13 @@ class LandService implements ILandService {
 
       case 'reveal_card': {
         // Reveal lands: depends on card type ratio
-        const ratio = context.getCardTypeRatio(condition.cardType || '')
-        return ratio * 0.9
+        const types = condition.basicTypes ?? [condition.cardType || '']
+        const ratio = types.reduce((sum, type) => sum + context.getCardTypeRatio(type), 0)
+        return Math.min(1, ratio) * 0.9
       }
+
+      case 'turn_min':
+        return turn >= (condition.threshold || 1) ? 1.0 : 0.0
 
       case 'turn_threshold':
         // Turn-based (Starting Town)
@@ -668,47 +426,6 @@ class LandService implements ILandService {
   // ===========================================================================
   // HELPER METHODS
   // ===========================================================================
-
-  /**
-   * Detect colors produced by a land from Scryfall data.
-   */
-  private detectProducedColors(data: ScryfallLandData): LandManaColor[] {
-    // Use produced_mana if available
-    if (data.produced_mana && data.produced_mana.length > 0) {
-      return data.produced_mana
-        .map((symbol) => MANA_SYMBOL_MAP[symbol])
-        .filter((color): color is LandManaColor => color !== undefined)
-    }
-
-    // Fallback: extract from oracle text
-    return this.extractColorsFromOracleText(data.oracle_text || '')
-  }
-
-  /**
-   * Extract colors from oracle text mana symbols.
-   * Matches all {X} symbols in "Add" clauses, including "Add {W} or {B}",
-   * "Add {G}, {R}, or {W}", "Add one mana of any color", etc.
-   */
-  private extractColorsFromOracleText(oracleText: string): LandManaColor[] {
-    const colors: Set<LandManaColor> = new Set()
-
-    // Match all {X} mana symbols that appear in "Add" clauses
-    // Covers: "Add {W}", "Add {W} or {B}", "Add {G}, {R}, or {W}", etc.
-    const addClausePattern = /add\b[^.]*?\./gi
-    let clause
-    while ((clause = addClausePattern.exec(oracleText)) !== null) {
-      const symbolPattern = /\{([WUBRGC])\}/g
-      let symbol
-      while ((symbol = symbolPattern.exec(clause[0])) !== null) {
-        const color = MANA_SYMBOL_MAP[symbol[1].toUpperCase()]
-        if (color) {
-          colors.add(color)
-        }
-      }
-    }
-
-    return Array.from(colors)
-  }
 
   /**
    * Detect land category from name, type line, and oracle text.
@@ -736,85 +453,12 @@ class LandService implements ILandService {
     if (basicTypeCount === 2) {
       // Could be shock, check, battle, etc. - analyze ETB
       if (/you may pay 2 life/i.test(oracleText)) return 'shock'
-      if (/unless you control.*or/i.test(oracleText)) return 'check'
       if (/unless you control two or more basic/i.test(oracleText)) return 'battle'
+      if (/unless you control an? .*or/i.test(oracleText)) return 'check'
     }
 
     // Default to utility if unknown
     return 'utility'
-  }
-
-  /**
-   * Detect if a land is a fetchland.
-   */
-  private detectFetchland(oracleText: string): boolean {
-    return /search your library for (?:a |an )?(?:plains|island|swamp|mountain|forest|basic land)/i.test(
-      oracleText
-    )
-  }
-
-  /**
-   * Extract fetch targets from oracle text.
-   */
-  private extractFetchTargets(oracleText: string): string[] {
-    // "basic land card" fetchers (Prismatic Vista, Fabled Passage, Evolving Wilds, etc.)
-    if (/search your library for (?:a |an )?basic land card/i.test(oracleText)) {
-      return ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']
-    }
-
-    const targets: string[] = []
-    const pattern =
-      /search your library for (?:a |an )?((?:plains|island|swamp|mountain|forest)(?:(?: or )?(?:plains|island|swamp|mountain|forest))*)/i
-    const match = oracleText.match(pattern)
-
-    if (match) {
-      const targetString = match[1].toLowerCase()
-      if (targetString.includes('plains')) targets.push('Plains')
-      if (targetString.includes('island')) targets.push('Island')
-      if (targetString.includes('swamp')) targets.push('Swamp')
-      if (targetString.includes('mountain')) targets.push('Mountain')
-      if (targetString.includes('forest')) targets.push('Forest')
-    }
-
-    return targets
-  }
-
-  /**
-   * Convert fetch targets (basic land type names) to mana colors.
-   * Plains→W, Island→U, Swamp→B, Mountain→R, Forest→G
-   */
-  private colorsFromFetchTargets(targets: string[]): LandManaColor[] {
-    const BASIC_TYPE_TO_COLOR: Record<string, LandManaColor> = {
-      Plains: 'W',
-      Island: 'U',
-      Swamp: 'B',
-      Mountain: 'R',
-      Forest: 'G',
-    }
-    const colors: LandManaColor[] = []
-    for (const target of targets) {
-      const color = BASIC_TYPE_TO_COLOR[target]
-      if (color && !colors.includes(color)) {
-        colors.push(color)
-      }
-    }
-    return colors
-  }
-
-  /**
-   * Extract basic land types from type line.
-   */
-  private extractBasicLandTypes(typeLine: string): string[] {
-    const types: string[] = []
-    const typeLineLower = typeLine.toLowerCase()
-
-    if (typeLineLower.includes('plains')) types.push('Plains')
-    if (typeLineLower.includes('island')) types.push('Island')
-    if (typeLineLower.includes('swamp')) types.push('Swamp')
-    if (typeLineLower.includes('mountain')) types.push('Mountain')
-    if (typeLineLower.includes('forest')) types.push('Forest')
-
-    return types
   }
 }
 

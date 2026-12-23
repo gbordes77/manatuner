@@ -4,6 +4,7 @@ import type { DeckCard } from '../deckAnalyzer'
 import { parsePhysicalCost } from '../castability/parsePhysicalCost'
 import { physicalManaProbability } from '../castability/physicalManaEngine'
 import { decision, ESTIMATE_MODEL } from '../../utils/decision'
+import { HEALTH_MODEL } from '../../utils/healthScore'
 import { prepareTempo } from '../tempo'
 import { simulateTempo } from '../tempoSimulation'
 
@@ -252,6 +253,7 @@ function snapshot(cards: DeckCard[], exact = false) {
       totalCards: 60,
       totalLands: physicalLands.length,
       spellAnalysisModel: 'physical-v1',
+      healthModel: HEALTH_MODEL,
       spellAnalysis,
     },
   }

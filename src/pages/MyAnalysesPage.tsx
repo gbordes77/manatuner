@@ -1,4 +1,5 @@
 import { CompareView } from '../components/analyzer/CompareView'
+import { deckColors } from '../utils/deckColors'
 import { hasCurrentHealth, healthScoreBand, OLDER_HEALTH } from '../utils/healthScore'
 import { getManaAssessmentNotApplicable, hasIncompleteLibrary } from '../utils/manaAssessment'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
@@ -99,12 +100,7 @@ const AnalysisCard: React.FC<{
   selected: boolean
   onToggleSelect: () => void
 }> = ({ analysis, onLoad, onDelete, compareMode, selected, onToggleSelect }) => {
-  // WUBRG only — colorless is not a deck color chip (P0-EDH-1)
-  const colors: string[] = analysis.analysis?.colorDistribution
-    ? (['W', 'U', 'B', 'R', 'G'] as const).filter(
-        (c) => (analysis.analysis.colorDistribution[c] || 0) > 0
-      )
-    : []
+  const colors: string[] = deckColors(analysis.analysis)
   const totalCards = analysis.analysis?.totalCards || 0
   const totalLands = analysis.analysis?.totalLands || 0
   const incomplete = hasIncompleteLibrary(analysis.analysis)
@@ -365,12 +361,8 @@ const MyAnalysesPage: React.FC = () => {
       }
       // Color filter
       if (colorFilter.length > 0) {
-        const deckColors = a.analysis?.colorDistribution
-          ? (['W', 'U', 'B', 'R', 'G'] as const).filter(
-              (c) => (a.analysis.colorDistribution[c] || 0) > 0
-            )
-          : []
-        if (!colorFilter.every((c) => deckColors.includes(c))) return false
+        const colors: string[] = deckColors(a.analysis)
+        if (!colorFilter.every((c) => colors.includes(c))) return false
       }
       return true
     })

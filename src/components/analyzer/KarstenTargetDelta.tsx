@@ -41,8 +41,9 @@ export const KarstenTargetDelta: React.FC<KarstenTargetDeltaProps> = ({
         >
           For each fixed color requirement in main-deck spells, we compare how many lands producing
           that color you have against Frank Karsten&apos;s published source guidelines for the
-          strongest requirement in your spells. These assume sufficient lands after mulligans and a
-          target of 89 + mana value percent
+          strongest requirement in your spells. A search land counts for every color it can find, as
+          in his article. These assume sufficient lands after mulligans and a target of 89 + mana
+          value percent
           {anyScaled
             ? ` — scaled from 60-card tables to your ${deckSize}-card ${
                 family === 'edh' ? 'Commander' : family === 'limited' ? 'Limited' : ''

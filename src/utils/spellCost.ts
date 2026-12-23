@@ -44,14 +44,35 @@ export function costNotes(card: Pick<DeckCard, 'firstHalfOnly' | 'realCost'>): s
  * Same deck snapshot, whatever the version that saved it. Notes added since
  * then are ignored, and a two-half cost is reduced to its first half. Saved
  * numbers are never reused, so a file from an older version stays readable.
+ * Until 2.10.1 a few spells were saved as lands, under their full two-face name.
  */
 export function sameCards(saved: unknown, cards: DeckCard[]): boolean {
+  const savedAsLand = new Set(
+    (Array.isArray(saved) ? saved : [])
+      .filter((card) => card?.isLand)
+      .map((card) => String(card.name).split(' // ')[0])
+  )
   const comparable = (list: unknown[]) =>
     JSON.stringify(
       list.map((item) => {
         const card = (item ?? {}) as Partial<DeckCard>
         // JSON drops undefined keys, so older files compare equal.
-        const plain = { ...card, firstHalfOnly: undefined, realCost: undefined }
+        const plain = {
+          ...card,
+          firstHalfOnly: undefined,
+          realCost: undefined,
+          typeLine: undefined,
+          devoid: undefined,
+        }
+        const name = String(card.name).split(' // ')[0]
+        // What a version understood of a land can improve. The deck is still the same.
+        if (card.isLand || savedAsLand.has(name))
+          return {
+            name,
+            quantity: card.quantity,
+            isSideboard: card.isSideboard,
+            isCommander: card.isCommander,
+          }
         const cost = card.manaCost
         return card.firstHalfOnly || cost?.includes('//')
           ? { ...plain, manaCost: cost?.split('//')[0].trim(), cmc: 0, colors: [] }

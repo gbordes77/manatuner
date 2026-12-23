@@ -1,5 +1,6 @@
 import type { AnalysisRecord } from '../lib/privacy'
 import type { DeckCard } from '../services/deckAnalyzer'
+import { hasCurrentHealth } from './healthScore'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import { DECKLIST_MAX_CARDS } from '../services/deckParser'
 import { landsOnlyOdds } from '../services/payableSpells'
@@ -31,6 +32,9 @@ const library = (r: AnalysisRecord): DeckCard[] =>
 /** Refuse the whole library rather than count a card that could not be identified. */
 function libraryProblem(r: AnalysisRecord, cards: DeckCard[]): string | undefined {
   const count = (list: DeckCard[]) => list.reduce((sum, card) => sum + card.quantity, 0)
+  // A saved analysis keeps the land sheets of its time. Two readings cannot be compared.
+  if (cards.some((card) => card.isLand) && !hasCurrentHealth(r.analysis))
+    return 'Saved with an older reading of lands. Load this deck and analyze it again.'
   for (const card of cards) {
     if (card.resolved !== true || !Number.isSafeInteger(card.quantity) || card.quantity < 1)
       return 'Missing card data or invalid quantity.'

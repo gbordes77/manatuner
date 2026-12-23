@@ -484,7 +484,10 @@ const MathematicsPage: React.FC = () => {
               <Typography variant="body2" paragraph>
                 Realistic includes land-draw uncertainty. Best case conditions on having enough
                 lands. Colored and hybrid symbols are paid together by distinct lands. Conditional
-                lands and ramp are approximated using the selected ramp and removal settings.
+                lands and ramp are approximated using the selected ramp and removal settings. Each
+                land is read from its own rules text, and a search land makes any color of the lands
+                it can find in your deck. Lands whose mana depends on the rest of the game are named
+                under “How this is calculated”.
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 These are two views within Estimate mode, not the choice between Estimate and Exact.

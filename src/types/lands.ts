@@ -96,6 +96,7 @@ export type ETBConditionType =
   | 'control_basics_min' // Battle lands: "unless you control 2 or more basic lands"
   | 'reveal_card' // Reveal lands: "reveal an Island card or enters tapped"
   | 'turn_threshold' // Starting Town: "unless it's your first, second, or third turn"
+  | 'turn_min' // Untapped from that turn on, when the real condition grows with the game
 
 /**
  * Condition details for conditional ETB lands.
@@ -110,7 +111,7 @@ export interface ETBCondition {
   /** Threshold value (for control_lands, turn_threshold types) */
   threshold?: number
 
-  /** Required basic land types (for control_basic type) */
+  /** Required basic land types (control_basic), or the type to count (control_lands_min) */
   basicTypes?: string[]
 
   /** Required card type to reveal (for reveal_card type) */
@@ -157,13 +158,36 @@ export interface LandMetadata {
   producesAnyForCreaturesOnly?: boolean
 
   /**
-   * Amount of mana produced per tap (default: 1)
-   * - Ancient Tomb: 2
-   * - Temple of the False God: 2 (conditional)
-   * - Bounce lands: 2
-   * - Most lands: 1 (default, can be omitted)
+   * Mana per tap that is certain without another card (default: 1).
+   * Ancient Tomb and bounce lands: 2. A land that sacrifices others is counted net of them.
+   * Amounts that depend on the board (Gaea's Cradle, Nykthos) are never guessed.
    */
   producesAmount?: number
+
+  /**
+   * Mana that only pays for some spells. `only` lists alternatives; every word of one of them
+   * must be on the spell's type line ("Dragon Creature"). "Colorless" and "Multicolored" read
+   * its colors instead. Any color for every creature spell stays in producesAnyForCreaturesOnly.
+   */
+  restricted?: { colors: LandManaColor[]; amount?: number; only: string[] }
+
+  /** Colors of `produces` that need another land with one of these types: Verge, Tainted Isle. */
+  conditional?: { colors: LandManaColor[]; types: string[] }
+
+  /** What it can tap for on the turn it is played, when that differs from later turns. */
+  onArrival?: LandManaColor[]
+
+  /** Makes what the other lands of the deck make: Reflecting Pool, Vesuva. */
+  fromOwnLands?: boolean
+
+  /** First turn on which it can add mana, when a cost or a land count delays it. */
+  usableFrom?: number
+
+  /** What it can already make before `usableFrom`. Nothing when absent. */
+  before?: LandManaColor[]
+
+  /** Short sentences for the player: what the estimate assumes or leaves out for this land. */
+  limits?: string[]
 
   /** ETB behavior specification */
   etbBehavior: ETBBehavior
@@ -173,6 +197,12 @@ export interface LandMetadata {
 
   /** Target land types for fetchlands */
   fetchTargets?: string[]
+
+  /** Finds basic lands only. */
+  fetchBasicOnly?: boolean
+
+  /** The land it finds enters tapped. */
+  fetchTapped?: boolean
 
   /** Does this land have a creature activation? */
   isCreatureLand: boolean
@@ -386,15 +416,6 @@ export interface ILandService {
 // =============================================================================
 // UTILITY TYPES
 // =============================================================================
-
-/**
- * Result of parsing an oracle text for ETB behavior.
- */
-export interface ETBParseResult {
-  behavior: ETBBehavior
-  confidence: number
-  matchedPattern?: string
-}
 
 /**
  * Scryfall card data extended with fields we need.

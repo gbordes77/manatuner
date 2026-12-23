@@ -1,9 +1,9 @@
 /**
  * Land Seed Data for ManaTuner
  *
- * This file contains ~200 of the most commonly played lands with their
- * metadata pre-defined. This serves as an initial cache to avoid
- * Scryfall API calls for the most common lands.
+ * This file contains the most commonly played lands with their metadata
+ * pre-defined. It avoids Scryfall API calls for the most common lands.
+ * landReader.test.ts checks every sheet against the text of its card.
  *
  * Categories included:
  * - Basic lands (6)
@@ -35,11 +35,15 @@ import type { LandManaColor, LandMetadata } from '@/types/lands'
 /** Partial land metadata for seed data (name and confidence are auto-filled) */
 type SeedLandData = Omit<LandMetadata, 'name' | 'confidence'>
 
+const COLOR_TYPE = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest', C: '' }
+
+/** Its first color is free. The second one needs a land with either basic type. */
 function verge(primary: LandManaColor, secondary: LandManaColor): SeedLandData {
   return {
     category: 'utility',
     produces: [primary, secondary],
     producesAny: false,
+    conditional: { colors: [secondary], types: [COLOR_TYPE[primary], COLOR_TYPE[secondary]] },
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -352,9 +356,11 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'fetch',
     produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    etbBehavior: { type: 'always_untapped' },
-    isFetch: true,
     fetchTargets: ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'],
+    fetchBasicOnly: true,
+    fetchTapped: true,
+    etbBehavior: { type: 'conditional', condition: { type: 'control_lands_min', threshold: 3 } },
+    isFetch: true,
     isCreatureLand: false,
     hasChannel: false,
   },
@@ -374,9 +380,11 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'fetch',
     produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    etbBehavior: { type: 'always_untapped' },
-    isFetch: true,
     fetchTargets: ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'],
+    fetchBasicOnly: true,
+    fetchTapped: true,
+    etbBehavior: { type: 'always_tapped' },
+    isFetch: true,
     isCreatureLand: false,
     hasChannel: false,
   },
@@ -385,9 +393,11 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'fetch',
     produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    etbBehavior: { type: 'always_untapped' },
-    isFetch: true,
     fetchTargets: ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'],
+    fetchBasicOnly: true,
+    fetchTapped: true,
+    etbBehavior: { type: 'always_tapped' },
+    isFetch: true,
     isCreatureLand: false,
     hasChannel: false,
   },
@@ -810,7 +820,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Adarkar Wastes': {
     category: 'pain',
-    produces: ['W', 'U'],
+    produces: ['W', 'U', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -820,7 +830,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Underground River': {
     category: 'pain',
-    produces: ['U', 'B'],
+    produces: ['U', 'B', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -830,7 +840,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Sulfurous Springs': {
     category: 'pain',
-    produces: ['B', 'R'],
+    produces: ['B', 'R', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -840,7 +850,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Karplusan Forest': {
     category: 'pain',
-    produces: ['R', 'G'],
+    produces: ['R', 'G', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -850,7 +860,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   Brushland: {
     category: 'pain',
-    produces: ['G', 'W'],
+    produces: ['G', 'W', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -860,7 +870,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Caves of Koilos': {
     category: 'pain',
-    produces: ['W', 'B'],
+    produces: ['W', 'B', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -870,7 +880,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Shivan Reef': {
     category: 'pain',
-    produces: ['U', 'R'],
+    produces: ['U', 'R', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -880,7 +890,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Llanowar Wastes': {
     category: 'pain',
-    produces: ['B', 'G'],
+    produces: ['B', 'G', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -890,7 +900,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Battlefield Forge': {
     category: 'pain',
-    produces: ['R', 'W'],
+    produces: ['R', 'W', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -900,7 +910,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Yavimaya Coast': {
     category: 'pain',
-    produces: ['G', 'U'],
+    produces: ['G', 'U', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -1683,7 +1693,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Reflecting Pool': {
     category: 'utility',
     produces: [],
-    producesAny: true,
+    producesAny: false,
+    fromOwnLands: true,
+    usableFrom: 2,
+    limits: ['Assumes that your other lands already make the color you need.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -1693,7 +1706,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Gemstone Caverns': {
     category: 'utility',
     produces: ['C'],
-    producesAny: true,
+    producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -1702,8 +1715,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Exotic Orchard': {
     category: 'utility',
-    produces: [],
+    produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
+    limits: ["Assumes that an opponent's land makes the color you need."],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -1744,16 +1758,6 @@ const SEED_DATA: Record<string, SeedLandData> = {
   },
 
   "Urza's Saga": {
-    category: 'utility',
-    produces: ['C'],
-    producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
-
-  'The One Ring': {
     category: 'utility',
     produces: ['C'],
     producesAny: false,
@@ -1827,6 +1831,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['C'],
     producesAny: false,
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -1929,6 +1934,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['G'],
     producesAny: false,
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: {
       type: 'conditional',
       condition: { type: 'control_basic', basicTypes: ['Forest'] },
@@ -1942,8 +1948,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Plaza of Heroes': {
     category: 'utility',
     produces: ['C'],
-    producesAny: true,
-    producesAnyForCreaturesOnly: true,
+    producesAny: false,
+    restricted: { colors: ['W', 'U', 'B', 'R', 'G'], amount: 1, only: ['Legendary'] },
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -1952,7 +1959,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Secluded Courtyard': {
     category: 'utility',
-    produces: [],
+    produces: ['C'],
     producesAny: true,
     producesAnyForCreaturesOnly: true,
     etbBehavior: { type: 'always_untapped' },
@@ -1986,12 +1993,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Starting Town (special - conditional based on turn)
   'Starting Town': {
     category: 'utility',
-    produces: ['W', 'U', 'B', 'R', 'G'],
+    produces: ['W', 'U', 'B', 'R', 'G', 'C'],
     producesAny: true,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'turn_threshold', threshold: 3 },
-    },
+    etbBehavior: { type: 'conditional', condition: { type: 'turn_threshold', threshold: 3 } },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
@@ -2000,9 +2004,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Thran Portal
   'Thran Portal': {
     category: 'utility',
-    produces: [],
+    produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    etbBehavior: { type: 'always_tapped' },
+    etbBehavior: { type: 'conditional', condition: { type: 'control_lands_max', threshold: 2 } },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
@@ -2017,11 +2021,8 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['C'],
     producesAny: false,
-    producesAmount: 2,
-    etbBehavior: {
-      type: 'conditional',
-      condition: { type: 'control_lands_min', threshold: 5 },
-    },
+    usableFrom: 5,
+    etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
@@ -2031,8 +2032,8 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Nykthos, Shrine to Nyx': {
     category: 'utility',
     produces: ['C'],
-    producesAny: true, // Can produce any color based on devotion
-    producesAmount: 3, // Conservative estimate for devotion decks
+    producesAny: false,
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2042,9 +2043,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Gaea's Cradle - produces X green based on creatures (estimated at 3)
   "Gaea's Cradle": {
     category: 'utility',
-    produces: ['G'],
+    produces: [],
     producesAny: false,
-    producesAmount: 3, // Conservative estimate for creature decks
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2054,9 +2055,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Serra's Sanctum - produces X white based on enchantments
   "Serra's Sanctum": {
     category: 'utility',
-    produces: ['W'],
+    produces: [],
     producesAny: false,
-    producesAmount: 3, // Conservative estimate for enchantment decks
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2066,9 +2067,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Tolarian Academy - produces X blue based on artifacts
   'Tolarian Academy': {
     category: 'utility',
-    produces: ['U'],
+    produces: [],
     producesAny: false,
-    producesAmount: 3, // Conservative estimate for artifact decks
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2078,9 +2079,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Cabal Coffers - produces X black based on swamps (needs Urborg usually)
   'Cabal Coffers': {
     category: 'utility',
-    produces: ['B'],
+    produces: [],
     producesAny: false,
-    producesAmount: 4, // Estimate with several swamps
+    limits: ['Mana that depends on the rest of the game is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2088,23 +2089,13 @@ const SEED_DATA: Record<string, SeedLandData> = {
   },
 
   // Itlimoc, Cradle of the Sun (flipped Growing Rites)
-  'Itlimoc, Cradle of the Sun': {
-    category: 'utility',
-    produces: ['G'],
-    producesAny: false,
-    producesAmount: 3, // Based on creatures
-    etbBehavior: { type: 'always_untapped' },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
 
   // Lotus Field - 3 mana but sacrifices 2 lands on ETB
   'Lotus Field': {
     category: 'utility',
     produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    producesAmount: 3,
+    usableFrom: 4,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2119,7 +2110,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['C'],
     producesAny: false,
-    producesAmount: 2, // For Eldrazi spells
+    restricted: { colors: ['C'], amount: 2, only: ['Colorless Eldrazi'] },
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2134,7 +2125,8 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'bounce',
     produces: ['W', 'U'],
     producesAny: false,
-    producesAmount: 2, // Bounce lands produce 2 mana
+    producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2146,6 +2138,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['U', 'B'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2157,6 +2150,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['B', 'R'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2168,6 +2162,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['R', 'G'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2179,6 +2174,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['G', 'W'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2190,6 +2186,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['W', 'B'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2201,6 +2198,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['U', 'R'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2212,6 +2210,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['B', 'G'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2223,6 +2222,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['R', 'W'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2234,6 +2234,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     produces: ['G', 'U'],
     producesAny: false,
     producesAmount: 2,
+    usableFrom: 3,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2246,8 +2247,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Mystic Gate': {
     category: 'filter',
-    produces: ['W', 'U'],
+    produces: ['W', 'U', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2256,8 +2259,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Sunken Ruins': {
     category: 'filter',
-    produces: ['U', 'B'],
+    produces: ['U', 'B', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2266,8 +2271,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Graven Cairns': {
     category: 'filter',
-    produces: ['B', 'R'],
+    produces: ['B', 'R', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2276,8 +2283,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Fire-Lit Thicket': {
     category: 'filter',
-    produces: ['R', 'G'],
+    produces: ['R', 'G', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2286,8 +2295,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Wooded Bastion': {
     category: 'filter',
-    produces: ['G', 'W'],
+    produces: ['G', 'W', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2296,8 +2307,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Fetid Heath': {
     category: 'filter',
-    produces: ['W', 'B'],
+    produces: ['W', 'B', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2306,8 +2319,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Cascade Bluffs': {
     category: 'filter',
-    produces: ['U', 'R'],
+    produces: ['U', 'R', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2316,8 +2331,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Twilight Mire': {
     category: 'filter',
-    produces: ['B', 'G'],
+    produces: ['B', 'G', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2326,8 +2343,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Rugged Prairie': {
     category: 'filter',
-    produces: ['R', 'W'],
+    produces: ['R', 'W', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2336,8 +2355,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Flooded Grove': {
     category: 'filter',
-    produces: ['G', 'U'],
+    produces: ['G', 'U', 'C'],
     producesAny: false,
+    usableFrom: 2,
+    before: ['C'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2364,6 +2385,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['W', 'B'],
     producesAny: false,
+    basicLandTypes: ['Plains', 'Swamp'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2374,6 +2396,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['U', 'B'],
     producesAny: false,
+    basicLandTypes: ['Island', 'Swamp'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2384,6 +2407,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['B', 'R'],
     producesAny: false,
+    basicLandTypes: ['Swamp', 'Mountain'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2394,6 +2418,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['R', 'G'],
     producesAny: false,
+    basicLandTypes: ['Mountain', 'Forest'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2404,6 +2429,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['G', 'W'],
     producesAny: false,
+    basicLandTypes: ['Plains', 'Forest'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2414,6 +2440,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['W', 'U'],
     producesAny: false,
+    basicLandTypes: ['Plains', 'Island'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2425,6 +2452,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['R', 'W'],
     producesAny: false,
+    basicLandTypes: ['Plains', 'Mountain'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2435,6 +2463,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['G', 'U'],
     producesAny: false,
+    basicLandTypes: ['Island', 'Forest'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2445,6 +2474,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['B', 'G'],
     producesAny: false,
+    basicLandTypes: ['Swamp', 'Forest'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2455,6 +2485,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['U', 'R'],
     producesAny: false,
+    basicLandTypes: ['Island', 'Mountain'],
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2464,7 +2495,7 @@ const SEED_DATA: Record<string, SeedLandData> = {
   // Horizon — Grove of the Burnwillows (missing from horizon block)
   'Grove of the Burnwillows': {
     category: 'horizon',
-    produces: ['R', 'G'],
+    produces: ['R', 'G', 'C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
@@ -2485,9 +2516,9 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Grand Coliseum': {
     category: 'utility',
-    produces: ['C'],
+    produces: ['C', 'W', 'U', 'B', 'R', 'G'],
     producesAny: true,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
@@ -2496,7 +2527,8 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Pillar of the Paruns': {
     category: 'utility',
     produces: [],
-    producesAny: true,
+    producesAny: false,
+    restricted: { colors: ['W', 'U', 'B', 'R', 'G'], amount: 1, only: ['Multicolored'] },
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2507,7 +2539,10 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: ['R'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: {
+      type: 'conditional',
+      condition: { type: 'control_basic', basicTypes: ['Mountain'] },
+    },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
@@ -2515,9 +2550,13 @@ const SEED_DATA: Record<string, SeedLandData> = {
 
   'Foreboding Landscape': {
     category: 'utility',
-    produces: ['C'],
+    produces: ['C', 'U', 'B', 'G'],
     producesAny: false,
-    etbBehavior: { type: 'always_tapped' },
+    onArrival: ['C'],
+    fetchTargets: ['Island', 'Swamp', 'Forest'],
+    fetchBasicOnly: true,
+    fetchTapped: true,
+    etbBehavior: { type: 'always_untapped' },
     isFetch: true,
     isCreatureLand: false,
     hasChannel: false,
@@ -2526,7 +2565,8 @@ const SEED_DATA: Record<string, SeedLandData> = {
   'Promising Vein': {
     category: 'utility',
     produces: ['C'],
-    producesAny: true,
+    producesAny: false,
+    limits: ['Searching with it costs mana and is not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
@@ -2658,20 +2698,22 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'creature',
     produces: ['G'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
   },
+
   'Ghitu Encampment': {
     category: 'creature',
     produces: ['R'],
     producesAny: false,
-    etbBehavior: { type: 'always_untapped' },
+    etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: true,
     hasChannel: false,
   },
+
   Karakas: {
     category: 'utility',
     produces: ['W'],
@@ -2710,13 +2752,15 @@ const SEED_DATA: Record<string, SeedLandData> = {
   },
   "Mishra's Workshop": {
     category: 'utility',
-    produces: ['C'],
+    produces: [],
     producesAny: false,
+    restricted: { colors: ['C'], amount: 3, only: ['Artifact'] },
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
   },
+
   'The Tabernacle at Pendrell Vale': {
     category: 'utility',
     produces: [],
@@ -2739,20 +2783,25 @@ const SEED_DATA: Record<string, SeedLandData> = {
     category: 'utility',
     produces: [],
     producesAny: false,
-    etbBehavior: { type: 'always_tapped' },
-    isFetch: false,
-    isCreatureLand: false,
-    hasChannel: false,
-  },
-  'Lake of the Dead': {
-    category: 'utility',
-    produces: ['B'],
-    producesAny: false,
+    usableFrom: 3,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
   },
+
+  'Lake of the Dead': {
+    category: 'utility',
+    produces: ['B'],
+    producesAny: false,
+    usableFrom: 2,
+    limits: ['Mana that depends on the rest of the game is not counted.'],
+    etbBehavior: { type: 'always_untapped' },
+    isFetch: false,
+    isCreatureLand: false,
+    hasChannel: false,
+  },
+
   'Bazaar of Baghdad': {
     category: 'utility',
     produces: [],
@@ -2764,31 +2813,35 @@ const SEED_DATA: Record<string, SeedLandData> = {
   },
   'Library of Alexandria': {
     category: 'utility',
-    produces: [],
+    produces: ['C'],
     producesAny: false,
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
   },
+
   'Opal Palace': {
     category: 'utility',
     produces: ['C'],
-    producesAny: true,
+    producesAny: false,
+    limits: ['Colors that cost mana to make are not counted.'],
     etbBehavior: { type: 'always_untapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
   },
+
   'Path of Ancestry': {
     category: 'utility',
-    produces: [],
+    produces: ['W', 'U', 'B', 'R', 'G'],
     producesAny: true,
     etbBehavior: { type: 'always_tapped' },
     isFetch: false,
     isCreatureLand: false,
     hasChannel: false,
   },
+
   'Restless Anchorage': {
     category: 'creature',
     produces: ['W', 'U'],

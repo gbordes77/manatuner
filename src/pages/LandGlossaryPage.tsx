@@ -172,7 +172,7 @@ const LAND_CATEGORIES: LandCategory[] = [
     description: 'Lands with time-based or situational conditions for entering untapped.',
     whyPowerful:
       "Cards like Starting Town are excellent in aggressive decks - untapped turns 1-3 when it matters, and the 'downside' of entering tapped later rarely affects aggro strategies.",
-    examples: ['Starting Town', 'Elegant Parlor', 'Lush Portico', 'Raucous Theater'],
+    examples: ['Starting Town', 'Fabled Passage', 'Port Town', 'Den of the Bugbear'],
     etbTapped: 'Depends on condition (turn number, life total, etc.)',
     colorFix: 'Varies (often any color)',
     downside: 'Conditional, may enter tapped',

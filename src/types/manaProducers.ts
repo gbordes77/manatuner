@@ -225,6 +225,11 @@ export interface LandPaymentGroup {
   basicTypes?: number
   /** Extra colors that need another land with one of these basic types, as on a Verge. */
   unlock?: { mask: number; types: number }
+  /** Colors on the turn it is played, when they differ: Mirrex, or a search land that also taps. */
+  arrival?: number
+  /** Before this turn it only pays `before`, which is nothing by default. */
+  usableFrom?: number
+  before?: number
 }
 
 export interface DeckManaProfile {

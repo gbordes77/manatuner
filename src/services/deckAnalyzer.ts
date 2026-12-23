@@ -13,6 +13,7 @@ import { payableSpells, type PayableSpells } from './payableSpells'
 import { HEALTH_MODEL } from '../utils/healthScore'
 import { realCostFromText, type RealCost } from '../utils/spellCost'
 import { hypergeom } from './castability/hypergeom'
+import { withDeckLandColors } from './castability/jointPayment'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import { calculatePhysical, calculateTempo } from './castability/physicalWorkerClient'
 import { aggregateDeckCards, deckCardNameKey, isLibraryCard } from './deckCardAggregation'
@@ -124,6 +125,10 @@ export interface DeckCard {
   realCost?: RealCost
   // Card type detection (from Scryfall type_line)
   isCreature?: boolean
+  /** Front face types of a spell. Some lands make mana for one kind of spells only. */
+  typeLine?: string
+  /** Colorless in play although its cost has colors: devoid. Eldrazi lands pay for these. */
+  devoid?: boolean
   /**
    * EDH command zone: card sits outside the library; casting still requires legal mana payment.
    * Set only via an explicit *CMDR* marker or Commander section.
@@ -560,6 +565,8 @@ export class DeckAnalyzer {
       let cmc = 0
 
       let isCreature = false
+      let typeLine: string | undefined
+      let devoid = false
       let firstHalfOnly = false
       let realCost: RealCost | undefined
       // resolved=true only when land seed or Scryfall found the card
@@ -581,6 +588,8 @@ export class DeckAnalyzer {
         // A bulk card hit alone cannot supply the source metadata for a land.
         if (scryfallData && spellType && !/\bLand\b/i.test(spellType.split('—')[0])) {
           canonicalName = cleanCardNamePure(scryfallData.name)
+          typeLine = spellType.split(' // ')[0]
+          devoid = /^Devoid\b/m.test(frontFace?.oracle_text ?? scryfallData.oracle_text ?? '')
           resolved = true
           resolution = 'ok'
           realCost = realCostFromText(frontFace?.oracle_text ?? scryfallData.oracle_text)
@@ -625,6 +634,8 @@ export class DeckAnalyzer {
         colors,
         isLand,
         isCreature: isCreature || undefined,
+        typeLine,
+        devoid: devoid || undefined,
         firstHalfOnly: firstHalfOnly || undefined,
         realCost,
         isCommander: entry.section === 'commander' || undefined,
@@ -642,7 +653,7 @@ export class DeckAnalyzer {
     }
 
     // Compatibility delegate: preserves explicit command-zone assignments.
-    return aggregateDeckCards(this.applyCommanderFallback(cards))
+    return withDeckLandColors(aggregateDeckCards(this.applyCommanderFallback(cards)))
   }
 
   /** Thin delegate → deckParser.applyCommanderFallback (T08). */

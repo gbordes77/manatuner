@@ -24,7 +24,7 @@ import {
   isInCastabilityHorizon,
   landCountGuidance,
 } from '../../utils/deckFormat'
-import { landPaymentGroups } from '../../services/castability/jointPayment'
+import { landGroupsBySpell, withDeckLandColors } from '../../services/castability/jointPayment'
 import ManaCostRow from '../ManaCostRow'
 import { estimateCastability, type CastabilityEstimate } from '../manaCostHooks'
 import { oddsColumns } from '../oddsColumns'
@@ -111,7 +111,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       [effectiveCards]
     )
     const libraryCards = useMemo(
-      () => effectiveCards.filter((c) => !c.isCommander),
+      () => withDeckLandColors(effectiveCards.filter((c) => !c.isCommander)),
       [effectiveCards]
     )
     const librarySize = useMemo(
@@ -283,11 +283,16 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       }
     }, [libraryCards])
 
-    const landGroups = useMemo(
-      () => ({
-        spell: landPaymentGroups(libraryCards),
-        creature: landPaymentGroups(libraryCards, true),
-      }),
+    // Some lands only pay for one kind of spells, so the groups depend on the spell.
+    const landGroups = useMemo(() => landGroupsBySpell(libraryCards), [libraryCards])
+
+    const landLimits = useMemo(
+      () =>
+        libraryCards.flatMap(({ isLand, name, landMetadata }) =>
+          isLand && landMetadata?.limits?.length
+            ? [{ name, text: landMetadata.limits.join(' ') }]
+            : []
+        ),
       [libraryCards]
     )
 
@@ -378,7 +383,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               accelContext,
               ramp,
               unconditionalMultiMana,
-              card.isCreature ? landGroups.creature : landGroups.spell
+              landGroups(card)
             ),
           }
         })
@@ -735,7 +740,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                     accelContext={probabilityContext}
                     showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
                     unconditionalMultiMana={unconditionalMultiMana}
-                    landGroups={card.isCreature ? landGroups.creature : landGroups.spell}
+                    landGroups={landGroups(card)}
                     initialCardData={cardDataMap.get(card.name) ?? null}
                     isCreature={card.isCreature}
                     creatureOnlyExtraSources={creatureOnlyExtraSources}
@@ -799,10 +804,15 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <Box sx={{ '& > *': { mt: 1 } }}>
             <Typography variant="body2">
               {probabilityModel === 'estimate'
-                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.'
+                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. A search land makes any color of the lands it can find. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.'
                 : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}{' '}
               No number includes mulligans or drawing the target spell.
             </Typography>
+            {landLimits.map(({ name, text }) => (
+              <Typography key={name} variant="body2" data-testid="land-limit">
+                <strong>{name}</strong> · {text}
+              </Typography>
+            ))}
             {effectiveCards.some((card) => card.realCost) && (
               <Typography variant="body2">
                 Spells marked “Real cost is lower” or “Can be cast another way” show the odds of

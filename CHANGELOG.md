@@ -77,6 +77,33 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.11.0] - 2026-12-23 — Every land read from its own card
+
+An audit compared the 1,228 printed lands with what the app understood: 375 were misread. The odds engine was right, the land sheets were not. Expect different percentages, up or down. On 60 tournament lists the average gap with an independent calculation goes from 3.7 points to 0.5.
+
+### Fixed
+
+- Search lands count for every color of the lands they can find in the deck, not only the two types they name. This also applies to the sources compared with Karsten targets, as in his own article.
+- Lands that find a tapped land (Evolving Wilds, Fabled Passage before turn four) no longer count as untapped.
+- Colors that cost mana, need a creature or are reserved for some spells no longer pay for everything. Rockface Village pays for creatures, Great Hall of the Biblioplex for instants and sorceries.
+- Multiversal Passage, Exotic Orchard, Reflecting Pool, Path of Ancestry and Grand Coliseum make their colors.
+- Bounce lands add nothing before turn three. A land that enters tapped never pays on turn one.
+- "Enters tapped. As it enters, choose a color", "with two counters", "unless you control a planeswalker" and similar sentences are understood. An unknown entry sentence means tapped, never untapped.
+- Two-mana lands outside the local list count for two. Lands without mana, such as Maze of Ith, count for none. Gaea's Cradle, Cabal Coffers and Nykthos no longer get an invented amount.
+- The One Ring is no longer a land. Neither are spells that later become one, such as Ojer Axonil or Growing Rites of Itlimoc. They are back in the spell list.
+- The land glossary no longer lists surveil lands among conditional lands.
+- A deck is named after the colors of its spells. A land that makes five colors no longer turns a two-color deck into a "5C" one.
+
+### Added
+
+- "How this is calculated" names each land whose mana depends on the rest of the game, and says what the estimate assumes.
+- `npm run lands:check -- <set>` lists the lands of a new set that need a human look.
+
+### Changed
+
+- Saved analyses keep the land data of their time. Their Health Score is marked as older, and Compare asks to analyze the deck again. Exported files still open.
+- `HEALTH_MODEL` is `payable-spells-v3`. The land cache is rebuilt on the first visit.
+
 ## [2.10.1] - 2026-12-23 — Karsten target explained, Standard detected
 
 ### Added

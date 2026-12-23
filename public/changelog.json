@@ -6,8 +6,20 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.10.1",
+  "current": "2.11.0",
   "versions": [
+    {
+      "version": "2.11.0",
+      "date": "2026-12-23",
+      "title": "Every land read from its own card",
+      "highlights": [
+        "Your percentages can change, up or down. Every land is now read from its rules text: 375 of 1,228 were misread.",
+        "Search lands count for every color of the lands they can find in your deck.",
+        "Evolving Wilds, bounce lands and lands reserved for some spells no longer pay too early or for everything.",
+        "The One Ring and cards that turn into a land are spells again.",
+        "“How this is calculated” names the lands whose mana depends on the rest of the game."
+      ]
+    },
     {
       "version": "2.10.1",
       "date": "2026-12-23",

@@ -58,6 +58,7 @@ import {
   showSnackbar,
   type DeckRevision,
 } from '../store/slices/analyzerSlice'
+import { deckColors } from '../utils/deckColors'
 import { detectDeckFormatFamily } from '../utils/deckFormat'
 import { buildShareUrl, parseShareParams } from '../utils/urlCodec'
 
@@ -366,12 +367,7 @@ const AnalyzerPage: React.FC = () => {
           R: 'Red',
           G: 'Green',
         }
-        // WUBRG only — never count colorless as a deck color (P0-EDH-1)
-        const activeColors = result.colorDistribution
-          ? (['W', 'U', 'B', 'R', 'G'] as const)
-              .filter((k) => (result.colorDistribution[k] || 0) > 0)
-              .map((k) => colorNames[k] || k)
-          : []
+        const activeColors = deckColors(result).map((color) => colorNames[color])
         const colorLabel =
           activeColors.length > 0 ? `${activeColors.length}C ${activeColors.join('/')}` : 'Deck'
         const resultName = submittedDeck.deckName.trim()

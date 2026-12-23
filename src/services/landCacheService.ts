@@ -28,7 +28,7 @@ const CACHE_KEY = 'manatuner_lands_cache'
 const CACHE_TTL_DAYS = 30
 
 /** Current cache version (for migrations) */
-const CACHE_VERSION = '2.2' // Reparse modern Oracle wording: enters tapped.
+const CACHE_VERSION = '3.0' // Sheets read by landReader. Older ones misread about 370 lands.
 
 /** Maximum entries to keep during emergency cleanup */
 const MAX_ENTRIES_EMERGENCY = 100
@@ -211,21 +211,16 @@ class LandCacheService implements ILandCacheService {
       }
 
       const metadata: LandMetadata = {
+        category: 'unknown',
+        produces: [],
+        producesAny: false,
+        etbBehavior: { type: 'always_untapped' },
+        isFetch: false,
+        isCreatureLand: false,
+        hasChannel: false,
+        confidence: 100,
+        ...partialMetadata,
         name,
-        category: partialMetadata.category || 'unknown',
-        produces: partialMetadata.produces || [],
-        producesAny: partialMetadata.producesAny || false,
-        etbBehavior: partialMetadata.etbBehavior || { type: 'always_untapped' },
-        isFetch: partialMetadata.isFetch || false,
-        fetchTargets: partialMetadata.fetchTargets,
-        isCreatureLand: partialMetadata.isCreatureLand || false,
-        hasChannel: partialMetadata.hasChannel || false,
-        isMDFC: partialMetadata.isMDFC,
-        otherFace: partialMetadata.otherFace,
-        basicLandTypes: partialMetadata.basicLandTypes,
-        confidence: partialMetadata.confidence || 100,
-        producesAnyForCreaturesOnly: partialMetadata.producesAnyForCreaturesOnly,
-        producesAmount: partialMetadata.producesAmount,
       }
 
       // Write memory only — no per-item flush

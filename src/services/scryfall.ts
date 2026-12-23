@@ -347,10 +347,12 @@ export const fetchLandData = async (
  * Process and cache Scryfall response for land data
  */
 export const processLandData = (data: ScryfallCard, cacheKey: string): ScryfallLandData | null => {
-  // Check if it's a land
+  // The face you put in your deck decides. A spell that later becomes a land (Ojer Axonil,
+  // Growing Rites of Itlimoc) is a spell. Only a modal card can be played as its back face.
+  const isLandType = (line?: string) => /\bLand\b/i.test(line?.split('—')[0] ?? '')
   const isLand =
-    /\bLand\b/i.test(data.type_line?.split('—')[0] ?? '') ||
-    data.card_faces?.some((face) => /\bLand\b/i.test(face.type_line?.split('—')[0] ?? ''))
+    isLandType(data.card_faces?.[0]?.type_line ?? data.type_line) ||
+    (data.layout === 'modal_dfc' && data.card_faces?.some((face) => isLandType(face.type_line)))
 
   if (!isLand) {
     landDataCache.set(cacheKey, null)

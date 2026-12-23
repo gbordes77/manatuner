@@ -5,6 +5,7 @@ import { Alert, Box, Button, Chip, Paper, Typography } from '@mui/material'
 import CompareIcon from '@mui/icons-material/CompareArrows'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
+import { deckColors } from '../../utils/deckColors'
 import { hasCurrentHealth, healthScoreBand, OLDER_HEALTH } from '../../utils/healthScore'
 import {
   getManaAssessmentNotApplicable,
@@ -89,11 +90,7 @@ export const CompareView: React.FC<{
     totalLands: record.analysis?.totalLands || 0,
     avgCMC: record.analysis?.averageCMC ?? 0,
     landRatio: record.analysis?.landRatio || 0,
-    colors: record.analysis?.colorDistribution
-      ? (['W', 'U', 'B', 'R', 'G'] as const).filter(
-          (k) => (record.analysis.colorDistribution[k] as number) > 0
-        )
-      : [],
+    colors: deckColors(record.analysis),
     probabilities: record.analysis?.probabilities || null,
     cards: record.analysis?.cards || [],
   })

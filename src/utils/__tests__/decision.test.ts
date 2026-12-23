@@ -1,6 +1,7 @@
 import { it, expect } from 'vitest'
 import { decision, ESTIMATE_MODEL, tempoInterval } from '../decision'
 import { landService } from '../../services/landService'
+import { HEALTH_MODEL } from '../healthScore'
 import type { AnalysisRecord } from '../../lib/privacy'
 
 const deck = (n = 60, cost = '{U}'): AnalysisRecord => ({
@@ -10,6 +11,7 @@ const deck = (n = 60, cost = '{U}'): AnalysisRecord => ({
   deckName: '',
   analysis: {
     spellAnalysisModel: 'physical-v1',
+    healthModel: HEALTH_MODEL,
     totalCards: n,
     totalLands: 20,
     cards: [

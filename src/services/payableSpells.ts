@@ -1,5 +1,5 @@
 import { computeBaseCastabilityAtTurn } from './castability/acceleratedAnalyticEngine'
-import { landPaymentGroups } from './castability/jointPayment'
+import { landGroupsBySpell, type SpellKind } from './castability/jointPayment'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import type { DeckCard } from './deckAnalyzer'
 
@@ -33,14 +33,14 @@ export function landsOnlyOdds(library: DeckCard[]) {
     totalLands: lands.reduce((sum, card) => sum + card.quantity, 0),
     landColorSources: {},
   }
-  const groups = { spell: landPaymentGroups(lands), creature: landPaymentGroups(lands, true) }
+  const groupsFor = landGroupsBySpell(lands)
   const context = { playDraw: 'PLAY' as const, removalRate: 0, defaultRockSurvival: 1 }
-  return (spell: Pick<DeckCard, 'manaCost' | 'isCreature'>): LandsOnlyOdds | null => {
+  return (spell: Pick<DeckCard, 'manaCost'> & SpellKind): LandsOnlyOdds | null => {
     const cost = parsePhysicalCost(spell.manaCost || '')
     if (cost.unsupportedSymbols) return null
     const turn = Math.max(1, cost.mv)
     if (!cost.mv) return { turn, probability: 1 }
-    const landGroups = spell.isCreature ? groups.creature : groups.spell
+    const landGroups = groupsFor(spell)
     const { p2 } = computeBaseCastabilityAtTurn({ ...deck, landGroups }, cost, turn, context)
     return { turn, probability: p2 }
   }

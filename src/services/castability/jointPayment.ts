@@ -15,9 +15,11 @@
  * spell that needs all T drops needs one of them to be untapped on turn T.
  */
 import { auditedPathwayColors } from '../../data/auditedPathways'
+import type { ManaColor } from '../../types'
 import type { LandMetadata } from '../../types/lands'
 import type { LandPaymentGroup } from '../../types/manaProducers'
 import type { DeckCard } from '../deckAnalyzer'
+import { canSpendOn } from '../landReader'
 import { contracts } from '../tempoContracts'
 
 const COLORS = 'WUBRGC'
@@ -35,8 +37,11 @@ export const colorMask = (colors: Iterable<string>) => {
 /** Turns on which this land, played as that turn's drop, can be tapped at once. */
 export function untappedTurns(land: LandMetadata): { from: number; to: number } {
   const always = { from: 1, to: NEVER }
+  const never = { from: NEVER, to: NEVER }
   const { type, condition } = land.etbBehavior
-  if (type === 'always_tapped') return { from: NEVER, to: NEVER }
+  if (type === 'always_tapped') return never
+  // A search land is worth what it finds, and that land can enter tapped.
+  if (land.isFetch && land.fetchTapped && type === 'always_untapped') return never
   if (type !== 'conditional' || !condition) return always
   const threshold = condition.threshold ?? 0
   switch (condition.type) {
@@ -49,6 +54,10 @@ export function untappedTurns(land: LandMetadata): { from: number; to: number } 
       return { from: 2, to: NEVER }
     case 'turn_threshold':
       return { from: 1, to: threshold }
+    case 'turn_min':
+      return { from: threshold, to: NEVER }
+    case 'reveal_card':
+      return { from: 1, to: 3 } // another land of the right type is still in hand early on
     default:
       return always // life payments and other choices the player can make
   }
@@ -65,45 +74,133 @@ const typedLands = new Map<string, number>()
 for (const family of ['basic', 'dual', 'typedTap', 'shock', 'battle'] as const)
   for (const [name, colors] of Object.entries(contracts[family]))
     typedLands.set(name, colorMask(colors) & 31)
-/** Painlands and filter lands also tap for {C}. The seed only lists their colors. */
-const tapsForColorless = (name: string, land?: LandMetadata) =>
-  Object.prototype.hasOwnProperty.call(contracts.pain, name) || land?.category === 'filter'
-const verges = new Map<string, string>(Object.entries(contracts.verge))
-
 function basicTypes(name: string, land?: LandMetadata) {
   if (land?.basicLandTypes?.length)
     return land.basicLandTypes.reduce((bits, type) => bits | (TYPE_BITS[type] ?? 0), 0)
   return typedLands.get(name) ?? 0
 }
 
-/** Group library lands by what they pay. `creature` unlocks Cavern of Souls and similar lands. */
-export function landPaymentGroups(cards: DeckCard[], creature = false): LandPaymentGroup[] {
+type LandCard = Pick<DeckCard, 'name' | 'quantity' | 'isLand' | 'producedMana' | 'landMetadata'>
+
+/**
+ * Colors each land can really make in this deck, as WUBRGC bits. Only two kinds of lands look at
+ * the others. A search land makes any color of the lands it can find, once per copy, so a Polluted
+ * Delta makes red with a Steam Vents. Frank Karsten counts them the same way: "a full mana source
+ * for any color that they might be able to fetch". Reflecting Pool copies the other lands.
+ * Targets are not removed from the library, and copies of a target are not counted.
+ */
+export function deckLandColors<T extends LandCard>(cards: T[]): Map<T, number> {
+  const lands = cards.filter((card) => card.isLand && card.quantity > 0)
+  const looksAround = ({ landMetadata: land }: T) => Boolean(land?.isFetch || land?.fromOwnLands)
+  const printed = new Map(
+    lands.map((card) => {
+      const land = card.landMetadata
+      // One activation picks one color, and a Pathway picks its face when played.
+      const faces = land?.isMDFC ? auditedPathwayColors(land) : null
+      const own = looksAround(card) ? (land?.onArrival ?? []) : (faces ?? card.producedMana ?? [])
+      return [card, colorMask(own)]
+    })
+  )
+  const deck = [...printed.values()].reduce((bits, mask) => bits | mask, 0)
+  for (const card of lands) {
+    const land = card.landMetadata
+    if (!land || !looksAround(card)) continue
+    let mask = (printed.get(card) ?? 0) | (land.fromOwnLands ? deck : 0)
+    if (land.isFetch) {
+      const wanted = (land.fetchTargets ?? []).reduce((bits, type) => bits | TYPE_BITS[type], 0)
+      const basicOnly = land.fetchBasicOnly ?? wanted === 31
+      for (const target of lands) {
+        if (looksAround(target)) continue
+        const basic = target.landMetadata?.category === 'basic'
+        const typed = basicTypes(target.name, target.landMetadata) & wanted
+        if (basicOnly ? basic && (typed || wanted === 31) : typed) mask |= printed.get(target) ?? 0
+      }
+    }
+    printed.set(card, mask)
+  }
+  return printed
+}
+
+/** Cards whose lands carry the colors they make in this deck. Counts of sources read them. */
+export function withDeckLandColors(cards: DeckCard[]): DeckCard[] {
+  const library = cards.filter((card) => !card.isSideboard && !card.isCommander)
+  const colors = deckLandColors(library)
+  return cards.map((card) => {
+    const land = card.landMetadata
+    if (!land?.isFetch && !land?.fromOwnLands) return card
+    // A land outside the library is read as if it had joined it.
+    const mask = colors.get(card) ?? deckLandColors([...library, card]).get(card) ?? 0
+    return { ...card, producedMana: [...COLORS].filter((_, i) => mask & (1 << i)) as ManaColor[] }
+  })
+}
+
+/** What a land needs to know about the spell: some mana is reserved for a kind of spells. */
+export type SpellKind = Partial<Pick<DeckCard, 'isCreature' | 'typeLine' | 'devoid' | 'colors'>>
+
+/** Group library lands by what they pay for this spell. Lands without mana are left out. */
+export function landPaymentGroups(cards: DeckCard[], spell: SpellKind = {}): LandPaymentGroup[] {
+  const colors = deckLandColors(cards)
   return cards
     .filter((card) => card.isLand && card.quantity > 0)
-    .map(({ name, quantity, producedMana, landMetadata, etbTapped }) => {
-      const anyColor = creature && landMetadata?.producesAnyForCreaturesOnly
-      const { from, to } = landMetadata
-        ? untappedTurns(landMetadata)
-        : { from: etbTapped ? NEVER : 1, to: NEVER }
-      // One activation picks one color, and a Pathway picks its face when played.
-      const faces = landMetadata?.isMDFC ? auditedPathwayColors(landMetadata) : null
+    .flatMap((card): LandPaymentGroup[] => {
+      const { name, quantity, landMetadata: land, etbTapped } = card
+      const { from, to } = land ? untappedTurns(land) : { from: etbTapped ? NEVER : 1, to: NEVER }
+      const reserved = land?.restricted && canSpendOn(land.restricted.only, spell)
+      const anyColor = land?.producesAnyForCreaturesOnly && canSpendOn(['Creature'], spell)
       const mask =
-        colorMask(faces ?? producedMana ?? []) |
+        (colors.get(card) ?? 0) |
         (anyColor ? 31 : 0) |
-        (tapsForColorless(name, landMetadata) ? colorMask('C') : 0)
-      const verge = verges.get(name)
-      const primary = verge ? colorMask(verge[0]) : mask
-      const types = basicTypes(name, landMetadata)
-      return {
-        count: quantity,
-        mask: primary,
-        ...(verge && { unlock: { mask: colorMask(verge), types: colorMask(verge) } }),
-        ...(types && { basicTypes: types }),
-        amount: landMetadata?.producesAmount ?? 1,
-        untappedFrom: from,
-        untappedTo: to,
+        (reserved ? colorMask(land.restricted!.colors) : 0)
+      const later = land?.conditional
+      const primary = mask & ~colorMask(later?.colors ?? [])
+      const extra = later && {
+        mask,
+        types: later.types.reduce((bits, type) => bits | TYPE_BITS[type], 0),
       }
+      const amount = Math.max(land?.producesAmount ?? 1, (reserved && land.restricted!.amount) || 0)
+      if (!amount || !(primary || extra)) return []
+      const types = basicTypes(name, land)
+      const arrival = land?.onArrival && colorMask(land.onArrival) | (anyColor ? 31 : 0)
+      return [
+        {
+          count: quantity,
+          mask: primary,
+          ...(extra && { unlock: extra }),
+          ...(types && { basicTypes: types }),
+          ...(arrival && { arrival }),
+          ...(land?.usableFrom && {
+            usableFrom: land.usableFrom,
+            before: colorMask(land.before ?? []),
+          }),
+          amount,
+          untappedFrom: from,
+          untappedTo: to,
+        },
+      ]
     })
+}
+
+/** The same groups, computed once per kind of spell that this deck's lands tell apart. */
+export function landGroupsBySpell(cards: DeckCard[]): (spell: SpellKind) => LandPaymentGroup[] {
+  const rules = [
+    ...new Set(
+      cards.flatMap(({ isLand, landMetadata: land }) =>
+        !isLand
+          ? []
+          : [
+              ...(land?.producesAnyForCreaturesOnly ? ['Creature'] : []),
+              ...(land?.restricted?.only ?? []),
+            ]
+      )
+    ),
+  ]
+  const groups = new Map<string, LandPaymentGroup[]>()
+  return (spell) => {
+    const key = rules.map((rule) => Number(canSpendOn([rule], spell))).join('')
+    let known = groups.get(key)
+    if (!known) groups.set(key, (known = landPaymentGroups(cards, spell)))
+    return known
+  }
 }
 
 export interface FreeSource {
@@ -177,6 +274,8 @@ export function landOutcomes(
     untapped: boolean
     extra: number
     uses: number
+    /** Pips it pays as the last draw, when that differs. -1 when it does not. */
+    arrival: number
   }
   const pays = (mask: number) =>
     pipMasks.reduce((bits, pip, i) => bits | (pip & mask ? 1 << i : 0), 0)
@@ -187,18 +286,23 @@ export function landOutcomes(
   const kinds = new Map<string, Kind>()
   let landCount = 0
   for (const group of groups) {
-    const { count, mask, amount = 1, untappedFrom = 1, untappedTo = NEVER } = group
-    if (count <= 0) continue
+    const { count, untappedFrom = 1, untappedTo = NEVER } = group
+    const waiting = turn < (group.usableFrom ?? 1)
+    const mask = waiting ? (group.before ?? 0) : group.mask
+    const amount = waiting ? 1 : (group.amount ?? 1)
+    // A land that cannot add mana yet is a blank card.
+    if (count <= 0 || (waiting && !mask)) continue
     landCount += count
     const types = pays(mask)
-    const unlock = unlockable(group)
+    const unlock = waiting ? null : unlockable(group)
     const unlocked = unlock ? pays(unlock.mask) : types
     const needs = unlock?.types ?? 0
     const basics = (group.basicTypes ?? 0) & watched
     const untapped = turn >= untappedFrom && turn <= untappedTo
     const singleColor = (mask & (mask - 1)) === 0
     const uses = singleColor ? amount : 1
-    const id = [types, unlocked, needs, basics, untapped, amount, uses].join()
+    const arrival = group.arrival && !waiting ? pays(group.arrival) : -1
+    const id = [types, unlocked, needs, basics, untapped, amount, uses, arrival].join()
     const kind = kinds.get(id)
     if (kind) kind.count += count
     else
@@ -211,6 +315,7 @@ export function landOutcomes(
         untapped,
         extra: amount - 1,
         uses,
+        arrival,
       })
   }
 
@@ -284,6 +389,11 @@ export function landOutcomes(
   const ordered = [...kinds.values()].sort((a, b) => Number(a.needs > 0) - Number(b.needs > 0))
   for (const kind of ordered) {
     const moves: number[][] = [[], []]
+    const arrivals: number[] = []
+    const arrive = (id: number) =>
+      (arrivals[id] ??= intern(
+        step(families[id], { ...kind, untapped: true, uses: 1 }, kind.arrival)
+      ))
     const advance = (id: number, open: 0 | 1) =>
       (moves[open][id] ??= intern(step(families[id], kind, open ? kind.unlocked : kind.types)))
     const live = kind.untapped ? 1 : 0
@@ -304,6 +414,10 @@ export function landOutcomes(
         add(pack(family, drawn, extra, untapped, state.last, basics), weight)
         const left = kind.count - k
         if (state.last || !left) continue
+        if (kind.arrival >= 0) {
+          add(pack(arrive(family), drawn, extra, 1, 1, basics | kind.basics), weight * left)
+          continue
+        }
         add(
           live
             ? pack(advance(family, open), drawn, extra + kind.extra, 1, 1, basics | kind.basics)
@@ -389,12 +503,15 @@ export function jointPayment(
     if (enough) drops += p
     const payable = remaining.some(({ cover, pips }) => {
       // Surplus ramp mana cannot replace a pip that only the lands can pay.
-      const needed = Math.max(0, manaValue - ramp - extra, pips - extra)
+      const missing = Math.max(manaValue - ramp, pips)
+      // Two mana from one land still take that land: on turn one it must enter untapped.
+      const needed = missing > 0 ? Math.max(1, missing - extra) : 0
       if (usable < needed || needed > turn) return false
-      const generic = needed + extra - pips
       const withUntapped = (covers >> BigInt(cover * 2 + 1)) & 1n
       if (needed < turn || withUntapped) return Boolean((covers >> BigInt(cover * 2)) & 3n)
-      return generic > 0 && untapped && Boolean((covers >> BigInt(cover * 2)) & 1n)
+      // Every drop is needed, and tapped lands pay the pips. Another land must arrive untapped.
+      const forPips = pips > 0 ? Math.max(1, pips - extra) : 0
+      return needed > forPips && untapped && Boolean((covers >> BigInt(cover * 2)) & 1n)
     })
     if (!payable) continue
     paid += p
