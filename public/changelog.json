@@ -6,8 +6,20 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.9.1",
+  "current": "2.10.0",
   "versions": [
+    {
+      "version": "2.10.0",
+      "date": "2026-12-23",
+      "title": "One number per spell, everywhere",
+      "highlights": [
+        "Many numbers in Compare are lower than in 2.9.1. Compare still used an older estimate that ignored tapped lands. It now uses the same calculation as the spell list.",
+        "Adventures, split cards and Rooms have a number, based on their first half.",
+        "Spells with a cost reduction are marked, go last and leave the Health Score. Scores saved with an earlier version are not comparable.",
+        "Commander: cards outside your commander's colors are named and no longer drive the color advice. Farseek, Nature's Lore and Three Visits count as ramp.",
+        "The Spells & Tempo sub-tab and the second spell table in Compare are removed."
+      ]
+    },
     {
       "version": "2.9.1",
       "date": "2026-12-23",

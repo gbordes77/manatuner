@@ -31,6 +31,10 @@ test.describe('Analyzer result tabs', () => {
     // Format / play-draw controls visible on Castability
     await page.getByTestId('tab-castability').click()
     await expect(page.getByTestId('analysis-settings')).toBeVisible({ timeout: 15000 })
-    await expect(page.getByTestId('play-draw-toggle')).toBeVisible()
+    // Since 2.9.1 a phone folds these controls behind Settings.
+    const toggle = page.getByTestId('play-draw-toggle')
+    if (!(await toggle.isVisible()))
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(toggle).toBeVisible()
   })
 })

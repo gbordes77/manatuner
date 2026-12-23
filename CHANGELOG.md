@@ -77,6 +77,31 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.10.0] - 2026-12-23 — One number per spell, everywhere
+
+**Many numbers in Compare are lower than in 2.9.1. Your deck did not get worse: Compare still used an older estimate that ignored tapped lands and activation conditions, while the spell list already counted them.** Example: Cut Down on turn one in a Dimir list showed 88% in Compare and 65% in the list. Both now say 65%. Images shared from Compare in earlier versions carry the old numbers.
+
+### Changed
+
+- Compare opens on the same lands-only calculation as the Castability list (`joint-lands-v1`). It now covers fetch lands, Cavern of Souls, hybrid costs and three or more colors. The exact mode stays available as a second choice.
+- Files exported with the older estimate (`pool-v1`) still open. They are recalculated, and the app says so.
+- Spells with a cost reduction (Delve, Affinity, Convoke, Improvise, "costs less to cast") are marked "Real cost is lower", go last and leave the Health Score. Spells with another payment (Suspend, Spectacle, Evoke, Warp, Force of Will) are marked, go last and still count.
+- The Health Score question changed, so scores saved with an earlier version are flagged and not compared. The bands did not change.
+- Commander: the verdict shows the library and commander counts, and names cards outside your commander's colors.
+
+### Fixed
+
+- Adventures, split cards and Rooms have a number, based on their first half. Bonecrusher Giant and Unholy Annex had none.
+- A card outside the commander's identity no longer triggers advice to add its color.
+- Farseek, Nature's Lore and Three Visits count as ramp, for the basic types they name.
+- Painlands and filter lands count for colorless costs.
+- "Consider adding more lands" no longer appears next to an Excellent score.
+- The exact mode names its column Exact.
+
+### Removed
+
+- The Spells & Tempo sub-tab and the second spell table in Compare. Both repeated the list with an engine that refuses most real decks.
+
 ## [2.9.1] - 2026-12-23 — One spell list, realistic and best case together
 
 ### Changed

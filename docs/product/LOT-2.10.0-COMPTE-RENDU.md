@@ -70,3 +70,11 @@ La colonne Compare donne le nombre de sorts chiffrés par l'estimation. Mesure f
 - Plus de « Consider adding more lands » quand la note est « Excellent ».
 - « listed first » retiré de la méthode. En mode exact, la colonne s'appelle « Exact ».
 - Choix pris seul : dans le verdict, les deux repliables fermés tiennent sur une ligne. Cela compense la ligne Commander et garde le premier sort visible sur téléphone.
+
+## Validation technique
+
+- `build:vercel` réussi : 1 141 Vitest, tests Node, 107 pages prérendues, 51 parcours Chromium, budget et audit de dépendances.
+- Sur la version construite, sous Chromium : 114 parcours principaux, onglets, 37 contrôles d'affichage et 13 d'accessibilité réussis. Aussi lancés sous WebKit et en émulation mobile et tablette.
+- Un test d'onglets échouait en émulation mobile. Le réglage « On the play / On the draw » est replié derrière « Settings » depuis la 2.9.1, et le site public se comportait déjà ainsi. Le test ouvre maintenant « Settings ».
+- Trois mesures de temps WebKit ont dépassé 5 s sous charge. Relancées seules, les 15 passent. Échec dû à la charge, à surveiller.
+- Firefox non lancé, comme lors des livraisons précédentes.
