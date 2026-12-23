@@ -1,8 +1,11 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.9.0 en ligne
+## État courant · 2.9.1 en ligne
 
-- Production `61d727c` (2.9.0), CI et Vercel réussis. Repli : `dpl_2ZLBmfc5B5yxUJ6VSEiM7AvC1pHJ` (2.8.0, `2342ecd`).
+- Production `97385f6` (2.9.1), CI et Vercel réussis. Liste de sorts unique dans Castability, cas réel et meilleur cas sur la même ligne (`ManaCostRow`, `oddsColumns`), réglages repliables. `SpellOdds` supprimé.
+- [Audit des six profils](docs/product/PERSONA_AUDIT_2026-12-23.md) : 3,92/5 contre 3,69. **Priorité : Compare utilise encore `pool-v1`** (Cut Down T1 à 88 % contre 65 % dans la liste), y compris dans l'image à partager. Ensuite : coûts réduits, identité Commander, cartes à deux moitiés, décimales de l'onglet Analysis.
+- Restes de la 2.9.1 : la phrase « listed first » dans la méthode de Castability, la colonne « Realistic » en mode exact, le bandeau Commander sous la liste.
+- 2.9.0 : `61d727c`. Repli : `dpl_2ZLBmfc5B5yxUJ6VSEiM7AvC1pHJ` (2.8.0, `2342ecd`).
 - [Second audit](docs/audits/audit-complet-2026-12-23/index.html). À traiter d'abord (étape 6) : note « Fragile » de decks vainqueurs, contenu qui saute au chargement (0,31 à 0,50 en 4G lente), en-tête de 900 à 1 200 px, message trompeur quand Scryfall refuse.
 - Lots [4](docs/audits/audit-complet-2026-12-22/LOT-4-COMPTE-RENDU.md) et [5](docs/audits/audit-complet-2026-12-22/LOT-5-COMPTE-RENDU.md). Attendent le propriétaire : [essai avec cinq joueurs](docs/product/TEST-CINQ-JOUEURS.md) et publication du [kit](docs/launch/KIT-2.9.0.md). Rien n'a été posté.
 - Vercel construit avec la question de satisfaction activée. Pour reproduire en local : `VERCEL_ENV=production BLOB_READ_WRITE_TOKEN=dummy npm run build:vercel`.
