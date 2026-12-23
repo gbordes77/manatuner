@@ -27,6 +27,8 @@ Compare K and K+1 hits at fixed library size. These are hypergeometric draw prob
 
 Calculations and saved analyses stay in this browser. No account is required. Card lookups send names or identifiers to Scryfall; images, fonts and hosting use external services that receive connection metadata. A collection of looked-up names can reveal much of a deck. This is not a promise of zero transmission.
 
+Page visits are counted with Vercel Web Analytics on www.manatuner.app only. For each page opened, Vercel receives its address cut before any ? or #, the date, the referring site, the approximate location (country, region, sometimes city), the type of device, the browser and the operating system. Shared decks, results and clicks on buttons are not sent. Vercel recognizes a visitor for one day with a fingerprint computed from the request, without cookies. Each reader can refuse on the privacy page, for that browser.
+
 Sentry initializes only in a production build with a configured DSN. The privacy page shows the build's monitoring condition; this static document does not certify deployed settings. Legal requirements, redaction and actual payloads must be reviewed before activation.
 
 Reset requests local deletion; IndexedDB cleanup is asynchronous and best effort. Reload to release memory caches. Shared links, exported files, browser history and third-party logs are not revoked or erased by Reset. See the privacy policy for details.

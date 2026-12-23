@@ -1,6 +1,6 @@
 {
   "name": "manatuner",
-  "version": "2.13.3",
+  "version": "2.14.0",
   "private": true,
   "description": "ManaTuner - Advanced MTG Manabase Analyzer inspired by Charles Wickham's Project Manabase",
   "main": "index.js",
@@ -63,6 +63,7 @@
     "@reduxjs/toolkit": "^1.9.3",
     "@sentry/react": "^10.47.0",
     "@types/react-transition-group": "^4.4.12",
+    "@vercel/analytics": "2.0.1",
     "@vercel/blob": "2.9.0",
     "html2canvas": "^1.4.1",
     "idb-keyval": "^6.2.2",

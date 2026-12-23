@@ -11,6 +11,7 @@ ManaTuner calculates deck results in the browser and requires no account. An opt
 | **Authentication**    | None - no accounts                                               |
 | **Data transmission** | No ManaTuner server stores decks; Scryfall resolves card names   |
 | **External API**      | Scryfall for public card data. Server-side Upstash for counts.   |
+| **Page visits**       | Vercel Web Analytics: page address only, refusable (see below)   |
 | **Crash reporting**   | **Off by default** (Sentry SDK installed, DSN unset — see below) |
 
 **Version :** 2.7.9 (2026-08-01) · Audit : `docs/session/SECURITY_AUDIT_2026-08-01.md`
@@ -92,6 +93,7 @@ Notes:
 - Share links encode the deck in the **URL hash** (`#d=…`) so edge logs do not receive the payload; **anyone with the link can open the deck** (by design)
 - Legacy `?d=` query share links still load for backward compatibility
 - The optional analysis signal has no body, cookies or referrer. Fetch Metadata and Origin checks constrain browser requests. See [rate limiting and logging](docs/privacy/ANALYSIS-METRICS.md).
+- Page visits are counted by Vercel Web Analytics on `www.manatuner.app` only. `src/services/pageViews.ts` removes the query and the fragment (shared decks) before every send. No custom events, no cookies. Readers can refuse on the privacy page. See [data flows](docs/privacy/DATA-FLOWS.md#page-visits).
 - Export/import feature for data portability
 - Reset wipes analyses, Redux persist (`persist:root`), caches, library progress, and prefs
 

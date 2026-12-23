@@ -187,6 +187,9 @@ async function prerender() {
       }
       writeFileSync(outFile, markedHtml, 'utf-8')
 
+      // The visit counter must start in the visitor's browser, after its address filter.
+      if (markedHtml.includes('_vercel/insights'))
+        throw new Error('Rendered HTML contains the page visit script')
       const ok = looksPrerendered(markedHtml)
       if (!ok) {
         throw new Error('Rendered HTML violates content contract')

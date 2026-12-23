@@ -336,6 +336,7 @@ export class PrivacyStorage {
     'manatuner-theme',
     'manatuner-onboarding-completed',
     'manatuner-feedback-banner-dismissed-v1',
+    'manatuner-visits-refused',
   ] as const
 
   private static readonly APP_SESSION_KEYS = [

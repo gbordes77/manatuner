@@ -11,6 +11,7 @@ import { readLanguageChoice } from './i18n/preference'
 import { languageOf } from './i18n/routes'
 import { ErrorFallback, PersistLoader } from './components/common/BootFallbacks'
 import { preloadPage } from './pages/lazyPages'
+import { startPageViews } from './services/pageViews'
 import { persistor, store } from './store'
 import './styles/contrast-fixes.css'
 import './styles/index.css'
@@ -75,6 +76,9 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
       defaults.filter((i) => !/Replay|BrowserSession/i.test(i.name ?? '')),
   })
 }
+
+// Page visits only, on the public site only, unless this browser refused.
+startPageViews()
 
 // PWA Cleanup: Unregister all old Service Workers and clear caches
 // This fixes the issue where old cached versions persist after deployment

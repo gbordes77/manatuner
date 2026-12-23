@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
-[![Version](https://img.shields.io/badge/Version-2.13.3-blue)](https://github.com/gbordes77/manatuner/releases)
+[![Version](https://img.shields.io/badge/Version-2.14.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
 **MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Opening-hand simulations describe your deck and give no keep or mulligan rule. Free to use, no account required.
 
@@ -43,7 +43,7 @@ Built on Frank Karsten's mathematical research, it provides:
 
 **Client-side deck analysis** runs in your browser. Scryfall resolves card names and share links use a URL hash (`#d=`).
 
-**Current release:** **v2.13.3** (2026-12-24)
+**Current release:** **v2.14.0** (2026-12-24)
 
 **Previous release:** **v2.12.0** (2026-12-23)
 
@@ -261,6 +261,7 @@ npm run type-check       # TypeScript validation
 
 - The local candidate includes optional feedback after a new analysis. Selecting Yes, Partly or No opens an optional comment field. Only **Send feedback** submits the choice and comment. No deck, analysis result or player identifier is attached. Please leave out decklists, links and personal information. [Feedback design and validation](docs/history/2026-12-15-satisfaction.md)
 - Calculations run in the browser, and saving an analysis stores it on the device. Scryfall receives card lookups.
+- Page visits are counted with Vercel Web Analytics: page address without parameters or shared deck, no cookies, no click tracking. Readers can refuse on the privacy page. See [data flows](docs/privacy/DATA-FLOWS.md#page-visits).
 - ManaTuner requires no account. When enabled, the daily counter receives an empty completion signal and stores a total per UTC day. The signal carries no deck data, cookies, referrer or user identifier. See the [operator guide](docs/privacy/ANALYSIS-METRICS.md) and [privacy policy](https://www.manatuner.app/privacy).
 
 ---

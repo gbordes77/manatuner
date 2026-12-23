@@ -244,6 +244,13 @@ export const PrivacySettings: React.FC = () => {
             </ListItem>
             <ListItem>
               <ListItemText
+                primary={t(
+                  '• Page visits are counted by Vercel Web Analytics, without cookies, decks or clicks. You can refuse on the privacy page.'
+                )}
+              />
+            </ListItem>
+            <ListItem>
+              <ListItemText
                 primary={
                   import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN
                     ? t(

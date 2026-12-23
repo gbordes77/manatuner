@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.13.3",
+  "current": "2.14.0",
   "versions": [
+    {
+      "version": "2.14.0",
+      "date": "2026-12-24",
+      "title": "Page visits, counted without decks",
+      "highlights": [
+        "ManaTuner now counts which pages are opened, with Vercel Web Analytics. Shared decks are cut from the address before anything is sent.",
+        "A checkbox on the privacy page lets you refuse on your device."
+      ]
+    },
     {
       "version": "2.13.3",
       "date": "2026-12-24",

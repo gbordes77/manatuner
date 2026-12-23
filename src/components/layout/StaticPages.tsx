@@ -9,14 +9,17 @@ import {
   Button,
   Card,
   CardContent,
+  Checkbox,
   Chip,
   Container,
+  FormControlLabel,
   Grid,
   Paper,
   Typography,
 } from '@mui/material'
-import React from 'react'
+import React, { useState } from 'react'
 import { T, useI18n, useLocalizedNavigate } from '../../i18n'
+import { refuseVisits, visitsRefused } from '../../services/pageViews'
 import { AnimatedContainer } from '../common/AnimatedContainer'
 import { SEO } from '../common/SEO'
 
@@ -370,6 +373,54 @@ export const AboutPage: React.FC = () => {
   )
 }
 
+const PageVisits: React.FC = () => {
+  const { t } = useI18n()
+  const [refused, setRefused] = useState(visitsRefused)
+  const [saved, setSaved] = useState(true)
+
+  return (
+    <>
+      <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
+        {t('Page visits')}
+      </Typography>
+      <Typography paragraph>
+        {t(
+          'ManaTuner counts page visits with Vercel Web Analytics, to know whether the site is used and which pages are opened. For each page opened, Vercel receives its address, the date, the site you came from, your approximate location (country, region, sometimes city), your type of device, your browser and your operating system. Only the page path is counted, never the part of the address that holds a shared deck or a search. Clicks on buttons are not tracked.'
+        )}
+      </Typography>
+      <Typography paragraph>
+        {t(
+          'To recognize the same visitor during one day, Vercel computes a fingerprint from the request your browser sends. Vercel states that it discards it after 24 hours. No cookie is used.'
+        )}
+      </Typography>
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={refused}
+            onChange={(event) => {
+              setSaved(refuseVisits(event.target.checked))
+              setRefused(event.target.checked)
+            }}
+            inputProps={{ 'aria-describedby': 'page-visits-choice' }}
+          />
+        }
+        label={t('Do not count my visits on this device')}
+      />
+      <Typography id="page-visits-choice" variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        {t(
+          'This choice is kept in this browser only. Resetting your ManaTuner data erases it too: check the box again afterward.'
+        )}
+      </Typography>
+      <Typography role="status" variant="body2" sx={{ mb: saved ? 0 : 2 }}>
+        {!saved &&
+          t(
+            'Your browser could not save this choice. It lasts until you reload or close this tab.'
+          )}
+      </Typography>
+    </>
+  )
+}
+
 export const PrivacyPage: React.FC = () => {
   const { t } = useI18n()
   return (
@@ -406,6 +457,7 @@ export const PrivacyPage: React.FC = () => {
             'ManaTuner calculates results in your browser and saves analyses on this device. You can use it without an account.'
           )}
         </Typography>
+        <PageVisits />
         <Typography variant="h6" component="h2" gutterBottom fontWeight={700}>
           {t('External services')}
         </Typography>

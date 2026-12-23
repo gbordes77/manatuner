@@ -77,6 +77,16 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.14.0] - 2026-12-24 — Page visits, counted without decks
+
+### Added
+
+- Page visits are counted with Vercel Web Analytics on www.manatuner.app. Only the page address leaves the browser: parameters and fragments, where shared decks live, are removed first. No cookies, no click tracking.
+- A checkbox on the privacy page refuses the count on this device. It also applies to a tab that is already open.
+- The privacy page, the data settings dialog and `llms.txt` say what is counted.
+
+_En français : le site compte les pages ouvertes, sans les decks. Une case de la page Confidentialité permet de refuser sur son appareil._
+
 ## [2.13.3] - 2026-12-24 — Decks typed in French
 
 ### Fixed
