@@ -6,7 +6,7 @@
 
 ## Latest — lire en premier
 
-- **État courant : `HANDOFF.md`.** Production en 2.9.0 (2026-12-23). Les versions, SHA et nombres de tests cités plus bas sont historiques.
+- **État courant : `HANDOFF.md`.** Il donne la version en production. Les versions, SHA et nombres de tests cités plus bas sont historiques.
 - **Boot :** `SESSION_START.md` · **Index docs :** `docs/README.md` · **État :** `docs/product/STATUS.md`
 - **SSOT session tech :** `docs/session/HANDOFF_2026-08-02.md` · suite : `docs/session/HANDOFF_NEXT.md`
 - **SSOT journée produit 08-01 :** `docs/session/HANDOFF_2026-08-01.md`

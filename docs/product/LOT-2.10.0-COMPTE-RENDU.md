@@ -2,9 +2,9 @@
 
 Date : 23 décembre 2026. Auteur : Claude (Opus 5.6). Mission : [PROMPT-2.10.0.md](../prompts/PROMPT-2.10.0.md). Ce document se lit sans la conversation.
 
-**En bref.** Un sort a maintenant le même chiffre dans la liste, dans Compare et dans tout ce qui se partage. Presque toutes les cartes ont un chiffre, et les conseils absurdes signalés le 23 décembre ont disparu. Aucun écran ajouté, deux retirés. L'[audit des six profils](PERSONA_AUDIT_2.10.0.md) passe de 3,92 à 4,03 sur 5 (avis simulés).
+**En bref.** Un sort a maintenant le même chiffre dans la liste, dans Compare et dans tout ce qui se partage. Presque toutes les cartes ont un chiffre, et les conseils absurdes signalés le 23 décembre ont disparu. Aucun écran ajouté, deux retirés. L'[audit des six profils](PERSONA_AUDIT_2.10.0.html) passe de 3,92 à 4,03 sur 5 (avis simulés).
 
-**État au moment du push.** Validation complète réussie, aucun point grave. Le contrôle du site public se fait après ce document : son résultat est dans la réponse de fin de mission.
+**État.** En ligne depuis le 23 décembre, commit `90c73d6`. Validation complète réussie, aucun point grave, site public contrôlé sans erreur.
 
 - [x] Lot 1 · Compare utilise le calcul de la liste
 - [x] Lot 2 · Cartes à deux moitiés
@@ -12,7 +12,7 @@ Date : 23 décembre 2026. Auteur : Claude (Opus 5.6). Mission : [PROMPT-2.10.0.m
 - [x] Lot 4 · Commander sans conseil interdit
 - [x] Lot 5 · Retirer ce qui embrouille
 - [x] Validation technique et six profils
-- [ ] Mise en ligne : contrôler la version sur https://www.manatuner.app
+- [x] Mise en ligne et contrôle public ([détail](../history/2026-12-22-23-de-2.8.0-a-2.10.0.md))
 
 ## Lot 1 · Compare et la liste donnent le même chiffre
 

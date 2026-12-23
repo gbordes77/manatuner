@@ -1,6 +1,6 @@
 # Documentation ManaTuner
 
-> **Produit live :** [manatuner.app](https://www.manatuner.app) · **v2.7.9** · Engine stamp `Engine v2.7.9`  
+> **Produit live :** [manatuner.app](https://www.manatuner.app) · version : voir HANDOFF.md  
 > **Production et candidat local** · [État courant dans HANDOFF.md](../HANDOFF.md)
 >
 > **Racine repo (docs actives) :** `README.md` · `LAUNCH.md` · `SESSION_START.md` · `CHANGELOG.md` · `Claude.md` · `AUDIT_EVOLUTIONS.md`
@@ -12,15 +12,16 @@ Tooling générique (`.claude/`, `_bmad/`) n’est **pas** document produit.
 
 ## Démarrage (ordre de lecture)
 
-| Priorité | Fichier                                                          | Rôle                                    |
-| -------- | ---------------------------------------------------------------- | --------------------------------------- |
-| 1        | [`../HANDOFF.md`](../HANDOFF.md)                                  | Production, candidat et points ouverts |
-| 2        | [`session/HANDOFF_NEXT.md`](session/HANDOFF_NEXT.md)             | Historique des priorités                |
-| 3        | [`session/HANDOFF_2026-08-02.md`](session/HANDOFF_2026-08-02.md) | SSOT session tech T02–T05               |
-| 4        | [`../AUDIT_EVOLUTIONS.md`](../AUDIT_EVOLUTIONS.md) §7            | Journal audit evolutions (FAIT / reste) |
-| 5        | [`../LAUNCH.md`](../LAUNCH.md)                                   | **Priorité business = distribution**    |
-| 6        | [`product/STATUS.md`](product/STATUS.md)                         | État produit condensé                   |
-| 7        | [`session/HANDOFF_2026-08-01.md`](session/HANDOFF_2026-08-01.md) | SSOT journée produit A→I (08-01)        |
+| Priorité | Fichier                                                                                    | Rôle                                          |
+| -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| 1        | [`../HANDOFF.md`](../HANDOFF.md)                                                           | Production, candidat et points ouverts        |
+| 1 bis    | [`history/2026-12-22-23-de-2.8.0-a-2.10.0.md`](history/2026-12-22-23-de-2.8.0-a-2.10.0.md) | Fil des 22 et 23 décembre, décisions et suite |
+| 2        | [`session/HANDOFF_NEXT.md`](session/HANDOFF_NEXT.md)                                       | Historique des priorités                      |
+| 3        | [`session/HANDOFF_2026-08-02.md`](session/HANDOFF_2026-08-02.md)                           | SSOT session tech T02–T05                     |
+| 4        | [`../AUDIT_EVOLUTIONS.md`](../AUDIT_EVOLUTIONS.md) §7                                      | Journal audit evolutions (FAIT / reste)       |
+| 5        | [`../LAUNCH.md`](../LAUNCH.md)                                                             | **Priorité business = distribution**          |
+| 6        | [`product/STATUS.md`](product/STATUS.md)                                                   | État produit condensé                         |
+| 7        | [`session/HANDOFF_2026-08-01.md`](session/HANDOFF_2026-08-01.md)                           | SSOT journée produit A→I (08-01)              |
 
 ---
 

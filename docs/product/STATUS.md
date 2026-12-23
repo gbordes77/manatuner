@@ -1,5 +1,7 @@
 # État produit — ManaTuner (production)
 
+> **Document historique (août 2026).** État à jour : [HANDOFF.md](../../HANDOFF.md) et [fil des 22 et 23 décembre](../history/2026-12-22-23-de-2.8.0-a-2.10.0.md).
+
 > **Source de vérité condensée.**  
 > **Journée produit :** [`../session/HANDOFF_2026-08-01.md`](../session/HANDOFF_2026-08-01.md)  
 > **Session tech hygiène T02–T05 :** [`../session/HANDOFF_2026-08-02.md`](../session/HANDOFF_2026-08-02.md)  

@@ -1,5 +1,7 @@
 # SESSION_START — ManaTuner (lire en premier)
 
+> **Document historique (août 2026).** État à jour : [HANDOFF.md](HANDOFF.md) et [fil des 22 et 23 décembre](docs/history/2026-12-22-23-de-2.8.0-a-2.10.0.md).
+
 > **Date :** 2026-08-02  
 > **Prod :** https://www.manatuner.app · ship tech **`10845c7`** (T01–T15+QW/AM) · Dependabot **off** `0ae8295`  
 > **Engine stamp UI :** v2.7.9 (package non bumpé pour hygiène)  

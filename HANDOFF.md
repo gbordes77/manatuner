@@ -1,9 +1,10 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.10.0
+## État courant · 2.10.0 en ligne
 
-- Un seul chiffre par sort : Compare, la liste et le Health Score appellent `landsOnlyOdds` (`joint-lands-v1`). [Compte rendu](docs/product/LOT-2.10.0-COMPTE-RENDU.md) · [Six profils](docs/product/PERSONA_AUDIT_2.10.0.md) : 4,03/5 contre 3,92.
-- Commit applicatif : le dernier de `main` touchant `src/`, juste avant les documents de la 2.10.0. Version visible en bas de l'analyse et dans `/changelog.json`.
+- **Reprise :** [du 22 au 23 décembre, de la 2.8.0 à la 2.10.0](docs/history/2026-12-22-23-de-2.8.0-a-2.10.0.md) donne le fil, les commits, le contrôle public et ce qui reste.
+- Production `90c73d6`, CI et Vercel réussis, site public contrôlé le 23 décembre.
+- Un seul chiffre par sort : Compare, la liste et le Health Score appellent `landsOnlyOdds` (`joint-lands-v1`). [Compte rendu](docs/product/LOT-2.10.0-COMPTE-RENDU.md) · [Six profils](docs/product/PERSONA_AUDIT_2.10.0.html) ([texte](docs/product/PERSONA_AUDIT_2.10.0.md)) : 4,03/5 contre 3,92.
 - Repli : production 2.9.1 `97385f6` (Vercel `DVjs8VFyzqG6rEsouRzSCP8UYo1p`), ou `git revert` puis push. Jamais de force-push.
 - Notes `payable-spells-v2` : les anciennes sont signalées et non comparées. Seuils inchangés.
 - À faire par le propriétaire : [essai avec cinq joueurs](docs/product/TEST-CINQ-JOUEURS.md). Refaire les images 1 et 2 du [kit](docs/launch/KIT-2.9.0.md) avant de publier.
@@ -18,13 +19,13 @@
 - [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-3-COMPTE-RENDU.md). Verdict et sorts les plus coûteux visibles sans défiler (`QuickVerdict`, `SpellOdds`), exemple en un clic, visite guidée sur demande, un seul score. Export Blueprint `manatuner.blueprint/v2` avec `healthScore`.
 - `build:vercel` réussi (1 066 Vitest, 13 Node, 107 pages, 51 Chromium). `tests/e2e/core-flows/result-first.spec.js` protège le premier écran et les contrastes.
 
-## Lot 2 · 23 décembre 2026 · commit local, non publié
+## Lot 2 · 23 décembre 2026 · publié en 2.9.0
 
 - [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-2-COMPTE-RENDU.md), à lire en premier. Estimation par paiement conjoint (`jointPayment.ts`), Health Score fondé sur les sorts payables (`payableSpells.ts`, `healthModel`), seuils de mulligan retirés de l'interface et des exports.
 - `build:vercel` réussi (1 066 Vitest, 13 Node, 107 pages, 51 Chromium), 107 parcours et 13 contrôles d'accessibilité en local. Validation visuelle du propriétaire attendue. Mettre à jour le journal des versions avant publication, car la plupart des pourcentages baissent.
 - Suite · lot 3, écran de résultat.
 
-## Lot 1 · 22 décembre 2026 · local, non publié
+## Lot 1 · 22 décembre 2026 · publié en 2.9.0
 
 - [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-1-COMPTE-RENDU.md), à lire en premier pour reprendre. Commits locaux `171e800` (travail du 15 décembre) et `b4790be` (exemples, `jsdom`, tests nocturnes).
 - `build:vercel` réussi (1 037 Vitest, 13 Node, 107 pages, 51 Chromium) et batterie nocturne réussie en local. CI non lancée. Publier ce commit activerait aussi la question de satisfaction si `BLOB_READ_WRITE_TOKEN` est présent.
@@ -35,13 +36,13 @@
 - Priorités · estimation multicolore par défaut trop haute (Esper Charm 65 % contre 39 % en exact), seuil de mulligan sans coût de carte perdue (environ une main sur deux), Health Score « Excellent » à 12 terrains, exemples Mono-Red et Azorius avec sorts hors couleurs.
 - Contrôles nocturnes en échec 60 fois sur 60, dernier succès le 6 septembre. Point traité dans le lot 1.
 
-## Satisfaction · candidat local sur main
+## Satisfaction · publiée en 2.9.0 (texte ci-dessous historique)
 
 - Question facultative après analyse et tableau local [Retours ManaTuner](Retours%20ManaTuner.command). [Décisions, six profils et recette](docs/history/2026-12-15-satisfaction.md). Blob privé à Paris configuré pour le prochain déploiement autorisé. Quatre essais synthétiques en recette, aucune réponse de production.
 - 1 024 Vitest, 13 Node, 51 Chromium, 107 routes et contrôle Chrome clair/sombre. Compteur et Sentry désactivés. Aucun commit, push ni déploiement. Conserver les changements SEO et documentaires antérieurs.
 - Attendre la validation visuelle et une autorisation distincte pour publier. Le candidat actuel intègre aussi les travaux de visibilité organique. Vérifier la fonction sur le domaine public seulement après publication autorisée.
 
-## Visibilité organique · candidat local sur main
+## Visibilité organique · publiée en 2.9.0 (texte ci-dessous historique)
 
 - Production inchangée sur `2342ecd` (2.8.0). Trois calculateurs FR/EN, accès à la courbe, liens de lecture, métadonnées et aperçus sociaux. [Périmètre et recette locale](docs/history/2026-12-15-visibilite-organique.md).
 - 1 021 tests Vitest, 7 Node, 51 Chromium. 107 routes prérendues dont 106 dans le sitemap. Les six nouvelles pages comparent des tirages avant mulligan. L’analyseur reste en anglais.

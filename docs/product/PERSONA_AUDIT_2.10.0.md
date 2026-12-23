@@ -1,8 +1,8 @@
 # ManaTuner · Audit des six profils sur la 2.10.0
 
-**4,03/5, contre 3,92 en 2.9.1 (+0,11).** La confiance remonte de 3,50 à 4,00. Six simulations, aucun participant humain.
+**4,03/5, contre 3,92 en 2.9.1 (+0,11).** La confiance remonte de 3,50 à 4,00. Six simulations, aucun participant humain. [Version illustrée](PERSONA_AUDIT_2.10.0.html).
 
-Version 2.10.0 construite en local le 23 décembre 2026, avant sa mise en ligne. Mêmes listes, parcours, tailles d'écran et critères que l'[audit de la 2.9.1](PERSONA_AUDIT_2026-12-23.md). Ce document se lit seul.
+Version 2.10.0 construite en local le 23 décembre 2026, avant sa mise en ligne le même jour. Mêmes listes, parcours, tailles d'écran et critères que l'[audit de la 2.9.1](PERSONA_AUDIT_2026-12-23.md). Ce document se lit seul.
 
 > **À lire avant les notes.** Les avis et les citations sont simulés par moi. Je note mon propre travail et je connaissais les notes précédentes. Un écart de 0,1 est une tendance, pas une preuve.
 
