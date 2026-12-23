@@ -1,9 +1,9 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.10.0 en ligne
+## État courant · 2.10.1
 
 - **Reprise :** [du 22 au 23 décembre, de la 2.8.0 à la 2.10.0](docs/history/2026-12-22-23-de-2.8.0-a-2.10.0.md) donne le fil, les commits, le contrôle public et ce qui reste.
-- Production `90c73d6`, CI et Vercel réussis, site public contrôlé le 23 décembre.
+- 2.10.1 : « ? » sur « Karsten target » (`HelpHint`) et choix automatique de « Standard » (`standardLegal`). Repli : 2.10.0, `90c73d6`, Vercel `3iXzbcbM6TZ7sEXRffJxMJxqzC1P`.
 - Un seul chiffre par sort : Compare, la liste et le Health Score appellent `landsOnlyOdds` (`joint-lands-v1`). [Compte rendu](docs/product/LOT-2.10.0-COMPTE-RENDU.md) · [Six profils](docs/product/PERSONA_AUDIT_2.10.0.html) ([texte](docs/product/PERSONA_AUDIT_2.10.0.md)) : 4,03/5 contre 3,92.
 - Repli : production 2.9.1 `97385f6` (Vercel `DVjs8VFyzqG6rEsouRzSCP8UYo1p`), ou `git revert` puis push. Jamais de force-push.
 - Notes `payable-spells-v2` : les anciennes sont signalées et non comparées. Seuils inchangés.

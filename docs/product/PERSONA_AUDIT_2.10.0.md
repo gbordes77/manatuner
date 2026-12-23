@@ -110,11 +110,11 @@ Atraxa puis Thrasios et Tymna, 1440 × 930 et tablette.
 | Decks Commander toujours « Fragile »                  | Thibault | Écarté exprès : seuils inchangés. La ligne Commander donne le contexte |
 | Pas d'API, de ligue ni de draft                       | Natsuki  | Écarté exprès                                                          |
 
+**Mise à jour, 2.10.1 (même jour).** Les deux points « Pas réglé » sont traités, sans nouvelle notation. Un « ? » explique « Karsten target » sur place. Le site choisit « Standard » quand tous les sorts y sont légaux. La liste de Sarah ne l'est plus : Cut Down, Go for the Throat et Faerie Mastermind ont quitté le format. « Modern / Pioneer » est donc juste pour elle.
+
 ## Idées notées pour plus tard
 
 - Faire défiler Compare jusqu'au résultat après « Analyze variant ».
-- Proposer « Standard » quand la liste le permet.
-- Expliquer « Karsten target » d'un mot dans le verdict.
 - Renommer « Count rocks & dorks » en « Count ramp ».
 
 ## Méthode et limites
