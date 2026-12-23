@@ -1,23 +1,19 @@
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import {
   Alert,
   Box,
   Button,
   Chip,
-  Grid,
-  IconButton,
   Link,
   Paper,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
   Typography,
 } from '@mui/material'
 import { hasVerifiedZeroPayment, isUnresolvedCard } from '../../utils/manaAssessment'
 import React, { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import { useAcceleration } from '../../contexts/accelerationState'
 import { aggregateDeckCards } from '../../services/deckCardAggregation'
-import { AnalysisResult } from '../../services/deckAnalyzer'
+import { AnalysisResult, type DeckCard } from '../../services/deckAnalyzer'
 import { manaProducerService, producerCacheService } from '../../services/manaProducerService'
 import type { Card, ManaColor } from '../../types'
 import type { ProducerInDeck, UnconditionalMultiManaGroup } from '../../types/manaProducers'
@@ -30,6 +26,8 @@ import {
 } from '../../utils/deckFormat'
 import { landPaymentGroups } from '../../services/castability/jointPayment'
 import ManaCostRow from '../ManaCostRow'
+import { estimateCastability, type CastabilityEstimate } from '../manaCostHooks'
+import { oddsColumns } from '../oddsColumns'
 import { CommanderIdentity } from './CommanderIdentity'
 import { RampCoverage } from './RampCoverage'
 import { AccelerationSettings } from './AccelerationSettings'
@@ -355,6 +353,52 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       return map
     }, [effectiveCards])
 
+    // Spells that miss most often come first, counting copies. `index` keeps the recipe order.
+    const listed = useMemo(() => {
+      const ramp = settings.showAcceleration && producersInDeck.length > 0
+      const missed = ({ card, result }: { card: DeckCard; result: CastabilityEstimate | null }) =>
+        result ? (card.quantity || 1) * (1 - (ramp ? result.withAcceleration : result.base).p2) : -1
+      return nonLandCards
+        .map((card, index) => {
+          const sources = { ...effectiveSources }
+          if (card.isCreature)
+            for (const [color, count] of Object.entries(creatureOnlyExtraSources))
+              sources[color] = (sources[color] || 0) + count
+          return {
+            card,
+            index,
+            result: estimateCastability(
+              cardDataMap.get(card.name) ?? null,
+              sources,
+              physicalLands?.length ?? effectiveLands,
+              librarySize,
+              producersInDeck,
+              accelContext,
+              ramp,
+              unconditionalMultiMana,
+              card.isCreature ? landGroups.creature : landGroups.spell
+            ),
+          }
+        })
+        .sort(
+          (a, b) =>
+            Number(!!b.card.isCommander) - Number(!!a.card.isCommander) || missed(b) - missed(a)
+        )
+    }, [
+      nonLandCards,
+      effectiveSources,
+      creatureOnlyExtraSources,
+      cardDataMap,
+      physicalLands,
+      effectiveLands,
+      librarySize,
+      producersInDeck,
+      accelContext,
+      settings.showAcceleration,
+      unconditionalMultiMana,
+      landGroups,
+    ])
+
     const incomplete = libraryCards.some(isUnresolvedCard)
     const freeSpells =
       incomplete && librarySize >= 7
@@ -462,64 +506,62 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       setRecipeStatus('Castability recipe prepared with the complete original deck.')
     }
 
+    const modelToggle = (
+      <ToggleButtonGroup
+        exclusive
+        value={probabilityModel}
+        aria-label="Probability model"
+        onChange={(_, value: 'estimate' | 'exact' | null) => {
+          if (value) setProbabilityModel(value)
+        }}
+        size="small"
+        sx={{ '& button': { textTransform: 'none' } }}
+      >
+        <ToggleButton value="estimate">Mana estimates</ToggleButton>
+        <ToggleButton value="exact">Exact goldfish potential</ToggleButton>
+      </ToggleButtonGroup>
+    )
+    const podSettings = (detectedFamily === 'edh' || commanderCards.length > 0) && (
+      <Box>
+        <Paper variant="outlined" sx={{ px: 1.5, py: 0.5, mb: 1.5 }}>
+          <strong>
+            Pod settings · {settings.playDraw === 'DRAW' ? 'Draw on turn one' : 'Skip first draw'}
+            {' · Mulligan '}
+            {multiplayer ? 'with free redraw' : 'duel rules'}
+          </strong>
+          <Button
+            onClick={() => {
+              setPlayDraw('DRAW')
+              setMultiplayer(true)
+            }}
+          >
+            Use pod rules · draw on turn one + free mulligan
+          </Button>
+          <Button
+            onClick={() => {
+              setPlayDraw('PLAY')
+              setMultiplayer(false)
+            }}
+          >
+            Reset both to duel on the play
+          </Button>
+        </Paper>
+      </Box>
+    )
+
     return (
       <>
         {/* Acceleration Settings Panel */}
-        {!incomplete && (
-          <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize} />
-        )}
-
-        {!incomplete && detectedFamily && (
-          <Typography variant="body2" sx={{ mb: 1.5 }} data-testid="format-family-banner">
-            <strong>
-              {detectedFamily === 'edh'
-                ? 'Commander'
-                : detectedFamily === 'limited'
-                  ? 'Limited'
-                  : 'Constructed'}
-            </strong>{' '}
-            · {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
-            {horizon ? ` · ${horizon.label} spells listed first` : ''}
-            {singletonViolations.length > 0 && (
-              <Box
-                component="span"
-                sx={{ color: 'warning.dark' }}
-                data-testid="singleton-violations"
-              >
-                {' '}
-                · More than one copy: {singletonViolations.slice(0, 5).join(', ')}
-                {singletonViolations.length > 5 ? ` (+${singletonViolations.length - 5} more)` : ''}
-              </Box>
-            )}
-          </Typography>
-        )}
-        {(detectedFamily === 'edh' || commanderCards.length > 0) && (
-          <Box>
-            <Paper variant="outlined" sx={{ px: 1.5, py: 0.5, mb: 1.5 }}>
-              <strong>
-                Pod settings ·{' '}
-                {settings.playDraw === 'DRAW' ? 'Draw on turn one' : 'Skip first draw'}
-                {' · Mulligan '}
-                {multiplayer ? 'with free redraw' : 'duel rules'}
-              </strong>
-              <Button
-                onClick={() => {
-                  setPlayDraw('DRAW')
-                  setMultiplayer(true)
-                }}
-              >
-                Use pod rules · draw on turn one + free mulligan
-              </Button>
-              <Button
-                onClick={() => {
-                  setPlayDraw('PLAY')
-                  setMultiplayer(false)
-                }}
-              >
-                Reset both to duel on the play
-              </Button>
-            </Paper>
-          </Box>
+        {!incomplete ? (
+          <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize}>
+            {modelToggle}
+            {podSettings}
+          </AccelerationSettings>
+        ) : (
+          <>
+            {modelToggle}
+            {podSettings}
+          </>
         )}
 
         {/* P1-8: Main vs post-board scope */}
@@ -605,18 +647,6 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             variant="outlined"
           />
         )}
-        <ToggleButtonGroup
-          exclusive
-          value={probabilityModel}
-          aria-label="Probability model"
-          onChange={(_, value: 'estimate' | 'exact' | null) => {
-            if (value) setProbabilityModel(value)
-          }}
-          sx={{ mb: 2 }}
-        >
-          <ToggleButton value="estimate">Mana estimates</ToggleButton>
-          <ToggleButton value="exact">Exact goldfish potential</ToggleButton>
-        </ToggleButtonGroup>
         {boardScope === 'postboard' &&
           activeSwaps.map((swap, i) => (
             <Typography key={i} variant="body2">
@@ -642,9 +672,10 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             <Box
               data-testid="castability-legend"
               sx={{
-                mb: 1.5,
-                p: { xs: 1.25, sm: 1.5 },
-                bgcolor: 'action.hover',
+                mb: 0.75,
+                px: { xs: 1, sm: 1.5 },
+                py: 0.5,
+                bgcolor: 'background.paper',
                 borderRadius: 1,
                 border: '1px solid',
                 borderColor: 'divider',
@@ -654,106 +685,65 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 backdropFilter: 'blur(6px)',
               }}
             >
+              <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                {probabilityModel === 'estimate' ? (
+                  <>
+                    <strong>Best case:</strong> no missed land drop. Low best case: add colors. Wide
+                    gap: add lands.
+                  </>
+                ) : (
+                  'Exact: one legal sequence must pay the whole cost with distinct lands. No mulligan.'
+                )}
+              </Typography>
               <Typography
-                variant="body2"
-                color="text.primary"
-                sx={{
-                  fontSize: { xs: '0.8rem', sm: '0.875rem' },
-                  lineHeight: 1.5,
-                  display: 'flex',
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  alignItems: { xs: 'flex-start', sm: 'center' },
-                  flexWrap: 'wrap',
-                  gap: { xs: 0.5, sm: 1 },
-                }}
+                component="div"
+                variant="caption"
+                sx={{ ...oddsColumns, mt: 0.5, fontWeight: 700 }}
               >
-                {probabilityModel === 'estimate'
-                  ? `Chance to pay the whole cost on that turn. ${settings.showAcceleration && producersInDeck.length ? `Ramp included, ${Math.round(probabilityContext.removalRate * 100)}% creature removal.` : 'Lands only.'} No mulligan.`
-                  : 'Exact: one legal sequence must pay the whole cost with distinct lands. No mulligan.'}
+                <span>Chance on its turn</span>
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'block' } }} />
+                <Box component="span" textAlign="right">
+                  Realistic
+                </Box>
+                <Box component="span" textAlign="right">
+                  Best case
+                </Box>
               </Typography>
             </Box>
 
-            <Grid container spacing={1} sx={{ mb: 2, display: { xs: 'none', md: 'flex' } }}>
-              <Grid item md={4}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  Card
-                </Typography>
-              </Grid>
-              <Grid item md={2}>
-                <Typography variant="subtitle2" color="text.secondary">
-                  Mana Cost
-                </Typography>
-              </Grid>
-              <Grid item md={6}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Typography
-                    variant="subtitle2"
-                    component="a"
-                    href="/mathematics#probabilities"
-                    sx={{
-                      color: 'text.secondary',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        textDecoration: 'underline',
-                        color: 'primary.main',
-                      },
-                    }}
-                  >
-                    Probabilities
-                  </Typography>
-                  <Tooltip
-                    title={
-                      probabilityModel === 'estimate'
-                        ? 'Estimated chance to pay the whole cost; no mulligan or drawing the target spell.'
-                        : 'Exact potential castability in the supported goldfish model; not a mulligan-adjusted win probability.'
+            <Box role="list" aria-label="Spells, costliest misses first" data-testid="spell-odds">
+              {!incomplete &&
+                listed.map(({ card, index, result }) => (
+                  <ManaCostRow
+                    precomputed={result}
+                    key={`${card.name}-${index}`}
+                    reportRow={(row) => rows.set(index, row)}
+                    probabilityModel={probabilityModel}
+                    cardName={card.name}
+                    quantity={card.quantity || 1}
+                    physicalLands={physicalLands}
+                    deckSources={effectiveSources}
+                    totalLands={physicalLands?.length ?? effectiveLands}
+                    // Commander sits in the command zone: library size excludes commander copies
+                    // for all castability rows (including the commander row — mana-only odds).
+                    totalCards={librarySize}
+                    producers={producersInDeck}
+                    accelContext={probabilityContext}
+                    showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
+                    unconditionalMultiMana={unconditionalMultiMana}
+                    landGroups={card.isCreature ? landGroups.creature : landGroups.spell}
+                    initialCardData={cardDataMap.get(card.name) ?? null}
+                    isCreature={card.isCreature}
+                    creatureOnlyExtraSources={creatureOnlyExtraSources}
+                    isCommander={!!card.isCommander}
+                    inFormatHorizon={
+                      !!card.isCommander ||
+                      (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))
                     }
-                    arrow
-                    placement="top"
-                  >
-                    <IconButton
-                      size="small"
-                      sx={{ p: 0 }}
-                      component="a"
-                      href="/mathematics#probabilities"
-                    >
-                      <HelpOutlineIcon sx={{ fontSize: 16, opacity: 0.5 }} />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              </Grid>
-            </Grid>
-
-            {!incomplete &&
-              nonLandCards.map((card, index) => (
-                <ManaCostRow
-                  key={`${card.name}-${index}`}
-                  reportRow={(row) => rows.set(index, row)}
-                  probabilityModel={probabilityModel}
-                  cardName={card.name}
-                  quantity={card.quantity || 1}
-                  physicalLands={physicalLands}
-                  deckSources={effectiveSources}
-                  totalLands={physicalLands?.length ?? effectiveLands}
-                  // Commander sits in the command zone: library size excludes commander copies
-                  // for all castability rows (including the commander row — mana-only odds).
-                  totalCards={librarySize}
-                  producers={producersInDeck}
-                  accelContext={probabilityContext}
-                  showAcceleration={settings.showAcceleration && producersInDeck.length > 0}
-                  unconditionalMultiMana={unconditionalMultiMana}
-                  landGroups={card.isCreature ? landGroups.creature : landGroups.spell}
-                  initialCardData={cardDataMap.get(card.name) ?? null}
-                  isCreature={card.isCreature}
-                  creatureOnlyExtraSources={creatureOnlyExtraSources}
-                  isCommander={!!card.isCommander}
-                  inFormatHorizon={
-                    !!card.isCommander ||
-                    (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))
-                  }
-                  horizonLabel={card.isCommander ? 'Command zone' : horizon?.label}
-                />
-              ))}
+                    horizonLabel={card.isCommander ? 'Commander' : horizon?.label}
+                  />
+                ))}
+            </Box>
           </Box>
         ) : (
           <Box sx={{ textAlign: 'center', py: 4 }}>
@@ -763,6 +753,30 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Box>
         )}
 
+        {!incomplete && detectedFamily && (
+          <Typography variant="body2" sx={{ mt: 2 }} data-testid="format-family-banner">
+            <strong>
+              {detectedFamily === 'edh'
+                ? 'Commander'
+                : detectedFamily === 'limited'
+                  ? 'Limited'
+                  : 'Constructed'}
+            </strong>{' '}
+            · {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
+            {horizon ? ` · ${horizon.label} spells highlighted` : ''}
+            {singletonViolations.length > 0 && (
+              <Box
+                component="span"
+                sx={{ color: 'warning.dark' }}
+                data-testid="singleton-violations"
+              >
+                {' '}
+                · More than one copy: {singletonViolations.slice(0, 5).join(', ')}
+                {singletonViolations.length > 5 ? ` (+${singletonViolations.length - 5} more)` : ''}
+              </Box>
+            )}
+          </Typography>
+        )}
         {!incomplete && detectedFamily === 'edh' && edhCaveat && (
           <Typography variant="body2" sx={{ mt: 2 }} data-testid="edh-command-zone-note">
             {edhCaveat.commandZone} Use Draw for a first-turn draw in multiplayer. Table
@@ -780,7 +794,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <Box sx={{ '& > *': { mt: 1 } }}>
             <Typography variant="body2">
               {probabilityModel === 'estimate'
-                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Perfect land drops conditions on having enough lands.'
+                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.'
                 : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}{' '}
               No number includes mulligans or drawing the target spell.
             </Typography>

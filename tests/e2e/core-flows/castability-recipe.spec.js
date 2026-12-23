@@ -39,6 +39,7 @@ test('Castability exports the effective board and restores controls without trus
   await expect(page.getByText(/Settings and applied swaps loaded/)).toBeVisible()
   await expect(page.getByText(/Post-board castability — 2 card/)).toBeVisible()
   expect((await download()).results).toEqual(data.results)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Exact goldfish potential' }).click()
   await expect(page.getByText(/^Potential castability: \d+%$/)).toHaveCount(2)
   const exact = await download()

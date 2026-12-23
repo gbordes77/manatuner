@@ -482,7 +482,7 @@ const MathematicsPage: React.FC = () => {
                 draws through the target turn, assuming the spell is already available.
               </Typography>
               <Typography variant="body2" paragraph>
-                Realistic includes land-draw uncertainty. Perfect drops conditions on having enough
+                Realistic includes land-draw uncertainty. Best case conditions on having enough
                 lands. Colored and hybrid symbols are paid together by distinct lands. Conditional
                 lands and ramp are approximated using the selected ramp and removal settings.
               </Typography>

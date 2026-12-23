@@ -3,13 +3,13 @@ import {
   CircularProgress,
   Fade,
   Grid,
-  LinearProgress,
   Paper,
   Tooltip,
   Typography,
   useTheme,
 } from '@mui/material'
 import { visuallyHidden } from './common/visuallyHidden'
+import { oddsColumns } from './oddsColumns'
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import {
@@ -43,6 +43,27 @@ function displayPercent(p: number) {
   return Math.round(p * 100)
 }
 
+/** Dark: realistic. Light: what never missing a land drop would add. */
+const OddsBar: React.FC<{ realistic: number; best: number }> = ({ realistic, best }) => (
+  <Box
+    aria-hidden
+    sx={{
+      position: 'relative',
+      height: 8,
+      borderRadius: 4,
+      overflow: 'hidden',
+      bgcolor: 'action.selected',
+      gridColumn: { xs: '1 / -1', sm: 'auto' },
+      gridRow: { xs: 2, sm: 'auto' },
+      mt: { xs: 0.5, sm: 0 },
+      '& > div': { position: 'absolute', inset: 0, bgcolor: 'primary.main' },
+    }}
+  >
+    <Box sx={{ width: `${best * 100}%`, opacity: 0.4 }} />
+    <Box sx={{ width: `${realistic * 100}%` }} />
+  </Box>
+)
+
 const ManaCostRow: React.FC<ManaCostRowProps> = memo(
   ({
     cardName,
@@ -64,6 +85,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     horizonLabel,
     isCommander = false,
     reportRow,
+    precomputed,
   }) => {
     const theme = useTheme()
     const isDark = theme.palette.mode === 'dark'
@@ -99,18 +121,19 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     // accelerated path agrees with the base path on tribal decks. Without this,
     // enabling acceleration could PARADOXICALLY decrease the displayed
     // castability (e.g. Humans + Cavern: 95% base → 78% accelerated).
-    const acceleratedResult = useAcceleratedCastability(
+    const ownResult = useAcceleratedCastability(
       cardData,
       cardName,
       effectiveDeckSources,
       totalLands,
       totalCards,
       producers,
-      probabilityModel === 'estimate' ? accelContext : undefined,
+      probabilityModel === 'estimate' && precomputed === undefined ? accelContext : undefined,
       showAcceleration,
       unconditionalMultiMana,
       landGroups
     )
+    const acceleratedResult = probabilityModel === 'estimate' ? (precomputed ?? ownResult) : null
 
     const rowRef = useRef<HTMLDivElement>(null)
     const playDraw = accelContext?.playDraw ?? 'PLAY'
@@ -307,6 +330,26 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       )
     }
 
+    // Both numbers share the same settings, so the best case never falls below the realistic one.
+    const estimated =
+      acceleratedResult && physicalLands != null
+        ? showAcceleration
+          ? acceleratedResult.withAcceleration
+          : acceleratedResult.base
+        : null
+    const odds =
+      physicalResult?.status === 'exact'
+        ? { realistic: physicalResult.p2, best: physicalResult.p1, exact: true }
+        : !physicalResult && !Array.isArray(exactRequest) && estimated
+          ? { realistic: estimated.p2, best: estimated.p1, exact: false }
+          : null
+    const showsRamp = Boolean(
+      odds &&
+      !odds.exact &&
+      showAcceleration &&
+      displayPercent(acceleratedResult!.base.p2) !== displayPercent(odds.realistic)
+    )
+
     // Extract set code from card data
     const setCode = cardData?.set?.toUpperCase() || ''
 
@@ -314,11 +357,13 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       <Fade in={true} timeout={300}>
         <Paper
           ref={rowRef}
+          role="listitem"
           data-horizon={inFormatHorizon ? 'priority' : undefined}
           data-commander={isCommander ? 'true' : undefined}
           sx={{
-            p: { xs: 1.25, sm: 2 },
-            mb: { xs: 1, sm: 1.5 },
+            px: { xs: 1, sm: 1.5 },
+            py: { xs: 0.75, sm: 1 },
+            mb: 0.5,
             transition: 'all 0.2s ease',
             // P2-5: stack cleanly on narrow screens — avoid dense table feel
             overflow: 'hidden',
@@ -346,55 +391,23 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
             },
           }}
         >
-          {/* Row 1: Card name, mana cost, CMC, P1, P2 */}
-          <Grid container alignItems="center" spacing={2}>
-            {/* Card Name & Quantity */}
-            <Grid item xs={12} md={4}>
+          <Box sx={{ ...oddsColumns, alignItems: 'center' }}>
+            <Box>
               <CardImageTooltip cardName={cardData?.name || cardName}>
-                <Box>
-                  <Typography
-                    variant="body1"
-                    fontWeight="600"
-                    sx={{
-                      cursor: 'pointer',
-                      '&:hover': { color: theme.palette.primary.main },
-                    }}
-                  >
-                    {quantity}x {cardData?.name || cardName}
-                    {isCommander && horizonLabel ? (
-                      <Typography
-                        component="span"
-                        variant="caption"
-                        sx={{
-                          ml: 0.75,
-                          px: 0.6,
-                          py: 0.15,
-                          borderRadius: 1,
-                          bgcolor: 'secondary.main',
-                          color: 'secondary.contrastText',
-                          fontWeight: 700,
-                          fontSize: '0.65rem',
-                          verticalAlign: 'middle',
-                        }}
-                      >
-                        {horizonLabel}
-                      </Typography>
-                    ) : null}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {turn ? `Turn ${turn}` : ''}
-                    <Box component="span" sx={visuallyHidden}>
-                      Cost: {getManaCostFromCard(cardData) || '—'}
-                    </Box>
-                  </Typography>
-                </Box>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  sx={{ overflowWrap: 'anywhere', '&:hover': { color: 'primary.main' } }}
+                >
+                  {quantity > 1 && `${quantity}× `}
+                  <strong>{cardData?.name || cardName}</strong>
+                </Typography>
               </CardImageTooltip>
-            </Grid>
-
-            {/* Mana Cost with Keyrune + CMC — full width on phone for readability */}
-            <Grid item xs={12} sm={4} md={2}>
-              <Box display="flex" alignItems="center" gap={1.5}>
-                <KeyruneManaCost manaCost={getManaCostFromCard(cardData) || ''} size={20} />
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.5 }}>
+                <Box component="span" sx={visuallyHidden}>
+                  Cost: {getManaCostFromCard(cardData) || '—'}
+                </Box>
+                <KeyruneManaCost manaCost={getManaCostFromCard(cardData) || ''} size={14} />
                 {xInfo ? (
                   <Tooltip
                     title={
@@ -429,27 +442,9 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     arrow
                   >
                     <Box display="flex" alignItems="center" gap={0.5}>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{
-                          bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-                          px: 1,
-                          py: 0.25,
-                          borderRadius: 1,
-                          fontSize: '0.75rem',
-                        }}
-                      >
-                        CMC: {getFixedCmcFromManaCost(getManaCostFromCard(cardData))}+X
-                      </Typography>
                       <Box
                         sx={{
-                          border: 1,
-                          borderColor: 'warning.main',
                           color: 'text.primary',
-                          px: 0.75,
-                          py: 0.25,
-                          borderRadius: 1,
                           fontSize: '0.75rem',
                           fontWeight: 'bold',
                           cursor: 'help',
@@ -460,61 +455,54 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     </Box>
                   </Tooltip>
                 ) : null}
-              </Box>
-            </Grid>
-
-            {/* Realistic + Perfect drops — prefer SSOT accelerated engine (base always).
-                Full width on xs so primary % never clips beside mana pips. */}
-            <Grid item xs={12} sm={8} md={6}>
-              {physicalResult ? (
-                physicalResult.status === 'exact' ? (
-                  <Box>
-                    <Typography variant="body2" fontWeight={700}>
-                      Potential castability: {displayPercent(physicalResult.p2)}%
-                    </Typography>
-                  </Box>
-                ) : (
-                  <Box role="status">
-                    <Typography variant="body2">Calculation unavailable</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {physicalResult.reason}
-                    </Typography>
-                  </Box>
-                )
-              ) : Array.isArray(exactRequest) ? (
-                <Typography variant="body2" color="text.secondary">
-                  Calculating exact castability…
+                <Typography variant="caption" color="text.secondary">
+                  {[
+                    isCommander && horizonLabel,
+                    turn && `T${turn}`,
+                    showsRamp && `lands only ${displayPercent(acceleratedResult!.base.p2)}%`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Typography>
-              ) : acceleratedResult && physicalLands != null ? (
-                <Box data-testid="mana-estimate">
-                  <LinearProgress
-                    variant="determinate"
-                    aria-label="Estimated mana availability"
-                    value={
-                      (showAcceleration
-                        ? acceleratedResult.withAcceleration.p2
-                        : acceleratedResult.base.p2) * 100
-                    }
-                    sx={{ height: 8, borderRadius: 1, mb: 0.5 }}
-                  />
-                  <Typography variant="body2" fontWeight={700}>
-                    Mana availability estimate: {displayPercent(estimate!)}%
-                  </Typography>
-                  <Typography variant="caption" display="block">
-                    Lands only: {displayPercent(acceleratedResult.base.p2)}% · Perfect land drops:{' '}
-                    {displayPercent(acceleratedResult.base.p1)}%
-                  </Typography>
-                </Box>
-              ) : (
-                <Box role="status">
-                  <Typography variant="body2">Calculation unavailable</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {unavailable}
-                  </Typography>
-                </Box>
-              )}
-            </Grid>
-          </Grid>
+              </Box>
+            </Box>
+            {odds ? (
+              <>
+                <OddsBar realistic={odds.realistic} best={odds.best} />
+                <Typography
+                  fontWeight={700}
+                  textAlign="right"
+                  data-testid={odds.exact ? 'exact-odds' : 'mana-estimate'}
+                >
+                  <Box component="span" sx={visuallyHidden}>
+                    {odds.exact ? 'Potential castability: ' : 'Realistic: '}
+                  </Box>
+                  {displayPercent(odds.realistic)}%
+                </Typography>
+                <Typography textAlign="right" color="text.secondary" data-testid="best-case">
+                  <Box component="span" sx={visuallyHidden}>
+                    Best case:{' '}
+                  </Box>
+                  {displayPercent(odds.best)}%
+                </Typography>
+              </>
+            ) : Array.isArray(exactRequest) && !physicalResult ? (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ gridColumn: { sm: '2 / -1' } }}
+              >
+                Calculating exact castability…
+              </Typography>
+            ) : (
+              <Box role="status" sx={{ gridColumn: { xs: '1 / -1', sm: '2 / -1' } }}>
+                <Typography variant="body2">Calculation unavailable</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {physicalResult?.status === 'unsupported' ? physicalResult.reason : unavailable}
+                </Typography>
+              </Box>
+            )}
+          </Box>
 
           {/* Row 2: Type line and Set */}
           {(cardData?.type_line || setCode) && (

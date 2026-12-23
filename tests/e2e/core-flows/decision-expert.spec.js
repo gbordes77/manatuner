@@ -51,6 +51,7 @@ test('optional Commander identity, ramp details and reproducible worker result',
   expect(await download()).toEqual(first)
   await page.screenshot({ path: testInfo.outputPath('seed.png') })
   await page.getByTestId('tab-castability').click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: /Use pod rules/ }).click()
   await page.getByTestId('tab-mulligan').click()
   await expect(page.getByText(/Seed .* · Multiplayer/).first()).toBeVisible()

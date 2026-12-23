@@ -21,7 +21,7 @@ export function TabPanel(props: TabPanelProps) {
       {...other}
     >
       {isActive && (
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ px: { xs: 0, sm: 1 }, py: { xs: 0.5, sm: 1 } }}>
           <Suspense
             fallback={
               <Box role="status" data-testid="analysis-panel-loading">

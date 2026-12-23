@@ -10,6 +10,7 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import RestoreIcon from '@mui/icons-material/Restore'
 import {
   Box,
+  Button,
   Chip,
   Collapse,
   FormControl,
@@ -81,6 +82,7 @@ const FORMAT_OPTIONS: Array<{ value: FormatPreset; label: string; description: s
 interface AccelerationSettingsProps {
   producersInDeck?: ProducerInDeck[]
   deckSize?: number
+  children?: React.ReactNode
 }
 
 function pAtLeastOneInHand(deckSize: number, rampCount: number, cardsSeen: number): number {
@@ -101,10 +103,13 @@ function pAtLeastOneInHand(deckSize: number, rampCount: number, cardsSeen: numbe
 export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
   producersInDeck = [],
   deckSize = 60,
+  children,
 }) => {
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  // One line until opened, so that the spells stay on the first screen.
+  const [open, setOpen] = useState(false)
 
   const {
     settings,
@@ -118,6 +123,8 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
     resetToDefaults,
   } = useAcceleration()
 
+  const rampCounted = settings.showAcceleration && producersInDeck.length > 0
+
   const handleRemovalRateChange = (_: Event, value: number | number[]) => {
     const rate = Array.isArray(value) ? value[0] : value
     setCustomRemovalRate(rate / 100)
@@ -129,30 +136,32 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
   return (
     <Paper
       sx={{
-        mb: 2,
+        mb: 1,
         overflow: 'hidden',
         border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
       }}
       data-testid="analysis-settings"
     >
-      {/* P1-4: Always-visible primary controls */}
-      <Box
-        sx={{
-          p: 1.75,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.5,
-        }}
-      >
+      {/* P1-4: format, play/draw and ramp stay visible. Phones get them as one line of text. */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: { xs: 0, sm: 1 }, px: 1 }}>
+        <Typography
+          variant="caption"
+          sx={{ flex: 1, display: { xs: open ? 'none' : 'block', sm: 'none' } }}
+        >
+          {settings.playDraw === 'DRAW' ? 'On the draw' : 'On the play'} ·{' '}
+          {rampCounted ? `ramp counted, ${Math.round(removalRate * 100)}% removal` : 'lands only'}
+        </Typography>
         <Box
           sx={{
-            display: 'flex',
+            flex: 1,
+            display: { xs: open ? 'flex' : 'none', sm: 'flex' },
             flexWrap: 'wrap',
-            gap: 2,
-            alignItems: 'flex-end',
+            alignItems: 'center',
+            gap: 1.5,
+            py: { xs: 1.5, sm: 0 },
           }}
         >
-          <FormControl size="small" sx={{ minWidth: 220, flex: '1 1 200px' }}>
+          <FormControl size="small" sx={{ width: { xs: '100%', sm: 200 } }}>
             <InputLabel id="format-label">Format</InputLabel>
             <Select
               labelId="format-label"
@@ -169,32 +178,23 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
             </Select>
           </FormControl>
 
-          <Box sx={{ flex: '0 0 auto' }}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}
-            >
-              Starting player
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={settings.playDraw}
-              onChange={(_, v) => {
-                if (v) setPlayDraw(v)
-              }}
-              data-testid="play-draw-toggle"
-              aria-label="On the play or on the draw"
-            >
-              <ToggleButton value="PLAY" sx={{ textTransform: 'none', px: 1.5 }}>
-                On the play
-              </ToggleButton>
-              <ToggleButton value="DRAW" sx={{ textTransform: 'none', px: 1.5 }}>
-                On the draw
-              </ToggleButton>
-            </ToggleButtonGroup>
-          </Box>
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={settings.playDraw}
+            onChange={(_, v) => {
+              if (v) setPlayDraw(v)
+            }}
+            data-testid="play-draw-toggle"
+            aria-label="On the play or on the draw"
+          >
+            <ToggleButton value="PLAY" sx={{ textTransform: 'none', px: 1.5 }}>
+              On the play
+            </ToggleButton>
+            <ToggleButton value="DRAW" sx={{ textTransform: 'none', px: 1.5 }}>
+              On the draw
+            </ToggleButton>
+          </ToggleButtonGroup>
 
           <FormControlLabel
             control={
@@ -215,8 +215,30 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
             }
             sx={{ ml: 0 }}
           />
+          {rampCounted && (
+            <Typography variant="caption" sx={{ display: { xs: 'none', md: 'inline' } }}>
+              {Math.round(removalRate * 100)}% creature removal
+            </Typography>
+          )}
         </Box>
-
+        <Button
+          size="small"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          sx={{ flex: 'none', alignSelf: { xs: 'flex-start', sm: 'center' } }}
+        >
+          {open ? 'Hide settings' : 'Settings'}
+        </Button>
+      </Box>
+      <Box
+        sx={{
+          px: 1,
+          pb: 1.25,
+          display: open ? 'flex' : 'none',
+          flexDirection: 'column',
+          gap: 1.5,
+        }}
+      >
         {/* Auto-detect + ramp summary row */}
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
           {detectedFamily && (
@@ -296,9 +318,10 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
             />
           </Box>
         </Box>
+        {children}
       </Box>
 
-      <Collapse in={advancedOpen}>
+      <Collapse in={open && advancedOpen}>
         <Box
           sx={{
             p: 2,

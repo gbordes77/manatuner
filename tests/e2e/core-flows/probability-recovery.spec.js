@@ -7,6 +7,7 @@ test('Selesnya Limited: numeric estimates, play/draw, ramp and operational exact
   page,
 }) => {
   await analyzeLimited(page)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Mana estimates', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true'
@@ -18,13 +19,13 @@ test('Selesnya Limited: numeric estimates, play/draw, ramp and operational exact
   // T1: the two Guildgates enter tapped, so only 8 Plains pay W. 1 - C(32,7)/C(40,7) = 81.946281%.
   const pathRow = page
     .locator('.MuiPaper-root')
-    .filter({ has: page.getByText(/^1x Path to Exile/) })
+    .filter({ has: page.getByText('Path to Exile', { exact: true }) })
     .last()
-  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 82%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'On the draw', exact: true }).click()
-  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 86%', { exact: true })).toBeVisible()
   await page.getByRole('checkbox', { name: 'Count rocks & dorks' }).uncheck()
-  await expect(pathRow.getByText(/Lands only: 86%/)).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 86%', { exact: true })).toBeVisible()
   await page.getByRole('checkbox', { name: 'Count rocks & dorks' }).check()
   await page.getByRole('button', { name: 'Exact goldfish potential', exact: true }).click()
   await expect(estimates).toHaveCount(0)
@@ -45,7 +46,7 @@ test('Selesnya Limited: numeric estimates, play/draw, ramp and operational exact
   await expect(page.getByText('Calculation unavailable', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Mana estimates', exact: true }).click()
   await expect(estimates).toHaveCount(17)
-  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 86%', { exact: true })).toBeVisible()
   await expect(page.getByText('15% removal', { exact: true })).toBeVisible()
 })
 
@@ -148,9 +149,9 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
   await analyzeLimited(page, true)
   const pathRow = page
     .locator('.MuiPaper-root')
-    .filter({ has: page.getByText(/^1x Path to Exile/) })
+    .filter({ has: page.getByText('Path to Exile', { exact: true }) })
     .last()
-  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 82%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Post-board', exact: true }).click()
   await page.getByText('Post-Board Analysis', { exact: true }).click()
   await expect(
@@ -169,16 +170,16 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
   await expect(page.getByText('Balanced: 1 in / 1 out', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /Apply/ }).click()
   // Nine untapped Plains after the swap: 1 - C(31,7)/C(40,7) = 85.90%.
-  await expect(pathRow.getByText('Mana availability estimate: 86%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 86%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Main only', exact: true }).click()
-  await expect(pathRow.getByText('Mana availability estimate: 82%', { exact: true })).toBeVisible()
+  await expect(pathRow.getByText('Realistic: 82%', { exact: true })).toBeVisible()
 })
 
 test('Transform spell front-face cost reaches the table and saved analysis', async ({ page }) => {
   await analyzeLimited(page, false, '17 Plains\n23 Wedding Announcement')
   await expect(page.getByTestId('mana-estimate')).toHaveCount(1)
   await expect(page.getByText('Cost: {2}{W}', { exact: true })).toBeVisible()
-  await expect(page.getByText('Mana availability estimate: 84%', { exact: true })).toBeVisible()
+  await expect(page.getByText('Realistic: 84%', { exact: true })).toBeVisible()
   const spell = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('manatuner_analyses'))[0].analysis.cards.find(
       (c) => c.name === 'Wedding Announcement'

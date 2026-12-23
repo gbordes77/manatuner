@@ -6,7 +6,6 @@ import AssessmentIcon from '@mui/icons-material/Assessment'
 import CasinoIcon from '@mui/icons-material/Casino'
 import DownloadIcon from '@mui/icons-material/Download'
 import FunctionsIcon from '@mui/icons-material/Functions'
-import ShareIcon from '@mui/icons-material/Share'
 import ShowChartIcon from '@mui/icons-material/ShowChart'
 import TerrainIcon from '@mui/icons-material/Terrain'
 import {
@@ -38,7 +37,6 @@ import { QuickVerdict } from '../components/analyzer/QuickVerdict'
 import { TabPanel } from '../components/analyzer/TabPanel'
 import { ErrorBoundary } from '../components/common/ErrorBoundary'
 import { DecisionFeedback } from '../components/feedback/DecisionFeedback'
-import { SpellOdds } from '../components/analyzer/SpellOdds'
 import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
@@ -736,7 +734,7 @@ const AnalyzerPage: React.FC = () => {
 
         <Grid
           container
-          spacing={isSmallMobile ? 1 : isMobile ? 2 : 4}
+          spacing={isSmallMobile || (analysisResult && isDeckMinimized) ? 1 : isMobile ? 2 : 4}
           sx={{
             width: '100%',
             maxWidth: '100%',
@@ -797,7 +795,7 @@ const AnalyzerPage: React.FC = () => {
           <Grid item xs={12} lg={analysisResult && isDeckMinimized ? 12 : isMobile ? 12 : 6}>
             <Paper
               sx={{
-                p: isMobile ? 2 : 3,
+                p: isSmallMobile ? 1.25 : isMobile ? 2 : 3,
                 minHeight: isMobile ? 400 : 600,
                 transition: 'all 0.3s ease-in-out',
                 borderRadius: 3,
@@ -896,11 +894,12 @@ const AnalyzerPage: React.FC = () => {
                       />
                     </Suspense>
                   )}
-                  {/* The answer comes first: verdict, then the spells it is about. */}
+                  {/* The answer comes first: verdict, then the one list of spells in Castability. */}
                   <QuickVerdict
                     analysisResult={analysisResult}
                     manabaseVerdict={manabaseVerdict}
                     onCompare={() => setCompareOpen(true)}
+                    onShare={() => void handleShare()}
                     onReviewManabase={() => dispatch(setActiveTab(3))}
                     onViewCurve={
                       hasIncompleteLibrary(analysisResult)
@@ -918,38 +917,15 @@ const AnalyzerPage: React.FC = () => {
                         : undefined
                     }
                   />
-                  {analysisResult.payableSpells && (
-                    <SpellOdds
-                      key={analyzedDeck?.revision}
-                      payable={analysisResult.payableSpells}
-                      onOpenCastability={() => {
-                        dispatch(setActiveTab(0))
-                        document.getElementById('analyzer-tab-0')?.focus()
-                      }}
+                  {!isDeckMinimized && !isMobile && (
+                    <Chip
+                      label="Expand full width"
+                      size="small"
+                      clickable
+                      sx={{ mb: 1 }}
+                      onClick={() => dispatch(setIsDeckMinimized(true))}
                     />
                   )}
-
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1 }}>
-                    <Chip
-                      icon={<ShareIcon sx={{ fontSize: 16 }} />}
-                      label="Share"
-                      title="Copy a link containing the full deck, name and tab"
-                      size="small"
-                      variant="outlined"
-                      clickable
-                      onClick={() => void handleShare()}
-                    />
-                    {!isDeckMinimized && !isMobile && (
-                      <Chip
-                        label="Expand full width"
-                        size="small"
-                        clickable
-                        onClick={() => dispatch(setIsDeckMinimized(true))}
-                      />
-                    )}
-                  </Box>
-
-                  {commanderBanner}
                   {/* Tabs with improved styling */}
                   <Tabs
                     value={activeTab}
@@ -959,7 +935,7 @@ const AnalyzerPage: React.FC = () => {
                     allowScrollButtonsMobile
                     aria-label="Analysis results tabs"
                     sx={{
-                      mb: isMobile ? 2 : 3,
+                      mb: isMobile ? 0.5 : 1,
                       // P2-5: scroll-snap tabs on narrow screens
                       scrollPaddingInline: 8,
                       '& .MuiTabs-scroller': {
@@ -969,7 +945,7 @@ const AnalyzerPage: React.FC = () => {
                         fontSize: isSmallMobile ? '0.75rem' : isMobile ? '0.85rem' : '0.95rem',
                         fontWeight: 600,
                         textTransform: 'none',
-                        minHeight: isMobile ? 48 : 56,
+                        minHeight: 48,
                         borderRadius: '8px 8px 0 0',
                         transition: 'all 0.2s ease',
                         scrollSnapAlign: { xs: 'start', sm: 'none' },
@@ -1161,6 +1137,7 @@ const AnalyzerPage: React.FC = () => {
                     </TabPanel>
                   </>
                   <Box sx={{ mt: 3 }}>
+                    {commanderBanner}
                     <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
                     {/* P3-7: engine provenance for screenshots / Discord debates */}
                     <Typography

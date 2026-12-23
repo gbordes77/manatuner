@@ -6,8 +6,18 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.9.0",
+  "current": "2.9.1",
   "versions": [
+    {
+      "version": "2.9.1",
+      "date": "2026-12-23",
+      "title": "One spell list, realistic and best case together",
+      "highlights": [
+        "Each spell appears once, with its realistic odds and best case side by side.",
+        "A low best case points to missing colors, a wide gap to missing lands.",
+        "The best case counts the same ramp as the realistic odds."
+      ]
+    },
     {
       "version": "2.9.0",
       "date": "2026-12-23",

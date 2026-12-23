@@ -19,27 +19,12 @@ const spell = (manaCost: string, quantity: number, extra = {}) => ({
 const measure = (...cards: object[]) => payableSpells(cards as DeckCard[])
 
 describe('payableSpells', () => {
-  it('weights each spell by its copies and lists the costliest first', () => {
+  it('weights each spell by its copies', () => {
     const result = measure(land('Mountain', 24), spell('{R}', 27), spell('{2}{R}', 9))
     const one = exactTail(60, 24, 7, 1)
     const three = exactTail(60, 24, 9, 3)
     expect(result.average).toBeCloseTo((27 * one + 9 * three) / 36, 12)
     expect(result).toMatchObject({ counted: 36, skipped: 0 })
-    expect(result.spells.map(({ name, turn }) => [name, turn])).toEqual([
-      ['{2}{R}', 3],
-      ['{R}', 1],
-    ])
-  })
-
-  it('puts four copies of a shaky spell before a single late one', () => {
-    const { spells } = measure(
-      land('Mountain', 24),
-      spell('{6}{R}', 1),
-      spell('{3}{R}', 4),
-      spell('{R}', 31)
-    )
-    expect(spells[0].manaCost).toBe('{3}{R}')
-    expect(spells[0].probability).toBeGreaterThan(spells.find((s) => s.turn === 7)!.probability)
   })
 
   it('no longer calls a twelve-land deck excellent', () => {

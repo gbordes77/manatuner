@@ -181,7 +181,7 @@ export const GuidePage: React.FC = () => {
                   name: 'What do Best Case and Realistic mean in Castability?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Mana estimates is the default mode. Within it, Perfect drops conditions on enough lands while Realistic includes land-draw uncertainty; selected ramp and removal assumptions apply. Exact goldfish potential is a separate supported model with foresight, no removal and full ramp survival. Neither mode includes mulligans or drawing the target spell.',
+                    text: 'Mana estimates is the default mode. Within it, Best case assumes no missed land drop while Realistic includes land-draw uncertainty; selected ramp and removal assumptions apply. Exact goldfish potential is a separate supported model with foresight, no removal and full ramp survival. Neither mode includes mulligans or drawing the target spell.',
                   },
                 },
                 {
@@ -278,7 +278,7 @@ export const GuidePage: React.FC = () => {
                   '@type': 'HowToStep',
                   position: 3,
                   name: 'Check Castability per spell',
-                  text: 'Castability opens in Estimate mode by default; the basic-land exact example selects Exact. Perfect drops conditions on having enough lands, while Realistic includes land-draw uncertainty. Starting player is a separate setting. Exact modes enumerate only their represented model; unsupported cases are flagged. Ramp estimates and gameplay outcomes are not generally exact.',
+                  text: 'Castability opens in Estimate mode by default; the basic-land exact example selects Exact. Each spell shows two numbers: Realistic includes the risk of missing lands, Best case assumes no missed land drop. A low best case means missing colors, a wide gap means missing lands. Starting player is a separate setting. Exact modes enumerate only their represented model; unsupported cases are flagged. Ramp estimates and gameplay outcomes are not generally exact.',
                 },
                 {
                   '@type': 'HowToStep',
@@ -1088,7 +1088,7 @@ export const GuidePage: React.FC = () => {
           },
           {
             q: 'What do Best Case and Realistic mean in Castability?',
-            a: 'Mana estimates is the default mode. Within it, Perfect drops conditions on enough lands while Realistic includes land-draw uncertainty; selected ramp and removal assumptions apply. Exact goldfish potential is a separate supported model with foresight, no removal and full ramp survival. Neither mode includes mulligans or drawing the target spell.',
+            a: 'Mana estimates is the default mode. Within it, Best case assumes no missed land drop while Realistic includes land-draw uncertainty; selected ramp and removal assumptions apply. Exact goldfish potential is a separate supported model with foresight, no removal and full ramp survival. Neither mode includes mulligans or drawing the target spell.',
           },
           {
             q: "Why is my castability below 90% even when I follow Karsten's recommendations?",

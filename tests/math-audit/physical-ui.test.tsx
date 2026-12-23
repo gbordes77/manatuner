@@ -25,13 +25,13 @@ it('the actual row displays the exact physical zero, not the old 80 percent', as
       ]}
     />
   )
-  expect(await screen.findByText('Potential castability: 0%')).toBeTruthy()
+  expect((await screen.findByTestId('exact-odds')).textContent).toBe('Potential castability: 0%')
   expect(screen.queryByText('80%')).toBeNull()
 })
 it('missing source metadata never falls back to a fabricated percentage', async () => {
   render(<ManaCostRow {...base} physicalLands={null} />)
   expect(await screen.findByText('Calculation unavailable')).toBeTruthy()
-  expect(screen.queryByText(/Potential castability:/)).toBeNull()
+  expect(screen.queryByTestId('exact-odds')).toBeNull()
 })
 it('an unsupported cost never silently drops its special symbol', async () => {
   render(
@@ -52,7 +52,7 @@ it('creature-removal settings do not disable a lands-only calculation', async ()
       physicalLands={Array(4).fill(landService.getLandSync('Forest')!)}
     />
   )
-  expect(await screen.findByText('Potential castability: 0%')).toBeTruthy()
+  expect((await screen.findByTestId('exact-odds')).textContent).toBe('Potential castability: 0%')
 })
 
 it('an audited pathway exposes its back-face payment without doubling the card', async () => {
@@ -63,7 +63,7 @@ it('an audited pathway exposes its back-face payment without doubling the card',
       physicalLands={[landService.getLandSync('Cragcrown Pathway')!]}
     />
   )
-  expect(await screen.findByText('Potential castability: 70%')).toBeTruthy()
+  expect((await screen.findByTestId('exact-odds')).textContent).toBe('Potential castability: 70%')
 })
 
 it('keeps the X assumption visible while the exact row resolves', async () => {
@@ -75,5 +75,5 @@ it('keeps the X assumption visible while the exact row resolves', async () => {
     />
   )
   expect(screen.getByText('X=2')).toBeTruthy()
-  expect(await screen.findByText(/Potential castability:/)).toBeTruthy()
+  expect(await screen.findByTestId('exact-odds')).toBeTruthy()
 })

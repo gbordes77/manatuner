@@ -21,6 +21,7 @@ interface QuickVerdictProps {
   onReviewManabase?: () => void
   onCompare?: () => void
   onViewCurve?: () => void
+  onShare?: () => void
   onRetry?: () => void
   /**
    * Rolled-up Karsten verdict from `summarizeColorDeltas`. Null when the deck
@@ -57,12 +58,25 @@ function detectFormatFamily(totalCards: number): FormatFamily {
   return 'constructed'
 }
 
+/** Phones keep every action on one line. The accessible name stays complete. */
+const ShortLabel: React.FC<{ full: string; short: string }> = ({ full, short }) => (
+  <>
+    <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+      {full}
+    </Box>
+    <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+      {short}
+    </Box>
+  </>
+)
+
 export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   analysisResult,
   manabaseVerdict,
   onReviewManabase,
   onCompare,
   onViewCurve,
+  onShare,
   onRetry,
 }) => {
   if (hasIncompleteLibrary(analysisResult)) {
@@ -151,7 +165,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
             : notApplicable === 'zero-mana-costs'
               ? 'The modeled spell costs require no mana.'
               : scored
-                ? `On average, your lands pay for a spell on its turn ${percent}% of the time.`
+                ? `On average, your lands alone pay for a spell on its turn ${percent}% of the time.`
                 : 'No spell payment could be measured. Review individual spell limitations.'}
         </Typography>
         {deficit && (
@@ -174,24 +188,43 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 1,
-          mt: 1.25,
-          '& .MuiButton-root': { px: { xs: 1.25, sm: 2.5 }, whiteSpace: 'nowrap' },
+          gap: { xs: 0.5, sm: 1 },
+          mt: 1,
+          '& .MuiButton-root': { px: { xs: 1.25, sm: 2.5 }, minWidth: 0, whiteSpace: 'nowrap' },
         }}
       >
         {onCompare && (
-          <Button variant="contained" size="small" onClick={onCompare}>
-            Compare a change
+          <Button
+            variant="contained"
+            size="small"
+            onClick={onCompare}
+            aria-label="Compare a change"
+          >
+            <ShortLabel full="Compare a change" short="Compare" />
           </Button>
         )}
         {deficit && onReviewManabase && (
-          <Button variant="outlined" size="small" onClick={onReviewManabase}>
-            Review mana sources
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={onReviewManabase}
+            aria-label="Review mana sources"
+          >
+            <ShortLabel full="Review mana sources" short="Sources" />
           </Button>
         )}
         {onViewCurve && (
-          <Button size="small" onClick={onViewCurve}>
-            View mana curve
+          <Button size="small" onClick={onViewCurve} aria-label="View mana curve">
+            <ShortLabel full="View mana curve" short="Curve" />
+          </Button>
+        )}
+        {onShare && (
+          <Button
+            size="small"
+            onClick={onShare}
+            title="Copy a link containing the full deck, name and tab"
+          >
+            Share
           </Button>
         )}
       </Box>

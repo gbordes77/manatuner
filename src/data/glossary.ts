@@ -24,7 +24,7 @@ export const GLOSSARY: Record<string, { short: string; long?: string }> = {
     long: 'The average chance that your lands can pay for a spell on the turn equal to its mana value, before ramp and mulligans.',
   },
   'best-case': {
-    short: 'Perfect land drops: chance of the right colors if you hit a land every turn on curve.',
+    short: 'Best case: chance to pay for the spell if you hit a land every turn on curve.',
     long: 'Also labeled “Perfect drops”. Isolates color fixing from land count — assumes you always have enough lands, then asks if those lands produce the colors you need. Always ≥ Realistic for the same model.',
   },
   realistic: {

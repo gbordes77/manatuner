@@ -3,22 +3,12 @@ import { landPaymentGroups } from './castability/jointPayment'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import type { DeckCard } from './deckAnalyzer'
 
-export interface PayableSpell {
-  name: string
-  quantity: number
-  manaCost: string
-  turn: number
-  probability: number
-}
-
 export interface PayableSpells {
   /** Average chance to pay a spell on its turn, one share per copy. Null if none can be measured. */
   average: number | null
   counted: number
   /** Copies whose printed payment uses symbols outside the model, such as Phyrexian mana. */
   skipped: number
-  /** Measured spells, starting with those that lower the average most: copies times misses. */
-  spells: PayableSpell[]
 }
 
 /**
@@ -38,7 +28,6 @@ export function payableSpells(cards: DeckCard[]): PayableSpells {
   let total = 0
   let counted = 0
   let skipped = 0
-  const spells: PayableSpell[] = []
   for (const card of cards) {
     if (card.isLand) continue
     const cost = parsePhysicalCost(card.manaCost)
@@ -51,10 +40,6 @@ export function payableSpells(cards: DeckCard[]): PayableSpells {
     const { p2 } = computeBaseCastabilityAtTurn({ ...deck, landGroups }, cost, cost.mv, context)
     total += p2 * card.quantity
     counted += card.quantity
-    const { name, quantity, manaCost } = card
-    spells.push({ name, quantity, manaCost, turn: cost.mv, probability: p2 })
   }
-  const cost = (spell: PayableSpell) => spell.quantity * (1 - spell.probability)
-  spells.sort((a, b) => cost(b) - cost(a) || a.probability - b.probability)
-  return { average: counted ? total / counted : null, counted, skipped, spells }
+  return { average: counted ? total / counted : null, counted, skipped }
 }

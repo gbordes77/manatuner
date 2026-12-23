@@ -77,6 +77,19 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.9.1] - 2026-12-23 — One spell list, realistic and best case together
+
+### Changed
+
+- Each spell appears once. The second list added in 2.9.0 is gone.
+- Every row shows the realistic odds and the best case side by side, plus the lands-only odds when ramp changes them. A low best case points to missing colors, a wide gap to missing lands.
+- Spells that miss most often come first, counting copies.
+- Format, play or draw and ramp stay on one line. Other settings open on request.
+
+### Fixed
+
+- The best case now counts the same ramp as the realistic odds. It could be shown below them.
+
 ## [2.9.0] - 2026-12-23 — Joint mana odds and answer-first results
 
 **Most percentages are lower than in 2.8.0. Your deck did not get worse: the previous estimate was too optimistic for multicolor spells.**

@@ -34,6 +34,7 @@ test('F03 hybrid can be supported by green, with honest target limitation and ex
   await page.setViewportSize({ width: 360, height: 900 })
   await analyze(page, '24 Forest\n36 Manamorphose')
   await expect(page.getByTestId('quick-verdict')).not.toContainText(/colors? short/)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Exact goldfish potential', exact: true }).click()
   await expect(page.getByText(/Potential castability: \d+%/)).toBeVisible()
   await page.getByTestId('tab-manabase').click()

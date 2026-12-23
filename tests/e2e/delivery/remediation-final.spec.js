@@ -48,6 +48,7 @@ test('reuses one Scryfall collection and mounts the exact calculation worker', a
   page.on('worker', (worker) => workers.push(worker.url()))
   const calls = await analyze(page, '24 Plains\n36 savannah lions')
   await page.getByTestId('tab-castability').click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Exact goldfish potential' }).click()
   await expect(page.getByText('Potential castability: 98%')).toBeVisible()
   expect(workers.some((url) => /physicalMana\.worker/.test(url))).toBe(true)

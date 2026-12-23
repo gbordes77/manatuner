@@ -18,6 +18,8 @@ export interface UnconditionalMultiManaGroup {
 }
 
 export interface ManaCostRowProps {
+  /** Result already computed by the list to order its rows. */
+  precomputed?: CastabilityEstimate | null
   reportRow?: (row: import('../utils/castabilityRecipe').RecipeRow) => void
   probabilityModel?: 'exact' | 'estimate'
   /** Null means physical source metadata is incomplete: show no percentage. */
@@ -380,6 +382,120 @@ export const getSimulatedManaCost = (cardName: string): string => {
   return commonCosts[cardName] || '{2}'
 }
 
+/** Lands-only and with-ramp odds of one spell. Null when the cost or library is outside the model. */
+export const estimateCastability = (
+  cardData: MTGCard | null,
+  deckSources?: Record<string, number>,
+  totalLands?: number,
+  totalCards?: number,
+  producers?: ProducerInDeck[],
+  accelContext?: ManaCostRowProps['accelContext'],
+  showAcceleration?: boolean,
+  unconditionalMultiMana?: UnconditionalMultiManaGroup,
+  landGroups?: LandPaymentGroup[]
+) => {
+  // Always compute SSOT base path when we have context (unifies dual engines).
+  // Ramp path only differs when producers exist and showAcceleration is on.
+  if (!accelContext) return null
+
+  const manaCost = getManaCostFromCard(cardData)
+  // Closed aggregate-cost domain. Never guess missing metadata or drop special symbols.
+  if (!manaCost || !/^(\{(?:\d+|[WUBRGCX]|[WUBRG]\/[WUBRG])\})+$/.test(manaCost)) return null
+  if (
+    !deckSources ||
+    !Number.isInteger(totalCards) ||
+    !Number.isInteger(totalLands) ||
+    totalCards! < 1 ||
+    totalLands! < 0 ||
+    totalLands! > totalCards!
+  )
+    return null
+  if (Object.values(deckSources).some((n) => !Number.isFinite(n) || n < 0 || n > totalLands!))
+    return null
+
+  try {
+    const colorCounts: Record<string, number> = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
+    let generic = 0
+
+    const symbols = manaCost.match(/\{[^}]+\}/g) || []
+    symbols.forEach((symbol) => {
+      const clean = symbol.replace(/[{}]/g, '')
+      if (/^\d+$/.test(clean)) {
+        generic += parseInt(clean)
+      } else if (clean === 'X') {
+        generic += 2
+      } else if (['W', 'U', 'B', 'R', 'G', 'C'].includes(clean)) {
+        colorCounts[clean]++
+      } else if (clean.includes('/')) {
+        const parts = clean.split('/')
+        const colorParts = parts.filter((p): p is 'W' | 'U' | 'B' | 'R' | 'G' =>
+          ['W', 'U', 'B', 'R', 'G'].includes(p)
+        )
+        if (colorParts.length >= 2 && deckSources) {
+          const best = colorParts.reduce((a, b) =>
+            (deckSources[a] || 0) >= (deckSources[b] || 0) ? a : b
+          )
+          colorCounts[best]++
+        } else if (colorParts.length > 0) {
+          colorCounts[colorParts[0]]++
+        }
+      }
+    })
+
+    const totalPips = Object.values(colorCounts).reduce((a, b) => a + b, 0)
+    // Hybrid symbols stay alternatives when land identities are known. The aggregate
+    // fallback can only commit each of them to its best supplied color.
+    const aggregateCost: ProducerManaCost = {
+      mv: manaCost.includes('{X}') ? generic + totalPips : (cardData?.cmc ?? generic + totalPips),
+      generic,
+      pips: {
+        W: colorCounts.W || undefined,
+        U: colorCounts.U || undefined,
+        B: colorCounts.B || undefined,
+        R: colorCounts.R || undefined,
+        G: colorCounts.G || undefined,
+        C: colorCounts.C || undefined,
+      },
+    }
+
+    const spellCost = landGroups ? parsePhysicalCost(manaCost) : aggregateCost
+
+    const deckProfile: DeckManaProfile = {
+      landGroups,
+      deckSize: totalCards ?? 60,
+      totalLands: totalLands ?? 24,
+      landColorSources: {
+        W: deckSources?.W || 0,
+        U: deckSources?.U || 0,
+        B: deckSources?.B || 0,
+        R: deckSources?.R || 0,
+        G: deckSources?.G || 0,
+        C: deckSources?.C || 0,
+      },
+      unconditionalMultiMana: unconditionalMultiMana,
+    }
+
+    const ctx: AccelContext = {
+      playDraw: accelContext.playDraw,
+      removalRate: accelContext.removalRate,
+      defaultRockSurvival: accelContext.defaultRockSurvival,
+    }
+
+    const producersForEngine =
+      showAcceleration && producers && producers.length > 0 ? producers : []
+
+    return {
+      ...computeAcceleratedCastability(deckProfile, spellCost, producersForEngine, ctx),
+      spellCost,
+    }
+  } catch (error) {
+    console.error('Error calculating accelerated castability:', error)
+    return null
+  }
+}
+
+export type CastabilityEstimate = NonNullable<ReturnType<typeof estimateCastability>>
+
 export const useAcceleratedCastability = (
   cardData: MTGCard | null,
   _cardName: string,
@@ -392,116 +508,31 @@ export const useAcceleratedCastability = (
   unconditionalMultiMana?: UnconditionalMultiManaGroup,
   landGroups?: LandPaymentGroup[]
 ) => {
-  return useMemo(() => {
-    // Always compute SSOT base path when we have context (unifies dual engines).
-    // Ramp path only differs when producers exist and showAcceleration is on.
-    if (!accelContext) return null
-
-    const manaCost = getManaCostFromCard(cardData)
-    // Closed aggregate-cost domain. Never guess missing metadata or drop special symbols.
-    if (!manaCost || !/^(\{(?:\d+|[WUBRGCX]|[WUBRG]\/[WUBRG])\})+$/.test(manaCost)) return null
-    if (
-      !deckSources ||
-      !Number.isInteger(totalCards) ||
-      !Number.isInteger(totalLands) ||
-      totalCards! < 1 ||
-      totalLands! < 0 ||
-      totalLands! > totalCards!
-    )
-      return null
-    if (Object.values(deckSources).some((n) => !Number.isFinite(n) || n < 0 || n > totalLands!))
-      return null
-
-    try {
-      const colorCounts: Record<string, number> = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
-      let generic = 0
-
-      const symbols = manaCost.match(/\{[^}]+\}/g) || []
-      symbols.forEach((symbol) => {
-        const clean = symbol.replace(/[{}]/g, '')
-        if (/^\d+$/.test(clean)) {
-          generic += parseInt(clean)
-        } else if (clean === 'X') {
-          generic += 2
-        } else if (['W', 'U', 'B', 'R', 'G', 'C'].includes(clean)) {
-          colorCounts[clean]++
-        } else if (clean.includes('/')) {
-          const parts = clean.split('/')
-          const colorParts = parts.filter((p): p is 'W' | 'U' | 'B' | 'R' | 'G' =>
-            ['W', 'U', 'B', 'R', 'G'].includes(p)
-          )
-          if (colorParts.length >= 2 && deckSources) {
-            const best = colorParts.reduce((a, b) =>
-              (deckSources[a] || 0) >= (deckSources[b] || 0) ? a : b
-            )
-            colorCounts[best]++
-          } else if (colorParts.length > 0) {
-            colorCounts[colorParts[0]]++
-          }
-        }
-      })
-
-      const totalPips = Object.values(colorCounts).reduce((a, b) => a + b, 0)
-      // Hybrid symbols stay alternatives when land identities are known. The aggregate
-      // fallback can only commit each of them to its best supplied color.
-      const aggregateCost: ProducerManaCost = {
-        mv: manaCost.includes('{X}') ? generic + totalPips : (cardData?.cmc ?? generic + totalPips),
-        generic,
-        pips: {
-          W: colorCounts.W || undefined,
-          U: colorCounts.U || undefined,
-          B: colorCounts.B || undefined,
-          R: colorCounts.R || undefined,
-          G: colorCounts.G || undefined,
-          C: colorCounts.C || undefined,
-        },
-      }
-
-      const spellCost = landGroups ? parsePhysicalCost(manaCost) : aggregateCost
-
-      const deckProfile: DeckManaProfile = {
-        landGroups,
-        deckSize: totalCards ?? 60,
-        totalLands: totalLands ?? 24,
-        landColorSources: {
-          W: deckSources?.W || 0,
-          U: deckSources?.U || 0,
-          B: deckSources?.B || 0,
-          R: deckSources?.R || 0,
-          G: deckSources?.G || 0,
-          C: deckSources?.C || 0,
-        },
-        unconditionalMultiMana: unconditionalMultiMana,
-      }
-
-      const ctx: AccelContext = {
-        playDraw: accelContext.playDraw,
-        removalRate: accelContext.removalRate,
-        defaultRockSurvival: accelContext.defaultRockSurvival,
-      }
-
-      const producersForEngine =
-        showAcceleration && producers && producers.length > 0 ? producers : []
-
-      return {
-        ...computeAcceleratedCastability(deckProfile, spellCost, producersForEngine, ctx),
-        spellCost,
-      }
-    } catch (error) {
-      console.error('Error calculating accelerated castability:', error)
-      return null
-    }
-  }, [
-    cardData,
-    deckSources,
-    totalLands,
-    totalCards,
-    producers,
-    accelContext,
-    showAcceleration,
-    unconditionalMultiMana,
-    landGroups,
-  ])
+  return useMemo(
+    () =>
+      estimateCastability(
+        cardData,
+        deckSources,
+        totalLands,
+        totalCards,
+        producers,
+        accelContext,
+        showAcceleration,
+        unconditionalMultiMana,
+        landGroups
+      ),
+    [
+      cardData,
+      deckSources,
+      totalLands,
+      totalCards,
+      producers,
+      accelContext,
+      showAcceleration,
+      unconditionalMultiMana,
+      landGroups,
+    ]
+  )
 }
 
 export {

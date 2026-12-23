@@ -66,6 +66,7 @@ const selvala = card('Selvala, Heart of the Wilds', 1, { isCommander: true })
 
 it('F04 a 99+1 library of Forests has zero ramp and the commander is still a castability target', () => {
   show([selvala, card('Forest', 99, { isLand: true })])
+  fireEvent.click(screen.getByText('Settings', { selector: 'button' }))
   expect(screen.getByText('No ramp detected')).toBeVisible()
   expect(screen.getByTestId(`payment-${selvala.name}`)).toHaveTextContent('1 in 99; ramp:')
 })
@@ -77,6 +78,7 @@ it('F04 partners stay outside a 98-card library with one actual producer', () =>
     card('Forest', 97, { isLand: true }),
     card('Sol Ring', 1),
   ])
+  fireEvent.click(screen.getByText('Settings', { selector: 'button' }))
   expect(screen.getByText(`1 ramp · ${Math.round((7 / 98) * 100)}% in opener`)).toBeVisible()
   for (const name of [selvala.name, 'Tymna the Weaver', 'Sol Ring']) {
     expect(screen.getByTestId(`payment-${name}`)).toHaveTextContent('1 in 98; ramp: Sol Ring')

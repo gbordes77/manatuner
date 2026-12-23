@@ -64,6 +64,7 @@ test('T04 home exact example starts supported and agrees with independent openin
   await page.locator('a[href="/analyzer?sample=exact"]').click()
   await expect(page.getByTestId('analysis-results')).toBeVisible()
   await expect(page.getByTestId('spell-odds')).toContainText('Savannah Lions')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Exact goldfish potential', exact: true })
   ).toHaveAttribute('aria-pressed', 'true')
@@ -317,7 +318,7 @@ test('T04/T07 public Atraxa example keeps 99 plus commander, four colors, EDH ho
   const commander = analysis.cards.find((c) => c.isCommander)
   expect(commander.name).toBe("Atraxa, Praetors' Voice")
   expect([...commander.colors].sort()).toEqual(['B', 'G', 'U', 'W'])
-  await expect(page.getByTestId('format-family-banner')).toContainText('T4–T8 spells listed first')
+  await expect(page.getByTestId('format-family-banner')).toContainText('T4–T8 spells highlighted')
   await page.getByTestId('tab-blueprint').click()
   await expect(page.getByTestId('blueprint-deck-zones')).toContainText('Library: 99 + commander: 1')
   for (const [kind, label] of [
