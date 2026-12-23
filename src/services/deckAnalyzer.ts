@@ -801,8 +801,9 @@ export class DeckAnalyzer {
     // Analyse des mécaniques complexes
     const complexAnalysis = this.analyzeComplexLandMechanics(cards)
 
-    // Land ratio recommendations
-    if (analysis.landRatio !== undefined && analysis.landRatio < 0.35) {
+    // Land ratio recommendations. An excellent score already says that the lands are enough.
+    const excellent = !analysis.consistencyUnavailable && analysis.rating === 'excellent'
+    if (!excellent && analysis.landRatio !== undefined && analysis.landRatio < 0.35) {
       recommendations.push(
         `🏔️ Consider adding more lands (current: ${Math.round(analysis.landRatio * 100)}%, recommended: 35-40%)`
       )

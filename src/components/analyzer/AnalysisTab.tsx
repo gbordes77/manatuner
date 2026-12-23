@@ -1,5 +1,4 @@
 import BarChartIcon from '@mui/icons-material/BarChart'
-import BoltIcon from '@mui/icons-material/Bolt'
 import LightbulbIcon from '@mui/icons-material/Lightbulb'
 import { Alert, Box, CircularProgress, Tab, Tabs } from '@mui/material'
 import React, { Suspense, memo, useMemo, useState } from 'react'
@@ -11,7 +10,6 @@ import { computeAtRiskSpells } from '../../services/spellSummary'
 
 // Lazy-load heavy Recharts components to reduce initial bundle size
 const EnhancedCharts = React.lazy(() => import('../EnhancedCharts'))
-const EnhancedSpellAnalysis = React.lazy(() => import('../EnhancedSpellAnalysis'))
 
 // Loading fallback for lazy components
 const ChartLoader = () => (
@@ -29,9 +27,9 @@ interface AnalysisTabProps {
 
 export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
   ({ analysisResult, isMobile, cards, curveRef }) => {
-    const [subTab, setSubTab] = useState(curveRef ? 1 : 0)
+    const [subTab, setSubTab] = useState(0)
     React.useEffect(() => {
-      if (curveRef) setSubTab(1)
+      if (curveRef) setSubTab(0)
     }, [curveRef])
     const atRiskSpells = useMemo(() => computeAtRiskSpells(analysisResult), [analysisResult])
 
@@ -56,12 +54,6 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
           }}
         >
           <Tab
-            icon={<BoltIcon />}
-            iconPosition="start"
-            label="Spells & Tempo"
-            data-testid="analysis-subtab-spells"
-          />
-          <Tab
             icon={<BarChartIcon />}
             iconPosition="start"
             label="Probabilities"
@@ -75,25 +67,12 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
           />
         </Tabs>
 
-        {/* Spells & Tempo */}
-        {subTab === 0 && (
-          <Suspense fallback={<ChartLoader />}>
-            <EnhancedSpellAnalysis
-              spellAnalysis={analysisResult.spellAnalysis}
-              model={analysisResult.spellAnalysisModel}
-              unsupportedSpellAnalysis={analysisResult.unsupportedSpellAnalysis}
-              tempoSpellAnalysis={analysisResult.tempoSpellAnalysis}
-              tempoImpactByColor={analysisResult.tempoImpactByColor}
-            />
-          </Suspense>
-        )}
-
-        {incomplete && subTab !== 0 && (
+        {incomplete && (
           <Alert severity="info">Unavailable until all library cards are identified.</Alert>
         )}
 
         {/* Probabilities */}
-        {subTab === 1 && !incomplete && (
+        {subTab === 0 && !incomplete && (
           <Suspense fallback={<ChartLoader />}>
             <EnhancedCharts
               curveRef={curveRef}
@@ -147,7 +126,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
         )}
 
         {/* All Recommendations */}
-        {subTab === 2 && !incomplete && (
+        {subTab === 1 && !incomplete && (
           <EnhancedRecommendations
             recommendations={analysisResult.recommendations}
             analysis={{

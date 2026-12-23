@@ -707,7 +707,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 <span>Chance on its turn</span>
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'block' } }} />
                 <Box component="span" textAlign="right">
-                  Realistic
+                  {probabilityModel === 'exact' ? 'Exact' : 'Realistic'}
                 </Box>
                 <Box component="span" textAlign="right">
                   Best case
@@ -814,7 +814,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               <Typography variant="body2">
                 {horizon.description}
                 {horizonCount > 0
-                  ? ` ${horizonCount} spell line${horizonCount === 1 ? '' : 's'} in range listed first.`
+                  ? ` ${horizonCount} spell line${horizonCount === 1 ? '' : 's'} in range.`
                   : ''}{' '}
                 Format sets the ramp and removal model. Click the Auto chip to detect it again.
               </Typography>

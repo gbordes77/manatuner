@@ -38,7 +38,7 @@ test.describe('Analyzer happy path (P0)', () => {
     await expect(page.getByTestId('analyzer-tabpanel-0')).toBeVisible()
 
     const tabs = [
-      { testId: 'tab-analysis', panel: 'analyzer-tabpanel-1', marker: /Spells & Tempo|Probabilities|Recommendations/i },
+      { testId: 'tab-analysis', panel: 'analyzer-tabpanel-1', marker: /Probabilities|Recommendations/i },
       { testId: 'tab-mulligan', panel: 'analyzer-tabpanel-2', marker: /Mulligan|Archetype|Re-run Analysis|Analyzing/i },
       { testId: 'tab-manabase', panel: 'analyzer-tabpanel-3', marker: /Lands Analysis|Full Deck List|Copy link|Karsten/i },
       { testId: 'tab-blueprint', panel: 'analyzer-tabpanel-4', marker: /Blueprint|Export|PNG|PDF|JSON|Mana Stability/i },

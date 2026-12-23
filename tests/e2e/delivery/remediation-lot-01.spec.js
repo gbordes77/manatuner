@@ -178,20 +178,7 @@ for (const { label, deck, lands, spells, average, health, risk } of cases) {
     if (average !== null) expect(analysis.averageCMC).toBe(average)
 
     await page.getByTestId('tab-analysis').click()
-    for (const [name, count, percent] of spells) {
-      const spell = page.locator('.MuiCard-root').filter({
-        has: page.getByText(name, { exact: true }),
-      })
-      await expect(spell.getByText(`${percent}% castability`, { exact: true })).toBeVisible()
-      await expect(
-        spell.getByText(
-          `${((count * percent) / 100).toFixed(2)}/${count} expected payable copies`,
-          {
-            exact: true,
-          }
-        )
-      ).toBeVisible()
-    }
+    await expect(page.getByText('Spells & Tempo', { exact: true })).toHaveCount(0)
 
     const results = await probabilities(page)
     await expect(

@@ -84,7 +84,7 @@ export const GuidePage: React.FC = () => {
       icon: <AnalyticsIcon sx={{ fontSize: 32 }} />,
       title: 'Analysis',
       description:
-        'Three sub-tabs under Analysis: Spells & Tempo (per-spell castability with tempo impact from tapped lands), Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score is the average chance that your lands pay for a spell on its turn. It is the only deck score, repeated in Analysis and Blueprint. Mulligan describes opening hands. Neither is a win probability.',
+        'Two sub-tabs under Analysis: Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score is the average chance that your lands pay for a spell on its turn. It is the only deck score, repeated in Analysis and Blueprint. Mulligan describes opening hands. Neither is a win probability.',
       color: '#a83b00',
     },
     {

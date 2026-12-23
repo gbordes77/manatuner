@@ -125,7 +125,7 @@ test('mana curve shortcut focuses the existing chart and excludes the sideboard'
   await expect(page.getByRole('list', { name: 'Spell counts by mana value' })).toContainText(
     'Mana value 1: 4'
   )
-  await page.getByTestId('analysis-subtab-spells').click()
+  await page.getByTestId('analysis-subtab-recommendations').click()
   await shortcut.click()
   await expect(title).toBeFocused()
 })

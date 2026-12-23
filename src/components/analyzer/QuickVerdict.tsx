@@ -173,12 +173,12 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
                 : 'No spell payment could be measured. Review individual spell limitations.'}
         </Typography>
         {commanders > 0 && (
-          <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="commander-verdict">
+          <Typography variant="body2" data-testid="commander-verdict">
             {`Commander · ${analysisResult.totalCards} library cards · ${commanders} commander${commanders === 1 ? '' : 's'}`}
           </Typography>
         )}
         {conflicts.length > 0 && (
-          <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="identity-conflicts">
+          <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="identity-conflicts">
             <strong>{`Outside your commander's colors: ${conflicts.join(', ')}`}</strong>
           </Typography>
         )}
@@ -242,76 +242,87 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           </Button>
         )}
       </Box>
-      <Box component="details" sx={{ mt: 1 }} data-testid="verdict-method">
-        <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-          How this is calculated
-        </Typography>
-        <Box sx={{ '& > *': { mt: 0.75 } }}>
-          <Typography variant="body2">
-            {SCORE_DEFINITIONS.health} {HEALTH_SCORE_BANDS}.
+      {/* Side by side while closed, so that the spells stay on a phone's first screen. */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          columnGap: 2,
+          mt: 1,
+          '& > details[open]': { flexBasis: '100%' },
+        }}
+      >
+        <Box component="details" data-testid="verdict-method">
+          <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
+            How this is calculated
           </Typography>
-          {deficit && (
+          <Box sx={{ '& > *': { mt: 0.75 } }}>
             <Typography variant="body2">
-              Karsten targets count the lands that make a color
-              {deficit.wasScaled ? ', scaled to your deck size' : ''}
-              {deficit.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
-              answer another question than the Health Score.
+              {SCORE_DEFINITIONS.health} {HEALTH_SCORE_BANDS}.
             </Typography>
-          )}
-          {analysisResult.colorAccessNotes?.map((note) => (
-            <Typography key={note} variant="body2">
-              {note}
-            </Typography>
-          ))}
-          <Typography variant="body2">
-            {SCORE_DEFINITIONS.hands} {SCORE_DEFINITIONS.limitation}
-          </Typography>
-          {format === 'edh' && (
-            <Typography variant="body2">
-              Commander: the Health Score leaves ramp out, so four-color or ramp-heavy lists score
-              lower than they play. Commanders count only when explicitly marked, and their payment
-              is shown in Castability.{' '}
-              <Link href="/guide#commander" color="inherit">
-                Guide
-              </Link>
-            </Typography>
-          )}
-          {format === 'limited' && (
-            <Typography variant="body2">
-              Limited: Karsten targets are scaled down from the 60-card tables. Aim for about 17
-              lands and at most a 10/7 color split.
-            </Typography>
-          )}
-          {total > 0 && !notApplicable && (
-            <Box data-testid="decision-summary">
+            {deficit && (
               <Typography variant="body2">
-                Exact calculation available for {measured.length} of {total} spells, offered as a
-                second choice in Compare a change.
+                Karsten targets count the lands that make a color
+                {deficit.wasScaled ? ', scaled to your deck size' : ''}
+                {deficit.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
+                answer another question than the Health Score.
               </Typography>
-              {unavailable.map(({ name, turn, reason }) => (
-                <Typography key={name} variant="caption" display="block">
-                  {name}
-                  {turn && ` · T${turn}`} — {reason}
+            )}
+            {analysisResult.colorAccessNotes?.map((note) => (
+              <Typography key={note} variant="body2">
+                {note}
+              </Typography>
+            ))}
+            <Typography variant="body2">
+              {SCORE_DEFINITIONS.hands} {SCORE_DEFINITIONS.limitation}
+            </Typography>
+            {format === 'edh' && (
+              <Typography variant="body2">
+                Commander: the Health Score leaves ramp out, so four-color or ramp-heavy lists score
+                lower than they play. Commanders count only when explicitly marked, and their
+                payment is shown in Castability.{' '}
+                <Link href="/guide#commander" color="inherit">
+                  Guide
+                </Link>
+              </Typography>
+            )}
+            {format === 'limited' && (
+              <Typography variant="body2">
+                Limited: Karsten targets are scaled down from the 60-card tables. Aim for about 17
+                lands and at most a 10/7 color split.
+              </Typography>
+            )}
+            {total > 0 && !notApplicable && (
+              <Box data-testid="decision-summary">
+                <Typography variant="body2">
+                  Exact calculation available for {measured.length} of {total} spells, offered as a
+                  second choice in Compare a change.
+                </Typography>
+                {unavailable.map(({ name, turn, reason }) => (
+                  <Typography key={name} variant="caption" display="block">
+                    {name}
+                    {turn && ` · T${turn}`} — {reason}
+                  </Typography>
+                ))}
+              </Box>
+            )}
+          </Box>
+        </Box>
+        {recommendations.length > 0 && (
+          <Box component="details" data-testid="top-recommendations">
+            <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
+              Suggestions ({recommendations.length})
+            </Typography>
+            <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+              {recommendations.map((text) => (
+                <Typography component="li" variant="body2" key={text} sx={{ mt: 0.5 }}>
+                  {text}
                 </Typography>
               ))}
             </Box>
-          )}
-        </Box>
-      </Box>
-      {recommendations.length > 0 && (
-        <Box component="details" sx={{ mt: 0.5 }} data-testid="top-recommendations">
-          <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-            Suggestions ({recommendations.length})
-          </Typography>
-          <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-            {recommendations.map((text) => (
-              <Typography component="li" variant="body2" key={text} sx={{ mt: 0.5 }}>
-                {text}
-              </Typography>
-            ))}
           </Box>
-        </Box>
-      )}
+        )}
+      </Box>
     </Paper>
   )
 }

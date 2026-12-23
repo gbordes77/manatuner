@@ -49,11 +49,13 @@ export function sameCards(saved: unknown, cards: DeckCard[]): boolean {
   const comparable = (list: unknown[]) =>
     JSON.stringify(
       list.map((item) => {
-        const { firstHalfOnly, realCost: _realCost, ...card } = (item ?? {}) as Partial<DeckCard>
+        const card = (item ?? {}) as Partial<DeckCard>
+        // JSON drops undefined keys, so older files compare equal.
+        const plain = { ...card, firstHalfOnly: undefined, realCost: undefined }
         const cost = card.manaCost
-        return firstHalfOnly || cost?.includes('//')
-          ? { ...card, manaCost: cost?.split('//')[0].trim(), cmc: 0, colors: [] }
-          : card
+        return card.firstHalfOnly || cost?.includes('//')
+          ? { ...plain, manaCost: cost?.split('//')[0].trim(), cmc: 0, colors: [] }
+          : plain
       })
     )
   return Array.isArray(saved) && comparable(saved) === comparable(cards)

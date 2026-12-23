@@ -6,7 +6,7 @@
 - [x] Lot 2 · Cartes à deux moitiés
 - [x] Lot 3 · Sorts rarement payés plein tarif
 - [x] Lot 4 · Commander sans conseil interdit
-- [ ] Lot 5 · Retirer ce qui embrouille
+- [x] Lot 5 · Retirer ce qui embrouille
 - [ ] Validation, profils, mise en ligne
 
 ## Lot 1 · Compare et la liste donnent le même chiffre
@@ -63,3 +63,10 @@ La colonne Compare donne le nombre de sorts chiffrés par l'estimation. Mesure f
 - Exclus : recherche vers la main, par un autre joueur, ou réservée au cas où un adversaire a plus de terrains.
 - Version du cache des producteurs : 4.0.
 - Choix pris seul : la suggestion « Multi-color deck detected (N colors) » ignore aussi les couleurs hors identité.
+
+## Lot 5 · Retirer ce qui embrouille
+
+- Sous-onglet « Spells & Tempo » supprimé, avec `EnhancedSpellAnalysis.tsx` et son test. Analysis garde Probabilities et Recommendations, et s'ouvre sur Probabilities. Les données exactes restent dans Compare et les exports.
+- Plus de « Consider adding more lands » quand la note est « Excellent ».
+- « listed first » retiré de la méthode. En mode exact, la colonne s'appelle « Exact ».
+- Choix pris seul : dans le verdict, les deux repliables fermés tiennent sur une ligne. Cela compense la ligne Commander et garde le premier sort visible sur téléphone.

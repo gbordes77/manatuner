@@ -20,6 +20,24 @@ for (const [width, height] of [
   })
 }
 
+test('Commander on a phone: zones in the verdict, first spell still on the first screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/analyzer?sample=edh')
+  const spells = page.getByTestId('spell-odds').getByRole('listitem')
+  await expect(spells.first()).toContainText('Atraxa', { timeout: 45000 })
+  await expect(page.getByTestId('commander-verdict')).toHaveText(
+    'Commander · 99 library cards · 1 commander'
+  )
+  await expect(page.getByTestId('identity-conflicts')).toHaveCount(0)
+  await page.evaluate(() => scrollTo(0, 0))
+  await expect(spells.first()).toBeInViewport({ ratio: 1 })
+  await page.getByText('Which sources count?').click()
+  for (const name of ['Farseek', "Nature's Lore", 'Three Visits'])
+    await expect(page.getByText(`1× ${name}`, { exact: true })).toBeVisible()
+})
+
 test('each spell appears once, with its realistic and best-case odds', async ({ page }) => {
   await page.goto('/analyzer?sample=midrange')
   const rows = page.getByTestId('spell-odds').getByRole('listitem')
