@@ -113,6 +113,10 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   const format = analysisResult.cards?.some((card) => card.isCommander && !card.isSideboard)
     ? 'edh'
     : detectFormatFamily(analysisResult.totalCards || 0)
+  const commanders = (analysisResult.cards ?? [])
+    .filter((card) => card.isCommander && !card.isSideboard)
+    .reduce((sum, card) => sum + card.quantity, 0)
+  const conflicts = analysisResult.commanderIdentity?.conflicts ?? []
   const { label: band, severity } = healthScoreBand(percent)
   const { measured, unavailable, total } = decisionSummary(analysisResult)
   const shortColors = manabaseVerdict?.verdict === 'short' ? manabaseVerdict.shortCount : 0
@@ -168,6 +172,16 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
                 ? `On average, your lands alone pay for a spell on its turn ${percent}% of the time.`
                 : 'No spell payment could be measured. Review individual spell limitations.'}
         </Typography>
+        {commanders > 0 && (
+          <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="commander-verdict">
+            {`Commander · ${analysisResult.totalCards} library cards · ${commanders} commander${commanders === 1 ? '' : 's'}`}
+          </Typography>
+        )}
+        {conflicts.length > 0 && (
+          <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="identity-conflicts">
+            <strong>{`Outside your commander's colors: ${conflicts.join(', ')}`}</strong>
+          </Typography>
+        )}
         {deficit && (
           <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="priority-source-deficit">
             <strong>

@@ -4,7 +4,14 @@ import type { DeckCard } from '../../services/deckAnalyzer'
 import { producerActivationIssue } from '../../services/castability/producerContract'
 import { PRODUCER_TYPE_NAMES, type ProducerInDeck } from '../../types/manaProducers'
 
-function limitation(card: Pick<DeckCard, 'name' | 'landMetadata'>) {
+type Source = Pick<DeckCard, 'name' | 'landMetadata'> & { landSearch?: 'any' | 'typed' }
+
+const fromProducer = (def: ProducerInDeck['def']): Source => ({
+  name: def.name,
+  ...(def.type === 'LAND_RAMP' && { landSearch: def.producesAny ? 'any' : 'typed' }),
+})
+
+function limitation(card: Source) {
   if (card.landMetadata?.isMDFC)
     return 'Modal card · land profile only. No choice between spell and land.'
   if (card.name === 'Arcane Signet')
@@ -13,7 +20,9 @@ function limitation(card: Pick<DeckCard, 'name' | 'landMetadata'>) {
     return 'Rock output only. Universal land fixing is omitted.'
   if (card.name === 'Prismatic Omen') return 'Universal land fixing is omitted.'
   if (/^Talisman of /.test(card.name)) return 'Colored activation damage is ignored.'
-  if (['Cultivate', 'Farseek', "Nature's Lore", 'Three Visits'].includes(card.name))
+  if (card.landSearch === 'typed')
+    return 'Land search · only the colors of the basic types it names. No target availability or library thinning in the estimate.'
+  if (card.landSearch === 'any')
     return 'Land search · no target availability or library thinning in the estimate.'
 }
 
@@ -64,7 +73,7 @@ export function RampCoverage({
         </label>
         {producers.map(({ def, copies }) => {
           const issue = producerActivationIssue(def)
-          if (limited && !issue && !limitation({ name: def.name })) return null
+          if (limited && !issue && !limitation(fromProducer(def))) return null
           const output = def.producesAny
             ? 'any color'
             : [...'WUBRGC'].filter((_, i) => def.producesMask & (1 << i)).join('/') || 'unspecified'
@@ -84,7 +93,7 @@ export function RampCoverage({
                   : issue
                     ? 'Estimate only.'
                     : 'Estimated here. Activation also audited for exact mode.'}{' '}
-              {limitation({ name: def.name })}
+              {limitation(fromProducer(def))}
             </Typography>
           )
         })}

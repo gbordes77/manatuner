@@ -51,7 +51,11 @@ export function computeColorDeltas(analysisResult: AnalysisResult): ColorDelta[]
   const spells = analysisResult.cards.filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
   const deckSize = analysisResult.totalCards || KARSTEN_REFERENCE_DECK_SIZE
 
+  // A card outside the commander's identity is a mistake to fix, not a color to support.
+  const allowed = analysisResult.commanderIdentity?.allowed
+
   for (const color of COLORS) {
+    if (allowed && !allowed.includes(color)) continue
     let maxPips = 0
     let pivotTurn = 0
     let requiredUnscaled = 0

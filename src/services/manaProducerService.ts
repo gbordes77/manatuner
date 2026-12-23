@@ -30,7 +30,7 @@ import { fetchCardFromScryfall } from './cardResolver'
 // =============================================================================
 
 const CACHE_KEY = 'manatuner_producer_cache'
-const CACHE_VERSION = '3.0' // Discard searches by another player misclassified as our ramp.
+const CACHE_VERSION = '4.0' // Typed land searches, and two-half costs read by their first half.
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
 // =============================================================================
@@ -210,6 +210,8 @@ type DetectedProducerType =
   | 'MANA_DOUBLER'
   | null
 
+const BASIC_TYPE_COLORS = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' }
+
 export function analyzeOracleForMana(oracleText: string): {
   type: DetectedProducerType
   producesAny: boolean
@@ -249,6 +251,27 @@ export function analyzeOracleForMana(oracleText: string): {
     result.amount = 1
     result.oneShot = false
     result.producesAny = true
+    return result
+  }
+
+  // 0b-bis. Named basic types: Farseek, Nature's Lore, Three Visits, Wood Elves.
+  // Only the named types count, even though a dual land with that type can be found.
+  // A search that needs an opponent with more lands is not a plan.
+  const typed = oracleText
+    .split('.')
+    .filter((sentence) => !/opponent controls more lands/i.test(sentence))
+    .map((sentence) =>
+      sentence.match(
+        /search\s+your\s+library\s+for\s+(?:an?|up\s+to\s+(?:one|two|three))\s+(?:basic\s+)?((?:(?:Plains|Island|Swamp|Mountain|Forest)(?:,\s+or\s+|,\s+|\s+or\s+)?)+)\s+cards?\b.*\bonto\s+the\s+battlefield(\s+tapped)?/is
+      )
+    )
+    .find(Boolean)
+  if (typed) {
+    result.type = 'LAND_RAMP'
+    result.colorLetters = Object.entries(BASIC_TYPE_COLORS)
+      .filter(([type]) => typed[1].includes(type))
+      .map(([, color]) => color)
+    result.delay = typed[2] ? 1 : 0
     return result
   }
 
@@ -481,20 +504,23 @@ async function detectProducerFromScryfall(
           : 0b100000
     }
 
-    // LAND_RAMP: the extra land enters tapped (delay=1), is irremovable,
-    // and produces any color the player chooses (basic land search)
+    // LAND_RAMP: the extra land is irremovable. A basic land search enters tapped (delay=1)
+    // and gives any color. A search by basic type gives those colors only.
     if (analysis.type === 'LAND_RAMP') {
+      const anyBasic = analysis.producesAny
       return {
         name: data.name,
         type: 'LAND_RAMP',
         castCostGeneric: generic,
         castCostColors: colors,
-        delay: 1, // land enters tapped
+        delay: analysis.delay ?? 1,
         isCreature,
         producesAmount: 1,
         activationTax: 0,
-        producesMask: 0b111111, // player picks any basic
-        producesAny: true,
+        producesMask: anyBasic
+          ? 0b111111
+          : colorMaskFromLetters(analysis.colorLetters as ('W' | 'U' | 'B' | 'R' | 'G')[]),
+        producesAny: anyBasic,
         oneShot: false, // the land stays in play
       }
     }

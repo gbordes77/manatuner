@@ -6,7 +6,9 @@ import {
   batchFetchFromScryfall,
   fetchCardFromScryfall as resolveCardFromScryfall,
   fetchCardFromScryfallWithMeta as resolveCardFromScryfallWithMeta,
+  getResolvedCard,
 } from './cardResolver'
+import { checkCommanderIdentity } from './commanderIdentity'
 import { payableSpells, type PayableSpells } from './payableSpells'
 import { HEALTH_MODEL } from '../utils/healthScore'
 import { realCostFromText, type RealCost } from '../utils/spellCost'
@@ -210,6 +212,8 @@ export interface AnalysisResult {
   payableSpells?: PayableSpells
   manaAssessmentNotApplicable?: ManaAssessmentNotApplicable
   colorAccessNotes?: string[]
+  /** Set only when the marked commanders have a certain color identity. */
+  commanderIdentity?: { allowed: string[]; conflicts: string[] }
   colorAccessByTurn?: { turn2: number; turn4: number }
   rating: 'excellent' | 'good' | 'average' | 'poor' | null
   averageCMC: number
@@ -811,11 +815,14 @@ export class DeckAnalyzer {
     // Multi-color reco — identity from non-land spell colors (WUBRG only).
     // P0-EDH-1: do not use land colorDistribution (any-color lands + C inflated
     // Atraxa 4c to "5–6 colors"). Threshold ≥ 3 WUBRG.
-    const activeWubrgCount = WUBRG_COLORS.filter((color) =>
-      cards.some((card) => {
-        const cost = parsePhysicalCost(card.manaCost)
-        return !card.isLand && !cost.unsupportedSymbols && (cost.pips[color] ?? 0) > 0
-      })
+    const allowed = analysis.commanderIdentity?.allowed
+    const activeWubrgCount = WUBRG_COLORS.filter(
+      (color) =>
+        (!allowed || allowed.includes(color)) &&
+        cards.some((card) => {
+          const cost = parsePhysicalCost(card.manaCost)
+          return !card.isLand && !cost.unsupportedSymbols && (cost.pips[color] ?? 0) > 0
+        })
     ).length
     if (activeWubrgCount >= 3) {
       recommendations.push(
@@ -1103,6 +1110,14 @@ export class DeckAnalyzer {
     else if (consistency >= 0.6) rating = 'average'
     else rating = 'poor'
 
+    // Only cards already loaded are read: no request is added. Lands from the local
+    // seed stay unknown, which never hides a certain conflict.
+    const identity = checkCommanderIdentity(importedCards, (name) => getResolvedCard(name)?.data)
+    const commanderIdentity = identity.allowed && {
+      allowed: identity.allowed,
+      conflicts: identity.conflicts.map((conflict) => conflict.replace(/ \([WUBRG]+\)$/, '')),
+    }
+
     const partialAnalysis = {
       totalCards,
       totalLands,
@@ -1116,6 +1131,7 @@ export class DeckAnalyzer {
       resolutionIncomplete,
       manaAssessmentNotApplicable,
       colorAccessNotes,
+      commanderIdentity,
       colorAccessByTurn,
       rating,
     }

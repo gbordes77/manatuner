@@ -5,7 +5,7 @@
 - [x] Lot 1 · Compare utilise le calcul de la liste
 - [x] Lot 2 · Cartes à deux moitiés
 - [x] Lot 3 · Sorts rarement payés plein tarif
-- [ ] Lot 4 · Commander sans conseil interdit
+- [x] Lot 4 · Commander sans conseil interdit
 - [ ] Lot 5 · Retirer ce qui embrouille
 - [ ] Validation, profils, mise en ligne
 
@@ -53,3 +53,13 @@
 La colonne Compare donne le nombre de sorts chiffrés par l'estimation. Mesure faite hors ligne, avec les données Scryfall du 23 décembre.
 
 - Limite : Fierce Guardianship (« without paying its mana cost ») et Undaunted ne sont pas reconnus. Ils ne figurent pas dans la liste demandée.
+
+## Lot 4 · Commander sans conseil interdit
+
+- L'analyse contrôle l'identité avec les cartes déjà chargées, sans requête de plus (testé). Le résultat, `commanderIdentity`, n'existe que si l'identité est certaine.
+- `computeColorDeltas` ignore les couleurs hors identité. Verdict, badge et onglet Manabase suivent. Sans commandant ou avec une paire non vérifiée, rien ne change.
+- Le verdict affiche « Commander · 98 library cards · 2 commanders » dès qu'un commandant est marqué, et « Outside your commander's colors: Lightning Bolt » s'il y a un conflit certain. Le contrôle manuel complet reste en bas.
+- Farseek compte pour WUBR, Nature's Lore et Three Visits pour G, avec l'entrée engagée ou non. Wood Elves et Skyshroud Claim suivent la même règle (un terrain compté pour Skyshroud Claim, par prudence).
+- Exclus : recherche vers la main, par un autre joueur, ou réservée au cas où un adversaire a plus de terrains.
+- Version du cache des producteurs : 4.0.
+- Choix pris seul : la suggestion « Multi-color deck detected (N colors) » ignore aussi les couleurs hors identité.
