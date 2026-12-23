@@ -1,13 +1,18 @@
 # ManaTuner 2.10.0 · compte rendu
 
-> En cours. Si la session s'interrompt, reprendre au premier lot non coché. Mission : [PROMPT-2.10.0.md](../prompts/PROMPT-2.10.0.md).
+Date : 23 décembre 2026. Auteur : Claude (Opus 5.6). Mission : [PROMPT-2.10.0.md](../prompts/PROMPT-2.10.0.md). Ce document se lit sans la conversation.
+
+**En bref.** Un sort a maintenant le même chiffre dans la liste, dans Compare et dans tout ce qui se partage. Presque toutes les cartes ont un chiffre, et les conseils absurdes signalés le 23 décembre ont disparu. Aucun écran ajouté, deux retirés. L'[audit des six profils](PERSONA_AUDIT_2.10.0.md) passe de 3,92 à 4,03 sur 5 (avis simulés).
+
+**État au moment du push.** Validation complète réussie, aucun point grave. Le contrôle du site public se fait après ce document : son résultat est dans la réponse de fin de mission.
 
 - [x] Lot 1 · Compare utilise le calcul de la liste
 - [x] Lot 2 · Cartes à deux moitiés
 - [x] Lot 3 · Sorts rarement payés plein tarif
 - [x] Lot 4 · Commander sans conseil interdit
 - [x] Lot 5 · Retirer ce qui embrouille
-- [ ] Validation, profils, mise en ligne
+- [x] Validation technique et six profils
+- [ ] Mise en ligne : contrôler la version sur https://www.manatuner.app
 
 ## Lot 1 · Compare et la liste donnent le même chiffre
 
@@ -78,3 +83,27 @@ La colonne Compare donne le nombre de sorts chiffrés par l'estimation. Mesure f
 - Un test d'onglets échouait en émulation mobile. Le réglage « On the play / On the draw » est replié derrière « Settings » depuis la 2.9.1, et le site public se comportait déjà ainsi. Le test ouvre maintenant « Settings ».
 - Trois mesures de temps WebKit ont dépassé 5 s sous charge. Relancées seules, les 15 passent. Échec dû à la charge, à surveiller.
 - Firefox non lancé, comme lors des livraisons précédentes.
+- Après l'audit des profils, une phrase a été ajoutée dans Compare (« compare with its “lands only” number »). `build:vercel` et 41 parcours de comparaison ont été relancés avec succès.
+
+## Kit de diffusion 2.9.0
+
+- Le calcul de la liste n'a changé pour aucun des sorts déjà chiffrés dans les 14 listes mesurées. Esper Charm donne toujours 39 % (post 4). Le post 3 vient d'une formule qui n'a pas changé.
+- **Écart 1 :** les images des posts 1 et 2 montrent le bloc « Spells that lower your score the most », retiré depuis la 2.9.1. Les refaire avant de publier.
+- **Écart 2 :** le lien MTGO cité comme source renvoyait vers la page d'accueil des decklists le 23 décembre. Je n'ai donc pas pu recalculer les posts 1 et 2 depuis leur source.
+
+## Limites
+
+- La réduction de coût n'est pas estimée. La note de David passe de 75 à 92 % parce que huit cartes en sortent, et l'écran le dit.
+- Quand la rampe est comptée, le chiffre principal de la liste reste plus haut que Compare. Compare correspond à « lands only », comme demandé.
+- Une recherche par type ne compte que les couleurs des types nommés, pas celles d'un terrain double qu'elle pourrait trouver.
+- Avis de profils simulés, et j'ai noté mon propre travail. Aucun essai sur téléphone réel ni sous Firefox.
+
+## Suite proposée
+
+1. Refaire les images du kit et retrouver le lien des listes, puis l'essai avec cinq joueurs.
+2. Quatre petites idées sont notées à la fin de l'audit des profils.
+3. Restent aussi, écartés de cette livraison : le saut de contenu au chargement et le message quand Scryfall refuse.
+
+## Revenir en arrière
+
+`git revert` des commits de la 2.10.0 puis push, ou retour à la production 2.9.1 (`97385f6`) depuis Vercel. Jamais de force-push.

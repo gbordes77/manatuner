@@ -2,6 +2,8 @@
 
 Préparé le 23 décembre 2026 pour appliquer [LAUNCH.md](../../LAUNCH.md). Remplace les brouillons d'avril ([tweet-fireshoes.md](tweet-fireshoes.md)), qui promettent un calcul de mulligan retiré depuis.
 
+> **À revoir avant de publier (2.10.0).** Les images 1 et 2 montrent un bloc retiré depuis la 2.9.1. Le lien MTGO ne mène plus à la liste. Les chiffres des posts 3 et 4 restent justes ; ceux des posts 1 et 2 sont à recalculer.
+
 **Rien n'a été posté.** Publier en ton nom reste ton geste. Tout le reste est prêt : textes, chiffres et images.
 
 ## Objectif
