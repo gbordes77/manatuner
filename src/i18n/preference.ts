@@ -12,6 +12,13 @@ export function readLanguageChoice(): Language | null {
   }
 }
 
+/** A French browser on an English page, whose reader never chose. English stays until they do. */
+export function shouldOfferFrench(current: Language): boolean {
+  return (
+    current === 'en' && readLanguageChoice() === null && /^fr\b/i.test(navigator.language ?? '')
+  )
+}
+
 export function saveLanguageChoice(language: Language) {
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, language)

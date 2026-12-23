@@ -95,4 +95,56 @@ describe('the color sentence of the verdict can always be followed', () => {
     )
     expect(advice).toMatchObject({ kind: 'add', delta: { color: 'R', actual: 2 } })
   })
+
+  const land = (name: string, producedMana: string[], quantity: number) => ({
+    ...spell(name, '', 0, quantity),
+    isLand: true,
+    producedMana,
+  })
+  const threeColors = [
+    spell('Wrath of God', '{2}{W}{W}', 4, 4),
+    spell('Dissolve', '{1}{U}{U}', 3, 4),
+    spell('Fatal Push', '{B}', 1, 4),
+  ] as never[]
+
+  it('counts the short colors together, and points at the lands that help them all', () => {
+    const analysis = deck(
+      [
+        ...threeColors,
+        land('Plains', ['W'], 9),
+        land('Island', ['U'], 8),
+        land('Watery Grave', ['U', 'B'], 9),
+      ] as never[],
+      { W: 9, U: 17, B: 9 },
+      26
+    )
+    const advice = colorAdvice(analysis)!
+    expect(advice).toMatchObject({ kind: 'together', singleLands: 17, reachable: true })
+    if (advice.kind !== 'together') throw new Error('unexpected advice')
+    expect(advice.required - advice.actual).toBe(advice.missing)
+    render(<QuickVerdict analysisResult={analysis} manabaseVerdict={null} />)
+    const text = screen.getAllByTestId('priority-source-deficit').at(-1)!.textContent!
+    expect(text).toContain(`${advice.missing} sources short in total (Karsten targets).`)
+    expect(text).toContain('17 of your 26 lands make one color at most')
+    expect(text).not.toContain('needs the most help')
+  })
+
+  it('says when two-color lands could not be enough', () => {
+    const analysis = deck(
+      [
+        ...threeColors,
+        land('Plains', ['W'], 1),
+        land('Tundra', ['W', 'U'], 7),
+        land('Underground Sea', ['U', 'B'], 7),
+        land('Scrubland', ['W', 'B'], 7),
+      ] as never[],
+      { W: 15, U: 14, B: 14 },
+      22
+    )
+    expect(colorAdvice(analysis)).toMatchObject({ kind: 'together', reachable: false })
+    render(<QuickVerdict analysisResult={analysis} manabaseVerdict={null} />)
+    expect(screen.getAllByTestId('priority-source-deficit').at(-1)!.textContent).toContain(
+      'aim for fewer colors or lighter costs.'
+    )
+  })
 })

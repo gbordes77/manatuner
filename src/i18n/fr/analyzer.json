@@ -179,6 +179,7 @@
   "Estimates pay every colored symbol at once, each with a different land, and count tapped lands. A search land makes any color of the lands it can find. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.": "Les estimations paient chaque symbole de couleur en même temps, avec un terrain différent à chaque fois, et tiennent compte des terrains engagés. Un terrain qui en cherche un autre compte pour toutes les couleurs qu'il peut trouver. Les terrains à condition et le ramp sont simplifiés selon vos réglages. « Au mieux » suppose que vous avez assez de terrains, avec le même ramp.",
   "Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.": "Potentiel exact dans le modèle goldfish : il existe au moins une façon légale de payer. Les choix peuvent s'appuyer sur toutes les cartes piochées : c'est donc un maximum pour un joueur qui ne connaît pas la suite. Ce mode applique 0 % de removal et 100 % de survie du ramp, quels que soient les réglages ci-dessus. Une carte non prise en charge ou un calcul trop long n'affiche aucun pourcentage.",
   "No number includes mulligans or drawing the target spell.": "Aucun chiffre ne compte les mulligans ni la chance de piocher le sort.",
+  "Spells marked “Cheapest mode” have Spree: they must pay for at least one mode. The cost and turn shown include the cheapest one.": "Les sorts marqués « Mode le moins cher » ont Impétuosité : il faut payer au moins un mode. Le coût et le tour affichés comptent le moins cher.",
   "Spells marked “Real cost is lower” or “Can be cast another way” show the odds of their printed cost and come last. The reduction is not estimated. Only the first group is left out of the Health Score.": "Les sorts marqués « Coût réel plus bas » ou « Peut se lancer autrement » montrent les chances de leur coût imprimé et passent en dernier. La réduction n'est pas estimée. Seul le premier groupe est exclu de la note de mana.",
   "{n} spell lines in range.": [
     "{n} ligne de sort dans cette zone.",
@@ -483,7 +484,13 @@
   ],
   "Outside your commander's colors: {v}": "Hors des couleurs de votre commandant : {v}",
   "{color} needs the most help: {actual} sources for a Karsten target of {required}.": "{color} : la couleur à renforcer d'abord, {actual} {actual|source|sources} pour un objectif Karsten de {required}.",
-  "{shortColors} colors short in total.": "{shortColors} {shortColors|couleur|couleurs} en manque au total.",
+  "{colors}: {missing} sources short in total (Karsten targets).": "{colors} : il manque {missing} {missing|source|sources} en tout (objectifs Karsten).",
+  "Your colors ask for {required} sources (Karsten targets). Your {lands} lands give {actual}.": "Vos couleurs demandent {required} sources (objectifs Karsten). Vos {lands} terrains en donnent {actual}.",
+  "{n} of your {lands} lands make one color at most: two-color lands would help.": [
+    "{n} de vos {lands} terrains donne au plus une couleur : des bicolores aideraient.",
+    "{n} de vos {lands} terrains donnent au plus une couleur : des bicolores aideraient."
+  ],
+  "Two-color lands alone would not be enough: aim for fewer colors or lighter costs.": "Des terrains bicolores ne suffiraient pas : visez moins de couleurs ou des coûts plus légers.",
   "1 color short.": "1 couleur en manque.",
   "Every color has enough lands (Karsten target).": "Chaque couleur a assez de terrains (objectif Karsten).",
   "Compare": "Comparer",

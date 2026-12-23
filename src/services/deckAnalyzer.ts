@@ -12,7 +12,7 @@ import {
 import { checkCommanderIdentity } from './commanderIdentity'
 import { payableSpells, type PayableSpells } from './payableSpells'
 import { HEALTH_MODEL } from '../utils/healthScore'
-import { realCostFromText, type RealCost } from '../utils/spellCost'
+import { cheapestModeCost, realCostFromText, type RealCost } from '../utils/spellCost'
 import { hypergeom } from './castability/hypergeom'
 import { withDeckLandColors } from './castability/jointPayment'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
@@ -131,6 +131,8 @@ export interface DeckCard {
   cmc: number
   /** Two-half card (Adventure, split, Room): cost, colors and turn are those of the first half. */
   firstHalfOnly?: boolean
+  /** Spree: cost, mana value and turn include the cheapest mode, which is mandatory. */
+  cheapestMode?: boolean
   /** The printed cost is rarely the one paid, according to the card's own text. */
   realCost?: RealCost
   // Card type detection (from Scryfall type_line)
@@ -588,6 +590,7 @@ export class DeckAnalyzer {
       let typeLine: string | undefined
       let devoid = false
       let firstHalfOnly = false
+      let cheapestMode = false
       let realCost: RealCost | undefined
       // resolved=true only when land seed or Scryfall found the card
       let resolved = false
@@ -616,15 +619,22 @@ export class DeckAnalyzer {
           // Scryfall joins both halves: "{2}{R} // {1}{R}". Only one of them is cast.
           const joinedCost = scryfallData.mana_cost || frontFace?.mana_cost
           firstHalfOnly = Boolean(joinedCost?.includes('//'))
-          const resolvedCost = firstHalfOnly
+          const printedCost = firstHalfOnly
             ? frontFace?.mana_cost || joinedCost?.split('//')[0].trim()
             : joinedCost
+          const modeCost = cheapestModeCost(printedCost ?? '', scryfallData.oracle_text)
+          cheapestMode = modeCost !== undefined
+          const resolvedCost = modeCost ?? printedCost
           if (resolvedCost) {
             manaCost = resolvedCost
             const parsed = this.parseManaCost(manaCost)
             colors = parsed.colors
             // A split card counts both halves in its mana value everywhere but on the stack.
-            cmc = scryfallData.layout === 'split' ? parsed.cmc : (scryfallData.cmc ?? parsed.cmc)
+            // The same goes for a Spree spell: its mana value ignores the mode it must pay for.
+            cmc =
+              cheapestMode || scryfallData.layout === 'split'
+                ? parsed.cmc
+                : (scryfallData.cmc ?? parsed.cmc)
             // Detect creature type from Scryfall type_line
             isCreature = spellType?.toLowerCase().includes('creature') ?? false
           } else {
@@ -657,6 +667,7 @@ export class DeckAnalyzer {
         typeLine,
         devoid: devoid || undefined,
         firstHalfOnly: firstHalfOnly || undefined,
+        cheapestMode: cheapestMode || undefined,
         realCost,
         isCommander: entry.section === 'commander' || undefined,
         producedMana,

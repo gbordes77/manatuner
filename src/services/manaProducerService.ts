@@ -24,6 +24,7 @@ import type {
 import { FORMAT_REMOVAL_RATES, colorMaskFromLetters } from '../types/manaProducers'
 import { computeAcceleratedCastability, computeCastabilityByTurn } from './castability'
 import { fetchCardFromScryfall } from './cardResolver'
+import { cheapestModeCost } from '../utils/spellCost'
 import { countableRamp, RAMP_SKIPPED, type RampSkipped } from './rampRules'
 
 // =============================================================================
@@ -489,7 +490,8 @@ async function detectProducerFromScryfall(
     }
     const typeLine = data.card_faces?.[0]?.type_line ?? data.type_line ?? ''
     // Two-half cards list both costs. The producer is the first half.
-    const manaCost = (data.mana_cost || data.card_faces?.[0]?.mana_cost || '').split('//')[0]
+    const printedCost = (data.mana_cost || data.card_faces?.[0]?.mana_cost || '').split('//')[0]
+    const manaCost = cheapestModeCost(printedCost, oracleText) ?? printedCost
 
     const isCreature = typeLine.toLowerCase().includes('creature')
 

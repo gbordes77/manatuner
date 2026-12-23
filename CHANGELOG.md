@@ -77,6 +77,22 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.13.2] - 2026-12-23 — Spree at its real cost
+
+**Decks with Spree spells get a slightly different Health Score.** Saved analyses keep their old score, marked as older: load the deck and analyze it again.
+
+### Fixed
+
+- Spree spells count the cheapest mode they must pay for. Phantom Interference was shown at 84% on turn one, where it can never be cast. It is now {1}{U} on turn two, marked "Cheapest mode".
+- When several colors lack sources, the verdict counts them together instead of naming one of them. It says how many lands make one color at most, or that two-color lands alone would not be enough.
+- Compare brings its result on screen. It used to appear below the dialog's visible part.
+
+### Added
+
+- A browser set to French is offered "Lire en français" in place of the EN/FR switch, until its reader chooses a language.
+
+_En français : les sorts à Impétuosité (Spree) sont comptés avec leur mode le moins cher, le conseil juge les couleurs ensemble, Comparer montre son résultat, et le français est proposé aux navigateurs français._
+
 ## [2.13.1] - 2026-12-23 — Steadier pages, honest library links
 
 ### Fixed

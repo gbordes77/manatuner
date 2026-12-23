@@ -5,8 +5,9 @@ import { msg } from '../i18n/message'
  * v2 (2.10.0) reads two-half cards and leaves out spells with a cost reduction.
  * v3 (2.11.0) reads each land from its rules text. The question is the same, but a saved
  * analysis keeps the sheets of its time, so the two scores cannot be compared.
+ * v4 (2.13.2) adds the mandatory mode to the cost of Spree spells.
  */
-export const HEALTH_MODEL = 'payable-spells-v3'
+export const HEALTH_MODEL = 'payable-spells-v4'
 
 /**
  * Editorial bands, set on 2026-12-23 by looking at eleven project lists (65–98)

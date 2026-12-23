@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
 import React from 'react'
 import { useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n'
-import { saveLanguageChoice } from '../../i18n/preference'
+import { saveLanguageChoice, shouldOfferFrench } from '../../i18n/preference'
 import { localizePath } from '../../i18n/routes'
 import { useNotification } from '../common/notificationContext'
 
@@ -15,6 +15,12 @@ export const LanguageSwitch: React.FC = () => {
   const { pathname } = useLocation()
   const { showNotification } = useNotification()
   const other = lang === 'fr' ? 'en' : 'fr'
+  // Same place and same height as the switch, so the page does not move.
+  const offerFrench = shouldOfferFrench(lang)
+  // i18n-ignore: written in the language it offers
+  const offer = 'Lire en français'
+  // i18n-ignore: each language names itself
+  const name = other === 'fr' ? 'EN/FR · Passer en français' : 'EN/FR · Switch to English'
 
   const handleClick = (event: React.MouseEvent) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -37,8 +43,7 @@ export const LanguageSwitch: React.FC = () => {
       href={localizePath(pathname, other)}
       hrefLang={other}
       lang={other}
-      // i18n-ignore: each language names itself
-      aria-label={other === 'fr' ? 'EN/FR · Passer en français' : 'EN/FR · Switch to English'}
+      aria-label={offerFrench ? offer : name}
       data-testid="language-switch"
       onClick={handleClick}
       sx={{
@@ -71,7 +76,23 @@ export const LanguageSwitch: React.FC = () => {
           transition: 'border-color 0.2s ease',
         }}
       >
-        {(['en', 'fr'] as const).map((language) => (
+        {offerFrench && (
+          <Box
+            component="span"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              px: 1.2,
+              borderRadius: 14,
+              whiteSpace: 'nowrap',
+              bgcolor: '#fff',
+              color: '#0D47A1',
+            }}
+          >
+            {offer}
+          </Box>
+        )}
+        {(offerFrench ? [] : (['en', 'fr'] as const)).map((language) => (
           <Box
             component="span"
             key={language}

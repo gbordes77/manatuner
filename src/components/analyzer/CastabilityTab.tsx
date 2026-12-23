@@ -845,6 +845,13 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 <strong>{name}</strong> · {limits.map(tm).join(' ')}
               </Typography>
             ))}
+            {effectiveCards.some((card) => card.cheapestMode) && (
+              <Typography variant="body2">
+                {t(
+                  'Spells marked “Cheapest mode” have Spree: they must pay for at least one mode. The cost and turn shown include the cheapest one.'
+                )}
+              </Typography>
+            )}
             {effectiveCards.some((card) => card.realCost) && (
               <Typography variant="body2">
                 {t(

@@ -141,7 +141,24 @@ const LIGHT_COPIES = 8
 
 export type ColorAdvice =
   /** Adding sources is possible, and would help. */
-  | { kind: 'add'; delta: ColorDelta; short: number }
+  | { kind: 'add'; delta: ColorDelta; short: boolean }
+  /**
+   * Several colors lack sources. Feeding one from the lands of another only moves the problem,
+   * so they are counted together. `delta` is the largest shortage.
+   */
+  | {
+      kind: 'together'
+      delta: ColorDelta
+      colors: KarstenColor[]
+      missing: number
+      /** Sources asked for, and made today, by the colors that can reach their target. */
+      required: number
+      actual: number
+      /** Lands that make at most one color of the deck. */
+      singleLands: number
+      /** False when a two-color land in place of each of them would still not be enough. */
+      reachable: boolean
+    }
   /** The target asks for more sources than the lands of this deck can give. */
   | { kind: 'outOfReach'; delta: ColorDelta }
   /** A few cards of a color the lands hardly make. A fact, not a mistake. */
@@ -174,8 +191,28 @@ export function colorAdvice(analysisResult: AnalysisResult): ColorAdvice | null 
 
   const reachable = played.filter((delta) => delta.required <= room)
   const add = worst(reachable)
-  if (add)
-    return { kind: 'add', delta: add, short: reachable.filter((d) => d.verdict === 'short').length }
+  const lacking = reachable.filter((delta) => delta.delta < 0)
+  if (lacking.length > 1) {
+    const colors = played.map((delta) => delta.color)
+    const singleLands = analysisResult.cards
+      .filter((card) => card.isLand && !card.isSideboard)
+      .filter((card) => colors.filter((c) => card.producedMana?.includes(c)).length < 2)
+      .reduce((sum, card) => sum + card.quantity, 0)
+    const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+    const missing = -sum(lacking.map((d) => d.delta))
+    const spare = sum(reachable.map((d) => Math.max(0, d.delta)))
+    return {
+      kind: 'together',
+      delta: add,
+      colors: lacking.map((d) => d.color),
+      missing,
+      required: sum(reachable.map((d) => d.required)),
+      actual: sum(reachable.map((d) => d.actual)),
+      singleLands,
+      reachable: missing <= singleLands + spare,
+    }
+  }
+  if (add) return { kind: 'add', delta: add, short: add.verdict === 'short' }
   const outOfReach = worst(played)
   if (outOfReach) return { kind: 'outOfReach', delta: outOfReach }
   const light = worst(all)

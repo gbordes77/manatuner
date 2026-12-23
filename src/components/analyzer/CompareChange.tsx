@@ -76,6 +76,15 @@ export function CompareChange({
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const pending = useRef<AbortController | null>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
+  // The result appears below the button, often below the screen: bring the reader to it.
+  useEffect(() => {
+    if (!b) return
+    // i18n-ignore: media query
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    resultRef.current?.focus({ preventScroll: true })
+    resultRef.current?.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+  }, [b])
   const cancel = () => {
     const current = pending.current
     pending.current = null
@@ -397,7 +406,7 @@ export function CompareChange({
           </Alert>
         )}
         {visibleB && diff.A && diff.B && (
-          <>
+          <Box ref={resultRef} tabIndex={-1} sx={{ outline: 'none' }} data-testid="compare-result">
             <Typography sx={{ my: 1 }} fontWeight={600}>
               A · {left.length ? t('Post-board') : t('Main')} ·{' '}
               {t('{cards} library cards · {lands} lands', {
@@ -425,7 +434,7 @@ export function CompareChange({
             {!postBoard && (
               <ShareContext result={a.analysis} name={a.deckName} comparison={visibleB} />
             )}
-          </>
+          </Box>
         )}
         {saved && (
           <Alert severity="success">

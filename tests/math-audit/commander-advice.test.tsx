@@ -50,8 +50,8 @@ it('a card outside the identity is named and never drives the color advice', asy
     "Outside your commander's colors: Lightning Bolt"
   )
   expect(screen.getByTestId('quick-verdict').textContent).not.toContain('Red needs')
-  expect(screen.getByTestId('priority-source-deficit').textContent).toContain(
-    'Blue needs the most help'
+  expect(screen.getByTestId('priority-source-deficit').textContent).toMatch(
+    /^Your colors ask for \d+ sources.*Your 40 lands give \d+/
   )
 })
 
@@ -70,6 +70,10 @@ it('a legal Commander deck shows its zones and no conflict', async () => {
     'Commander · 99 library cards · 1 commander'
   )
   expect(screen.queryByTestId('identity-conflicts')).toBeNull()
+  // Three colors lack sources at once: one sentence for all of them.
+  const advice = screen.getByTestId('priority-source-deficit').textContent!
+  expect(advice).toContain('White, Blue, Green: 17 sources short in total (Karsten targets).')
+  expect(advice).toMatch(/\d+ of your 43 lands make one color at most/)
 })
 
 it('an unverified pair keeps every color, and a deck without a commander is unchanged', async () => {

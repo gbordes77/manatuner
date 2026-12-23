@@ -6,8 +6,18 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.13.1",
+  "current": "2.13.2",
   "versions": [
+    {
+      "version": "2.13.2",
+      "date": "2026-12-23",
+      "title": "Spree at its real cost",
+      "highlights": [
+        "Spree spells count the cheapest mode they must pay for, on the turn they can really be cast.",
+        "When several colors lack sources, the verdict counts them together.",
+        "Compare brings its result on screen, and French browsers are offered the French site."
+      ]
+    },
     {
       "version": "2.13.1",
       "date": "2026-12-23",

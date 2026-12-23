@@ -133,7 +133,6 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
       ? advice.cards.slice(0, 2).join(', ') + (advice.cards.length > 2 ? '…' : '')
       : ''
   const { measured, unavailable, total } = decisionSummary(analysisResult)
-  const shortColors = advice?.kind === 'add' ? advice.short : 0
   const recommendations = Array.isArray(analysisResult.recommendations)
     ? analysisResult.recommendations.slice(0, 3)
     : []
@@ -214,6 +213,20 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
                   '{color} needs the most help: {actual} sources for a Karsten target of {required}.',
                   { color: adviceColor, actual: deficit.actual, required: deficit.required }
                 )}
+              {advice?.kind === 'together' &&
+                (advice.reachable
+                  ? t('{colors}: {missing} sources short in total (Karsten targets).', {
+                      colors: advice.colors.map((color) => t(COLOR_NAMES[color])).join(', '),
+                      missing: advice.missing,
+                    })
+                  : t(
+                      'Your colors ask for {required} sources (Karsten targets). Your {lands} lands give {actual}.',
+                      {
+                        required: advice.required,
+                        lands: analysisResult.totalLands,
+                        actual: advice.actual,
+                      }
+                    ))}
               {advice?.kind === 'outOfReach' &&
                 t(
                   '{card} sets a Karsten target of {required} sources ({color}), out of reach with {lands} lands. You have {actual}.',
@@ -239,8 +252,19 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
                     ))}
             </strong>
             {advice?.kind !== 'light' && karstenHelp}
-            {shortColors > 1 && ' ' + t('{shortColors} colors short in total.', { shortColors })}
-            {shortColors === 1 && ' ' + t('1 color short.')}
+            {advice?.kind === 'add' && advice.short && ' ' + t('1 color short.')}
+            {advice?.kind === 'together' &&
+              ' ' +
+                (advice.reachable
+                  ? tn(
+                      '{n} of your {lands} lands makes one color at most: two-color lands would help.',
+                      '{n} of your {lands} lands make one color at most: two-color lands would help.',
+                      advice.singleLands,
+                      { lands: analysisResult.totalLands }
+                    )
+                  : t(
+                      'Two-color lands alone would not be enough: aim for fewer colors or lighter costs.'
+                    ))}
           </Typography>
         )}
         {scored && manabaseVerdict && !deficit && (
