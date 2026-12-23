@@ -198,6 +198,35 @@ describe('joint payment against the exact sequencing engine', () => {
   })
 })
 
+describe('lands whose colors depend on play', () => {
+  // Values below are closed hypergeometric forms, written without the engine.
+  const none = (count: number, seen: number) => hypergeom.pmf(60, count, seen, 0)
+
+  it('gives a Verge its first color alone on turn one', () => {
+    const spec: Spec = [
+      ['Gloomlake Verge', 4],
+      ['Swamp', 8],
+    ]
+    expect(estimate(60, spec, '{B}').p2).toBeCloseTo(1 - none(8, 7), 12)
+    expect(estimate(60, spec, '{U}').p2).toBeCloseTo(1 - none(4, 7), 12)
+  })
+
+  it('unlocks the second color only with a land of the right type', () => {
+    // Black needs a Verge and an Island. A Forest unlocks nothing.
+    const verge: [string, number] = ['Gloomlake Verge', 4]
+    const both = 1 - none(4, 8) - none(10, 8) + none(14, 8)
+    expect(estimate(60, [verge, ['Island', 10]], '{1}{B}').p2).toBeCloseTo(both, 12)
+    expect(estimate(60, [verge, ['Forest', 10]], '{1}{B}').p2).toBe(0)
+  })
+
+  it('lets a Pathway make either color, one per copy', () => {
+    const spec: Spec = [['Hengegate Pathway', 12]]
+    expect(estimate(60, spec, '{W}').p2).toBeCloseTo(1 - none(12, 7), 12)
+    expect(estimate(60, spec, '{U}').p2).toBeCloseTo(1 - none(12, 7), 12)
+    expect(estimate(60, spec, '{W}{U}').p2).toBeCloseTo(hypergeom.atLeast(60, 12, 8, 2), 12)
+  })
+})
+
 describe('joint payment contract', () => {
   const green: Spec = [['Forest', 20]]
   const deck = {

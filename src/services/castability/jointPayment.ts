@@ -6,6 +6,7 @@
  * upper bound of that event. The draw is exact (multivariate hypergeometric)
  * and the assignment is a matching. The one approximation is the entry of
  * conditional lands, reduced to the turns on which they arrive untapped.
+ * The second color of a Verge counts once a land of the right type is drawn.
  *
  * Order can be eliminated. With one land drop per turn, n <= T lands among the
  * cards seen by turn T can always be deployed by turn T, because each turn
@@ -13,9 +14,11 @@
  * turn T pays nothing, so the last card drawn is useless if it is one, and a
  * spell that needs all T drops needs one of them to be untapped on turn T.
  */
+import { auditedPathwayColors } from '../../data/auditedPathways'
 import type { LandMetadata } from '../../types/lands'
 import type { LandPaymentGroup } from '../../types/manaProducers'
 import type { DeckCard } from '../deckAnalyzer'
+import { contracts } from '../tempoContracts'
 
 const COLORS = 'WUBRGC'
 /** Later than any analyzed turn. Finite, so that profiles survive JSON and workers. */
@@ -51,18 +54,45 @@ export function untappedTurns(land: LandMetadata): { from: number; to: number } 
   }
 }
 
+const TYPE_BITS: Record<string, number> = {
+  Plains: 1,
+  Island: 2,
+  Swamp: 4,
+  Mountain: 8,
+  Forest: 16,
+}
+const typedLands = new Map<string, number>()
+for (const family of ['basic', 'dual', 'typedTap', 'shock', 'battle'] as const)
+  for (const [name, colors] of Object.entries(contracts[family]))
+    typedLands.set(name, colorMask(colors) & 31)
+const verges = new Map<string, string>(Object.entries(contracts.verge))
+
+function basicTypes(name: string, land?: LandMetadata) {
+  if (land?.basicLandTypes?.length)
+    return land.basicLandTypes.reduce((bits, type) => bits | (TYPE_BITS[type] ?? 0), 0)
+  return typedLands.get(name) ?? 0
+}
+
 /** Group library lands by what they pay. `creature` unlocks Cavern of Souls and similar lands. */
 export function landPaymentGroups(cards: DeckCard[], creature = false): LandPaymentGroup[] {
   return cards
     .filter((card) => card.isLand && card.quantity > 0)
-    .map(({ quantity, producedMana, landMetadata, etbTapped }) => {
+    .map(({ name, quantity, producedMana, landMetadata, etbTapped }) => {
       const anyColor = creature && landMetadata?.producesAnyForCreaturesOnly
       const { from, to } = landMetadata
         ? untappedTurns(landMetadata)
         : { from: etbTapped ? NEVER : 1, to: NEVER }
+      // One activation picks one color, and a Pathway picks its face when played.
+      const faces = landMetadata?.isMDFC ? auditedPathwayColors(landMetadata) : null
+      const mask = colorMask(faces ?? producedMana ?? []) | (anyColor ? 31 : 0)
+      const verge = verges.get(name)
+      const primary = verge ? colorMask(verge[0]) : mask
+      const types = basicTypes(name, landMetadata)
       return {
         count: quantity,
-        mask: colorMask(producedMana ?? []) | (anyColor ? 31 : 0),
+        mask: primary,
+        ...(verge && { unlock: { mask: colorMask(verge), types: colorMask(verge) } }),
+        ...(types && { basicTypes: types }),
         amount: landMetadata?.producesAmount ?? 1,
         untappedFrom: from,
         untappedTo: to,
@@ -131,20 +161,51 @@ export function landOutcomes(
   }
 
   // Lands that behave alike for this cost are one population.
-  type Kind = { count: number; types: number; untapped: boolean; extra: number; uses: number }
+  type Kind = {
+    count: number
+    types: number
+    /** Pips it pays once `needs` is met, when that differs. */
+    unlocked: number
+    needs: number
+    basics: number
+    untapped: boolean
+    extra: number
+    uses: number
+  }
+  const pays = (mask: number) =>
+    pipMasks.reduce((bits, pip, i) => bits | (pip & mask ? 1 << i : 0), 0)
+  // A Verge played on turn one is the only land, so nothing can unlock it.
+  const unlockable = (group: LandPaymentGroup) =>
+    turn > 1 && group.unlock && pays(group.unlock.mask) !== pays(group.mask) ? group.unlock : null
+  const watched = groups.reduce((bits, group) => bits | (unlockable(group)?.types ?? 0), 0)
   const kinds = new Map<string, Kind>()
   let landCount = 0
-  for (const { count, mask, amount = 1, untappedFrom = 1, untappedTo = NEVER } of groups) {
+  for (const group of groups) {
+    const { count, mask, amount = 1, untappedFrom = 1, untappedTo = NEVER } = group
     if (count <= 0) continue
     landCount += count
-    const types = pipMasks.reduce((bits, pip, i) => bits | (pip & mask ? 1 << i : 0), 0)
+    const types = pays(mask)
+    const unlock = unlockable(group)
+    const unlocked = unlock ? pays(unlock.mask) : types
+    const needs = unlock?.types ?? 0
+    const basics = (group.basicTypes ?? 0) & watched
     const untapped = turn >= untappedFrom && turn <= untappedTo
     const singleColor = (mask & (mask - 1)) === 0
     const uses = singleColor ? amount : 1
-    const id = [types, untapped, amount, uses].join()
+    const id = [types, unlocked, needs, basics, untapped, amount, uses].join()
     const kind = kinds.get(id)
     if (kind) kind.count += count
-    else kinds.set(id, { count, types, untapped, extra: amount - 1, uses })
+    else
+      kinds.set(id, {
+        count,
+        types,
+        unlocked,
+        needs,
+        basics,
+        untapped,
+        extra: amount - 1,
+        uses,
+      })
   }
 
   // Paying one more pip of a type shifts every cover that still lacks it.
@@ -155,12 +216,12 @@ export function landOutcomes(
     for (let i = 0; i < demand.length; i++)
       if (digit(cover, i, demand, strides) < demand[i]) lacking[i] |= 3n << BigInt(cover * 2)
   }
-  const step = (family: bigint, kind: Kind) => {
+  const step = (family: bigint, kind: Kind, types: number) => {
     let current = family
     for (let use = 0; use < kind.uses; use++) {
       let next = current
       for (let i = 0; i < demand.length; i++) {
-        if (!(kind.types & (1 << i))) continue
+        if (!(types & (1 << i))) continue
         let moved = current & lacking[i]
         if (kind.untapped) moved = ((moved | (moved >> 1n)) & first) << 1n
         next |= moved << BigInt(strides[i] * 2)
@@ -191,22 +252,34 @@ export function landOutcomes(
   const maxExtra = Math.max(0, ...[...kinds.values()].map((kind) => kind.extra)) * seen + 1
   const drawnRange = seen + 1
   // Last draw: 0 not chosen yet, 1 a usable land, 2 a land that arrives too late.
-  const pack = (family: number, drawn: number, extra: number, untapped: number, last: number) =>
-    (((family * drawnRange + drawn) * maxExtra + extra) * 2 + untapped) * 3 + last
-  let states = new Map<number, number>([[pack(0, 0, 0, 0, 0), 1]])
+  const pack = (
+    family: number,
+    drawn: number,
+    extra: number,
+    untapped: number,
+    last: number,
+    basics: number
+  ) =>
+    ((((family * drawnRange + drawn) * maxExtra + extra) * 2 + untapped) * 3 + last) * 32 + basics
+  let states = new Map<number, number>([[pack(0, 0, 0, 0, 0, 0), 1]])
   const unpack = (key: number) => {
-    const last = key % 3
-    let rest = (key - last) / 3
+    const basics = key % 32
+    let rest = (key - basics) / 32
+    const last = rest % 3
+    rest = (rest - last) / 3
     const untapped = rest % 2
     rest = (rest - untapped) / 2
     const extra = rest % maxExtra
     rest = (rest - extra) / maxExtra
     const drawn = rest % drawnRange
-    return { family: (rest - drawn) / drawnRange, drawn, extra, untapped, last }
+    return { family: (rest - drawn) / drawnRange, drawn, extra, untapped, last, basics }
   }
-  for (const kind of kinds.values()) {
-    const moves: number[] = []
-    const advance = (id: number) => (moves[id] ??= intern(step(families[id], kind)))
+  // Verges last: whether a land of the right type was drawn is known by then.
+  const ordered = [...kinds.values()].sort((a, b) => Number(a.needs > 0) - Number(b.needs > 0))
+  for (const kind of ordered) {
+    const moves: number[][] = [[], []]
+    const advance = (id: number, open: 0 | 1) =>
+      (moves[open][id] ??= intern(step(families[id], kind, open ? kind.unlocked : kind.types)))
     const live = kind.untapped ? 1 : 0
     const ways = Array.from({ length: early + 1 }, (_, k) => choose(kind.count, k))
     const next = new Map<number, number>()
@@ -214,19 +287,21 @@ export function landOutcomes(
     for (const [key, p] of states) {
       const state = unpack(key)
       let { family } = state
+      const open = state.basics & kind.needs ? 1 : 0
       for (let k = 0; k <= Math.min(kind.count, early - state.drawn); k++) {
-        if (k) family = advance(family)
+        if (k) family = advance(family, open)
         const drawn = state.drawn + k
         const extra = state.extra + k * kind.extra
         const untapped = state.untapped || (k > 0 ? live : 0)
+        const basics = state.basics | (k > 0 ? kind.basics : 0)
         const weight = p * ways[k]
-        add(pack(family, drawn, extra, untapped, state.last), weight)
+        add(pack(family, drawn, extra, untapped, state.last, basics), weight)
         const left = kind.count - k
         if (state.last || !left) continue
         add(
           live
-            ? pack(advance(family), drawn, extra + kind.extra, 1, 1)
-            : pack(family, drawn, extra, untapped, 2),
+            ? pack(advance(family, open), drawn, extra + kind.extra, 1, 1, basics | kind.basics)
+            : pack(family, drawn, extra, untapped, 2, basics | kind.basics),
           weight * left
         )
       }

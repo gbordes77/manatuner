@@ -221,6 +221,10 @@ export interface LandPaymentGroup {
   /** First and last turns on which this land enters untapped. */
   untappedFrom?: number
   untappedTo?: number
+  /** Basic land types, as the WUBRG bit of the color each one makes. */
+  basicTypes?: number
+  /** Extra colors that need another land with one of these basic types, as on a Verge. */
+  unlock?: { mask: number; types: number }
 }
 
 export interface DeckManaProfile {

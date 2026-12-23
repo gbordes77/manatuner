@@ -102,6 +102,8 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 
 ### Fixed
 
+- Verge lands no longer give their second color without another land of the right type. One-mana spells in Verge decks were up to 15 points too high.
+- Pathway lands can now pay either of their two colors.
 - Mono-Red and Azorius examples contained spells outside their colors.
 - Contrast, control names and keyboard access on every result tab.
 
