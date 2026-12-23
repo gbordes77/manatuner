@@ -102,9 +102,9 @@
 
 ### Vercel
 
-- **Auto-deploy**: Push to `main` triggers deployment
-- **Framework**: Vite (auto-detected)
-- **Build Command**: `vite build`
+- **Release**: Push to `main`; GitHub Actions builds, checks, then sends the files ([method](../deployment/NATIVE-DEPLOYMENT.md))
+- **Vercel builds**: off (`git.deploymentEnabled: false`)
+- **Build Command**: `npm run build:vercel`, run by GitHub Actions
 - **Output**: `dist/`
 - **Custom Domain**: manatuner.app
 

@@ -1,4 +1,4 @@
-/** The native Vercel build cannot succeed before every local candidate check succeeds. */
+/** Nothing can be published before every candidate check succeeds. */
 import { spawnSync } from 'node:child_process'
 import { resolve, join } from 'node:path'
 import { mkdtempSync, rmSync } from 'node:fs'

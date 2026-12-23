@@ -154,9 +154,7 @@
     }
   ],
   "git": {
-    "deploymentEnabled": {
-      "codex/persona-followup-2026-09-10": false
-    }
+    "deploymentEnabled": false
   },
   "installCommand": "node scripts/setup-build-browser.mjs && npm ci"
 }

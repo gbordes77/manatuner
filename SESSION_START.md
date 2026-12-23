@@ -33,8 +33,10 @@
 cd "/Volumes/DataDisk/_Projects/Project Mana base V2"
 npm run dev          # port 3000
 npm run test:unit    # 440 pass / 2 skip
-npm run build:vercel # prod Vercel (prerender soft-fail)
+npm run build:vercel # tous les contrôles, sans publier
 ```
+
+Publier : pousser sur `main`, puis suivre GitHub Actions. Jamais de `vercel --prod`. Méthode : `docs/deployment/NATIVE-DEPLOYMENT.md`
 
 Routes : `/` · `/analyzer` · `/my-analyses` · `/library` · `/guide` · `/mathematics` · `/land-glossary` · `/about` · `/privacy` · les mêmes en français sous `/fr`
 

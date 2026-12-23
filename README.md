@@ -299,7 +299,7 @@ Project contributors and agents should follow the [main-branch workflow preferen
 
 The re-audit corrections clarify calculation modes, group unavailable comparison reasons, format comparison percentages and identify Commander library/command zones. CSV import instructions are available in the [Blueprint CSV recipe](docs/engineering/BLUEPRINT-CSV.md). The [current validation report](docs/engineering/reaudit-fixes-szrp1r9w/FINAL.md) records local evidence; this mission explicitly authorizes the dedicated branch and excludes deployment.
 
-Vercel builds install missing Chromium system libraries on Amazon Linux before the locked npm install; prerender and delivery checks remain mandatory. See [native deployment](docs/deployment/NATIVE-DEPLOYMENT.md).
+A push to `main` is the only way to publish: GitHub Actions builds and checks the site once, then Vercel puts those exact files online. See the [release guide](docs/deployment/NATIVE-DEPLOYMENT.md).
 
 ### Audit avant communication — septembre 2026
 

@@ -1,7 +1,7 @@
-// Deliberately does not deploy: the GitHub integration owns production builds.
-console.log(`ManaTuner publishes through Vercel's native GitHub integration.
-After validating a commit, push it to main and inspect that commit's Vercel check.
+// Deliberately does not deploy: GitHub Actions owns publication.
+console.log(`ManaTuner is published by GitHub Actions, workflow "CI/CD Pipeline".
+Push a validated commit to main: it is built and checked once, then those exact files go online.
 Do not run a second CLI deployment.
-Deployment checks: https://github.com/gbordes77/manatuner/commits/main/
-Rollback: select a previous production deployment in the Vercel dashboard.
+Runs: https://github.com/gbordes77/manatuner/actions/workflows/ci.yml
+Rollback: Instant Rollback in the Vercel dashboard, or revert the commit and push.
 See docs/deployment/NATIVE-DEPLOYMENT.md.`)

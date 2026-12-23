@@ -69,9 +69,9 @@ npm run dev
 
 ### Deployment
 
-| Command          | Description                |
-| ---------------- | -------------------------- |
-| `npm run deploy` | Build and deploy to Vercel |
+| Command          | Description                               |
+| ---------------- | ----------------------------------------- |
+| `npm run deploy` | Print the release steps (deploys nothing) |
 
 ## Project Structure
 
@@ -334,15 +334,8 @@ npm run playwright:install
 
 ## Deployment
 
-### Vercel (Recommended)
-
-```bash
-# Deploy to production
-npm run deploy
-
-# Or manually
-vercel --prod
-```
+Push to `main`. GitHub Actions builds and checks the site once, then Vercel puts those exact files online.
+Never run `vercel --prod` or `vercel deploy` by hand. Full method: [release guide](../deployment/NATIVE-DEPLOYMENT.md).
 
 ### Manual Build
 

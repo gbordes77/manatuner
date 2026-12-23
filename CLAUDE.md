@@ -14,6 +14,7 @@
 - **Ship 2.7.8 :** persona P0/P1 — Joyride non-bloquant · EDH 4 colors · légende Perfect/Realistic · Share Discord
 - **Ship 2.7.9 (sécu) :** share URL **hash `#d=`** · wipe localStorage **complet** · `SECURITY.md` CSP = vercel.json · `react-router-dom@7.18.2`
 - **Tests unit :** **384** pass / 2 skip
+- **Publication (depuis le 2026-12-23) :** pousser sur `main`, rien d'autre. GitHub Actions fabrique et contrôle une fois, Vercel met en ligne ces mêmes fichiers. Jamais de `vercel --prod` ni de fabrication par Vercel. Méthode à suivre : `docs/deployment/NATIVE-DEPLOYMENT.md`
 - **Priorité business :** `LAUNCH.md` (distribution) — pas de feature gratuite
 - **Personas :** `docs/personas/mtg-player-personas.md`
 - **Sentry :** `@sentry/react` + `@sentry/vite-plugin` installés ; **init off** sans `VITE_SENTRY_DSN` ; scrubber `beforeSend` prêt ; **CSP sans** `*.ingest.sentry.io` tant que DSN unset — voir `SECURITY.md`
@@ -21,7 +22,7 @@
 - **Ne pas rouvrir sans owner :** Moxfield URL, backend, **Sentry DSN**, analytics decklist
 - **Site bilingue EN/FR (interdiction levée par le propriétaire le 2026-12-23) :** l'anglais reste la langue par défaut et la phrase anglaise du code sert de clé. Tout texte affiché passe par `t`, `tn`, `<T>`, ou `msg`/`msgf` + `tm` hors de React (`src/i18n`). Ajouter le français dans `src/i18n/fr/*.json` en suivant `docs/i18n/GLOSSAIRE.md`, puis lancer `npm run i18n:check`. Le test `completeness.test.js` bloque un oubli. Adresses françaises : `src/i18n/routes.ts`.
 - **Ne pas démarrer T06+** sans ordre explicite (`AUDIT_EVOLUTIONS.md`)
-- **Prerender :** soft-fail Vercel → SPA ; HTML crawler **pas** garanti en prod
+- **Prerender :** obligatoire. Une page manquante bloque la publication (`docs/engineering/DELIVERY-CONTRACT.md`)
 
 ## LANCEMENT — LIRE EN PREMIER
 

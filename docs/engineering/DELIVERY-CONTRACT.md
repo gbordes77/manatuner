@@ -1,6 +1,6 @@
 # ManaTuner delivery contract
 
-The public build is `npm run build:vercel`, configured by `vercel.json` and used by both CI and PR validation. It runs the following checks in order and exits nonzero on any failure:
+The public build is `npm run build:vercel`, configured by `vercel.json` and used by both publication (`.github/workflows/ci.yml`) and PR validation. It runs the following checks in order and exits nonzero on any failure:
 
 1. ESLint and TypeScript.
 2. Source, component and mathematical regression tests. Mathematical evidence is written to a fresh temporary directory, or to the explicit `MANATUNER_MATH_EVIDENCE_DIR`; historical audit proofs are not overwritten.
@@ -10,7 +10,22 @@ The public build is `npm run build:vercel`, configured by `vercel.json` and used
 6. Mandatory prerender and HTML contract verification on that same candidate.
 7. Chromium accessibility, keyboard and HTTP/direct-load tests on that same candidate, using a strict static server. Accessibility scans block serious and critical axe findings; footer contrast uses the quantitative axe rule and a failing-contrast fixture proves detection.
 
-There is no second publication path. The disabled GitHub deployment job remains disabled. Vercel's native integration may start before GitHub checks finish, but its configured build cannot finish successfully before these shared checks pass. A failed gate must remain a failed build; do not add soft-fail switches or `continue-on-error`. GitHub branch protection and Vercel private settings are separate controls, and this repository does not establish that GitHub required checks are enabled. The setting inspection and local execution evidence for the September audit live in `preuves-corrections/S002/`; no deployment was triggered to test a failure.
+## Publication
+
+Since 2026-12-23, GitHub Actions is the only publication path. A push to `main` starts `ci.yml`:
+
+1. The `build` job runs `vercel build --prod`, which runs the whole gate above. It then proves that Vercel's output equals the tested `dist` and packs it. This job has no access to Vercel.
+2. The `publish` job starts only if `build` succeeded. It runs no project code, sends the packed files with `vercel deploy --prebuilt --prod`, then checks that `www.manatuner.app` serves them.
+
+The files published are therefore the files tested. Vercel no longer builds on push: `git.deploymentEnabled` is `false` in `vercel.json`, which also stops preview deployments for other branches. A failed gate must remain a failed run; do not add soft-fail switches or `continue-on-error`.
+
+Access to Vercel uses the OIDC policy `github-release`: repository `gbordes77/manatuner`, branch `main`, project `manatuner-pro`, command `deploy`, 10-minute tokens, no stored secret. Vercel's deployment permission also covers promote and rollback.
+
+The build job sets a placeholder `BLOB_READ_WRITE_TOKEN` because Vite only reads its presence to show the feedback question. The run fails if the placeholder reaches the output. The real credential stays in Vercel.
+
+Measured on commit `541ee34`: 5 min 05 (build and send timed separately) against 12 min 38 for the former Vercel build. Reasons and rejected options: [study](https://claude.ai/artifact/VvEYZ4TRQLHu8BUWyMVXhg) (private to the owner).
+
+GitHub branch protection and Vercel private settings are separate controls. The September audit evidence, from the former path, lives in `preuves-corrections/S002/`.
 
 ## HTML and routing
 
@@ -20,7 +35,7 @@ Library skipping and soft prerender failures are unsupported. Missing rendered c
 
 Vercel uses filesystem routing with `cleanUrls: true`; there is no catch-all SPA rewrite. Existing aliases `/mes-analyses` and `/reading-list` have explicit permanent redirects. Unknown URLs and missing assets reach the generated `404.html`, with meaningful content and `noindex`, rather than an indexable homepage. This follows Vercel's [static custom 404 contract](https://vercel.com/kb/guide/custom-404-page) and [filesystem precedence/configuration](https://vercel.com/docs/project-configuration/vercel-json), consulted 2026-09-06. React's client-side fallback also declares noindex.
 
-`scripts/serve-candidate.mjs` provides local static HTTP verification, including 404 status, without Vite's SPA fallback. It is a local implementation of the selected static contract, not a Vercel emulator and not proof of a deployed HTTP response. Production HTTP, native integration behavior after a real authorized deployment, Search Console and full WCAG compliance require their own evidence.
+`scripts/serve-candidate.mjs` provides local static HTTP verification, including 404 status, without Vite's SPA fallback. It is a local implementation of the selected static contract, not a Vercel emulator and not proof of a deployed HTTP response. Production HTTP beyond the publish job's check, Search Console and full WCAG compliance require their own evidence.
 
 ## Isolated local run
 

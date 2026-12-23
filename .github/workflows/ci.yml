@@ -1,3 +1,5 @@
+# The only publication path: GitHub builds and checks the site once, then Vercel
+# puts those exact files online. See docs/engineering/DELIVERY-CONTRACT.md.
 name: CI/CD Pipeline
 
 on:
@@ -7,37 +9,113 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces an unfinished one; it contains the older commits.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   NODE_VERSION: '22'
+  VERCEL_CLI: vercel@69.8.0
+  # Identifiers, not secrets.
+  VERCEL_ORG_ID: team_18ewkfe7JL3WdxyhB4wAYQKa
+  VERCEL_PROJECT_ID: prj_qvKxLp2oC64vryiQUl11EuFAkEO8
 
 jobs:
-  test:
-    name: Test & Build
+  # Runs npm packages and tests, so it never gets access to Vercel.
+  build:
+    name: Build and check once
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
+          cache: npm
       - run: npm ci
-
       - run: npx playwright install --with-deps chromium
+      - run: npm install --global "$VERCEL_CLI"
 
-      - name: Build candidate with mandatory HTML contract
-        run: npm run build:vercel
+      - name: Prepare Vercel's build settings
+        run: |
+          mkdir -p .vercel
+          # Dependencies and Chromium are installed above; everything else comes from vercel.json.
+          jq '.installCommand = "true"' vercel.json > .vercel/ci.json
+          jq -n '{projectId: env.VERCEL_PROJECT_ID, orgId: env.VERCEL_ORG_ID,
+            settings: {framework: "vite", nodeVersion: "22.x"}}' > .vercel/project.json
+          echo 'VERCEL_ENV="production"' > .vercel/.env.production.local
 
+      - name: Build and run the whole delivery gate
+        env:
+          # Only its presence matters: it shows the feedback question, as in production.
+          # The real credential stays in Vercel and is read by the function at run time.
+          BLOB_READ_WRITE_TOKEN: present-at-build-only
+        run: |
+          vercel build --prod --yes --token=unused --local-config .vercel/ci.json
+          diff -r dist .vercel/output/static
+          if grep -rq present-at-build-only .vercel/output; then echo 'Placeholder leaked into the output'; exit 1; fi
+
+      - name: Pack the checked files
+        run: |
+          tar -czf release.tgz .vercel/output
+          sha256sum release.tgz
+      # Kept 30 days: re-running this run's publish job puts this version back online.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dist
-          path: dist/
-          retention-days: 3
+          name: release
+          path: release.tgz
+          compression-level: 0
+          retention-days: 30
+
+  # Runs no project code. Its Vercel access lasts 10 minutes and is limited to this
+  # project and to main by the "github-release" OIDC policy. Adding a GitHub
+  # environment here would change the token's subject and break that policy.
+  publish:
+    name: Publish to manatuner.app
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+      - run: tar -xzf release.tgz && rm release.tgz
+      - run: npm install --global "$VERCEL_CLI"
+      - uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+      - name: Publish the checked files
+        run: |
+          url=$(vercel deploy --prebuilt --prod --yes)
+          echo "Deployment: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Also catches a domain still pinned to an older version after an Instant Rollback.
+      - name: Check that the public site serves these files
+        run: |
+          site=https://www.manatuner.app
+          same() { curl -fsS --max-time 20 "$site$1" | cmp -s - ".vercel/output/static$2"; }
+          for try in $(seq 1 12); do
+            if same / /index.html && same /analyzer /analyzer/index.html &&
+              same /fr/analyseur /fr/analyseur/index.html && same /sitemap.xml /sitemap.xml; then
+              headers=$(curl -fsSI --max-time 20 "$site/")
+              if grep -qi '^x-robots-tag:.*noindex' <<< "$headers"; then echo 'Public site is hidden from search engines'; exit 1; fi
+              grep -qi '^content-security-policy:' <<< "$headers"
+              echo "Public site serves this version (attempt $try)." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'The public site does not serve this version. See docs/deployment/NATIVE-DEPLOYMENT.md.'
+          exit 1
