@@ -1,0 +1,109 @@
+# Dry run of the proposed release path: GitHub builds and checks the site once,
+# then Vercel receives those exact files. Manual only.
+# --skip-domain keeps the result away from www.manatuner.app, which is still
+# published by Vercel's native integration (docs/engineering/DELIVERY-CONTRACT.md).
+name: Release trial
+
+on:
+  workflow_dispatch:
+    inputs:
+      provoke_failure:
+        description: Add a failing test to prove that nothing reaches Vercel
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-trial
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+  VERCEL_CLI: vercel@69.8.0
+  # Identifiers, not secrets.
+  VERCEL_ORG_ID: team_18ewkfe7JL3WdxyhB4wAYQKa
+  VERCEL_PROJECT_ID: prj_qvKxLp2oC64vryiQUl11EuFAkEO8
+
+jobs:
+  # Runs npm packages and tests, so it never gets access to Vercel.
+  build:
+    name: Build and check once
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install --global "$VERCEL_CLI"
+
+      - name: Add a failing test on request
+        if: inputs.provoke_failure
+        run: echo "test('provoked failure', () => { expect(1).toBe(2) })" > tests/component/provoked-failure.test.js
+
+      - name: Prepare Vercel's build settings
+        run: |
+          mkdir -p .vercel
+          # Dependencies and Chromium are installed above; everything else comes from vercel.json.
+          jq '.installCommand = "true"' vercel.json > .vercel/trial.json
+          jq -n '{projectId: env.VERCEL_PROJECT_ID, orgId: env.VERCEL_ORG_ID,
+            settings: {framework: "vite", nodeVersion: "22.x"}}' > .vercel/project.json
+          echo 'VERCEL_ENV="production"' > .vercel/.env.production.local
+
+      - name: Build and run the whole delivery gate
+        env:
+          # Only its presence matters: it shows the feedback question, as in production.
+          # The real credential stays in Vercel and is read by the function at run time.
+          BLOB_READ_WRITE_TOKEN: present-at-build-only
+        run: |
+          vercel build --prod --yes --token=unused --local-config .vercel/trial.json
+          diff -r dist .vercel/output/static
+          if grep -rq present-at-build-only .vercel/output; then echo 'Placeholder leaked into the output'; exit 1; fi
+
+      - name: Pack the checked files
+        run: |
+          tar -czf release.tgz .vercel/output
+          sha256sum release.tgz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-trial
+          path: release.tgz
+          compression-level: 0
+          retention-days: 7
+
+  # Runs no project code. Its Vercel access is short-lived and limited by the OIDC policy.
+  deploy:
+    name: Send to Vercel without the public domain
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-trial
+      - run: tar -xzf release.tgz && rm release.tgz
+      - run: npm install --global "$VERCEL_CLI"
+      - uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ env.VERCEL_ORG_ID }}
+      - name: Deploy without assigning the domain
+        run: |
+          url=$(vercel deploy --prebuilt --prod --skip-domain --yes)
+          echo "Staged deployment: $url" | tee -a "$GITHUB_STEP_SUMMARY"
