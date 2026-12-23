@@ -6,8 +6,21 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.8.0",
+  "current": "2.9.0",
   "versions": [
+    {
+      "version": "2.9.0",
+      "date": "2026-12-23",
+      "title": "Joint mana odds and answer-first results",
+      "highlights": [
+        "Most percentages are lower than in 2.8.0. The previous default estimate was too optimistic for multicolor spells.",
+        "The default estimate asks whether different lands can pay the whole cost at once.",
+        "The Health Score is the average chance that lands pay for a spell on its turn, before ramp. Scores from earlier versions are not comparable.",
+        "Results open on the verdict and the spells that lower the score the most. Examples open in one click.",
+        "Draw calculators in English and French. Optional satisfaction question that never includes the deck.",
+        "The keep or mulligan threshold is removed because it ignored the cost of a lost card."
+      ]
+    },
     {
       "version": "2.8.0",
       "date": "2026-12-13",

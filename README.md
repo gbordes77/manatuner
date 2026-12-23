@@ -5,13 +5,13 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
-[![Version](https://img.shields.io/badge/Version-2.8.0-blue)](https://github.com/gbordes77/manatuner/releases)
+[![Version](https://img.shields.io/badge/Version-2.9.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
 **MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Opening-hand simulations describe your deck and give no keep or mulligan rule. Free to use, no account required.
 
 [Live Demo](https://manatuner.app) | [Docs index](./docs/README.md) | [Product status](./docs/product/STATUS.md) | [Guide](https://manatuner.app/guide)
 
-**Local candidate** · [Draw calculators](./src/pages/calculators) in English and French compare one extra land or colored source at a fixed library size, including 99 or 98 drawable cards in Commander. They use natural draws before mulligans. Their optional `#odds=` links contain only numeric settings. The full deck analyzer remains in English and can look up card names through Scryfall.
+**New in 2.9.0** · [Draw calculators](./src/pages/calculators) in English and French compare one extra land or colored source at a fixed library size, including 99 or 98 drawable cards in Commander. They use natural draws before mulligans. Their optional `#odds=` links contain only numeric settings. The full deck analyzer remains in English and can look up card names through Scryfall.
 
 **Engineering handoff:** see [session handoff](./HANDOFF.md) for the current candidate and production status. The [final ASTRA remediation report](./docs/audits/REMEDIATION_FINALE.md) records the qualification and publication decision. Release and test figures below are historical; consult the [September correction register](./docs/engineering/SUIVI-CORRECTIONS-MANATUNER-2026-09-06.md) for correction evidence.
 
@@ -20,6 +20,10 @@
 **Persona review (2026-09-10, corrected local candidate):** [latest comparative report](./docs/session/PERSONA_REAUDIT_POST_R01_R07_2026-09-10.md). Simulated score15.11/20, previously14.67/20; this is not a new production score or test run.
 
 **Pre-communication audit preparation (2026-09-13):** mission prompt (archive locale, `docs/handoff/PROMPT-AUDIT-PRECOMMUNICATION-2026-09-13.md`) and reusable test kit (archive locale, `docs/quality/precommunication-2026-09-13/README.md`), with 48 specified cases. These are plans for future evaluation, not new passing test results.
+
+## 2.9.0 · Joint mana odds and answer-first results
+
+The default estimate now requires different lands to pay the whole cost at once, so most multicolor percentages are lower than in 2.8.0. The Health Score averages those chances across the deck. See the [release notes](CHANGELOG.md).
 
 ## 2.8.0 · Decision Experience
 
@@ -31,7 +35,7 @@ ManaTuner answers the fundamental question every Magic player asks: **"Can I cas
 
 Built on Frank Karsten's mathematical research, it provides:
 
-- Exact hypergeometric probabilities for every spell
+- Mana odds for each spell, with an exact mode for supported lands and costs
 - Simulated opening hands (10,000, configurable up to 50k)
 - Turn-by-turn castability analysis
 - Optimal land count recommendations
@@ -39,9 +43,9 @@ Built on Frank Karsten's mathematical research, it provides:
 
 **Client-side deck analysis** runs in your browser. Scryfall resolves card names and share links use a URL hash (`#d=`).
 
-**Current release:** **v2.8.0** (2026-12-13)
+**Current release:** **v2.9.0** (2026-12-23)
 
-**Previous release:** **v2.7.9** (2026-08-01) — security remediations: hash share links, complete privacy wipe, CSP docs alignment, dependency bumps (on top of persona polish 2.7.8 + EDH/Limited waves).
+**Previous release:** **v2.8.0** (2026-12-13)
 
 **Day log:** `docs/session/HANDOFF_2026-08-01.md` · **Next:** `docs/session/HANDOFF_NEXT.md` · **Status:** `docs/product/STATUS.md` · **Security:** `docs/session/SECURITY_AUDIT_2026-08-01.md` · **Business:** `LAUNCH.md` (distribution).  
 **Docs layout:** all product docs under `docs/` — see `docs/README.md`. Root keeps only README / LAUNCH / SESSION_START / CHANGELOG / CLAUDE / legal.
@@ -52,7 +56,7 @@ Built on Frank Karsten's mathematical research, it provides:
 
 | Feature                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Castability Analysis**   | Exact probability of casting each spell on curve, turn by turn                                                                                                                                                                                                                                                                                                                                                                          |
+| **Castability Analysis**   | Chance to pay for each spell on curve, estimated or exact by mode                                                                                                                                                                                                                                                                                                                                                                       |
 | **Post-Board Analysis**    | Sideboard auto-detected from any format; swap cards in/out to see post-board castability                                                                                                                                                                                                                                                                                                                                                |
 | **Creature-Aware Sources** | Lands like Cavern of Souls correctly count as colored sources only for creature spells                                                                                                                                                                                                                                                                                                                                                  |
 | **Analysis Dashboard**     | Visual breakdown of spells by category, curve insights, performance diagnostics                                                                                                                                                                                                                                                                                                                                                         |

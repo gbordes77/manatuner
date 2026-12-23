@@ -77,6 +77,34 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.9.0] - 2026-12-23 — Joint mana odds and answer-first results
+
+**Most percentages are lower than in 2.8.0. Your deck did not get worse: the previous estimate was too optimistic for multicolor spells.**
+
+### Changed
+
+- The default estimate now asks whether different lands can pay the whole cost at once. It used to keep the odds of the hardest color, so one dual land could count for two colors. Example: Esper Charm in the audited three-color deck went from 65% to 39%, in line with the exact calculation.
+- The Health Score is now the average chance that lands pay for a spell on its turn, counting every copy, before ramp. Bands: 80 Excellent, 70 Good, 60 Fragile. Scores saved with an earlier version are not comparable.
+- Results open on the verdict and the spells that lower the score the most, on phones too. Limits are grouped under "How this is calculated".
+- Examples open a finished result in one click. The tour starts only with "Show me how".
+- Blueprint exports use schema `manatuner.blueprint/v2`: `healthScore` replaces `stabilityScore`.
+
+### Added
+
+- Draw calculators in English and French for lands, colored sources and Commander.
+- An optional satisfaction question after an analysis. Nothing is sent before you press Send feedback, and the deck is never included.
+
+### Removed
+
+- The keep or mulligan threshold. It ignored the cost of a lost card and rejected about half of all hands. The Mulligan tab now describes opening hands without giving a rule.
+- The Blueprint stability index and the heuristic manabase score, which repeated other results on different scales.
+- Four buttons that did nothing and an incorrect tip about fetch lands.
+
+### Fixed
+
+- Mono-Red and Azorius examples contained spells outside their colors.
+- Contrast, control names and keyboard access on every result tab.
+
 ## [2.8.0] - 2026-12-13 — Decision Experience and land timing
 
 - Test whether supported lands arrive in time. Compare two sideboard plans, restore Compare and mulligan recipes, and inspect paired sampling uncertainty. Tempo simulates payment with foresight and available life. Fetches, table effects and ramp are excluded.
