@@ -2,6 +2,8 @@
 
 ## État courant · 2.10.1
 
+- **Audit des terrains, 23 décembre :** [rapport](docs/audits/audit-terrains-2026-12-23/RAPPORT.md) ([page](docs/audits/audit-terrains-2026-12-23/index.html), [une ligne par terrain](docs/audits/audit-terrains-2026-12-23/terrains.csv)). 1 228 terrains reconnus, 375 mal compris. Le moteur est juste, les fiches le trompent. Aucun code modifié.
+- Suite proposée, en attente de décision : [mission de développement](docs/prompts/PROMPT-TERRAINS-DEV.md), trois lots. Écart moyen attendu sur les listes de tournoi : de 3,7 à 0,4 point.
 - **Reprise :** [du 22 au 23 décembre, de la 2.8.0 à la 2.10.0](docs/history/2026-12-22-23-de-2.8.0-a-2.10.0.md) donne le fil, les commits, le contrôle public et ce qui reste.
 - 2.10.1 : « ? » sur « Karsten target » (`HelpHint`) et choix automatique de « Standard » (`standardLegal`). Repli : 2.10.0, `90c73d6`, Vercel `3iXzbcbM6TZ7sEXRffJxMJxqzC1P`.
 - Un seul chiffre par sort : Compare, la liste et le Health Score appellent `landsOnlyOdds` (`joint-lands-v1`). [Compte rendu](docs/product/LOT-2.10.0-COMPTE-RENDU.md) · [Six profils](docs/product/PERSONA_AUDIT_2.10.0.html) ([texte](docs/product/PERSONA_AUDIT_2.10.0.md)) : 4,03/5 contre 3,92.
