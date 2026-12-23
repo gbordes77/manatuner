@@ -11,9 +11,7 @@
       "publisher": "YouTube",
       "year": 2026,
       "category": "metagame",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "intermediate",
       "medium": "video",
       "language": "en",
@@ -30,9 +28,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2025,
       "category": "fundamentals",
-      "secondaryCategories": [
-        "deckbuilding"
-      ],
+      "secondaryCategories": ["deckbuilding"],
       "level": "beginner",
       "medium": "reference",
       "language": "en",
@@ -67,9 +63,7 @@
       "publisher": "TCGPlayer Infinite",
       "year": 2024,
       "category": "mindset",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -85,9 +79,7 @@
       "publisher": "Three For One Trading",
       "year": 2024,
       "category": "metagame",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -106,16 +98,14 @@
       "publisher": "Le Podcaster Mage",
       "year": 2023,
       "category": "podcasts",
-      "secondaryCategories": [
-        "deckbuilding",
-        "advanced"
-      ],
+      "secondaryCategories": ["deckbuilding", "advanced"],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
-      "linkStatus": "live",
+      "linkStatus": "lost",
       "primaryUrl": "https://podcastermage.podbean.com/e/164-dans-la-peau-d-un-grand-pere-a-magic-avec-erwan-maisonneuve/",
-      "description": "Erwan Maisonneuve, co-auteur du Manuel du Joueur de Control, parle de la science du control — l'art de gagner avec des decks qui jouent en réaction. Une masterclass française rare sur l'archétype le plus mal compris."
+      "description": "Erwan Maisonneuve, co-auteur du Manuel du Joueur de Control, parle de la science du control — l'art de gagner avec des decks qui jouent en réaction. Une masterclass française rare sur l'archétype le plus mal compris.",
+      "curatorNote": "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub."
     },
     {
       "id": "depraz-mtgo-stops",
@@ -157,10 +147,7 @@
       "publisher": "Google Sheets",
       "year": 2023,
       "category": "metagame",
-      "secondaryCategories": [
-        "advanced",
-        "manabase"
-      ],
+      "secondaryCategories": ["advanced", "manabase"],
       "level": "advanced",
       "medium": "spreadsheet",
       "language": "multi",
@@ -197,16 +184,14 @@
       "publisher": "Le Podcaster Mage",
       "year": 2022,
       "category": "podcasts",
-      "secondaryCategories": [
-        "mindset",
-        "advanced"
-      ],
+      "secondaryCategories": ["mindset", "advanced"],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
-      "linkStatus": "live",
+      "linkStatus": "lost",
       "primaryUrl": "https://podcastermage.podbean.com/e/125-level-up-les-heuristiques-c-est-pas-automatique/",
-      "description": "Les heuristiques — ces petites règles qui permettent de prendre des décisions plus rapidement — et leurs limites. Quand les appliquer, quand les remettre en question. Le pendant audio du PVDDR Six Heuristics dans cette même librairie."
+      "description": "Les heuristiques — ces petites règles qui permettent de prendre des décisions plus rapidement — et leurs limites. Quand les appliquer, quand les remettre en question. Le pendant audio du PVDDR Six Heuristics dans cette même librairie.",
+      "curatorNote": "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub."
     },
     {
       "id": "karsten-colored-sources-2022",
@@ -235,9 +220,7 @@
       "publisher": "MTGdecks",
       "year": 2022,
       "category": "advanced",
-      "secondaryCategories": [
-        "metagame"
-      ],
+      "secondaryCategories": ["metagame"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -255,9 +238,7 @@
       "publisher": "MTGdecks",
       "year": 2022,
       "category": "mindset",
-      "secondaryCategories": [
-        "metagame"
-      ],
+      "secondaryCategories": ["metagame"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -295,16 +276,14 @@
       "publisher": "Le Podcaster Mage",
       "year": 2021,
       "category": "podcasts",
-      "secondaryCategories": [
-        "mindset",
-        "advanced"
-      ],
+      "secondaryCategories": ["mindset", "advanced"],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
-      "linkStatus": "live",
+      "linkStatus": "lost",
       "primaryUrl": "https://podcastermage.podbean.com/e/92-level-up-tourner-autours-de-cartes/",
-      "description": "Tous les tips and tricks pour 'tourner autour des cartes' — la skill de jouer autour des cartes adverses sans connaître leur main exacte. Range-finding et lecture d'informations cachées, en français."
+      "description": "Tous les tips and tricks pour 'tourner autour des cartes' — la skill de jouer autour des cartes adverses sans connaître leur main exacte. Range-finding et lecture d'informations cachées, en français.",
+      "curatorNote": "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub."
     },
     {
       "id": "pcm-67-coherence-depraz",
@@ -315,16 +294,14 @@
       "publisher": "Le Podcaster Mage",
       "year": 2021,
       "category": "podcasts",
-      "secondaryCategories": [
-        "mindset",
-        "advanced"
-      ],
+      "secondaryCategories": ["mindset", "advanced"],
       "level": "advanced",
       "medium": "podcast",
       "language": "fr",
-      "linkStatus": "live",
+      "linkStatus": "lost",
       "primaryUrl": "https://podcastermage.podbean.com/e/67-level-up-la-coherence-a-magic-avec-j-e-depraz/",
-      "description": "Le Pro Tour player Jean-Emmanuel Depraz (le même que sur 'Petite leçon de stops' dans cette librairie) explique pourquoi la cohérence — interne au deck et au plan de jeu — est la skill la plus sous-estimée du joueur compétitif."
+      "description": "Le Pro Tour player Jean-Emmanuel Depraz (le même que sur 'Petite leçon de stops' dans cette librairie) explique pourquoi la cohérence — interne au deck et au plan de jeu — est la skill la plus sous-estimée du joueur compétitif.",
+      "curatorNote": "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub."
     },
     {
       "id": "dagen-puzzling-improvements",
@@ -334,9 +311,7 @@
       "publisher": "Hareruya",
       "year": 2021,
       "category": "advanced",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -373,9 +348,7 @@
       "publisher": "17lands.com",
       "year": 2020,
       "category": "metagame",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -413,15 +386,14 @@
       "publisher": "Le Podcaster Mage",
       "year": 2019,
       "category": "podcasts",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "intermediate",
       "medium": "podcast",
       "language": "fr",
-      "linkStatus": "live",
+      "linkStatus": "lost",
       "primaryUrl": "https://podcastermage.podbean.com/e/15-level-up-avoir-un-plan/",
-      "description": "Deep dive sur l'un des concepts majeurs du Magic compétitif : avoir un plan. Théau et Charles expliquent comment formuler, ajuster, et exécuter un game plan tour par tour — le pendant audio du concept central de PVDDR et Reid Duke."
+      "description": "Deep dive sur l'un des concepts majeurs du Magic compétitif : avoir un plan. Théau et Charles expliquent comment formuler, ajuster, et exécuter un game plan tour par tour — le pendant audio du concept central de PVDDR et Reid Duke.",
+      "curatorNote": "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub."
     },
     {
       "id": "karsten-london-mulligan",
@@ -431,9 +403,7 @@
       "publisher": "ChannelFireball",
       "year": 2019,
       "category": "mulligan",
-      "secondaryCategories": [
-        "manabase"
-      ],
+      "secondaryCategories": ["manabase"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -470,9 +440,7 @@
       "publisher": "StarCityGames",
       "year": 2019,
       "category": "advanced",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -508,9 +476,7 @@
       "publisher": "ChannelFireball",
       "year": 2018,
       "category": "manabase",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -530,9 +496,7 @@
       "publisher": "ChannelFireball",
       "year": 2018,
       "category": "mindset",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -552,9 +516,7 @@
       "publisher": "Command Zone Studios",
       "year": 2016,
       "category": "deckbuilding",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "beginner",
       "medium": "video-series",
       "language": "en",
@@ -574,10 +536,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "fundamentals",
-      "secondaryCategories": [
-        "deckbuilding",
-        "mindset"
-      ],
+      "secondaryCategories": ["deckbuilding", "mindset"],
       "level": "beginner",
       "medium": "reference",
       "language": "en",
@@ -593,10 +552,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": [
-        "fundamentals",
-        "manabase"
-      ],
+      "secondaryCategories": ["fundamentals", "manabase"],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -613,9 +569,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "fundamentals",
-      "secondaryCategories": [
-        "sideboard"
-      ],
+      "secondaryCategories": ["sideboard"],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -651,9 +605,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "sideboard",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -692,9 +644,7 @@
       "publisher": "EDHREC",
       "year": 2015,
       "category": "metagame",
-      "secondaryCategories": [
-        "deckbuilding"
-      ],
+      "secondaryCategories": ["deckbuilding"],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -714,10 +664,7 @@
       "publisher": "Command Zone Studios",
       "year": 2015,
       "category": "podcasts",
-      "secondaryCategories": [
-        "deckbuilding",
-        "mindset"
-      ],
+      "secondaryCategories": ["deckbuilding", "mindset"],
       "level": "intermediate",
       "medium": "podcast",
       "language": "en",
@@ -773,9 +720,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "sideboard",
-      "secondaryCategories": [
-        "deckbuilding"
-      ],
+      "secondaryCategories": ["deckbuilding"],
       "level": "intermediate",
       "medium": "article-series",
       "language": "en",
@@ -813,9 +758,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -834,9 +777,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2015,
       "category": "mulligan",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -889,9 +830,7 @@
       "publisher": "Wizards of the Coast",
       "year": 2014,
       "category": "manabase",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "beginner",
       "medium": "article-series",
       "language": "en",
@@ -980,9 +919,7 @@
       "publisher": "ChannelFireball",
       "year": 2013,
       "category": "mindset",
-      "secondaryCategories": [
-        "metagame"
-      ],
+      "secondaryCategories": ["metagame"],
       "level": "advanced",
       "medium": "article-series",
       "language": "en",
@@ -1017,9 +954,7 @@
       "publisher": "StarCityGames",
       "year": 2013,
       "category": "deckbuilding",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1037,9 +972,7 @@
       "publisher": "StarCityGames",
       "year": 2013,
       "category": "deckbuilding",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1114,9 +1047,7 @@
       "publisher": "ChannelFireball",
       "year": 2012,
       "category": "fundamentals",
-      "secondaryCategories": [
-        "mindset"
-      ],
+      "secondaryCategories": ["mindset"],
       "level": "beginner",
       "medium": "article",
       "language": "en",
@@ -1137,9 +1068,7 @@
       "publisher": "Limited Resources",
       "year": 2010,
       "category": "podcasts",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "beginner",
       "medium": "podcast",
       "language": "en",
@@ -1158,9 +1087,7 @@
       "publisher": "StarCityGames",
       "year": 2010,
       "category": "mindset",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "intermediate",
       "medium": "article",
       "language": "en",
@@ -1196,9 +1123,7 @@
       "publisher": "StarCityGames",
       "year": 2009,
       "category": "advanced",
-      "secondaryCategories": [
-        "fundamentals"
-      ],
+      "secondaryCategories": ["fundamentals"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1215,10 +1140,7 @@
       "publisher": "StarCityGames",
       "year": 2006,
       "category": "advanced",
-      "secondaryCategories": [
-        "mindset",
-        "metagame"
-      ],
+      "secondaryCategories": ["mindset", "metagame"],
       "level": "advanced",
       "medium": "article",
       "language": "en",
@@ -1236,9 +1158,7 @@
       "publisher": "TCGPlayer (legacy)",
       "year": 2003,
       "category": "fundamentals",
-      "secondaryCategories": [
-        "advanced"
-      ],
+      "secondaryCategories": ["advanced"],
       "level": "advanced",
       "medium": "article",
       "language": "en",

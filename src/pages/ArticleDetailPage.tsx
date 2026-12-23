@@ -249,7 +249,7 @@ export const ArticleDetailPage: React.FC = () => {
           color="text.primary"
           sx={{
             fontWeight: 800,
-            fontFamily: '"Cinzel", serif',
+            fontFamily: '"Cinzel", "Cinzel Fallback", serif',
             lineHeight: 1.15,
             fontSize: { xs: '1.8rem', md: '2.4rem' },
             mb: 1,
@@ -467,7 +467,7 @@ export const ArticleDetailPage: React.FC = () => {
           <Typography
             variant="h5"
             component="h2"
-            sx={{ fontWeight: 700, fontFamily: '"Cinzel", serif', mb: 2 }}
+            sx={{ fontWeight: 700, fontFamily: '"Cinzel", "Cinzel Fallback", serif', mb: 2 }}
           >
             {t('Related reading')}
           </Typography>

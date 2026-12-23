@@ -22,6 +22,14 @@
   var snapshot = document.getElementById('root')
   if (snapshot && french !== (document.documentElement.lang === 'fr'))
     snapshot.style.visibility = 'hidden'
+  // The snapshot always holds the feedback banner. Drop it at once for people who closed it.
+  try {
+    var banner = document.querySelector('[data-feedback-banner]')
+    if (banner && localStorage.getItem('manatuner-feedback-banner-dismissed-v1') === '1')
+      banner.style.display = 'none'
+  } catch {
+    /* blocked storage */
+  }
   function showPage() {
     if (snapshot) snapshot.style.visibility = ''
   }

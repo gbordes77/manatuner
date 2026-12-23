@@ -77,6 +77,16 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.13.1] - 2026-12-23 — Steadier pages, honest library links
+
+### Fixed
+
+- Pages no longer move down when the feedback banner arrives: it is there from the first render, and people who closed it do not see it flash.
+- Menus and titles keep their number of lines when the web fonts arrive. The system fonts shown first have the same width. The draw calculators moved the most.
+- Five episodes of Le Podcaster Mage are marked as lost. The host closed the show: its feed and audio files are gone.
+
+_En français : les pages ne sautent plus à l'arrivée du bandeau et des polices, et cinq podcasts disparus sont signalés comme perdus._
+
 ## [2.13.0] - 2026-12-23 — Advice you can follow, ramp that is real
 
 **Some "Realistic" percentages are lower than in 2.12.0. Your deck did not get worse: cards that give no extra mana by themselves were counted as ramp.** Example: four Jack-o'-Lantern raised a four-drop from 63% to 73%. It stays at 63% now. The Health Score does not change: it never counted ramp.

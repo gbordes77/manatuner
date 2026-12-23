@@ -949,7 +949,7 @@ export const GuidePage: React.FC = () => {
             variant="h4"
             component="h2"
             fontWeight={700}
-            sx={{ fontFamily: '"Cinzel", serif' }}
+            sx={{ fontFamily: '"Cinzel", "Cinzel Fallback", serif' }}
           >
             {t('Commander / EDH')}
           </Typography>

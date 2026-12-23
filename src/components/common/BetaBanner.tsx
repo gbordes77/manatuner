@@ -1,7 +1,7 @@
 import CloseIcon from '@mui/icons-material/Close'
 import FeedbackIcon from '@mui/icons-material/Feedback'
 import { Alert, Box, Button, Container, IconButton, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { FEEDBACK_URL } from '../layout/Footer'
 import { useI18n } from '../../i18n'
 
@@ -11,17 +11,14 @@ const BANNER_KEY = 'manatuner-feedback-banner-dismissed-v1'
 export const BetaBanner: React.FC = () => {
   const { t } = useI18n()
 
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
+  // Read before the first render: a banner that arrives later pushes the whole page down.
+  const [visible, setVisible] = useState(() => {
     try {
-      if (localStorage.getItem(BANNER_KEY) !== '1') {
-        setVisible(true)
-      }
+      return localStorage.getItem(BANNER_KEY) !== '1'
     } catch {
-      setVisible(true)
+      return true
     }
-  }, [])
+  })
 
   const dismiss = (e?: React.MouseEvent) => {
     e?.stopPropagation()
@@ -40,6 +37,7 @@ export const BetaBanner: React.FC = () => {
       component="aside"
       role="region"
       aria-label={t('Feedback banner')}
+      data-feedback-banner
       sx={{
         bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'grey.900' : 'grey.100'),
         borderBottom: '1px solid',

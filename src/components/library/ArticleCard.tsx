@@ -325,7 +325,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
             lineHeight: 1.25,
             mb: 0.25,
             fontSize: compact ? '0.95rem' : '1.05rem',
-            fontFamily: '"Cinzel", serif',
+            fontFamily: '"Cinzel", "Cinzel Fallback", serif',
           }}
         >
           <Link

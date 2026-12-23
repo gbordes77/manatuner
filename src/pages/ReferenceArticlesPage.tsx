@@ -478,7 +478,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             gutterBottom
             sx={{
               fontWeight: 800,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               fontSize: { xs: '2rem', md: '3rem' },
               lineHeight: 1.1,
               mb: 1.5,
@@ -798,7 +798,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               component="h2"
               sx={{
                 fontWeight: 700,
-                fontFamily: '"Cinzel", serif',
+                fontFamily: '"Cinzel", "Cinzel Fallback", serif',
                 color: 'text.primary',
                 mt: 0.5,
                 fontSize: { xs: '1.4rem', md: '1.75rem' },
@@ -871,7 +871,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   component="h2"
                   sx={{
                     fontWeight: 800,
-                    fontFamily: '"Cinzel", serif',
+                    fontFamily: '"Cinzel", "Cinzel Fallback", serif',
                     fontSize: { xs: '1.5rem', md: '2rem' },
                     lineHeight: 1.15,
                     mb: 1,
@@ -1036,7 +1036,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             component="h2"
             sx={{
               fontWeight: 700,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               mt: 0.5,
               fontSize: { xs: '1.4rem', md: '1.75rem' },
             }}
@@ -1186,7 +1186,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             component="h2"
             sx={{
               fontWeight: 700,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               mt: 0.5,
               fontSize: { xs: '1.4rem', md: '1.75rem' },
             }}
@@ -1615,7 +1615,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                 component="h3"
                 sx={{
                   fontWeight: 700,
-                  fontFamily: '"Cinzel", serif',
+                  fontFamily: '"Cinzel", "Cinzel Fallback", serif',
                   mb: 2,
                   pb: 1,
                   borderBottom: '1px solid',
@@ -1664,7 +1664,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             backgroundColor: isDark ? 'rgba(76,175,80,0.05)' : 'rgba(76,175,80,0.04)',
           }}
         >
-          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', mb: 1 }}>
+          <Typography variant="h6" sx={{ fontFamily: '"Cinzel", "Cinzel Fallback", serif', mb: 1 }}>
             {t('Your Library Progress')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -1713,7 +1713,11 @@ export const ReferenceArticlesPage: React.FC = () => {
           backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'background.paper',
         }}
       >
-        <Typography variant="h6" gutterBottom sx={{ fontFamily: '"Cinzel", serif' }}>
+        <Typography
+          variant="h6"
+          gutterBottom
+          sx={{ fontFamily: '"Cinzel", "Cinzel Fallback", serif' }}
+        >
           {t('Missing an article?')}
         </Typography>
         <Typography

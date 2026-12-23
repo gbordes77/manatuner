@@ -65,3 +65,18 @@ for (const path of ['/library', '/fr/guide', '/land-calculator']) {
     expect(await page.evaluate(() => window.__shortest)).toBeGreaterThan(500)
   })
 }
+
+test('the page does not move when the app takes over', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    window.__shift = 0
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) window.__shift += entry.value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  await page.goto('/land-calculator')
+  await expect(page.getByRole('region', { name: 'Feedback banner' })).toBeVisible()
+  await expect(page.getByLabel('Target turn')).toBeEnabled()
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.__shift)).toBeLessThan(0.02)
+})

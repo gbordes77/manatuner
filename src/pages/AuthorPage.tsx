@@ -130,7 +130,7 @@ export const AuthorPage: React.FC = () => {
           color="text.primary"
           sx={{
             fontWeight: 800,
-            fontFamily: '"Cinzel", serif',
+            fontFamily: '"Cinzel", "Cinzel Fallback", serif',
             fontSize: { xs: '2rem', md: '2.8rem' },
             mb: 1,
           }}

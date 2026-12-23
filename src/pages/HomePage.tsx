@@ -237,7 +237,7 @@ export const HomePage: React.FC = () => {
             sx={{
               fontWeight: 800,
               fontSize: { xs: '2rem', md: '3.5rem' },
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               color: 'text.primary',
               background: 'none',
               WebkitTextFillColor: 'currentColor',
@@ -461,7 +461,7 @@ export const HomePage: React.FC = () => {
           <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider', opacity: 0.4 }} />
           <Typography
             sx={{
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               fontStyle: 'italic',
               fontWeight: 500,
               fontSize: { xs: '1.02rem', md: '1.25rem' },
@@ -523,7 +523,7 @@ export const HomePage: React.FC = () => {
               variant="h4"
               component="h2"
               sx={{
-                fontFamily: '"Cinzel", serif',
+                fontFamily: '"Cinzel", "Cinzel Fallback", serif',
                 fontWeight: 700,
                 fontSize: { xs: '1.5rem', md: '1.85rem' },
                 mb: 1.5,
@@ -621,7 +621,7 @@ export const HomePage: React.FC = () => {
             variant="h4"
             component="h2"
             fontWeight={700}
-            sx={{ mt: 0.5, fontFamily: '"Cinzel", serif' }}
+            sx={{ mt: 0.5, fontFamily: '"Cinzel", "Cinzel Fallback", serif' }}
           >
             {t('Rigorous Mathematics')}
           </Typography>
@@ -741,7 +741,7 @@ export const HomePage: React.FC = () => {
             component="h2"
             sx={{
               mt: 0.5,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               fontWeight: 700,
               fontSize: { xs: '1.6rem', md: '2.1rem' },
             }}
@@ -896,7 +896,7 @@ export const HomePage: React.FC = () => {
                     <Typography
                       variant="h6"
                       sx={{
-                        fontFamily: '"Cinzel", serif',
+                        fontFamily: '"Cinzel", "Cinzel Fallback", serif',
                         fontWeight: 700,
                         lineHeight: 1.2,
                       }}
@@ -969,7 +969,7 @@ export const HomePage: React.FC = () => {
           variant="h4"
           component="h2"
           fontWeight={700}
-          sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", serif' }}
+          sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", "Cinzel Fallback", serif' }}
         >
           {t('What You Get')}
         </Typography>
@@ -1088,7 +1088,7 @@ export const HomePage: React.FC = () => {
             variant="h4"
             component="h2"
             fontWeight={700}
-            sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", serif' }}
+            sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", "Cinzel Fallback", serif' }}
           >
             {t('How It Works')}
           </Typography>
@@ -1296,7 +1296,7 @@ export const HomePage: React.FC = () => {
             component="h2"
             color="inherit"
             fontWeight={700}
-            fontFamily='"Cinzel", serif'
+            fontFamily='"Cinzel", "Cinzel Fallback", serif'
           >
             {t('Ready to Optimize?')}
           </Typography>

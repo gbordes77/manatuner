@@ -64,7 +64,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             component="h3"
             sx={{
               fontWeight: 800,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               lineHeight: 1.1,
               fontSize: { xs: '1.5rem', md: '1.85rem' },
               color: isDark ? 'white' : 'text.primary',

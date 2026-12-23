@@ -175,7 +175,7 @@ export const Header: React.FC = () => {
             component="span"
             sx={{
               fontWeight: 700,
-              fontFamily: '"Cinzel", serif',
+              fontFamily: '"Cinzel", "Cinzel Fallback", serif',
               letterSpacing: '0.05em',
               ml: 0.5,
             }}
@@ -422,7 +422,11 @@ export const Header: React.FC = () => {
             <ManaBar />
           </Box>
           <Box display="flex" alignItems="center" justifyContent="space-between" width="100%">
-            <Typography variant="h6" fontWeight="bold" fontFamily='"Cinzel", serif'>
+            <Typography
+              variant="h6"
+              fontWeight="bold"
+              fontFamily='"Cinzel", "Cinzel Fallback", serif'
+            >
               ManaTuner
             </Typography>
             <IconButton

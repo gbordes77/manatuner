@@ -1318,10 +1318,12 @@ export const articlesReferenceSeed: ReferenceArticle[] = [
     level: 'intermediate',
     medium: 'podcast',
     language: 'fr',
-    linkStatus: 'live',
+    linkStatus: 'lost',
     primaryUrl: 'https://podcastermage.podbean.com/e/15-level-up-avoir-un-plan/',
     description:
       "Deep dive sur l'un des concepts majeurs du Magic compétitif : avoir un plan. Théau et Charles expliquent comment formuler, ajuster, et exécuter un game plan tour par tour — le pendant audio du concept central de PVDDR et Reid Duke.",
+    curatorNote:
+      "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub.",
   },
 
   {
@@ -1336,11 +1338,13 @@ export const articlesReferenceSeed: ReferenceArticle[] = [
     level: 'advanced',
     medium: 'podcast',
     language: 'fr',
-    linkStatus: 'live',
+    linkStatus: 'lost',
     primaryUrl:
       'https://podcastermage.podbean.com/e/67-level-up-la-coherence-a-magic-avec-j-e-depraz/',
     description:
       "Le Pro Tour player Jean-Emmanuel Depraz (le même que sur 'Petite leçon de stops' dans cette librairie) explique pourquoi la cohérence — interne au deck et au plan de jeu — est la skill la plus sous-estimée du joueur compétitif.",
+    curatorNote:
+      "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub.",
   },
 
   {
@@ -1355,10 +1359,12 @@ export const articlesReferenceSeed: ReferenceArticle[] = [
     level: 'advanced',
     medium: 'podcast',
     language: 'fr',
-    linkStatus: 'live',
+    linkStatus: 'lost',
     primaryUrl: 'https://podcastermage.podbean.com/e/92-level-up-tourner-autours-de-cartes/',
     description:
       "Tous les tips and tricks pour 'tourner autour des cartes' — la skill de jouer autour des cartes adverses sans connaître leur main exacte. Range-finding et lecture d'informations cachées, en français.",
+    curatorNote:
+      "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub.",
   },
 
   {
@@ -1373,11 +1379,13 @@ export const articlesReferenceSeed: ReferenceArticle[] = [
     level: 'advanced',
     medium: 'podcast',
     language: 'fr',
-    linkStatus: 'live',
+    linkStatus: 'lost',
     primaryUrl:
       'https://podcastermage.podbean.com/e/125-level-up-les-heuristiques-c-est-pas-automatique/',
     description:
       'Les heuristiques — ces petites règles qui permettent de prendre des décisions plus rapidement — et leurs limites. Quand les appliquer, quand les remettre en question. Le pendant audio du PVDDR Six Heuristics dans cette même librairie.',
+    curatorNote:
+      "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub.",
   },
 
   {
@@ -1392,11 +1400,13 @@ export const articlesReferenceSeed: ReferenceArticle[] = [
     level: 'advanced',
     medium: 'podcast',
     language: 'fr',
-    linkStatus: 'live',
+    linkStatus: 'lost',
     primaryUrl:
       'https://podcastermage.podbean.com/e/164-dans-la-peau-d-un-grand-pere-a-magic-avec-erwan-maisonneuve/',
     description:
       "Erwan Maisonneuve, co-auteur du Manuel du Joueur de Control, parle de la science du control — l'art de gagner avec des decks qui jouent en réaction. Une masterclass française rare sur l'archétype le plus mal compris.",
+    curatorNote:
+      "The host closed the show's channel: the feed and the audio files are gone (checked on 2026-12-23). If you know where the episodes moved, please reach out on GitHub.",
   },
 
   // ==========================================================================

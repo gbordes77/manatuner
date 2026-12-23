@@ -68,29 +68,29 @@ const manaColors = {
 // Configuration de base partagée avec typographie MTG
 const baseTheme: ThemeOptions = {
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Inter", "Roboto", "Roboto Fallback", "Helvetica", "Arial", sans-serif',
     h1: {
-      fontFamily: '"Cinzel", "Playfair Display", serif',
+      fontFamily: '"Cinzel", "Cinzel Fallback", serif',
       fontSize: '3rem',
       fontWeight: 700,
       lineHeight: 1.2,
       letterSpacing: '0.02em',
     },
     h2: {
-      fontFamily: '"Cinzel", "Playfair Display", serif',
+      fontFamily: '"Cinzel", "Cinzel Fallback", serif',
       fontSize: '2.5rem',
       fontWeight: 600,
       lineHeight: 1.3,
       letterSpacing: '0.01em',
     },
     h3: {
-      fontFamily: '"Cinzel", "Playfair Display", serif',
+      fontFamily: '"Cinzel", "Cinzel Fallback", serif',
       fontSize: '2rem',
       fontWeight: 600,
       lineHeight: 1.4,
     },
     h4: {
-      fontFamily: '"Cinzel", "Playfair Display", serif',
+      fontFamily: '"Cinzel", "Cinzel Fallback", serif',
       fontSize: '1.5rem',
       fontWeight: 500,
       lineHeight: 1.4,

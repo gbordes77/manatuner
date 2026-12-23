@@ -80,7 +80,11 @@ const PageLoader = () => {
             </Box>
           ))}
         </Box>
-        <Typography variant="h6" color="text.secondary" fontFamily='"Cinzel", serif'>
+        <Typography
+          variant="h6"
+          color="text.secondary"
+          fontFamily='"Cinzel", "Cinzel Fallback", serif'
+        >
           {t(message.main)}
         </Typography>
         <Typography variant="body2" color="text.secondary">

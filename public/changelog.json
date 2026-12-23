@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.13.0",
+  "current": "2.13.1",
   "versions": [
+    {
+      "version": "2.13.1",
+      "date": "2026-12-23",
+      "title": "Steadier pages, honest library links",
+      "highlights": [
+        "Pages no longer jump when the feedback banner and the fonts arrive.",
+        "Five French podcast episodes whose host closed the show are marked as lost."
+      ]
+    },
     {
       "version": "2.13.0",
       "date": "2026-12-23",
