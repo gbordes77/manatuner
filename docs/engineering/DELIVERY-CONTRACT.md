@@ -23,7 +23,7 @@ Access to Vercel uses the OIDC policy `github-release`: repository `gbordes77/ma
 
 The build job sets a placeholder `BLOB_READ_WRITE_TOKEN` because Vite only reads its presence to show the feedback question. The run fails if the placeholder reaches the output. The real credential stays in Vercel.
 
-Measured on commit `541ee34`: 5 min 05 (build and send timed separately) against 12 min 38 for the former Vercel build. Reasons and rejected options: [study](https://claude.ai/artifact/VvEYZ4TRQLHu8BUWyMVXhg) (private to the owner).
+First release on this path, `174c025`: 5 min 35 from push to public site. The last Vercel build, `541ee34`, took 12 min 38. This contract covers ManaTuner only; projects that do not go through GitHub follow their own instructions. Reasons and rejected options: [study](https://claude.ai/artifact/VvEYZ4TRQLHu8BUWyMVXhg) (private to the owner).
 
 GitHub branch protection and Vercel private settings are separate controls. The September audit evidence, from the former path, lives in `preuves-corrections/S002/`.
 

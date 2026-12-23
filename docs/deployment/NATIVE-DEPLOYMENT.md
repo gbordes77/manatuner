@@ -4,9 +4,19 @@ Depuis le 23 décembre 2026, un push sur `main` lance `.github/workflows/ci.yml`
 
 ## Règle pour toute personne ou IA qui publie
 
-**Pousser un commit validé sur `main` est la seule façon de publier.** Il faut l'accord du propriétaire pour ce push.
+**Pousser un commit validé sur `main` est la seule façon de publier ManaTuner.** Il faut l'accord du propriétaire pour ce push.
 
-Pourquoi : Vercel refaisait tout le travail de GitHub sur une machine plus lente (12 min 38 contre 5 min 05 pour le même commit). Aujourd'hui, les fichiers testés sont exactement les fichiers publiés.
+### Quels projets sont concernés
+
+| Projet                                                           | Comment publier                                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| ManaTuner (`gbordes77/manatuner`, projet Vercel `manatuner-pro`) | Par GitHub Actions uniquement, avec la méthode ci-dessous                                  |
+| Un projet qui ne passe pas par GitHub                            | Directement, par exemple avec `vercel --prod`, selon les instructions de ce projet         |
+| Un autre projet présent sur GitHub                               | Selon ses propres instructions. Ne pas y copier cette méthode sans demande du propriétaire |
+
+Avant de publier, vérifier dans quel dossier on se trouve et lire les instructions de ce projet. Les interdictions ci-dessous ne concernent que ManaTuner.
+
+Pourquoi : Vercel refaisait tout le travail de GitHub sur une machine plus lente (12 min 38, contre 5 min 35 pour la première publication par GitHub). Aujourd'hui, les fichiers testés sont exactement les fichiers publiés.
 
 ### Étapes
 

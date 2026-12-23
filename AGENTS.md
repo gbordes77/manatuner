@@ -53,9 +53,10 @@
 - Aucun reset destructif ni force-push.
 - Aucun commit, push ou déploiement sans autorisation du propriétaire.
 - Vérifier les conséquences automatiques d'un push sur main.
-- **Une seule façon de publier : pousser sur `main`.** GitHub Actions (`ci.yml`) fabrique et contrôle le site une fois, puis Vercel met en ligne ces mêmes fichiers. Suivre l'exécution jusqu'au vert de `Publish to manatuner.app`.
+- **Une seule façon de publier ManaTuner : pousser sur `main`.** GitHub Actions (`ci.yml`) fabrique et contrôle le site une fois, puis Vercel met en ligne ces mêmes fichiers. Suivre l'exécution jusqu'au vert de `Publish to manatuner.app`.
 - Ne jamais lancer `vercel --prod`, `vercel deploy` ou un déploiement depuis un outil Vercel, ni remettre `git.deploymentEnabled` à `true` hors du secours documenté, ni contourner un contrôle en échec.
 - Méthode complète, pannes et retour arrière : `docs/deployment/NATIVE-DEPLOYMENT.md`, à lire avant toute publication.
+- Cette règle vaut pour ManaTuner seulement. Les projets du propriétaire qui ne passent pas par GitHub peuvent toujours être déployés directement, selon leurs propres instructions.
 - Ne jamais versionner de secrets ou de fichiers temporaires.
 
 ## 4. Invariants fonctionnels et techniques

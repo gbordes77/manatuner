@@ -14,7 +14,7 @@
 - **Ship 2.7.8 :** persona P0/P1 — Joyride non-bloquant · EDH 4 colors · légende Perfect/Realistic · Share Discord
 - **Ship 2.7.9 (sécu) :** share URL **hash `#d=`** · wipe localStorage **complet** · `SECURITY.md` CSP = vercel.json · `react-router-dom@7.18.2`
 - **Tests unit :** **384** pass / 2 skip
-- **Publication (depuis le 2026-12-23) :** pousser sur `main`, rien d'autre. GitHub Actions fabrique et contrôle une fois, Vercel met en ligne ces mêmes fichiers. Jamais de `vercel --prod` ni de fabrication par Vercel. Méthode à suivre : `docs/deployment/NATIVE-DEPLOYMENT.md`
+- **Publication (depuis le 2026-12-23) :** pousser sur `main`, rien d'autre. GitHub Actions fabrique et contrôle une fois, Vercel met en ligne ces mêmes fichiers. Jamais de `vercel --prod` ni de fabrication par Vercel ici. Règle propre à ManaTuner : un projet qui ne passe pas par GitHub peut toujours être déployé directement. Méthode à suivre : `docs/deployment/NATIVE-DEPLOYMENT.md`
 - **Priorité business :** `LAUNCH.md` (distribution) — pas de feature gratuite
 - **Personas :** `docs/personas/mtg-player-personas.md`
 - **Sentry :** `@sentry/react` + `@sentry/vite-plugin` installés ; **init off** sans `VITE_SENTRY_DSN` ; scrubber `beforeSend` prêt ; **CSP sans** `*.ingest.sentry.io` tant que DSN unset — voir `SECURITY.md`
