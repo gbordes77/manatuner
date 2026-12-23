@@ -184,6 +184,122 @@ async function batchFetch(lookups: Lookup[], signal?: AbortSignal): Promise<void
   }
 }
 
+/** Comparable form of a printed name: accents, ligatures, apostrophes and hyphens do not count. */
+const printedNameKey = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+const frontFace = (name: string) => name.split(/\s*\/\/\s*/)[0]
+
+/** Scryfall refuses searches above 1,000 characters or 20 groups of conditions. */
+const SEARCH_MAX_CHARACTERS = 900
+const SEARCH_MAX_TERMS = 18
+/** `others`: cards that share this French name, such as Ponder and Contemplation. */
+export type FrenchName = { name: string; others: string[] }
+const frenchNames = new BoundedMap<string, FrenchName>(500)
+
+/**
+ * Read names as printed on French cards, many per request, and cache the cards they name.
+ * Returns the English front name of each one. When several cards share it, the most played wins.
+ */
+export async function batchFetchFrenchNames(
+  names: string[],
+  signal?: AbortSignal
+): Promise<Map<string, FrenchName>> {
+  for (const toTerm of [exactName, nameWords]) {
+    const unread = names.filter(
+      (name) => /[\p{L}\p{N}]{2}/u.test(name) && !frenchNames.has(printedNameKey(name))
+    )
+    await searchFrenchNames([...new Set(unread)], toTerm, signal)
+  }
+  return new Map(
+    names.flatMap((name) => {
+      const french = frenchNames.get(printedNameKey(name))
+      return french ? [[name, french] as const] : []
+    })
+  )
+}
+
+const exactName = (name: string) => `!"${name.replace(/"/g, '')}"`
+/**
+ * Cards print a no-break space before ":" and "!", which the exact search takes literally:
+ * "Invocation : Bahamut" finds nothing. Search its words, then keep the card with that very name.
+ * Word searches do read accents, so the words stay as typed.
+ */
+const nameWords = (name: string) =>
+  `(${name
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 1)
+    .map((word) => `name:"${word}"`)
+    .join(' ')})`
+
+async function searchFrenchNames(
+  names: string[],
+  toTerm: (name: string) => string,
+  signal?: AbortSignal
+): Promise<void> {
+  const asked = new Set(names.map(printedNameKey))
+  const terms = names.map(toTerm)
+  // While the service is failing, one card alone tells whether it answers: see `doubtful`.
+  while (terms.length && !doubtful && !isDown()) {
+    throwIfAborted(signal)
+    const group = [terms.shift()!]
+    while (
+      terms.length &&
+      group.length < SEARCH_MAX_TERMS &&
+      [...group, terms[0]].join(' or ').length < SEARCH_MAX_CHARACTERS
+    )
+      group.push(terms.shift()!)
+    try {
+      const { response, data } = await fetchJsonWithTimeout<{ data?: ScryfallCard[] }>(
+        'https://api.scryfall.com/cards/search?include_multilingual=true&q=' +
+          encodeURIComponent(`lang:fr (${group.join(' or ')})`),
+        {},
+        { timeoutMs: 8000, retries: 1, signal }
+      )
+      throwIfAborted(signal)
+      if (response.status === 429) setService('down')
+      else if (response.status >= 500) setService('doubtful')
+      // The full name wins: "Refus" is Disallow before the first half of "Refus // Soumission".
+      const whole = new Map<string, ScryfallCard[]>()
+      const fronts = new Map<string, ScryfallCard[]>()
+      const add = (index: typeof whole, printed: string, card: ScryfallCard) => {
+        const key = printedNameKey(printed)
+        index.set(key, [...(index.get(key) ?? []), card])
+      }
+      for (const card of data?.data ?? []) {
+        const printed = card.printed_name ?? card.card_faces?.[0]?.printed_name
+        if (!printed) continue
+        if (![printed, frontFace(printed)].some((name) => asked.has(printedNameKey(name)))) continue
+        add(whole, printed, card)
+        add(fronts, frontFace(printed), card)
+        const key = nameKey(frontFace(card.name))
+        if (!scryfallCache.get(key)?.data) scryfallCache.set(key, { data: card, notFound: false })
+      }
+      const rank = (card: ScryfallCard) => card.edhrec_rank ?? Infinity
+      for (const [key, cards] of new Map([...fronts, ...whole])) {
+        const [name, ...others] = [
+          ...new Set(
+            cards.sort((a, b) => (rank(a) < rank(b) ? -1 : 1)).map((card) => frontFace(card.name))
+          ),
+        ]
+        frenchNames.set(key, { name, others })
+      }
+    } catch (error) {
+      throwIfAborted(signal)
+      setService('doubtful')
+      // The names stay as typed: the search one by one still gets its chance.
+      // i18n-ignore: console log
+      console.warn('Scryfall French search failed:', error)
+    }
+  }
+}
+
 /**
  * Fetch a card from Scryfall with:
  * - In-memory BoundedMap cache
@@ -313,6 +429,7 @@ export function clearCardResolverCache(): void {
   pending.clear()
   setService('up')
   scryfallCache.clear()
+  frenchNames.clear()
 }
 
 /** Test helper: cache size. */

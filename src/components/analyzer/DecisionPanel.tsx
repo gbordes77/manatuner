@@ -1,4 +1,5 @@
-import { initialCompare, type CompareControls } from '../../utils/compareControls'
+import type { DeckCard } from '../../services/deckAnalyzer'
+import { englishPlan, initialCompare, type CompareControls } from '../../utils/compareControls'
 import { TempoPanel } from './TempoPanel'
 import { version } from '../../../package.json'
 import React, { useMemo, useState } from 'react'
@@ -170,7 +171,7 @@ export function DecisionPanel({
                 version,
                 plans: plans?.map((plan, i) =>
                   plan.swaps.length
-                    ? plan
+                    ? englishPlan(plan, [a, b][i].analysis.cards)
                     : { originalDeck: analysisDeckText([a, b][i].analysis), swaps: [] }
                 ),
                 populations,
@@ -179,7 +180,10 @@ export function DecisionPanel({
                 revisions: [a, b].map((r) => ({
                   timestamp: r.timestamp,
                   deck: analysisDeckText(r.analysis),
-                  cards: r.analysis.cards,
+                  cards: r.analysis.cards.map((card: DeckCard) => ({
+                    ...card,
+                    typedAs: undefined,
+                  })),
                   totalCards: r.analysis.totalCards,
                   totalLands: r.analysis.totalLands,
                   sourceModel: r.analysis.spellAnalysisModel,

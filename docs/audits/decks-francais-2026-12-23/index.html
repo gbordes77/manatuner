@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Decks français ManaTuner</title>
+    <meta
+      name="claude:search"
+      content="Bilan en français des essais de ManaTuner avec des decks Magic écrits en français. Montre le temps de lecture avant et après la correction, les cinq défauts corrigés, les contrôles passés et ce qui reste. Page bleue et blanche avec un graphique en barres."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0d1524);
+        --ink: light-dark(#14213a, #e9eef8);
+        --soft: light-dark(#e8f0fb, #16243d);
+        --blue: light-dark(#0d47a1, #0b3a86);
+        --bar: light-dark(#1565c0, #6fa8f5);
+        --bad: light-dark(#c62828, #ff8a80);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 Roboto,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding: clamp(28px, 5vw, 60px) max(5vw, 16px);
+      }
+      .band > * {
+        max-width: 1100px;
+        margin-inline: auto;
+      }
+      header {
+        background: var(--blue);
+        color: #fff;
+      }
+      h1 {
+        font:
+          700 clamp(30px, 5.5vw, 50px)/1.1 Cinzel,
+          Georgia,
+          serif;
+        margin: 0 auto 14px;
+        text-wrap: balance;
+      }
+      h2 {
+        font:
+          700 clamp(23px, 3vw, 30px)/1.2 Roboto,
+          sans-serif;
+        margin: 0 auto 18px;
+      }
+      p {
+        max-width: 68ch;
+      }
+      header p {
+        font-size: 19px;
+        margin: 0 auto 30px;
+        max-width: 1100px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+        gap: 4px 16px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .row b {
+        font-weight: 500;
+      }
+      .t {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .t i {
+        height: 30px;
+        border-radius: 4px;
+        background: #ffd54f;
+        flex: none;
+      }
+      .t.old i {
+        background: #ff8a80;
+      }
+      .t span {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .nums {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 28px;
+      }
+      .nums b {
+        display: block;
+        font-size: 40px;
+        line-height: 1.1;
+        color: var(--bar);
+      }
+      .soft {
+        background: var(--soft);
+      }
+      dl {
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 24px 40px;
+      }
+      dt {
+        font-weight: 700;
+        font-size: 18px;
+      }
+      dd {
+        margin: 4px 0 0;
+      }
+      li {
+        margin-bottom: 10px;
+        max-width: 72ch;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      @media (max-width: 560px) {
+        .row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <h1>Un deck en français donne maintenant le même résultat qu’en anglais</h1>
+      <p>
+        En ligne depuis la version 2.13.3. Temps de lecture de deux decks écrits en français, sans
+        numéros de carte :
+      </p>
+      <div>
+        <div class="row">
+          <b>Rakdos, avant</b>
+          <div class="t old"><i style="width: 62%"></i><span>30 s, puis échec</span></div>
+        </div>
+        <div class="row">
+          <b>Rakdos, après</b>
+          <div class="t"><i style="width: 2.1%"></i><span>1,0 s</span></div>
+        </div>
+        <div class="row">
+          <b>Dimir, avant</b>
+          <div class="t old"><i style="width: 40%"></i><span>19,4 s</span></div>
+        </div>
+        <div class="row">
+          <b>Dimir, après</b>
+          <div class="t"><i style="width: 2.5%"></i><span>1,2 s</span></div>
+        </div>
+      </div>
+    </header>
+    <section class="band">
+      <h2>Ce qui a été essayé</h2>
+      <div class="nums">
+        <div>
+          <b>39 sur 39</b>lectures identiques à l’anglais : 13 vrais decks, écrits de trois façons
+          (export Arena, noms seuls, tapés au téléphone sans accents)
+        </div>
+        <div>
+          <b>400 sur 400</b>cartes françaises tirées au hasard ont été trouvées, sans aucune
+          confusion
+        </div>
+        <div><b>1 610</b>tests automatiques réussis, dont cinq nouveaux pour le français</div>
+      </div>
+    </section>
+    <section class="band soft">
+      <h2>Les cinq défauts corrigés</h2>
+      <dl>
+        <div>
+          <dt>Listes sans numéros</dt>
+          <dd>
+            Le site demandait les cartes une par une et se faisait bloquer par Scryfall, le service
+            des cartes. Il les demande maintenant par groupes, au rythme autorisé.
+          </dd>
+        </div>
+        <div>
+          <dt>Mauvaise carte, sans prévenir</dt>
+          <dd>
+            « Contemplation », le nom français de Ponder, était lu comme une vieille carte anglaise
+            du même nom. Une liste française est maintenant lue en français. Si deux cartes portent
+            le même nom, le joueur est averti.
+          </dd>
+        </div>
+        <div>
+          <dt>Titres français refusés</dt>
+          <dd>
+            « Créatures », « Terrains », « Éphémères » ou « Side » arrêtaient l’analyse. Ils sont
+            acceptés.
+          </dd>
+        </div>
+        <div>
+          <dt>« 4 x Choc » mal lu</dt>
+          <dd>Le site cherchait une carte appelée « x Choc ». C’est corrigé.</dd>
+        </div>
+        <div>
+          <dt>Fichier de comparaison</dt>
+          <dd>
+            Avec des échanges de side dans un deck français, le fichier enregistré ne se rouvrait
+            plus. C’est réparé.
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section class="band">
+      <h2>Ce qu’il faut savoir</h2>
+      <ul>
+        <li>
+          Les résultats affichent les cartes avec leur nom anglais, même si la liste est en
+          français.
+        </li>
+        <li>
+          Trois parcours automatiques échouent encore. Ils échouent aussi sur la version en ligne :
+          ces corrections n’en sont pas la cause.
+        </li>
+        <li>
+          Firefox n’a pas démarré sur cet ordinateur. Le nouveau test passe sur Chrome, Safari, et
+          sur iPhone et Android simulés.
+        </li>
+        <li>
+          Ces essais ont été faits par ordinateur. Ils ne remplacent pas de vrais joueurs français.
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>

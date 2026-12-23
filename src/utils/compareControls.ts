@@ -197,28 +197,39 @@ export const initialCompare: CompareOptions = {
   draw: false,
 }
 
+function renamePlan(plan: BoardPlan, rename: (name: string) => string): BoardPlan {
+  return {
+    originalDeck: plan.originalDeck
+      .split('\n')
+      .map((line) => line.replace(/^(\d+ )(.+)$/, (_, n, name) => n + rename(name)))
+      .join('\n'),
+    swaps: plan.swaps.map((s) => ({
+      ...s,
+      cardIn: rename(s.cardIn),
+      cardOut: rename(s.cardOut),
+    })),
+  }
+}
+
+/** The file carries resolved cards, so a list typed in French must name them in English too. */
+export function englishPlan(plan: BoardPlan, cards: { name: string; typedAs?: string[] }[]) {
+  const english = new Map(
+    cards.flatMap((c) => (c.typedAs ?? []).map((typed) => [deckCardNameKey(typed), c.name]))
+  )
+  return renamePlan(plan, (name) => english.get(deckCardNameKey(name)) ?? name)
+}
+
 // Compare aliases only through audited face identities, never by fuzzy matching.
 function resolvePlan(plan: BoardPlan, cards: Count[]): BoardPlan {
   const identities = new Map(
     Object.entries(faceContracts).map(([alias, c]) => [deckCardNameKey(alias), c.name])
   )
-  const resolve = (name: string) => {
+  return renamePlan(plan, (name) => {
     const id = identities.get(deckCardNameKey(name))
     return id
       ? (cards.find((c) => identities.get(deckCardNameKey(c.name)) === id)?.name ?? name)
       : name
-  }
-  return {
-    originalDeck: plan.originalDeck
-      .split('\n')
-      .map((line) => line.replace(/^(\d+ )(.+)$/, (_, n, name) => n + resolve(name)))
-      .join('\n'),
-    swaps: plan.swaps.map((s) => ({
-      ...s,
-      cardIn: resolve(s.cardIn),
-      cardOut: resolve(s.cardOut),
-    })),
-  }
+  })
 }
 
 export function readCompare(raw: string) {

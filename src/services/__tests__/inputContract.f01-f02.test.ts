@@ -4,6 +4,8 @@ import { parseDecklist } from '../deckParser'
 import { batchFetchFromScryfall } from '../cardResolver'
 vi.mock('../cardResolver', () => ({
   batchFetchFromScryfall: vi.fn(async () => {}),
+  batchFetchFrenchNames: vi.fn(async () => new Map()),
+  getResolvedCard: vi.fn(),
   fetchCardFromScryfall: vi.fn(async () => null),
   fetchCardFromScryfallWithMeta: vi.fn(async () => ({ data: null, notFound: true })),
   clearCardResolverCache: vi.fn(),

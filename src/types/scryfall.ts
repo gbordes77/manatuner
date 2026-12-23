@@ -1,5 +1,7 @@
 export interface ScryfallCardFace {
   name: string
+  /** Name on the card itself when it is not in English. */
+  printed_name?: string
   mana_cost?: string
   type_line: string
   oracle_text?: string
@@ -17,6 +19,10 @@ export interface ScryfallCardFace {
 export interface ScryfallCard {
   id: string
   name: string
+  /** Name on the card itself when it is not in English. */
+  printed_name?: string
+  /** Popularity in Commander: 1 is the most played card. */
+  edhrec_rank?: number
   mana_cost?: string
   cmc: number
   type_line: string

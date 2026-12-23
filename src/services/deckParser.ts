@@ -179,7 +179,7 @@ export function detectSideboardStartLine(lines: string[]): number {
 
 /** Quantity + raw name patterns used across decklist formats. */
 export const DECKLIST_LINE_PATTERNS = [
-  /^(\d+)\s+(.+)$/,
+  /^(\d+)\s+(?:x\s+)?(.+)$/i,
   /^(\d+)x\s+(.+)$/i,
   /^(.+)\s+x(\d+)$/i,
 ] as const
@@ -230,19 +230,20 @@ export interface ParsedDeckEntry {
 function sectionHeader(line: string): DeckSection | undefined {
   const header = withoutAccents(line)
     .replace(/^(?:\/\/|#)\s*/, '')
-    .replace(/:$/, '')
+    .replace(/\s*:$/, '')
     .replace(/\s*\(\d+\)$/, '')
     .trim()
     .toLowerCase()
-  if (/^(deck|mainboard|main\s*board|main)$/.test(header)) return 'main'
-  if (/^(sideboard|sb|reserve)$/.test(header)) return 'sideboard'
+  if (/^(deck|main\s*board|main\s*deck|main|deck principal)$/.test(header)) return 'main'
+  if (/^(sideboard|side|sb|reserve)$/.test(header)) return 'sideboard'
   if (/^(commanders?|commandants?)$/.test(header)) return 'commander'
   if (header === 'compagnon') return 'companion'
   if (header === 'maybeboard' || header === 'companion') return header
   return undefined
 }
 const CATEGORY_HEADER =
-  /^(?:(?:\/\/|#)\s*)?(?:creatures?|lands?|spells?|instants?|sorceries|artifacts?|enchantments?|planeswalkers?|battles?)(?:\s*\(\d+\))?:?$/i
+  /^(?:(?:\/\/|#)\s*)?(?:creatures?|lands?|spells?|instants?|sorceries|artifacts?|enchantments?|planeswalkers?|battles?|terrains?|sorts?|ephemeres?|rituels?|artefacts?|enchantements?|batailles?)(?:\s*\(\d+\))?\s*:?$/i
+const isCategoryHeader = (line: string) => CATEGORY_HEADER.test(withoutAccents(line))
 
 /** Canonical input boundary. Never resolve or allocate copies before this returns. */
 export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warnings: string[] } {
@@ -255,7 +256,7 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
   // Explicit exports define their own populations. Inline prefixes never change state.
   const explicit = lines.some(
     (line) =>
-      sectionHeader(line.trim()) || CATEGORY_HEADER.test(line.trim()) || /^sb:/i.test(line.trim())
+      sectionHeader(line.trim()) || isCategoryHeader(line.trim()) || /^sb:/i.test(line.trim())
   )
   const split = explicit ? -1 : detectSideboardStartLine(lines)
   const entries: ParsedDeckEntry[] = []
@@ -281,7 +282,7 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
       section = header
       return
     }
-    if (CATEGORY_HEADER.test(line)) return
+    if (isCategoryHeader(line)) return
     if (/^(?:\/\/|#)/.test(line)) return
     const inline = /^sb:\s*/i.test(line)
     const parsed = parseDecklistLine(line.replace(/^sb:\s*/i, ''))

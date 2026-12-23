@@ -77,6 +77,18 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.13.3] - 2026-12-24 — Decks typed in French
+
+### Fixed
+
+- French card names without set codes are read in groups instead of one by one. Such lists took up to 30 seconds or failed.
+- Requests to Scryfall respect its limit of two per second.
+- In a French list, a name that also exists in English is read in French ("Contemplation" is Ponder). When several cards share a French name, the most played is used and a notice says so.
+- French category headers, "Side" and "4 x Name" lines are accepted.
+- A comparison file with sideboard swaps can be read back when the deck is in French.
+
+_En français : une liste écrite en français, même sans numéros de carte, est lue en quelques secondes et donne le même résultat qu'en anglais._
+
 ## [2.13.2] - 2026-12-23 — Spree at its real cost
 
 **Decks with Spree spells get a slightly different Health Score.** Saved analyses keep their old score, marked as older: load the deck and analyze it again.

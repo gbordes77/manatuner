@@ -13,7 +13,12 @@ export function aggregateDeckCards(cards: readonly DeckCard[]): DeckCard[] {
     const existing = groups.get(key)
     if (existing) {
       const metadata = existing.resolved === false && card.resolved === true ? card : existing
-      groups.set(key, { ...metadata, quantity: existing.quantity + card.quantity })
+      const typedAs = [...new Set([...(existing.typedAs ?? []), ...(card.typedAs ?? [])])]
+      groups.set(key, {
+        ...metadata,
+        quantity: existing.quantity + card.quantity,
+        typedAs: typedAs.length ? typedAs : undefined,
+      })
     } else {
       groups.set(key, card)
     }

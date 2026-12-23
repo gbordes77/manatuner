@@ -52,6 +52,7 @@
   "Could not resolve most cards ({notFoundQty}/{totalQty} not found). Check names: {names}": "La plupart des cartes n'ont pas été reconnues ({notFoundQty}/{totalQty} {notFoundQty|introuvable|introuvables}). Vérifiez les noms : {names}",
   "Try again to resolve: {names}.": "Réessayez pour identifier : {names}.",
   "Check these card names: {names}.": "Vérifiez ces noms de cartes : {names}.",
+  "\"{typedName}\" is the French name of several cards. It was read as {name}, the most played. For {others}, add the set and card number, such as (FDN) 98.": "« {typedName} » est le nom français de plusieurs cartes. Il a été lu comme {name}, la plus jouée. Pour {others}, ajoutez l’extension et le numéro de la carte, par exemple (FDN) 98.",
   "Mana calculations are unavailable until all library cards are resolved.": "Les calculs de mana sont indisponibles tant que toutes les cartes de la bibliothèque ne sont pas identifiées.",
   "{skipped} cards left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.": "{skipped} {skipped|carte exclue|cartes exclues} de la note de mana : {skipped|son|leur} coût utilise des symboles hors du modèle, comme le mana phyrexian ou neigeux.",
   "{skipped} card left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.": "{skipped} carte exclue de la note de mana : son coût utilise des symboles hors du modèle, comme le mana phyrexian ou neigeux.",

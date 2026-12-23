@@ -6,8 +6,18 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.13.2",
+  "current": "2.13.3",
   "versions": [
+    {
+      "version": "2.13.3",
+      "date": "2026-12-24",
+      "title": "Decks typed in French",
+      "highlights": [
+        "A list of French card names, even without card numbers, is read in seconds and gives the same result as in English.",
+        "When several cards share a French name, the most played is used and a notice says so.",
+        "French category headers such as Créatures and Terrains are accepted."
+      ]
+    },
     {
       "version": "2.13.2",
       "date": "2026-12-23",

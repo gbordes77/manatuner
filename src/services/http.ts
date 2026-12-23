@@ -121,7 +121,8 @@ function parseRetryAfterMs(header: string | null, attempt: number): number {
 
 // One queue for every API consumer (collection, fallback, metadata, images, retries).
 // The browser provides User-Agent; Accept is explicit below. No proxy or deck upload.
-const SCRYFALL_REQUEST_INTERVAL_MS = 110
+// Scryfall allows two card requests per second, then refuses everything for 30 seconds.
+const SCRYFALL_REQUEST_INTERVAL_MS = 550
 let scryfallQueue: Promise<unknown> = Promise.resolve()
 let scryfallNextRequestAt = 0
 

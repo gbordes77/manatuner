@@ -3,6 +3,7 @@ import { MANA_COLORS, ManaColor, WUBRG_COLORS } from '../types'
 import type { LandManaColor, LandMetadata } from '../types/lands'
 import type { ScryfallCard } from '../types/scryfall'
 import {
+  batchFetchFrenchNames,
   batchFetchFromScryfall,
   batchFetchPrintings,
   fetchCardFromScryfall as resolveCardFromScryfall,
@@ -22,6 +23,7 @@ import {
   applyCommanderFallback as applyCommanderFallbackPure,
   cleanCardName as cleanCardNamePure,
   parseDecklist,
+  type ParsedDeckEntry,
 } from './deckParser'
 import { landService } from './landService'
 import {
@@ -123,6 +125,8 @@ export function countActiveWubrgFromSpells(
 
 export interface DeckCard {
   name: string
+  /** Names written in the list when they differ from `name`: French names, typos. */
+  typedAs?: string[]
   quantity: number
   manaCost: string
   colors: ManaColor[]
@@ -564,13 +568,15 @@ export class DeckAnalyzer {
         : []
     )
     if (printings.length) await batchFetchPrintings(printings, signal)
+    const french = await this.readFrenchNames(entries, cardNames, parsed.warnings, signal)
     const resolutions = new Map<
       string,
       Awaited<ReturnType<typeof resolveCardFromScryfallWithMeta>>
     >()
     for (const entry of entries) {
       throwIfAborted(signal)
-      const { name, quantity } = entry
+      const { quantity } = entry
+      const name = french.get(deckCardNameKey(entry.name)) ?? entry.name
       // Use LandService for precise land detection with ETB analysis
       const key = deckCardNameKey(name)
       const knownLand = landService.getLandSync(name)
@@ -659,6 +665,8 @@ export class DeckAnalyzer {
 
       cards.push({
         name: canonicalName,
+        typedAs:
+          deckCardNameKey(entry.name) === deckCardNameKey(canonicalName) ? undefined : [entry.name],
         quantity,
         manaCost,
         colors,
@@ -685,6 +693,56 @@ export class DeckAnalyzer {
 
     // Compatibility delegate: preserves explicit command-zone assignments.
     return withDeckLandColors(aggregateDeckCards(this.applyCommanderFallback(cards)))
+  }
+
+  /**
+   * English name of each card typed in French. In a mostly French list, a name that also exists in
+   * English is read in French: "Contemplation" is Ponder, not the English Contemplation.
+   */
+  private static async readFrenchNames(
+    entries: ParsedDeckEntry[],
+    names: string[],
+    warnings: string[],
+    signal?: AbortSignal
+  ): Promise<Map<string, string>> {
+    const spells = names.filter((name) => !landService.getLandSync(name))
+    const cardOf = (name: string) => getResolvedCard(name)?.data
+    const unknown = spells.filter((name) => !cardOf(name))
+    const sameInEnglish = spells.filter((name) =>
+      [cardOf(name)?.name, ...(cardOf(name)?.card_faces ?? []).map((face) => face.name)].some(
+        (english) =>
+          english && deckCardNameKey(cleanCardNamePure(english)) === deckCardNameKey(name)
+      )
+    )
+    const byPrinting = spells.length - unknown.length - sameInEnglish.length
+    const french = new Map<string, string>()
+    const read = async (typed: string[]) => {
+      for (const [typedName, { name, others }] of await batchFetchFrenchNames(typed, signal)) {
+        french.set(deckCardNameKey(typedName), name)
+        if (others.length)
+          warnings.push(
+            msgf(
+              '"{typedName}" is the French name of several cards. It was read as {name}, the most played. For {others}, add the set and card number, such as (FDN) 98.',
+              { typedName, name, others: others.join(', ') }
+            )
+          )
+      }
+    }
+    if (unknown.length) await read(unknown)
+    if (!sameInEnglish.length || french.size + byPrinting <= sameInEnglish.length) return french
+
+    // The printing settles it when the list gives one. Its own key keeps the English card cached.
+    const printed = sameInEnglish.flatMap((name) => {
+      const printing = entries.find((entry) => entry.name === name && entry.printing)?.printing
+      return printing ? [{ typed: name, name: `${printing.set}/${printing.number}`, printing }] : []
+    })
+    if (printed.length) await batchFetchPrintings(printed, signal)
+    for (const { typed, name } of printed) {
+      const card = cardOf(name)
+      if (card) french.set(deckCardNameKey(typed), cleanCardNamePure(card.name))
+    }
+    await read(sameInEnglish.filter((name) => !french.has(deckCardNameKey(name))))
+    return french
   }
 
   /** Thin delegate → deckParser.applyCommanderFallback (T08). */

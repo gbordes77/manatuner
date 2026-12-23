@@ -265,3 +265,62 @@ test('an unknown address answers in both languages', async ({ page }) => {
   await page.getByRole('link', { name: 'Ouvrir l’analyseur' }).click()
   await expect(page).toHaveURL(/\/fr\/analyseur$/)
 })
+
+test('a deck typed in French gives the English result, swaps and comparison file included', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  const french = {
+    Contresort: 'Counterspell',
+    Foudre: 'Lightning Bolt',
+    'Elfes de Llanowar': 'Llanowar Elves',
+    'Terreur tolariane': 'Tolarian Terror',
+    'Éclair de faille': 'Rift Bolt',
+  }
+  const searches = []
+  await page.route('https://api.scryfall.com/cards/search**', (route) => {
+    const q = new URL(route.request().url()).searchParams.get('q')
+    searches.push(q)
+    const data = Object.entries(french)
+      .filter(([printed]) => q.includes(`!"${printed}"`))
+      .map(([printed_name, name]) => ({ ...cards.find((c) => c.name === name), printed_name }))
+    return route.fulfill({ json: { data }, status: data.length ? 200 : 404 })
+  })
+  const lands = (island, mountain, forest) => `8 ${island}\n8 ${mountain}\n8 ${forest}`
+  const list = [
+    'Créatures (20)\n10 Elfes de Llanowar\n10 Terreur tolariane',
+    'Éphémères (16)\n8 Contresort\n8 Foudre',
+    `Terrains (24)\n${lands('Île', 'Montagne', 'Forêt')}`,
+    'Réserve (4)\n4 Éclair de faille',
+  ].join('\n\n')
+  const english =
+    `10 Llanowar Elves\n10 Tolarian Terror\n8 Counterspell\n8 Lightning Bolt\n` +
+    `${lands('Island', 'Mountain', 'Forest')}\n\nSideboard\n4 Rift Bolt`
+  const read = async (typed) => {
+    await analyze(page, typed)
+    await expect(page.getByText('Chance à son tour').first()).toBeVisible(slow)
+    return page.getByTestId('analysis-results').innerText()
+  }
+  // English first: the comparison below starts from the French list.
+  const expected = await read(english)
+  expect(await read(list)).toBe(expected)
+  expect(searches).toHaveLength(1)
+
+  await page.getByRole('button', { name: 'Comparer un changement' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('B · Principal · prévoir des échanges de side').click()
+  await dialog.getByRole('combobox', { name: /^B · .*entr/i }).selectOption('Éclair de faille')
+  await dialog.getByRole('combobox', { name: /^B · .*sort/i }).selectOption('Contresort')
+  await dialog
+    .getByRole('button', { name: /^Ajouter/ })
+    .last()
+    .click()
+  await dialog.getByRole('button', { name: 'Analyser la variante' }).click()
+  await expect(dialog.getByTestId('comparison-spell').first()).toBeVisible(slow)
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: /^JSON privé/ }).click(),
+  ])
+  await dialog.locator('input[type=file]').setInputFiles(await file.path())
+  await expect(dialog.getByText(/Les cartes enregistrées sont identiques/)).toBeVisible(slow)
+})
