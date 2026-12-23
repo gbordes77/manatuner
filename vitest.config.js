@@ -4,6 +4,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Vercel's builder is several times slower than a laptop; 5 s blocked a release.
+    testTimeout: 15000,
     environment: "jsdom",
     setupFiles: "./tests/setup.js",
     globals: true,
