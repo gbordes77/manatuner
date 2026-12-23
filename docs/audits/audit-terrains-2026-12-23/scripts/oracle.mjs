@@ -211,12 +211,15 @@ export function odds(deck, size, spell, turn, ctx = {}) {
           const c = face.entryCost
           if (face.fetch?.cost.onEnter) results = crack([...board, { ...v, tapped: false }], board.length, drawn, t).map((b) => [h, b])
           else if (c) {
-            if (/^return a land you control/.test(c) || /^return (an untapped|a non-Lair)/.test(c)) {
-              const typed = c.match(/untapped (Plains|Island|Swamp|Mountain|Forest)/)
-              results = board.map((p, j) => ({ p, j })).filter(({ p }) => !typed || p.types & TYPE_BIT[typed[1]]).map(({ p, j }) => { const g = h.slice(); g[p.kind]++; return [g, [...board.filter((_, q) => q !== j), v]] })
+            // What leaves can be tapped for mana first, unless the card asks for an untapped land.
+            const typed = c.match(/\b(Plains|Island|Swamp|Mountain|Forest)\b/), untappedOnly = /untapped/.test(c)
+            const able = board.map((p, j) => ({ p, j })).filter(({ p }) => (!typed || p.types & TYPE_BIT[typed[1]]) && !(untappedOnly && p.tapped))
+            if (/^return/.test(c)) {
+              if (last && !untappedOnly) results = able.length ? [[h, [...board, v]]] : []
+              else results = able.map(({ p, j }) => { const g = h.slice(); g[p.kind]++; return [g, [...board.filter((_, q) => q !== j), v]] })
               if (/^return a land you control/.test(c)) { const g = h.slice(); g[i]++; results.push([g, board]) }
-            } else if (/^sacrifice (a|an untapped \w+) ?/.test(c) || /^sacrifice a land/.test(c)) results = board.map((_, j) => [h, [...board.filter((_, q) => q !== j), v]])
-            else if (/^sacrifice two/.test(c)) results = board.flatMap((_, a) => board.slice(a + 1).map((_, b) => [h, [...board.filter((_, q) => q !== a && q !== a + 1 + b), v]]))
+            } else if (/^sacrifice (a|an)\b/.test(c)) results = last && !untappedOnly ? (able.length ? [[h, [...board, v]]] : []) : able.map(({ j }) => [h, [...board.filter((_, q) => q !== j), v]])
+            else if (/^sacrifice two/.test(c)) results = last && !untappedOnly ? (board.length > 1 ? [[h, [...board, v]]] : []) : able.flatMap(({ j: a }, x) => able.slice(x + 1).map(({ j: b }) => [h, [...board.filter((_, q) => q !== a && q !== b), v]]))
             else if (/^pay \{1\}|^tap an untapped/.test(c)) results = board.length ? [[h, last ? [...board.slice(1), v] : [...board, v]]] : []
           }
           for (const [hh, bb] of results) { next(hh, bb); if (ok) break }

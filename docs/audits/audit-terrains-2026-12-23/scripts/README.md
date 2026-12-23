@@ -34,3 +34,5 @@ Quinze cas calculables de tête, avec le chiffre du site en face.
 | `build.mjs`           | Construit `index.html`, `RAPPORT.md` et `terrains.csv`                     |
 
 `build.mjs` et la mesure de `prototype.mjs` demandent aussi les listes de tournoi et les chiffres EDHREC du 23 décembre 2026. Ils ne sont pas dans le dépôt. Les deux autres commandes n'en ont pas besoin.
+
+Les scripts ont été corrigés après le rapport : un terrain peut servir avant d'être rendu ou sacrifié. Sur le code de la 2.10.1, ils trouvent 379 terrains faux au lieu de 375. `index.html`, `RAPPORT.md` et `terrains.csv` gardent les chiffres d'origine.

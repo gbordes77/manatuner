@@ -2,6 +2,8 @@
 
 Audit de ManaTuner 2.10.1. Ce document se lit seul. La même chose en page web : [index.html](index.html). Une ligne par terrain : [terrains.csv](terrains.csv). Pour refaire la mesure : [scripts](scripts/README.md).
 
+> **Corrigé le même jour en 2.11.0 et 2.11.1.** Voir les [résultats](RESULTATS.md). Le vrai total était de 379 terrains faux, et non 375 : l’outil de ce rapport a été corrigé depuis.
+
 ## 1. La réponse en trois phrases
 
 1. Toutes les extensions sont reconnues : les 1 228 terrains imprimés, de 1993 à Star Trek en novembre 2026, sont trouvés par leur nom.

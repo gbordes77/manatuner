@@ -169,7 +169,7 @@ export function readFace(face) {
     if (hit) { if (out.entry.kind !== 'untapped') out.unread.push('second entry: ' + line); out.entry = hit; if (/choose (a|up to two) colors?/.test(line)) out.choosesColor = true; if (/choose a basic land type/.test(line)) out.choosesType = true; continue }
     if ((m = line.match(/^When ~ enters, (?:sacrifice it unless you (.+)|(return a ~? ?land you control .+)|(sacrifice (?:a|two) lands?)|(return .+))\.?/i))) { out.entryCost = (m[1] ?? m[2] ?? m[3] ?? m[4]).replace(/\.$/, ''); continue }
     if ((m = line.match(/^If ~ would enter, (sacrifice .+?) instead\./))) { out.entryCost = m[1]; continue }
-    if (/^You may have ~ enter tapped as a copy/.test(line)) { out.copy = true; continue }
+    if (/^You may have ~ enter tapped as a copy/.test(line)) { out.copy = true; out.entry = { kind: 'tapped' }; out.abilities.push({ src: line, cost: readCost('{T}'), out: { mask: ANY, amount: 1, depends: 'that a land you control could produce' } }); continue }
     if (/^You may have ~ enter tapped\./.test(line)) { out.notes.push(line); continue }
     if (/^As ~ enters, choose (a|up to two) colors?/.test(line)) { out.choosesColor = true; continue }
     if (/^As ~ enters, choose a basic land type\.$/.test(line)) { out.choosesType = true; continue }
@@ -189,7 +189,8 @@ export function readFace(face) {
 /** One sheet per card. `front` tells whether the card you put in the deck is a land or a spell. */
 export function readCard(card) {
   const faces = card.card_faces ?? [card]
-  const lands = faces.filter((f) => isLandType(f.type_line)).map(readFace)
+  // Only a modal card lets you play its back face. A land that transforms starts as its front.
+  const lands = faces.filter((f, i) => isLandType(f.type_line) && (i === 0 || card.layout === 'modal_dfc' || !isLandType(faces[0].type_line))).map(readFace)
   const front = isLandType(faces[0].type_line) ? 'land' : card.layout === 'modal_dfc' ? 'modal' : 'spell'
   return { name: card.name, layout: card.layout, front, faces: lands, cost: faces[0].mana_cost ?? card.mana_cost ?? '', frontType: faces[0].type_line }
 }

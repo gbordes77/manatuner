@@ -7,7 +7,8 @@ export function mechanic(card, sheet) {
   const type = card.type_line
   if (sheet.front === 'modal') return 'Deux faces : sort ou terrain'
   if (sheet.front === 'spell') return 'Sort qui devient un terrain'
-  if (sheet.faces.length > 1) return card.layout === 'modal_dfc' ? 'Pathway' : 'Terrain qui se transforme en terrain'
+  if (sheet.faces.length > 1) return 'Pathway'
+  if (card.layout === 'transform') return 'Terrain qui se transforme en terrain'
   if (card.layout === 'adventure') return 'Terrain avec aventure'
   if (f.basic) return /Snow/.test(type) ? 'Base enneigée' : 'Terrain de base'
   if (f.copy) return 'Copie un autre terrain'

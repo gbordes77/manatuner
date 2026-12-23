@@ -109,11 +109,16 @@ async function specialFor(card, mech, sheet) {
   return null
 }
 const rows = []
+const five = await p.DeckAnalyzer.parseDeckList('1 Plains\n1 Island\n1 Swamp\n1 Mountain\n1 Forest')
 for (const card of cards) {
   const sheet = readCard(card), z = summarize(sheet), f = sheet.faces[0]
   const [dc] = await p.DeckAnalyzer.parseDeckList(`4 ${card.name}`)
-  const m = dc.landMetadata
-  const g = p.landPaymentGroups([dc])[0], gc = p.landPaymentGroups([dc], true)[0]
+  const asLand = Boolean(dc.isLand)
+  const m = dc.landMetadata ?? { etbBehavior: { type: 'always_untapped' }, category: 'spell', produces: [], producesAny: false }
+  // Search lands look at the rest of the deck, so every land is read beside the five basics.
+  const beside = (kind) => { if (!dc.isLand) return null; const all = p.landPaymentGroups([dc, ...five], kind), only = p.landPaymentGroups(five, kind).length; return all.length > only ? all[0] : null }
+  const real = beside(undefined), none = { mask: 0, amount: 0, untappedFrom: 1, untappedTo: NEVER }
+  const g = real ?? none, gc = beside({ isCreature: true, typeLine: 'Creature' }) ?? none
   const commanderOnly = card.legalities.standard !== 'legal' && card.legalities.modern !== 'legal' && card.legalities.commander === 'legal'
   const multi = ['opponents', 'opponentLands'].includes(f.entry.kind)
   const issues = []
@@ -121,7 +126,8 @@ for (const card of cards) {
   const fetchFree = f.fetch && f.fetch.cost.mana === 0 && !f.fetch.cost.needs.length ? f.fetch : null
 
   // 1. Is it really a land in the deck?
-  if (sheet.front === 'spell') add('faux', 'sort-compte-comme-terrain', '+', 'Le recto est un sort. Le site compte la carte comme un terrain et oublie le sort.')
+  if (!asLand && sheet.front !== 'spell') add('faux', 'non-reconnu', '-', 'Ce terrain est pris pour un sort.')
+  if (sheet.front === 'spell' && asLand) add('faux', 'sort-compte-comme-terrain', '+', 'Le recto est un sort. Le site compte la carte comme un terrain et oublie le sort.')
   if (sheet.front === 'modal') add('annonce', 'deux-faces', '+', 'Compté uniquement comme terrain, jamais comme sort. Le site l’écrit dans « Which sources count? ».')
   const unlocked = g.mask | (g.unlock?.mask ?? 0)
 
@@ -146,7 +152,7 @@ for (const card of cards) {
     }
     if (!(unlocked & 31) && z.restricted & 31 && !free && !(gc.mask & 31)) add('faux', 'couleur-oubliee', '-', `Aucune couleur comptée, même pour les sorts autorisés : ${z.restrictions.map((r) => r[0]).join(' ; ')}.`)
     const missing = free & 31 & ~unlocked & ~0
-    if (missing) add('faux', fetchFree ? 'recherche-ignoree' : 'couleur-oubliee', '-', `Ne compte pas ${clr(missing)}.`)
+    if (missing && !g.arrival) add('faux', fetchFree ? 'recherche-ignoree' : 'couleur-oubliee', '-', `Ne compte pas ${clr(missing)}.`)
     if (z.free & 32 && !(unlocked & 32) && (unlocked | gc.mask) & 31) add('cache', 'incolore-oublie', '-', 'Oublie le mana incolore {C}. Sans effet, sauf pour un coût {C}.')
     if (chosen && (unlocked & 31) === 31) add('cache', 'couleur-choisie', '+', 'Une seule couleur est choisie à l’entrée. Le site compte les cinq.')
     if (fetchFree && f.fetch.named.length === 2) add('cache', 'fetch-types-nommes', '-', 'Seules les deux couleurs nommées sont comptées. Un double ou un triome cherché en donne d’autres.')
@@ -163,10 +169,10 @@ for (const card of cards) {
   const entryApp = appEntry(m.etbBehavior)
   if (sheet.front !== 'spell') {
     const produces = free || z.conditional || z.restricted
-    const five = z.conditions.find(([t]) => /^you control five or more lands$/.test(t))
-    if (five) { add('faux', 'cinq-terrains', '+', 'Compte 2 manas même avant le cinquième terrain, dès qu’il est posé un tour plus tôt. La carte n’en donne aucun avant.') }
+    const fifth = z.conditions.find(([t]) => /^you control five or more lands$/.test(t))
+    if (fifth && !(g.usableFrom >= 5)) { add('faux', 'cinq-terrains', '+', 'Compte 2 manas même avant le cinquième terrain, dès qu’il est posé un tour plus tôt. La carte n’en donne aucun avant.') }
     const same = tw.same && entryApp.startsWith(tw.same) && (tw.same !== 'control_basic:' || /basic$/.test(entryApp))
-    if (!produces || five) { /* no mana: entry does not matter */ }
+    if (!produces || fifth || !real) { /* no mana: entry does not matter */ }
     else if (same && tWin === tw.w) {
       if (!/turn_threshold/.test(entryApp)) add('annonce', 'entree-approchee', '±', `Condition lue (${tText}), réduite à des tours fixes. Le site annonce que les entrées sous condition sont approchées.`)
     } else if (tw.reveal) {
@@ -182,18 +188,18 @@ for (const card of cards) {
   if (sheet.front !== 'spell') {
     const tAmount = z.freeAmount || (fetchFree || z.conditional || z.restricted ? 1 : 0)
     if (f.copy) add('cache', 'copie', '±', 'Copie un autre terrain. Le site le compte comme un mana sans couleur, dégagé.')
-    else if (tAmount === 0 && !free) add('faux', z.paid || z.resource || z.restricted ? 'mana-pas-gratuit' : 'sans-mana', '+', z.paid || z.resource || z.restricted ? 'Compte comme une source de mana gratuite. La carte n’en donne pas seule.' : 'Ne produit pas de mana. Le site le compte quand même pour un mana incolore.')
+    else if (tAmount === 0 && !free && real) add('faux', z.paid || z.resource || z.restricted ? 'mana-pas-gratuit' : 'sans-mana', '+', z.paid || z.resource || z.restricted ? 'Compte comme une source de mana gratuite. La carte n’en donne pas seule.' : 'Ne produit pas de mana. Le site le compte quand même pour un mana incolore.')
     if (g.amount > Math.max(1, tAmount) && !issues.some((i) => i.code === 'cinq-terrains')) add('faux', 'quantite-inventee', '+', `Compte ${g.amount} manas dès qu’il est là. La carte en donne ${tAmount || 0} sans condition.`)
-    if (tAmount > g.amount) add('faux', 'quantite-oubliee', '-', `Compte ${g.amount} mana. La carte en donne ${tAmount}.`)
+    if (tAmount > g.amount && real) add('faux', 'quantite-oubliee', '-', `Compte ${g.amount} mana. La carte en donne ${tAmount}.`)
     if (f.abilities.some((a) => a.out.how === 'all' && new Set(a.out.list).size > 1 && a.out.list.every((x) => x & 31)) && g.amount === 2) add('cache', 'deux-couleurs-a-la-fois', '-', 'Donne ses deux couleurs ensemble. Le site n’en utilise qu’une pour les symboles colorés.')
   }
   const more = z.conditions.filter(([t, , n]) => n > g.amount && !/five or more/.test(t))
   if (more.length && sheet.front !== 'spell') add(/Urza's|Locus/.test(more[0][0]) ? 'faux-deck' : 'cache', 'quantite-condition', '-', `Compte ${g.amount} mana. La carte en donne davantage si : ${more[0][0].replace(/^you control/, 'on contrôle')}.`)
   const rebound = /^return a land you control/.test(f.entryCost ?? '')
-  if (rebound) add('faux', 'rebond-trop-tot', '+', 'Compte 2 manas avec ce seul terrain. En jeu, il renvoie un autre terrain en main : rien à gagner avant le tour 3.')
+  if (rebound && !(g.usableFrom >= 3)) add('faux', 'rebond-trop-tot', '+', 'Compte 2 manas avec ce seul terrain. En jeu, il renvoie un autre terrain en main : rien à gagner avant le tour 3.')
 
   // 5. Restrictions to creatures
-  if (card.name === 'Plaza of Heroes') add('faux-deck', 'mauvaise-reserve', '±', 'Réservé aux sorts légendaires sur la carte. Le site le réserve aux créatures, légendaires ou non.')
+  if (card.name === 'Plaza of Heroes' && !m.restricted) add('faux-deck', 'mauvaise-reserve', '±', 'Réservé aux sorts légendaires sur la carte. Le site le réserve aux créatures, légendaires ou non.')
   if (/créatures seulement/.test(mechanic(card, sheet))) {
     const c = (gc.mask & 31) === 31, s = (g.mask & 31) === 31
     if (s) { if (!issues.some((i) => i.code === 'couleur-reservee')) add('faux', 'couleur-reservee', '+', 'Couleurs réservées aux créatures, comptées pour tous les sorts.') }
@@ -206,29 +212,45 @@ for (const card of cards) {
   if (f.entryCost && !/^return a land you control/.test(f.entryCost)) add('cache', 'cout-entree', '+', `Coût à l’entrée ignoré : ${f.entryCost}.`)
   if (f.makesType || f.gives) add('cache', 'effet-sur-les-autres', '-', 'Son effet sur les autres terrains n’est pas compté.')
 
-  const e0 = await effect(card, sheet, z, { mask: g.mask, unlock: g.unlock, amount: g.amount, from: g.untappedFrom, to: g.untappedTo, types: g.basicTypes }, multi)
+  const e0 = (await specialFor(card, mechanic(card, sheet), sheet)) ?? (await effect(card, sheet, z, real ?? {}, multi))
   const worst = Math.abs(e0.best.gap)
   for (const i of issues) {
     if (i.level === 'faux-deck') i.level = 'faux'
     else if (i.level === 'faux' && worst < 1 && !['couleur-contexte-absente', 'sort-compte-comme-terrain'].includes(i.code)) { i.level = 'cache'; i.small = true }
     else if (i.level === 'cache' && worst >= 1 && ['cout-entree'].includes(i.code)) i.level = 'faux'
   }
+  // Nothing hides here: a gap of one point or more without a reason above is reported too.
+  if (worst >= 1 && !issues.some((i) => i.level === 'faux' || i.level === 'annonce' || i.code === 'fetch-types-nommes')) add('faux', 'ecart-residuel', e0.best.gap > 0 ? '+' : '-', 'Écart mesuré sans erreur de lecture : simplification du calcul.')
+  // A simplification written in the interface for this very land is an announced one.
+  const told = new Set(['condition-couleur', 'couleur-contexte', 'couleur-contexte-absente', 'revelation-ignoree', 'revelation', 'quantite-condition', 'effet-sur-les-autres', 'copie', 'ecart-residuel', 'entree-approchee'])
+  if (m.limits?.length) for (const i of issues) if (told.has(i.code)) { i.level = 'annonce'; i.text += ` Le site l’écrit : « ${m.limits.join(' ')} »` }
   const level = issues.some((i) => i.level === 'faux') ? 'faux' : issues.some((i) => i.level === 'cache') ? 'cache' : issues.some((i) => i.level === 'annonce') ? 'annonce' : 'juste'
-  const e = (await specialFor(card, mechanic(card, sheet), sheet)) ?? e0
+  const e = e0
+
+  let reserved = null
+  if (z.restrictions.length && sheet.front !== 'spell') {
+    const rule = z.restrictions[0][0], type = /instant or sorcery/.test(rule) ? 'Instant' : /artifact/.test(rule) ? 'Artifact' : /legendary/.test(rule) ? 'Legendary Creature' : /colorless Eldrazi/.test(rule) ? 'Creature — Eldrazi' : /multicolored/.test(rule) ? 'Sorcery' : /creature spells?( of|$|,| or)|chosen type/.test(rule) && !/Dragon|Phyrexian/.test(rule) ? 'Creature — Human' : `Creature — ${(rule.match(/\b[A-Z][a-z]+( Lord)?\b/) ?? ['Human'])[0]}`
+    const [X, Y] = [e0.X ?? 'U', e0.Y ?? 'B'], eld = /colorless/.test(rule)
+    const costs = eld ? ['{2}', '{4}'] : /multicolored/.test(rule) ? [`{${X}}{${Y}}`, `{1}{${X}}{${Y}}`] : [`{${X}}`, `{1}{${X}}`, `{1}{${X}}{${Y}}`]
+    const lib = [...(await deckCards([[card.name, 4], [basicName[X], 10], [basicName[Y], 10]])), { name: 'Filler', quantity: 36, isLand: false, resolved: true, manaCost: '', colors: [], cmc: 0 }]
+    const deck = [[card.name, 4], [basicName[X], 10], [basicName[Y], 10]].map(([n, count]) => ({ sheet: readCard(byName.get(n)), count }))
+    const all = costs.map((s) => { const colors = eld ? [] : [...new Set(s.replace(/[^WUBRG]/g, ''))], c = cost(s), site = p.landsOnlyOdds(lib)({ manaCost: s, isCreature: /Creature/.test(type), typeLine: type, colors }).probability, truth = odds(deck, 60, c, c.mv, { creature: /Creature/.test(type), spell: { type_line: type, colors } }).p; return { spell: s, type, site: pct(site), truth: pct(truth), gap: Math.round((site - truth) * 1000) / 10 } })
+    reserved = all.reduce((a, b) => (Math.abs(b.gap) > Math.abs(a.gap) ? b : a))
+  }
 
   // 7. Do the engines agree?
   const one = { deckSize: 60, totalLands: 1, landColorSources: {}, physicalLands: [m] }
-  const exact = p.physicalManaProbability(one, p.parsePhysicalCost('{1}'), 1).status === 'exact'
-  const tempo = !('reason' in p.prepareTempo([{ ...dc, quantity: 60 }], '{1}', 1))
-  const policy = !('reason' in p.policyDeck([{ ...dc, isSideboard: false }]))
+  const exact = asLand && p.physicalManaProbability(one, p.parsePhysicalCost('{1}'), 1).status === 'exact'
+  const tempo = asLand && !('reason' in p.prepareTempo([{ ...dc, quantity: 60 }], '{1}', 1))
+  const policy = asLand && !('reason' in p.policyDeck([{ ...dc, isSideboard: false }]))
   rows.push({
     name: card.name, set: card.set, setName: card.set_name, setType: card.set_type, released: card.released_at, uri: card.scryfall_uri.split('?')[0],
     mechanic: mechanic(card, sheet), front: sheet.front, seed: seeds.has(card.name) || seeds.has(card.name.split(' // ')[0]),
     scope: card.released_at > TODAY ? 'à venir' : card.digital ? 'numérique' : card.set_type === 'funny' || card.security_stamp === 'acorn' ? 'humoristique' : 'papier',
     legal: ['standard', 'pioneer', 'modern', 'legacy', 'vintage', 'pauper', 'commander'].filter((x) => ['legal', 'restricted'].includes(card.legalities[x])),
-    rank: card.edhrec_rank ?? null, level, issues, effect: e.best, effects: e.all, mean: e.mean, single: e.single,
+    rank: card.edhrec_rank ?? null, level, issues, effect: e.best, effects: e.all, reserved, mean: e.mean, single: e.single,
     expected: `${sheet.front === 'spell' ? 'sort, pas un terrain' : `${clr(free)}${z.conditional & ~free ? ` (${clr(z.conditional & ~free)} sous condition)` : ''}${z.restricted & ~free ? ` (${clr(z.restricted & ~free)} réservé)` : ''} ×${z.freeAmount || Math.max(0, ...z.conditions.map((c) => c[2] ?? 1), free || z.conditional || z.restricted ? 1 : 0)}, ${tText}`}`,
-    got: `${clr(g.mask)}${g.unlock ? ` (${clr(g.unlock.mask & ~g.mask)} sous condition)` : ''}${(gc.mask & ~g.mask) ? ` (${clr(gc.mask & ~g.mask)} créatures)` : ''} ×${g.amount}, ${appEntryFr(m.etbBehavior)}`,
+    got: !asLand ? 'sort, pas un terrain' : `${clr(g.mask)}${g.unlock ? ` (${clr(g.unlock.mask & ~g.mask)} sous condition)` : ''}${(gc.mask & ~g.mask) ? ` (${clr(gc.mask & ~g.mask)} créatures)` : ''} ×${g.amount}, ${appEntryFr(m.etbBehavior)}`,
     category: m.category, karsten: clr(maskOf((m.produces ?? []).join(''))), producesAny: m.producesAny, engines: { exact, tempo, mulligan: policy }, text: (card.oracle_text ?? card.card_faces.map((x) => `${x.name}: ${x.oracle_text}`).join('\n//\n')),
   })
 }

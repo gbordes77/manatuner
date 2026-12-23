@@ -1,9 +1,10 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.10.1
+## État courant · 2.11.1
 
-- **Audit des terrains, 23 décembre :** [rapport](docs/audits/audit-terrains-2026-12-23/RAPPORT.md) ([page](docs/audits/audit-terrains-2026-12-23/index.html), [une ligne par terrain](docs/audits/audit-terrains-2026-12-23/terrains.csv)). 1 228 terrains reconnus, 375 mal compris. Le moteur est juste, les fiches le trompent. Aucun code modifié.
-- Suite proposée, en attente de décision : [mission de développement](docs/prompts/PROMPT-TERRAINS-DEV.md), trois lots. Écart moyen attendu sur les listes de tournoi : de 3,7 à 0,4 point.
+- **Terrains, 23 décembre :** trois lots livrés, 2.11.0 (`12052ad`) puis 2.11.1 (`6b2a609`). [Résultats](docs/audits/audit-terrains-2026-12-23/RESULTATS.md) ([page](docs/audits/audit-terrains-2026-12-23/resultats.html)) : 379 terrains faux avant, 67 après. Écart moyen de 3,27 à 0,29 point sur 50 listes neuves. Restent 3 terrains Standard, les filtres et Tron. [Audit](docs/audits/audit-terrains-2026-12-23/RAPPORT.md).
+- Page en ligne pour le propriétaire : artefact « Résultats terrains ManaTuner ». Chaque terrain est lu dans son texte par `landReader.ts`, et `landSeed.ts` est contrôlé contre les cartes dans les tests. Nouvelle extension : `npm run lands:check -- <code>`. Modèle de note `payable-spells-v3` : les anciennes analyses sont signalées et non comparées.
+- Repli : 2.10.1, `38700ec`, Vercel `GjgqSx5etcJ28DdGWN3NQ3tUn2Pt`, ou `git revert 6b2a609 12052ad` puis push.
 - **Reprise :** [du 22 au 23 décembre, de la 2.8.0 à la 2.10.0](docs/history/2026-12-22-23-de-2.8.0-a-2.10.0.md) donne le fil, les commits, le contrôle public et ce qui reste.
 - 2.10.1 : « ? » sur « Karsten target » (`HelpHint`) et choix automatique de « Standard » (`standardLegal`). Repli : 2.10.0, `90c73d6`, Vercel `3iXzbcbM6TZ7sEXRffJxMJxqzC1P`.
 - Un seul chiffre par sort : Compare, la liste et le Health Score appellent `landsOnlyOdds` (`joint-lands-v1`). [Compte rendu](docs/product/LOT-2.10.0-COMPTE-RENDU.md) · [Six profils](docs/product/PERSONA_AUDIT_2.10.0.html) ([texte](docs/product/PERSONA_AUDIT_2.10.0.md)) : 4,03/5 contre 3,92.
