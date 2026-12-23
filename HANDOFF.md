@@ -1,5 +1,12 @@
 # ManaTuner · 23 décembre 2026
 
+## État courant · 2.9.0 en ligne
+
+- Production `61d727c` (2.9.0), CI et Vercel réussis. Repli : `dpl_2ZLBmfc5B5yxUJ6VSEiM7AvC1pHJ` (2.8.0, `2342ecd`).
+- [Second audit](docs/audits/audit-complet-2026-12-23/index.html). À traiter d'abord (étape 6) : note « Fragile » de decks vainqueurs, contenu qui saute au chargement (0,31 à 0,50 en 4G lente), en-tête de 900 à 1 200 px, message trompeur quand Scryfall refuse.
+- Lots [4](docs/audits/audit-complet-2026-12-22/LOT-4-COMPTE-RENDU.md) et [5](docs/audits/audit-complet-2026-12-22/LOT-5-COMPTE-RENDU.md). Attendent le propriétaire : [essai avec cinq joueurs](docs/product/TEST-CINQ-JOUEURS.md) et publication du [kit](docs/launch/KIT-2.9.0.md). Rien n'a été posté.
+- Vercel construit avec la question de satisfaction activée. Pour reproduire en local : `VERCEL_ENV=production BLOB_READ_WRITE_TOKEN=dummy npm run build:vercel`.
+
 ## Lot 3 · 23 décembre 2026 · écran de résultat
 
 - [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-3-COMPTE-RENDU.md). Verdict et sorts les plus coûteux visibles sans défiler (`QuickVerdict`, `SpellOdds`), exemple en un clic, visite guidée sur demande, un seul score. Export Blueprint `manatuner.blueprint/v2` avec `healthScore`.

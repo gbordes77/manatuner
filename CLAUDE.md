@@ -4,10 +4,9 @@
 
 > En cas de contradiction avec ce fichier, `AGENTS.md` prime.
 
-## Latest (2026-08-02) — lire en premier
+## Latest — lire en premier
 
-- **Prod live :** **v2.7.9** · stamp **Engine v2.7.9** · SHA **`fdef163`** · https://www.manatuner.app
-- **Code `main` :** **`332501d`** — audit evolutions **T02–T05 FAIT** (hygiène ; **pas** encore en prod sauf « go prod »)
+- **État courant : `HANDOFF.md`.** Production en 2.9.0 (2026-12-23). Les versions, SHA et nombres de tests cités plus bas sont historiques.
 - **Boot :** `SESSION_START.md` · **Index docs :** `docs/README.md` · **État :** `docs/product/STATUS.md`
 - **SSOT session tech :** `docs/session/HANDOFF_2026-08-02.md` · suite : `docs/session/HANDOFF_NEXT.md`
 - **SSOT journée produit 08-01 :** `docs/session/HANDOFF_2026-08-01.md`

@@ -2,9 +2,8 @@
 
 **Ce fichier existe pour une seule raison : tu as un produit fini qui n'a pas d'utilisateurs.**
 
-> **Métriques produit (rafraîchies 2026-08-01 post v2.7.9 sécu) :** code **Engine v2.7.9** · unit **404** pass / 2 skip · vagues A–H + remédiations sécu I (share hash, wipe complet). Live peut encore servir 2.7.8 jusqu’au ship.  
-> **Message inchangé :** le goulot n’est **pas** une feature manquante — c’est la **distribution**.  
-> Détail : `docs/session/HANDOFF_NEXT.md` · sécu `docs/session/SECURITY_AUDIT_2026-08-01.md`. Ne pas rouvrir Moxfield URL / i18n FR / backend / Sentry / analytics decklist sans owner.
+> **23 décembre 2026 : version 2.9.0 en ligne.** Les textes, chiffres et images à poster sont dans le [kit de diffusion](docs/launch/KIT-2.9.0.md). Commencer par l'[essai avec cinq joueurs](docs/product/TEST-CINQ-JOUEURS.md).
+> Ne plus annoncer de calcul de mulligan « optimal » ni « aucun concurrent » : le seuil de mulligan a été retiré et la comparaison n'a jamais été vérifiée. L'état des lieux d'août ci-dessous est conservé pour mémoire.
 
 ---
 

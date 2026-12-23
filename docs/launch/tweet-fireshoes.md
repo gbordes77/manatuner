@@ -1,3 +1,5 @@
+> **Périmé depuis la 2.9.0.** Ces textes citent un calcul de mulligan retiré et des chiffres d'exemple non vérifiés. Utiliser le [kit 2.9.0](KIT-2.9.0.md).
+
 # Tweet @fireshoes — Ready to Post
 
 **Target date:** Mardi 21 avril 2026, 19h30 CET (13h30 EST)
