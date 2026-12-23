@@ -125,7 +125,9 @@ export function DecisionPanel({
         estimated
           ? 'Same calculation as the Castability list. Tapped lands count as tapped.'
           : 'Legal sequence with foresight. Printed payment only.',
-        'No target draw requirement · mana availability only · ' + model,
+        'No target draw requirement · mana availability only · ' +
+          model +
+          (row.note ? ' · ' + row.note : ''),
       ]
     : []
   function save(payload: object, selected?: string) {
@@ -273,6 +275,7 @@ export function DecisionPanel({
               <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
                 <Typography variant="subtitle2">
                   {label} · T{row.turn}
+                  {row.note && ` · ${row.note}`}
                 </Typography>
                 <select
                   aria-label="Spell to share"
@@ -349,6 +352,7 @@ export function DecisionPanel({
               >
                 <strong>
                   {r.name} · T{r.turn ?? '?'}
+                  {r.note && ` · ${r.note}`}
                 </strong>
                 <br />
                 {pct(r.A.percentage)} → {pct(r.B.percentage)}{' '}

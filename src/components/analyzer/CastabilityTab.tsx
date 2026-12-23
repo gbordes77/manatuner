@@ -40,6 +40,7 @@ import {
   readControls,
   type RecipeRow,
 } from '../../utils/castabilityRecipe'
+import { costNotes } from '../../utils/spellCost'
 import { analysisDeckText } from '../../utils/analysisText'
 import { version } from '../../../package.json'
 
@@ -736,6 +737,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                     isCreature={card.isCreature}
                     creatureOnlyExtraSources={creatureOnlyExtraSources}
                     isCommander={!!card.isCommander}
+                    notes={costNotes(card)}
                     inFormatHorizon={
                       !!card.isCommander ||
                       (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))

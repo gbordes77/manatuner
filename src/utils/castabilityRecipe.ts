@@ -2,6 +2,7 @@ import type { AccelerationSettings } from '../contexts/accelerationState'
 import type { DeckCard } from '../services/deckAnalyzer'
 import { aggregateDeckCards } from '../services/deckCardAggregation'
 import { FORMAT_REMOVAL_RATES, type ProducerManaCost } from '../types/manaProducers'
+import { sameCards } from './spellCost'
 import type { SideboardSwap } from '../components/analyzer/SideboardSwapEditor'
 
 export const recipeModels = { exact: 'goldfish-v1', estimate: 'joint-lands-v1' } as const
@@ -57,7 +58,7 @@ export function applySwaps(cards: DeckCard[], swaps: SideboardSwap[]) {
 export function readControls(raw: string, cards: DeckCard[]): RecipeControls {
   const data = JSON.parse(raw)
   if (data?.schema !== recipeSchema) throw new Error('Unsupported Castability recipe version.')
-  if (JSON.stringify(data.originalCards) !== JSON.stringify(cards))
+  if (!sameCards(data.originalCards, cards))
     throw new Error('Analyze the original list first. Card order, zones or metadata differ.')
   const { scope, model, swaps, settings } = data
   if (

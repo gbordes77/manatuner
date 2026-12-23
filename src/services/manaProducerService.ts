@@ -437,7 +437,8 @@ async function detectProducerFromScryfall(
       oracleText = data.card_faces[0]?.oracle_text || oracleText
     }
     const typeLine = data.card_faces?.[0]?.type_line ?? data.type_line ?? ''
-    const manaCost = data.mana_cost || data.card_faces?.[0]?.mana_cost || ''
+    // Two-half cards list both costs. The producer is the first half.
+    const manaCost = (data.mana_cost || data.card_faces?.[0]?.mana_cost || '').split('//')[0]
 
     const isCreature = typeLine.toLowerCase().includes('creature')
 

@@ -107,6 +107,8 @@ export interface DeckCard {
   isLand: boolean
   producedMana?: ManaColor[]
   cmc: number
+  /** Two-half card (Adventure, split, Room): cost, colors and turn are those of the first half. */
+  firstHalfOnly?: boolean
   // Card type detection (from Scryfall type_line)
   isCreature?: boolean
   /**
@@ -541,6 +543,7 @@ export class DeckAnalyzer {
       let cmc = 0
 
       let isCreature = false
+      let firstHalfOnly = false
       // resolved=true only when land seed or Scryfall found the card
       let resolved = false
       let resolution: 'ok' | 'not_found' | 'unavailable' = 'unavailable'
@@ -562,12 +565,18 @@ export class DeckAnalyzer {
           canonicalName = cleanCardNamePure(scryfallData.name)
           resolved = true
           resolution = 'ok'
-          const resolvedCost = scryfallData.mana_cost || frontFace?.mana_cost
+          // Scryfall joins both halves: "{2}{R} // {1}{R}". Only one of them is cast.
+          const joinedCost = scryfallData.mana_cost || frontFace?.mana_cost
+          firstHalfOnly = Boolean(joinedCost?.includes('//'))
+          const resolvedCost = firstHalfOnly
+            ? frontFace?.mana_cost || joinedCost?.split('//')[0].trim()
+            : joinedCost
           if (resolvedCost) {
             manaCost = resolvedCost
             const parsed = this.parseManaCost(manaCost)
             colors = parsed.colors
-            cmc = scryfallData.cmc ?? parsed.cmc
+            // A split card counts both halves in its mana value everywhere but on the stack.
+            cmc = scryfallData.layout === 'split' ? parsed.cmc : (scryfallData.cmc ?? parsed.cmc)
             // Detect creature type from Scryfall type_line
             isCreature = spellType?.toLowerCase().includes('creature') ?? false
           } else {
@@ -597,6 +606,7 @@ export class DeckAnalyzer {
         colors,
         isLand,
         isCreature: isCreature || undefined,
+        firstHalfOnly: firstHalfOnly || undefined,
         isCommander: entry.section === 'commander' || undefined,
         producedMana,
         cmc,

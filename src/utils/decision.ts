@@ -3,6 +3,7 @@ import type { DeckCard } from '../services/deckAnalyzer'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import { DECKLIST_MAX_CARDS } from '../services/deckParser'
 import { landsOnlyOdds } from '../services/payableSpells'
+import { costNotes } from './spellCost'
 import { recipeModels } from './castabilityRecipe'
 import { comparisonBlockReason, savedSpellResult, COMPARISON_MODEL } from './comparison'
 
@@ -51,8 +52,7 @@ function estimator(r: AnalysisRecord, cards: DeckCard[]): (spell: DeckCard) => V
     return result
       ? { percentage: result.probability * 100 }
       : {
-          reason:
-            'Printed payment missing or outside the model, such as Phyrexian, snow or two-half costs.',
+          reason: 'Printed payment missing or outside the model, such as Phyrexian or snow mana.',
         }
   }
 }
@@ -88,6 +88,7 @@ export function decision(a: AnalysisRecord, b: AnalysisRecord, model: Model) {
         A,
         B,
         delta,
+        note: costNotes(spell).join(' · ') || undefined,
       },
     ]
   })

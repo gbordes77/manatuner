@@ -84,6 +84,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     inFormatHorizon = false,
     horizonLabel,
     isCommander = false,
+    notes = [],
     reportRow,
     precomputed,
   }) => {
@@ -460,6 +461,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     isCommander && horizonLabel,
                     turn && `T${turn}`,
                     showsRamp && `lands only ${displayPercent(acceleratedResult!.base.p2)}%`,
+                    ...notes,
                   ]
                     .filter(Boolean)
                     .join(' · ')}

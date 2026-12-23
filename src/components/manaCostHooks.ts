@@ -59,6 +59,8 @@ export interface ManaCostRowProps {
   inFormatHorizon?: boolean
   /** Short horizon label for chip (e.g. "T4–T8" or "Command zone"). */
   horizonLabel?: string
+  /** Short warnings about the printed cost, see `costNotes`. */
+  notes?: string[]
   /** EDH: card lives in the command zone (always available). */
   isCommander?: boolean
 }

@@ -58,6 +58,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { DeckCard } from '../../services/deckAnalyzer'
+import { sameCards } from '../../utils/spellCost'
 import { toCloneableDeckCards } from '../../services/mulliganSimulatorAdvanced'
 import {
   ARCHETYPE_CONFIGS,
@@ -1065,10 +1066,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                       data.seed > 0xffffffff
                     )
                       throw Error()
-                    if (
-                      !Array.isArray(data.cards) ||
-                      JSON.stringify(data.cards) !== JSON.stringify(cards)
-                    ) {
+                    if (!sameCards(data.cards, cards)) {
                       setRestoreStatus(
                         'Cards, order, zones or metadata differ. Analyze the original deck first. No settings changed.'
                       )
