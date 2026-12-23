@@ -86,7 +86,7 @@ export function ShareContext({
     <Box>
       <Typography variant="body2">
         {t(
-          'The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the list, name and tab to anyone with it. Recipients must reapply settings and analyze again.'
+          'The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the list, name and tab to anyone with it. It opens on the result, after looking up the card names on Scryfall. Settings are not included.'
         )}
       </Typography>
       <Box component="details" sx={{ my: 2 }} onToggle={() => setStatus('')}>

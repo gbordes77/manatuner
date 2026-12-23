@@ -52,7 +52,7 @@ describe('DeckAnalyzer.assertCardResolution (EDGE-GARBAGE)', () => {
       card({ name: 'CompletelyFakeSpell99', quantity: 4, resolution: 'unavailable' }),
     ]
     expect(() => DeckAnalyzer.assertCardResolution(cards)).toThrow(
-      /could not resolve any cards|scryfall unavailable/i
+      /card service, is not answering\. Your list is fine/i
     )
   })
 

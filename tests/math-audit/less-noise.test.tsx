@@ -60,7 +60,10 @@ it('exact mode names its column Exact, and the method matches the order shown', 
 
 it.each([
   ['sarah', 'Every color has enough lands (Karsten target).'],
-  ['natsuki', 'Red needs the most help: 20 sources for a Karsten target of 21.'],
+  [
+    'natsuki',
+    'Eidolon of the Great Revel sets a Karsten target of 21 sources (Red), out of reach with 20 lands. You have 20.',
+  ],
 ] as const)('%s can ask what a Karsten target is, on the spot', async (key, sentence) => {
   const analysis = await DeckAnalyzer.analyzeDeck(decks[key])
   render(

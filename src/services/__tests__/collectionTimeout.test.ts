@@ -106,12 +106,12 @@ describe('collection-only outage stays inside the analysis deadline', () => {
       if (url.includes('/collection')) return new Promise<Response>(() => {})
       const name = new URL(url).searchParams.get('exact') || 'Unknown'
       return new Promise<Response>((resolve) =>
-        setTimeout(() => resolve(new Response(JSON.stringify({ ...cards[1], name }))), 6000)
+        setTimeout(() => resolve(new Response(JSON.stringify({ ...cards[1], name }))), 3500)
       )
     })
     vi.stubGlobal('fetch', fetchMock)
     const result = DeckAnalyzer.analyzeDeck(
-      '24 Plains\n9 Savannah Lions\n9 QA Slow Spell\n9 QA Slower Spell\n9 QA Last Spell'
+      '24 Plains\n' + Array.from({ length: 9 }, (_, i) => `4 QA Slow Spell ${i}`).join('\n')
     ).catch((error) => error)
     await vi.advanceTimersByTimeAsync(29_999)
     const count = fetchMock.mock.calls.length
@@ -121,5 +121,30 @@ describe('collection-only outage stays inside the analysis deadline', () => {
     expect(fetchMock.mock.calls[count - 1][1]?.signal?.aborted).toBe(true)
     await vi.advanceTimersByTimeAsync(10_000)
     expect(fetchMock).toHaveBeenCalledTimes(count)
+  })
+  it('asks one card alone, then stops, when nothing answers', async () => {
+    const { DeckAnalyzer } = await import('../deckAnalyzer')
+    const { CardServiceError } = await import('../http')
+    const fetchMock = vi.fn((_url: string) => new Promise<Response>(() => {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const list = Array.from({ length: 20 }, (_, i) => `3 QA Spell ${i}`).join('\n')
+    const result = DeckAnalyzer.analyzeDeck(list).catch((error) => error)
+    await vi.advanceTimersByTimeAsync(12_500)
+    expect(await result).toBeInstanceOf(CardServiceError)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+  it.each([
+    ['a refusal', 429, { 'Retry-After': '30' }, 1],
+    ['a server error', 503, {}, 3],
+  ])('stops at once after %s', async (_, status, headers, requests) => {
+    const { DeckAnalyzer } = await import('../deckAnalyzer')
+    const { CardServiceError } = await import('../http')
+    const fetchMock = vi.fn(async (_url: string) => new Response('{}', { status, headers }))
+    vi.stubGlobal('fetch', fetchMock)
+    const list = Array.from({ length: 20 }, (_, i) => `3 QA Spell ${i}`).join('\n')
+    const result = DeckAnalyzer.analyzeDeck(list).catch((error) => error)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(await result).toBeInstanceOf(CardServiceError)
+    expect(fetchMock).toHaveBeenCalledTimes(requests)
   })
 })

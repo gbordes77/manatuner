@@ -534,7 +534,6 @@
   "delta unavailable": "écart indisponible",
   "A — deck by zone": "A — deck par zone",
   "B — deck by zone": "B — deck par zone",
-  "The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the list, name and tab to anyone with it. Recipients must reapply settings and analyze again.": "L'adresse affichée dans le navigateur ne suffit pas à partager ce deck. Partager copie un lien (#d=) qui révèle la liste, le nom et l'onglet à toute personne qui le reçoit. Elle devra remettre les réglages et relancer l'analyse.",
   "Preview context to share (optional)": "Aperçu du texte à partager (facultatif)",
   "The link contains deck, name and tab, not model settings. This optional text is separate from the link.": "Le lien contient le deck, son nom et l'onglet, pas les réglages. Ce texte facultatif est séparé du lien.",
   "Include deck name": "Inclure le nom du deck",
@@ -722,9 +721,17 @@
   "Got it": "Compris",
   "Skip tour": "Passer la visite",
   "Basic Plains — exact model demonstration": "Plaines de base — démonstration du modèle exact",
-  "Nature's Rhythm (Midrange Combo)": "Rythme de la nature (combo midrange)",
   "Mono-Red Aggro": "Aggro mono-rouge",
   "Azorius Control": "Contrôle Azorius",
   "Selesnya Limited — 40-card Draft": "Limité Selesnya — draft à 40 cartes",
-  "Atraxa, Praetors' Voice — Superfriends (Commander)": "Atraxa, voix des praetors — Superfriends (Commander)"
+  "Atraxa, Praetors' Voice — Superfriends (Commander)": "Atraxa, voix des praetors — Superfriends (Commander)",
+  "The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the list, name and tab to anyone with it. It opens on the result, after looking up the card names on Scryfall. Settings are not included.": "L'adresse affichée dans le navigateur ne suffit pas à partager ce deck. Partager copie un lien (#d=) qui révèle la liste, le nom et l'onglet à toute personne qui le reçoit. Il s'ouvre sur le résultat, après une recherche des noms de cartes sur Scryfall. Les réglages ne sont pas inclus.",
+  "{card} sets a Karsten target of {required} sources ({color}), out of reach with {lands} lands. You have {actual}.": "{card} fixe un objectif Karsten de {required} sources ({color}), hors de portée avec {lands} terrains. Vous en avez {actual}.",
+  "{color}: no land makes it. Your lands cannot cast {cards}.": "{color} : aucun terrain n'en produit. Vos terrains ne peuvent pas lancer {cards}.",
+  "{color}: only {n} lands make it, for {cards}.": [
+    "{color} : seulement {n} source, pour {cards}.",
+    "{color} : seulement {n} sources, pour {cards}."
+  ],
+  "Not counted as ramp": "Non comptées comme ramp",
+  "Selesnya Landfall (Standard)": "Selesnya, toucheterre (Standard)"
 }

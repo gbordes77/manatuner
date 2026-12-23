@@ -32,7 +32,8 @@ test('late route mount dismisses recovery without reloading the document', async
   await page.goto('/analyzer', { waitUntil: 'commit' })
   try {
     await chunkRequested
-    await expect(deckName(page)).toHaveCount(0)
+    // The page sent as HTML stays on screen, and no loading screen replaces it.
+    await expect(deckName(page)).toBeDisabled()
     await page.clock.runFor(11_000)
     await expect(retryButton(page)).toBeEnabled()
     await expect(page.getByRole('status').filter({ hasText: 'taking longer' })).toBeVisible()

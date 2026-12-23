@@ -33,7 +33,7 @@ async function fixture(page, cards = basics) {
     if (request.url().includes('/cards/collection')) {
       const names = request.postDataJSON().identifiers.map((c) => c.name.toLowerCase())
       await route.fulfill({
-        json: { object: 'list', data: cards.filter((c) => names.includes(c.name.toLowerCase())) },
+        json: { object: 'list', data: cards.filter((c) => names.includes(c.name.toLowerCase().split(' // ')[0])) },
       })
     } else {
       const url = new URL(request.url())
@@ -140,6 +140,8 @@ test('T07 real clipboard share opens in a separate clean browser context', async
     await second.addInitScript(() => localStorage.setItem('manatuner-onboarding-completed', 'true'))
     await fixture(second)
     await second.goto(url)
+    await expect(second.getByTestId('analysis-results')).toBeVisible()
+    await second.getByRole('button', { name: 'Edit Deck' }).click()
     await expect(second.getByPlaceholder(/paste your decklist/i)).toHaveValue(
       '24 Plains\n36 Savannah Lions'
     )
@@ -231,7 +233,7 @@ test('T03 real midrange persists explicit unsupported reasons across reload', as
   await expect(page.getByTestId('tab-manabase')).toHaveAttribute('aria-selected', 'true')
   expect(Object.keys(before.analysis.unsupportedSpellAnalysis).length).toBeGreaterThan(0)
   expect(Object.values(before.analysis.unsupportedSpellAnalysis).join(' ')).toMatch(
-    /Abandoned Air Temple|unsupported|not modeled|not supported/i
+    /Ba Sing Se|Fabled Passage|unsupported|not modeled|not supported/i
   )
   await page.reload()
   expect((await saved(page))[0]).toEqual(before)

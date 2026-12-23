@@ -119,8 +119,8 @@ test('a shared deck gives the same numbers in both languages', async ({ page }) 
   const encoded = Buffer.from(cleanDeck).toString('base64url')
   const read = async (path) => {
     await page.goto(`${path}#d=${encoded}&name=Test`)
-    await page.locator('[data-tour="analyze"]').click()
-    await expect(page.getByTestId('quick-verdict')).toBeVisible()
+    // A shared link opens on its result.
+    await expect(page.getByTestId('quick-verdict')).toBeVisible(slow)
     const cells = page.getByTestId('spell-odds').getByRole('listitem')
     await expect(cells.first()).toBeVisible()
     return cells.evaluateAll((rows) =>

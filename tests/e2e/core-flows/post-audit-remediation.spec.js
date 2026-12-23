@@ -153,6 +153,7 @@ for (const mode of ['success', 'denied', 'missing']) {
     try {
       const reopened = await clean.newPage()
       await reopened.goto(link)
+      await reopened.getByRole('button', { name: 'Edit Deck' }).click()
       await expect(editor(reopened)).toHaveValue(deckB)
       await expect(deckName(reopened)).toHaveValue(name)
       await expect.poll(() => reopened.evaluate(() => {

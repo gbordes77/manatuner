@@ -102,9 +102,9 @@ describe('Scryfall shared pacing B04', () => {
       'https://api.scryfall.com/cards/collection',
       {},
       { timeoutMs: 1000 }
-    ).catch((error) => error.name)
+    )
     await vi.advanceTimersByTimeAsync(1100)
-    expect(await first).toBe('HttpTimeoutError')
+    expect((await first).status).toBe(429)
     const second = fetchWithTimeout(
       'https://api.scryfall.com/cards/named?exact=A',
       {},

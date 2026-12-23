@@ -77,6 +77,31 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.13.0] - 2026-12-23 — Advice you can follow, ramp that is real
+
+**Some "Realistic" percentages are lower than in 2.12.0. Your deck did not get worse: cards that give no extra mana by themselves were counted as ramp.** Example: four Jack-o'-Lantern raised a four-drop from 63% to 73%. It stays at 63% now. The Health Score does not change: it never counted ramp.
+
+### Fixed
+
+- The verdict no longer asks for a number of sources that the deck cannot reach, such as 23 green sources with 23 lands in two colors. It names the card behind the target instead. A color that few lands make is stated as a fact. On 229 tournament lists, advice that could not be followed drops from 74 to 4.
+- A card counts as ramp only if it leaves at least one mana more by itself. Left out: mana that costs as much as it gives (Chromatic Star), a land given up (Crop Rotation), a death, an attack or an opponent (Shambling Ghast), another card (Mox Opal, Springleaf Drum, Gene Pollinator), or mana reserved for some spells. "Which sources count?" lists them with the reason.
+- Rituals count after their own cost: Dark Ritual adds two mana, not three.
+- Selvala and Joraga Treespeaker pay for their activation or level. Delighted Halfling makes colorless mana, except for legendary spells, which are not modeled.
+- When Scryfall does not answer, the message says so and keeps the list. It no longer blames the format of the list. The app stops after one or two attempts instead of about 40 requests and 30 seconds.
+- A shared link pasted in a tab already on the analyzer opens. Only the end of the address changed, and nothing happened.
+- A page already on screen is no longer replaced by a loading screen while its code arrives.
+
+### Changed
+
+- A shared link opens on the result. Card names are looked up on Scryfall at that moment. Settings are still not part of the link, and the deck you receive is not added to My Analyses.
+- The main example is a Selesnya Landfall deck and the red example a current Mono-Red deck, both from MTGO results of 2026-12-23. The former ones held cards banned in Standard.
+
+### Added
+
+- `npm run examples:check` fails when an example holds a card that left its format. It runs every night.
+
+_En français : le conseil de couleur peut toujours être suivi, les fausses cartes de ramp ne comptent plus, un lien partagé s'ouvre sur le résultat, et les exemples sont de nouveau légaux en Standard._
+
 ## [2.12.0] - 2026-12-23 — ManaTuner in French
 
 ### Added

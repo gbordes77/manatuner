@@ -8,7 +8,7 @@
  * @see docs/EXPERT_ANALYSES.md
  */
 
-import { MANA_PRODUCER_SEED, isInProducerSeed } from '../data/manaProducerSeed'
+import { MANA_PRODUCER_SEED, UNCOUNTED_RAMP_SEED, isInProducerSeed } from '../data/manaProducerSeed'
 import type {
   AccelContext,
   AcceleratedCastabilityResult,
@@ -24,13 +24,14 @@ import type {
 import { FORMAT_REMOVAL_RATES, colorMaskFromLetters } from '../types/manaProducers'
 import { computeAcceleratedCastability, computeCastabilityByTurn } from './castability'
 import { fetchCardFromScryfall } from './cardResolver'
+import { countableRamp, RAMP_SKIPPED, type RampSkipped } from './rampRules'
 
 // =============================================================================
 // CONSTANTS
 // =============================================================================
 
 const CACHE_KEY = 'manatuner_producer_cache'
-const CACHE_VERSION = '4.0' // Typed land searches, and two-half costs read by their first half.
+const CACHE_VERSION = '5.0' // Only cards that net mana by themselves (rampRules.ts).
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
 // =============================================================================
@@ -179,6 +180,15 @@ class ProducerCacheService {
 // Singleton instance
 export const producerCacheService = new ProducerCacheService()
 
+/** Why each mana card met so far does not count as ramp, by lowercase name. */
+const uncountedRamp = new Map<string, RampSkipped>(
+  Object.entries(UNCOUNTED_RAMP_SEED).map(([name, reason]) => [name.toLowerCase(), reason])
+)
+
+export function uncountedRampReason(cardName: string): RampSkipped | undefined {
+  return uncountedRamp.get(cardName.toLowerCase())
+}
+
 // =============================================================================
 // SCRYFALL DETECTION
 // =============================================================================
@@ -212,7 +222,7 @@ type DetectedProducerType =
 
 const BASIC_TYPE_COLORS = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' }
 
-export function analyzeOracleForMana(oracleText: string): {
+interface OracleMana {
   type: DetectedProducerType
   producesAny: boolean
   colorLetters: string[]
@@ -220,7 +230,25 @@ export function analyzeOracleForMana(oracleText: string): {
   oneShot: boolean
   delay?: number // override default delay (undefined = use default logic)
   doublerMultiplier?: number // for MANA_DOUBLER: 2x or 3x
-} {
+  /** Mana to pay after casting, before a searched land arrives. */
+  setup?: number
+  /** Some mana abilities were left out: read colors from the others, not from Scryfall. */
+  partial?: boolean
+  /** The card makes mana, but not in a way that counts. Set only when type is null. */
+  skipped?: RampSkipped
+}
+
+export function analyzeOracleForMana(oracleText: string): OracleMana {
+  const { text, skipped, setup } = countableRamp(oracleText || '')
+  const result = readManaAbilities(text)
+  const ignored = skipped.filter(({ ability }) => readManaAbilities(ability).type)
+  if (result.type) return { ...result, setup, partial: ignored.length > 0 }
+  // A Lander only searches in its reminder text, which is not read as an ability.
+  const lander = skipped.find(({ reason }) => reason === RAMP_SKIPPED.later)
+  return { ...result, skipped: ignored[0]?.reason ?? lander?.reason }
+}
+
+function readManaAbilities(oracleText: string): OracleMana {
   const result = {
     type: null as DetectedProducerType,
     producesAny: false,
@@ -468,13 +496,20 @@ async function detectProducerFromScryfall(
     // Step 1: Analyze oracle text to detect producer type
     const analysis = analyzeOracleForMana(oracleText)
 
-    if (!analysis.type) return null
+    if (!analysis.type) {
+      if (analysis.skipped) uncountedRamp.set(cardName.toLowerCase(), analysis.skipped)
+      return null
+    }
 
-    const { generic, colors } = parseManaCost(manaCost)
+    const cost = parseManaCost(manaCost)
+    const { colors } = cost
+    const generic = cost.generic + (analysis.setup ?? 0)
 
     // Step 2: Use Scryfall's produced_mana as primary color source
     // This is authoritative — Scryfall computes it from all card abilities
-    const scryfallProducedMana: string[] | undefined = data.produced_mana
+    const scryfallProducedMana: string[] | undefined = analysis.partial
+      ? undefined
+      : data.produced_mana
     let producesAny = analysis.producesAny
     let producesMask: number
 
@@ -622,7 +657,11 @@ async function detectProducerFromScryfall(
       delay: analysis.delay ?? (isCreature ? 1 : 0),
       isCreature,
       producesAmount: analysis.amount,
-      activationTax: 0,
+      // A ritual spends part of its own mana.
+      activationTax:
+        analysis.type === 'RITUAL' && /instant|sorcery/i.test(typeLine)
+          ? cost.generic + Object.values(colors).reduce((sum, n) => sum + (n ?? 0), 0)
+          : 0,
       producesMask,
       producesAny,
       oneShot: analysis.oneShot,
@@ -679,6 +718,9 @@ class ManaProducerService {
     // Check cache first (includes seed)
     const cached = producerCacheService.get(cardName)
     if (cached) return cached
+
+    // Read and settled before: no need to ask Scryfall again.
+    if (uncountedRamp.has(cardName.toLowerCase())) return null
 
     // Try Scryfall detection
     const detected = await detectProducerFromScryfall(cardName, signal)

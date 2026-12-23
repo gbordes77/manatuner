@@ -49,7 +49,6 @@
   "🎲 Your lands pay for a spell on its turn only {v}% of the time on average. Check the land count first, then the colors of your most fragile spells.": "🎲 En moyenne, vos terrains ne paient un sort à son tour que {v} % du temps. Vérifiez d'abord le nombre de terrains, puis les couleurs de vos sorts les plus fragiles.",
   "No main-deck cards found.": "Aucune carte trouvée dans le deck principal.",
   "Could not resolve any cards (cards not found on Scryfall). Check names: {names}": "Aucune carte n'a été reconnue (introuvables sur Scryfall). Vérifiez les noms : {names}",
-  "Could not resolve any cards (Scryfall unavailable or cards not found). Try again in a moment — {names}": "Aucune carte n'a été reconnue (Scryfall indisponible ou cartes introuvables). Réessayez dans un instant — {names}",
   "Could not resolve most cards ({notFoundQty}/{totalQty} not found). Check names: {names}": "La plupart des cartes n'ont pas été reconnues ({notFoundQty}/{totalQty} {notFoundQty|introuvable|introuvables}). Vérifiez les noms : {names}",
   "Try again to resolve: {names}.": "Réessayez pour identifier : {names}.",
   "Check these card names: {names}.": "Vérifiez ces noms de cartes : {names}.",
@@ -306,5 +305,13 @@
   "The policy calculation could not complete; no probability is available": "Le calcul de la stratégie n'a pas abouti ; aucune probabilité disponible",
   "Ritual": "Rituel de mana",
   "One-Shot": "Usage unique",
-  "Conditional": "Sous condition"
+  "Conditional": "Sous condition",
+  "Scryfall, the card service, is not answering. Your list is fine and has been kept. Try again in a minute.": "Scryfall, le service de cartes, ne répond pas. Votre liste n'est pas en cause et elle est conservée. Réessayez dans une minute.",
+  "It gives back no more mana than it costs.": "Elle ne rend pas plus de mana qu'elle n'en coûte.",
+  "It costs you a land.": "Elle vous coûte un terrain.",
+  "It needs another card to work.": "Elle a besoin d'une autre carte.",
+  "Its mana depends on what happens in the game.": "Son mana dépend du déroulement de la partie.",
+  "Its mana pays for some spells only.": "Son mana ne paie que certains sorts.",
+  "Its mana is gone the turn it arrives.": "Son mana est perdu dès le tour où elle arrive.",
+  "It asks for more mana later.": "Elle demande encore du mana plus tard."
 }

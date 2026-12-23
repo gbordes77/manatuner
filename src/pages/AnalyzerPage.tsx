@@ -40,6 +40,7 @@ import { DecisionFeedback } from '../components/feedback/DecisionFeedback'
 import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
+import { CARD_SERVICE_DOWN, CardServiceError, HttpTimeoutError } from '../services/http'
 import { PrivacyStorage } from '../lib/privacy'
 import { version } from '../../package.json'
 import { reportAnalysisCompleted } from '../services/analysisMetrics'
@@ -135,8 +136,10 @@ const AnalyzerPage: React.FC = () => {
   }, [])
   const [compareOpen, setCompareOpen] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
-  // An example is a demonstration: opening it shows its result without another click.
+  // Examples and shared links open on their result, without another click.
   const [pendingExample, setPendingExample] = useState<string | null>(null)
+  // Someone else's deck is shown, not added to My Analyses. Analyzing it again saves it.
+  const [pendingShared, setPendingShared] = useState(false)
   const [hasAnalyzed, setHasAnalyzed] = useState(false)
   const [focusDeckEditor, setFocusDeckEditor] = useState(false)
   const [commanderPreset, setCommanderPreset] = useState(false)
@@ -169,6 +172,28 @@ const AnalyzerPage: React.FC = () => {
     }
     setCommanderPreset(true)
   }, [])
+
+  const openSharedDeck = useCallback(() => {
+    const shared = parseShareParams((message) =>
+      dispatch(showSnackbar({ message, severity: 'error' }))
+    )
+    if (!shared?.deckList) return
+    setCommanderPreset(false)
+    clearCommanderPresetFlag()
+    dispatch(setDeckList(shared.deckList))
+    dispatch(setDeckName(shared.deckName))
+    if (shared.tab > 0) dispatch(setActiveTab(shared.tab))
+    // The person who receives a link came for the result, not for a form to submit.
+    setPendingShared(true)
+    setPendingExample(shared.deckList)
+    window.history.replaceState({}, '', window.location.pathname)
+  }, [clearCommanderPresetFlag, dispatch])
+
+  // A link pasted in a tab already on this page only changes the fragment: nothing reloads.
+  useEffect(() => {
+    window.addEventListener('hashchange', openSharedDeck)
+    return () => window.removeEventListener('hashchange', openSharedDeck)
+  }, [openSharedDeck])
 
   // URL share: hydrate deck from URL params on mount (once).
   // Also handles ?sample=1 shortcut from HomePage to auto-load the sample
@@ -239,19 +264,10 @@ const AnalyzerPage: React.FC = () => {
       }
     }
 
-    const shared = parseShareParams((message) =>
-      dispatch(showSnackbar({ message, severity: 'error' }))
-    )
-    if (shared && shared.deckList) {
-      setCommanderPreset(false)
-      clearCommanderPresetFlag()
-      dispatch(setDeckList(shared.deckList))
-      dispatch(setDeckName(shared.deckName))
-      if (shared.tab > 0) dispatch(setActiveTab(shared.tab))
-      window.history.replaceState({}, '', window.location.pathname)
-    }
+    openSharedDeck()
   }, [
     dispatch,
+    openSharedDeck,
     unlockFormatAuto,
     suggestFromDeckSize,
     markCommanderPreset,
@@ -326,7 +342,7 @@ const AnalyzerPage: React.FC = () => {
   }, [])
 
   const handleAnalyze = useCallback(
-    async (listOverride?: string) => {
+    async (listOverride?: string, save = true) => {
       if (listOverride !== undefined) dispatch(setDeckList(listOverride))
       flushDraftPersistence()
       const { deckList: draft, deckName: name, deckRevision } = analyzerStore.getState().analyzer
@@ -404,6 +420,7 @@ const AnalyzerPage: React.FC = () => {
           }
         })
 
+        if (!save) return
         // Auto-save to PrivacyStorage
         try {
           PrivacyStorage.saveAnalysis({
@@ -433,12 +450,15 @@ const AnalyzerPage: React.FC = () => {
         dispatch(setAnalysisResult(null))
         // Surface a more helpful error message when possible.
         const rawMessage = error instanceof Error ? error.message : ''
-        const userMessage = rawMessage
-          ? msgf(
-              'Failed to analyze deck: {rawMessage}. Use one quantity and card name per line, then retry.',
-              { rawMessage }
-            )
-          : msg('Failed to analyze deck. Please check the format and try again.')
+        const serviceDown = error instanceof CardServiceError || error instanceof HttpTimeoutError
+        const userMessage = serviceDown
+          ? CARD_SERVICE_DOWN
+          : rawMessage
+            ? msgf(
+                'Failed to analyze deck: {rawMessage}. Use one quantity and card name per line, then retry.',
+                { rawMessage }
+              )
+            : msg('Failed to analyze deck. Please check the format and try again.')
         dispatch(
           showSnackbar({
             message: userMessage,
@@ -464,8 +484,9 @@ const AnalyzerPage: React.FC = () => {
   useEffect(() => {
     if (pendingExample === null) return
     setPendingExample(null)
-    void handleAnalyze(pendingExample)
-  }, [pendingExample, handleAnalyze])
+    setPendingShared(false)
+    void handleAnalyze(pendingExample, !pendingShared)
+  }, [pendingExample, pendingShared, handleAnalyze])
 
   const handleClear = useCallback(() => {
     setExactExample(false)

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Paper, Typography } from '@mui/material'
+import { Box, Paper, Typography } from '@mui/material'
 import type { DeckCard } from '../../services/deckAnalyzer'
 import { producerActivationIssue } from '../../services/castability/producerContract'
+import { uncountedRampReason } from '../../services/manaProducerService'
 import { PRODUCER_TYPE_NAMES, type ProducerInDeck } from '../../types/manaProducers'
 import { useI18n, msg } from '../../i18n'
 
@@ -47,10 +48,12 @@ export function RampCoverage({
   const [limited, filter] = useState(false)
   const count = producers.reduce((sum, p) => sum + p.copies, 0)
   const profiles = new Map(producers.map((p) => [p.def.name.toLowerCase(), p.def]))
-  const others = cards.filter(
+  const unprofiled = cards.filter(
     (c) => !profiles.has(c.name.toLowerCase()) && (!c.isLand || limitation(c))
   )
-  if (!count && !others.some(limitation)) return null
+  const uncounted = unprofiled.filter((c) => !c.isLand && uncountedRampReason(c.name))
+  const others = unprofiled.filter((c) => !uncounted.includes(c))
+  if (!count && !uncounted.length && !others.some(limitation)) return null
   return (
     <Paper variant="outlined" sx={{ mb: 2, p: 1.5, overflowWrap: 'anywhere' }}>
       <Typography variant="subtitle2">
@@ -111,6 +114,16 @@ export function RampCoverage({
             </Typography>
           )
         })}
+        {uncounted.length > 0 && (
+          <Box sx={{ mt: 1.5 }} data-testid="uncounted-ramp">
+            <Typography variant="subtitle2">{t('Not counted as ramp')}</Typography>
+            {uncounted.map((c) => (
+              <Typography key={c.name} variant="body2">
+                <strong>{c.name}</strong> · {tm(uncountedRampReason(c.name))}
+              </Typography>
+            ))}
+          </Box>
+        )}
         {others.filter(limitation).map((c) => (
           <Typography key={c.name} variant="body2" sx={{ mt: 1 }}>
             <strong>{c.name}</strong> · {t('No ramp profile.')} {tm(limitation(c))}

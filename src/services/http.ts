@@ -1,11 +1,24 @@
 import { msg, msgf } from '../i18n/message'
 
+export const CARD_SERVICE_DOWN = msg(
+  'Scryfall, the card service, is not answering. Your list is fine and has been kept. Try again in a minute.'
+)
+
 /** Shared deadlines for Scryfall requests, including retries and response bodies. */
 export class HttpTimeoutError extends Error {
   readonly name = 'HttpTimeoutError'
   constructor(message: string = msg('Request timed out')) {
     super(message)
     Object.setPrototypeOf(this, HttpTimeoutError.prototype)
+  }
+}
+
+/** The card service refused or did not answer: the player's list is not the problem. */
+export class CardServiceError extends Error {
+  readonly name = 'CardServiceError'
+  constructor() {
+    super(CARD_SERVICE_DOWN)
+    Object.setPrototypeOf(this, CardServiceError.prototype)
   }
 }
 
@@ -153,6 +166,7 @@ async function request<T>(
   consume: (response: Response, signal: AbortSignal) => Promise<T>
 ): Promise<T> {
   const { timeoutMs = 8000, retries = 1 } = options
+  const deadline = Date.now() + timeoutMs
   return withTimeout(
     async (signal) => {
       for (let attempt = 0; ; attempt++) {
@@ -163,9 +177,11 @@ async function request<T>(
         throwIfAborted(signal)
         if (
           (response.status === 429 || (response.status >= 500 && response.status <= 599)) &&
-          attempt < retries
+          attempt < retries &&
+          // A pause longer than the time left is a refusal: say so now, do not wait for nothing.
+          parseRetryAfterMs(response.headers.get('Retry-After'), attempt) < deadline - Date.now()
         ) {
-          // Release the discarded body before retrying; respect long Retry-After until deadline.
+          // Release the discarded body before retrying.
           void response.body?.cancel().catch(() => {})
           await abortableDelay(
             parseRetryAfterMs(response.headers.get('Retry-After'), attempt),

@@ -76,6 +76,8 @@ for (const width of [768, 1440]) {
     await page.goto('/library')
     await page.goBack()
     await page.goto(url)
+    await expect(page.getByTestId('analysis-results')).toBeVisible()
+    await page.getByRole('button', { name: 'Edit Deck' }).click()
     await expect(page.getByPlaceholder(/paste your decklist/i)).toHaveValue('24 Mountain\n36 Lightning Bolt')
     await page.reload()
     await expect(page.getByPlaceholder(/paste your decklist/i)).toHaveValue('24 Mountain\n36 Lightning Bolt')
@@ -88,7 +90,7 @@ for (const width of [768, 1440]) {
   })
 }
 
-test('NR-M02 actual Try Example resolves all twenty public card names and saves sixty cards', async ({ page }) => {
+test('NR-M02 actual Try Example resolves all eighteen public card names and saves sixty cards', async ({ page }) => {
   const { default: sampleCards } = await import('../../fixtures/scryfall-sample-audit.json', { with: { type: 'json' } })
   await page.route('https://api.scryfall.com/**', async route => {
     if (route.request().url().includes('/cards/collection')) {
@@ -102,8 +104,8 @@ test('NR-M02 actual Try Example resolves all twenty public card names and saves 
   await expect(page.getByTestId('analysis-results')).toBeVisible()
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('manatuner_analyses'))[0])
   expect(record.analysis.totalCards).toBe(60)
-  expect(record.analysis.cards).toHaveLength(20)
-  expect(record.deckName).toBe("Nature's Rhythm (Midrange Combo)")
+  expect(record.analysis.cards).toHaveLength(18)
+  expect(record.deckName).toBe('Selesnya Landfall (Standard)')
 })
 
 test('NR-M24 global metadata outage reports an error and the same deck can be retried', async ({ page }) => {
@@ -114,7 +116,7 @@ test('NR-M24 global metadata outage reports an error and the same deck can be re
   await page.goto('/analyzer')
   await page.getByPlaceholder(/paste your decklist/i).fill('60 Lightning Bolt')
   await page.getByRole('button', { name: /analyze manabase/i }).click()
-  await expect(page.getByRole('alert').filter({ hasText: /Failed to analyze deck/ })).toBeVisible({ timeout: 35000 })
+  await expect(page.getByRole('alert').filter({ hasText: /card service, is not answering/ })).toBeVisible({ timeout: 15000 })
   await expect(page.getByTestId('analysis-results')).toHaveCount(0)
   await page.unroute('https://api.scryfall.com/**', outage)
   await page.getByRole('button', { name: /analyze manabase/i }).click()

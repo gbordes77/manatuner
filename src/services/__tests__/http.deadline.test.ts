@@ -62,16 +62,14 @@ describe('F08 total HTTP deadline and JSON bodies', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('does not reset the budget for a retry or accelerate a long Retry-After', async () => {
+  it('reports a pause longer than the budget at once, without a second request', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response('', { status: 429, headers: { 'Retry-After': '10' } }))
     vi.stubGlobal('fetch', fetchMock)
-    const outcome = fetchJsonWithTimeout('https://example.test', {}, { timeoutMs: 1000 }).catch(
-      (error) => error
-    )
-    await vi.advanceTimersByTimeAsync(1000)
-    expect(await outcome).toBeInstanceOf(HttpTimeoutError)
+    const outcome = fetchJsonWithTimeout('https://example.test', {}, { timeoutMs: 1000 })
+    await vi.advanceTimersByTimeAsync(0)
+    expect((await outcome).response.status).toBe(429)
     expect(fetchMock).toHaveBeenCalledOnce()
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -81,11 +79,9 @@ describe('F08 total HTTP deadline and JSON bodies', () => {
       .fn()
       .mockResolvedValue(new Response('', { status: 429, headers: { 'Retry-After': '31536000' } }))
     vi.stubGlobal('fetch', fetchMock)
-    const outcome = fetchJsonWithTimeout('https://example.test', {}, { timeoutMs: 1000 }).catch(
-      (error) => error
-    )
-    await vi.advanceTimersByTimeAsync(1000)
-    expect(await outcome).toBeInstanceOf(HttpTimeoutError)
+    const outcome = fetchJsonWithTimeout('https://example.test', {}, { timeoutMs: 1000 })
+    await vi.advanceTimersByTimeAsync(0)
+    expect((await outcome).response.status).toBe(429)
     expect(fetchMock).toHaveBeenCalledOnce()
   })
 

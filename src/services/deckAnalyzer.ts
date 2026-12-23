@@ -1,4 +1,4 @@
-import { throwIfAborted, withTimeout } from './http'
+import { CardServiceError, throwIfAborted, withTimeout } from './http'
 import { MANA_COLORS, ManaColor, WUBRG_COLORS } from '../types'
 import type { LandManaColor, LandMetadata } from '../types/lands'
 import type { ScryfallCard } from '../types/scryfall'
@@ -992,7 +992,6 @@ export class DeckAnalyzer {
       (c) =>
         c.resolution === 'not_found' || (c.resolved === false && c.resolution !== 'unavailable')
     )
-    const unavailableCards = cards.filter((c) => c.resolution === 'unavailable')
 
     const okQty = qty(okCards)
     const notFoundQty = qty(notFoundCards)
@@ -1010,12 +1009,7 @@ export class DeckAnalyzer {
         )
       }
       // All unavailable (rate limit / offline) — still refuse empty trust signal
-      throw new Error(
-        msgf(
-          'Could not resolve any cards (Scryfall unavailable or cards not found). Try again in a moment — {names}',
-          { names: sampleFrom(unavailableCards) }
-        )
-      )
+      throw new CardServiceError()
     }
 
     // Majority definitive not-found (typos / garbage), ignore unavailable for this gate

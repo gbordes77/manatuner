@@ -3,6 +3,8 @@ import { msg } from '../i18n/message'
  * Sample decks for Analyzer (?sample=key).
  * Example sizes: limited=40, constructed=60, edh=100.
  * The exact example is a synthetic model fixture, not a tournament-legal list.
+ * Midrange and aggro come from MTGO results of 2026-12-23 (league 5-0, Challenge top 8).
+ * `npm run examples:check` fails when a card leaves the format below. It runs every night.
  */
 
 export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
@@ -11,43 +13,42 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
     list: '24 Plains\n36 Savannah Lions',
   },
   midrange: {
-    name: msg("Nature's Rhythm (Midrange Combo)"),
-    list: `4 Llanowar Elves (FDN) 227
-4 Gene Pollinator (EOE) 186
-4 Spider Manifestation (SPM) 148
-4 Badgermole Cub (TLA) 167
-4 Nature's Rhythm (TDM) 150
-4 Ouroboroid (EOE) 201
-4 Brightglass Gearhulk (DFT) 191
-2 Archdruid's Charm (MKM) 151
-1 Craterhoof Behemoth (TDM) 138
-1 Insidious Fungus (DSK) 186
-1 Nurturing Pixie (OTJ) 20
-1 Meltstrider's Resolve (EOE) 199
-2 Seam Rip (EOE) 34
-1 Soul-Guide Lantern (EOC) 143
-3 Abandoned Air Temple (TLA) 263
-4 Hushwood Verge (DSK) 261
-4 Temple Garden (ECL) 268
-2 Multiversal Passage (SPM) 180
-2 Plains (FDN) 295
-8 Forest (FDN) 291`,
+    name: msg('Selesnya Landfall (Standard)'),
+    list: `4 Llanowar Elves
+4 Sazh's Chocobo
+4 Carnivorous Cultivator
+4 Earthbender Ascension
+3 Mossborn Hydra
+4 Icetill Explorer
+3 Mightform Harmonizer
+2 Practiced Offense
+2 Erode
+2 Jadzia Dax, Living Legacy
+1 Defend the Rider
+1 Sandman, Shifting Scoundrel
+4 Temple Garden
+4 Elven Passage
+4 Fabled Passage
+3 Ba Sing Se
+10 Forest
+1 Plains`,
   },
   aggro: {
     name: msg('Mono-Red Aggro'),
-    list: `4 Heartfire Hero
-4 Monstrous Rage
+    list: `4 Burnout Bashtronaut
+4 Hired Claw
+4 Burst Lightning
 4 Emberheart Challenger
-4 Manifold Mouse
-4 Lightning Strike
-4 Torch the Tower
-3 Screaming Nemesis
-3 Slickshot Show-Off
-3 Hired Claw
-2 Cori-Steel Cutter
-2 Witchstalker Frenzy
-19 Mountain
-4 Mishra's Foundry`,
+4 The Naked Time
+4 Master of Barbs
+4 Captain James T. Kirk
+4 Sunspine Lynx
+2 Stadium Headliner
+2 Torch the Tower
+15 Mountain
+4 Rockface Village
+4 Quark's Bar
+1 Soulstone Sanctuary`,
   },
   control: {
     name: msg('Azorius Control'),
@@ -196,6 +197,14 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
 3 Island
 4 Swamp`,
   },
+}
+
+/** Format in which every card of an example must stay legal. */
+export const SAMPLE_DECK_FORMATS: Record<string, 'standard' | 'pioneer' | 'commander'> = {
+  midrange: 'standard',
+  aggro: 'standard',
+  control: 'pioneer',
+  edh: 'commander',
 }
 
 /** Sum of leading quantities on non-empty decklist lines. */

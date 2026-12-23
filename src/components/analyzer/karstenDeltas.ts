@@ -13,6 +13,8 @@ const COLORS: readonly KarstenColor[] = ['W', 'U', 'B', 'R', 'G']
 
 export interface ColorDelta {
   color: KarstenColor
+  /** The spell that sets the target. */
+  pivotCard: string
   maxPips: number
   pivotTurn: number
   /** Sources needed after deck-size scaling (P1-9). */
@@ -58,6 +60,7 @@ export function computeColorDeltas(analysisResult: AnalysisResult): ColorDelta[]
   for (const color of COLORS) {
     if (allowed && !allowed.includes(color)) continue
     let maxPips = 0
+    let pivotCard = ''
     let pivotTurn = 0
     let requiredUnscaled = 0
     let wasClamped = false
@@ -79,6 +82,7 @@ export function computeColorDeltas(analysisResult: AnalysisResult): ColorDelta[]
         required = candidate
         wasScaled = published === undefined && deckSize !== 60
         maxPips = pips
+        pivotCard = card.name
         pivotTurn = turn
         requiredUnscaled = target
         wasClamped = published === undefined
@@ -95,6 +99,7 @@ export function computeColorDeltas(analysisResult: AnalysisResult): ColorDelta[]
 
     result.push({
       color,
+      pivotCard,
       maxPips,
       pivotTurn,
       required,
@@ -127,6 +132,56 @@ export function summarizeColorDeltas(deltas: ColorDelta[]): {
   }
   const verdict: 'ok' | 'warn' | 'short' = shortCount > 0 ? 'short' : warnCount > 0 ? 'warn' : 'ok'
   return { verdict, shortCount, warnCount }
+}
+
+/** Up to 4 sources in 60 cards: the deck does not mean to cast that color from its lands. */
+const LIGHT_SOURCES = 4
+/** Fewer copies than this in 60 cards ask for a light color. More means a real shortage. */
+const LIGHT_COPIES = 8
+
+export type ColorAdvice =
+  /** Adding sources is possible, and would help. */
+  | { kind: 'add'; delta: ColorDelta; short: number }
+  /** The target asks for more sources than the lands of this deck can give. */
+  | { kind: 'outOfReach'; delta: ColorDelta }
+  /** A few cards of a color the lands hardly make. A fact, not a mistake. */
+  | { kind: 'light'; delta: ColorDelta; cards: string[] }
+
+/**
+ * The one sentence about colors in the verdict. It must be possible to follow:
+ * on 229 tournament lists of December 2026, half of the raw deficits were not.
+ */
+export function colorAdvice(analysisResult: AnalysisResult): ColorAdvice | null {
+  const all = computeColorDeltas(analysisResult)
+  const share = (analysisResult.totalCards || KARSTEN_REFERENCE_DECK_SIZE) / 60
+  const asking = (color: KarstenColor) =>
+    analysisResult.cards.filter(
+      (card) =>
+        !card.isLand &&
+        !card.isSideboard &&
+        !card.isCommander &&
+        (parseManaPayment(card.manaCost).pips[color] ?? 0) > 0
+    )
+  const isLight = (delta: ColorDelta) =>
+    delta.actual <= Math.round(LIGHT_SOURCES * share) &&
+    asking(delta.color).reduce((sum, card) => sum + card.quantity, 0) < LIGHT_COPIES * share
+
+  const played = all.filter((delta) => !isLight(delta))
+  // One color can use every land. Two colors cannot both have them all.
+  const room = analysisResult.totalLands - (played.length > 1 ? 1 : 0)
+  const worst = (deltas: ColorDelta[]) =>
+    deltas.filter((d) => d.delta < 0).sort((a, b) => a.delta - b.delta)[0]
+
+  const reachable = played.filter((delta) => delta.required <= room)
+  const add = worst(reachable)
+  if (add)
+    return { kind: 'add', delta: add, short: reachable.filter((d) => d.verdict === 'short').length }
+  const outOfReach = worst(played)
+  if (outOfReach) return { kind: 'outOfReach', delta: outOfReach }
+  const light = worst(all)
+  return light
+    ? { kind: 'light', delta: light, cards: asking(light.color).map((card) => card.name) }
+    : null
 }
 
 /** Explain omissions rather than presenting absence of a target as a passed check. */

@@ -2,8 +2,9 @@ import { Alert, Box, Button, Link, Paper, Typography } from '@mui/material'
 import React from 'react'
 import { HelpHint } from '../common/HelpHint'
 import { decisionSummary } from './decisionSummary'
+import { CARD_SERVICE_DOWN } from '../../services/http'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
-import { computeColorDeltas } from './karstenDeltas'
+import { colorAdvice } from './karstenDeltas'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { HEALTH_SCORE_BANDS, healthScoreBand } from '../../utils/healthScore'
 import { AnalysisResult } from '../../services/deckAnalyzer'
@@ -85,6 +86,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   const karstenHelp = <HelpHint id="karsten-target" label={t('What is a Karsten target?')} />
 
   if (hasIncompleteLibrary(analysisResult)) {
+    const serviceDown = analysisResult.cards?.some((card) => card.resolution === 'unavailable')
     return (
       <Alert
         id="quick-verdict"
@@ -100,6 +102,7 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         sx={{ mb: 2 }}
       >
         <strong>{t('Health Score unavailable')}</strong>
+        {serviceDown && <Typography variant="body2">{t(CARD_SERVICE_DOWN)}</Typography>}
         <Typography variant="body2">
           {t(
             'Some library cards could not be identified. Confirmed quantities: {cards} library cards, including {lands} confirmed lands.',
@@ -110,9 +113,9 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
     )
   }
 
-  const deficit = computeColorDeltas(analysisResult)
-    .filter((d) => d.delta < 0)
-    .sort((a, b) => a.delta - b.delta)[0]
+  const advice = colorAdvice(analysisResult)
+  const deficit = advice?.delta
+  const adviceColor = deficit ? t(COLOR_NAMES[deficit.color] ?? deficit.color) : ''
   const percent = Math.round((analysisResult.consistency || 0) * 100)
   const notApplicable = analysisResult.manaAssessmentNotApplicable
   const scored = !notApplicable && !analysisResult.consistencyUnavailable
@@ -124,8 +127,13 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
     .reduce((sum, card) => sum + card.quantity, 0)
   const conflicts = analysisResult.commanderIdentity?.conflicts ?? []
   const { label: band, severity } = healthScoreBand(percent)
+  // Two names keep the verdict short. The Castability list below shows every spell.
+  const lightCards =
+    advice?.kind === 'light'
+      ? advice.cards.slice(0, 2).join(', ') + (advice.cards.length > 2 ? '…' : '')
+      : ''
   const { measured, unavailable, total } = decisionSummary(analysisResult)
-  const shortColors = manabaseVerdict?.verdict === 'short' ? manabaseVerdict.shortCount : 0
+  const shortColors = advice?.kind === 'add' ? advice.short : 0
   const recommendations = Array.isArray(analysisResult.recommendations)
     ? analysisResult.recommendations.slice(0, 3)
     : []
@@ -201,16 +209,36 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         {deficit && (
           <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="priority-source-deficit">
             <strong>
-              {t(
-                '{color} needs the most help: {actual} sources for a Karsten target of {required}.',
-                {
-                  color: t(COLOR_NAMES[deficit.color] ?? deficit.color),
-                  actual: deficit.actual,
-                  required: deficit.required,
-                }
-              )}
+              {advice?.kind === 'add' &&
+                t(
+                  '{color} needs the most help: {actual} sources for a Karsten target of {required}.',
+                  { color: adviceColor, actual: deficit.actual, required: deficit.required }
+                )}
+              {advice?.kind === 'outOfReach' &&
+                t(
+                  '{card} sets a Karsten target of {required} sources ({color}), out of reach with {lands} lands. You have {actual}.',
+                  {
+                    card: deficit.pivotCard,
+                    required: deficit.required,
+                    color: adviceColor,
+                    lands: analysisResult.totalLands,
+                    actual: deficit.actual,
+                  }
+                )}
+              {advice?.kind === 'light' &&
+                (deficit.actual === 0
+                  ? t('{color}: no land makes it. Your lands cannot cast {cards}.', {
+                      color: adviceColor,
+                      cards: lightCards,
+                    })
+                  : tn(
+                      '{color}: only {n} land makes it, for {cards}.',
+                      '{color}: only {n} lands make it, for {cards}.',
+                      deficit.actual,
+                      { color: adviceColor, cards: lightCards }
+                    ))}
             </strong>
-            {karstenHelp}
+            {advice?.kind !== 'light' && karstenHelp}
             {shortColors > 1 && ' ' + t('{shortColors} colors short in total.', { shortColors })}
             {shortColors === 1 && ' ' + t('1 color short.')}
           </Typography>

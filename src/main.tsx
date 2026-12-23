@@ -10,6 +10,7 @@ import { LanguageFallback, LanguageProvider } from './i18n/LanguageProvider'
 import { readLanguageChoice } from './i18n/preference'
 import { languageOf } from './i18n/routes'
 import { ErrorFallback, PersistLoader } from './components/common/BootFallbacks'
+import { preloadPage } from './pages/lazyPages'
 import { persistor, store } from './store'
 import './styles/contrast-fixes.css'
 import './styles/index.css'
@@ -66,7 +67,7 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE || 'production',
-    release: 'manatuner@2.12.0',
+    release: 'manatuner@2.13.0',
     tracesSampleRate: 0.05,
     sendDefaultPii: false,
     beforeSend: scrubSentryEvent,
@@ -124,6 +125,20 @@ function start() {
 
 // The French sentences are ready before the first render: no flash of English. If their file is
 // missing, the site still starts, in English, and the language button can retry.
-void loadLanguage(readLanguageChoice() ?? languageOf(window.location.pathname))
-  .catch((error) => console.error('[i18n] French catalog unavailable', error))
-  .then(start)
+const language = loadLanguage(readLanguageChoice() ?? languageOf(window.location.pathname)).catch(
+  (error) => console.error('[i18n] French catalog unavailable', error)
+)
+// The page is already on screen, sent as HTML. Starting before its code and the saved draft are
+// there would replace it with a loading screen, then draw it again. If the code is missing,
+// start anyway: the app explains the error.
+const page = preloadPage(window.location.pathname).catch(() => {})
+const draft = new Promise<void>((resolve) => {
+  const check = () => {
+    if (!persistor.getState().bootstrapped) return
+    unsubscribe()
+    resolve()
+  }
+  const unsubscribe = persistor.subscribe(check)
+  check()
+})
+void Promise.all([language, page, draft]).then(start)

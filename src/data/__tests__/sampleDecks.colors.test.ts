@@ -58,7 +58,7 @@ describe('SAMPLE_DECKS colors', () => {
   })
 
   it('detects a color with no source and a color with two stray sources', () => {
-    const aggro = SAMPLE_DECKS.aggro.list.replace('Lightning Strike', 'Path to Exile')
+    const aggro = SAMPLE_DECKS.aggro.list.replace('Burst Lightning', 'Path to Exile')
     expect(offColorSpells(aggro)).toEqual(['Path to Exile'])
     const control = SAMPLE_DECKS.control.list.replace('Consult the Star Charts', 'Damnation')
     expect(offColorSpells(control)).toEqual(['Damnation'])

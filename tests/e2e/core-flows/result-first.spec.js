@@ -11,7 +11,7 @@ for (const [width, height] of [
     await page.goto('/')
     await page.getByRole('button', { name: /Try an example deck/ }).click()
     const spells = page.getByTestId('spell-odds').getByRole('listitem')
-    await expect(spells).toHaveCount(14, { timeout: 45000 })
+    await expect(spells).toHaveCount(12, { timeout: 45000 })
     // Neither a tour nor a scroll stands between the visitor and three spells.
     await expect(page.getByRole('button', { name: 'Skip tour' })).toHaveCount(0)
     for (const index of [0, 1, 2]) await expect(spells.nth(index)).toBeInViewport({ ratio: 1 })
@@ -41,10 +41,10 @@ test('Commander on a phone: zones in the verdict, first spell still on the first
 test('each spell appears once, with its realistic and best-case odds', async ({ page }) => {
   await page.goto('/analyzer?sample=midrange')
   const rows = page.getByTestId('spell-odds').getByRole('listitem')
-  await expect(rows).toHaveCount(14, { timeout: 45000 })
-  await expect(page.getByText('Brightglass Gearhulk', { exact: true })).toHaveCount(1)
-  // Four copies that often miss come first.
-  await expect(rows.first()).toContainText('Brightglass Gearhulk')
+  await expect(rows).toHaveCount(12, { timeout: 45000 })
+  await expect(page.getByText('Erode', { exact: true })).toHaveCount(1)
+  // The spells that miss most often come first, counting copies.
+  await expect(rows.first()).toContainText('Erode')
   const percents = await rows.evaluateAll((items) =>
     items.map((item) =>
       ['mana-estimate', 'best-case'].map((id) =>

@@ -14,6 +14,20 @@ import { AccelerationProvider } from './contexts/AccelerationContext'
 import { calculatorPaths, topics } from './pages/calculators/routes'
 import { LANGUAGES, localizePath, toEnglishPath } from './i18n/routes'
 import { HomePage } from './pages/HomePage'
+// Every other page is loaded when it is opened
+import {
+  AboutPage,
+  AnalyzerPage,
+  ArticleDetailPage,
+  AuthorPage,
+  CalculatorPage,
+  GuidePage,
+  LandGlossaryPage,
+  MathematicsPage,
+  MyAnalysesPage,
+  PrivacyPage,
+  ReferenceArticlesPage,
+} from './pages/lazyPages'
 
 // MTG-themed loading messages
 const MTG_LOADING_MESSAGES = [
@@ -83,38 +97,6 @@ function BootReady() {
   }, [])
   return null
 }
-
-// Lazy-loaded pages - loaded only when navigating to them
-const CalculatorPage = React.lazy(() => import('./pages/calculators/CalculatorPage'))
-const AnalyzerPage = React.lazy(() => import('./pages/AnalyzerPage'))
-const GuidePage = React.lazy(() =>
-  import('./pages/GuidePage').then((m) => ({ default: m.GuidePage }))
-)
-const MathematicsPage = React.lazy(() => import('./pages/MathematicsPage'))
-const MyAnalysesPage = React.lazy(() => import('./pages/MyAnalysesPage'))
-// PrivacyFirstPage removed - privacy info is now on HomePage
-const LandGlossaryPage = React.lazy(() => import('./pages/LandGlossaryPage'))
-const ReferenceArticlesPage = React.lazy(() =>
-  import('./pages/ReferenceArticlesPage').then((m) => ({ default: m.ReferenceArticlesPage }))
-)
-const ArticleDetailPage = React.lazy(() =>
-  import('./pages/ArticleDetailPage').then((m) => ({ default: m.ArticleDetailPage }))
-)
-const AuthorPage = React.lazy(() =>
-  import('./pages/AuthorPage').then((m) => ({ default: m.AuthorPage }))
-)
-
-const AboutPage = React.lazy(() =>
-  import('./components/layout/StaticPages').then((m) => ({
-    default: m.AboutPage,
-  }))
-)
-
-const PrivacyPage = React.lazy(() =>
-  import('./components/layout/StaticPages').then((m) => ({
-    default: m.PrivacyPage,
-  }))
-)
 
 const NotFoundPage = () => {
   const { t } = useI18n()

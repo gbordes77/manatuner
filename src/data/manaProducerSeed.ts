@@ -17,6 +17,7 @@
 
 import type { ManaProducerDef } from '../types/manaProducers'
 import { COLOR_MASK } from '../types/manaProducers'
+import { RAMP_SKIPPED, type RampSkipped } from '../services/rampRules'
 
 // =============================================================================
 // HELPER FUNCTIONS
@@ -111,23 +112,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
   // ===========================================================================
   // MANA DORKS - Standard (TLA / current)
   // ===========================================================================
-
-  'Gene Pollinator': {
-    // {T}, Tap an untapped permanent you control: Add one mana of any color.
-    // 1-drop creature that taps for any color but requires tapping another permanent.
-    // The extra permanent tap is an opportunity cost, not mana — model as activationTax: 0.
-    // Badgermole Cub's ENHANCER bonus triggers on this (it's a creature tapping for mana).
-    type: 'DORK',
-    castCostGeneric: 0,
-    castCostColors: { G: 1 },
-    delay: 1,
-    isCreature: true,
-    producesAmount: 1,
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: false,
-  },
 
   'Spider Manifestation': {
     // {T}: Add {R} or {G}.
@@ -272,8 +256,8 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     isCreature: true,
     producesAmount: 1,
     activationTax: 0,
-    producesMask: ANY_COLOR_C,
-    producesAny: true,
+    producesMask: mask('C'), // Its colors pay for legendary spells only.
+    producesAny: false,
     oneShot: false,
     survivalBase: 0.8,
   },
@@ -390,8 +374,8 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     castCostColors: { G: 2 },
     delay: 1,
     isCreature: true,
-    producesAmount: 3, // Variable, assume medium
-    activationTax: 0,
+    producesAmount: 2, // Its own power. A bigger creature is not assumed.
+    activationTax: 1, // {G}, {T}
     producesMask: mask('G'),
     producesAny: false,
     oneShot: false,
@@ -400,8 +384,8 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
 
   'Joraga Treespeaker': {
     type: 'DORK',
-    castCostGeneric: 0,
-    castCostColors: { G: 1 },
+    castCostGeneric: 1,
+    castCostColors: { G: 2 }, // {G}, then level up {1}{G}
     delay: 1,
     isCreature: true,
     producesAmount: 2, // After level up
@@ -444,34 +428,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     survivalBase: 0.98,
   },
 
-  'Mox Opal': {
-    type: 'ROCK',
-    castCostGeneric: 0,
-    castCostColors: {},
-    delay: 0,
-    isCreature: false,
-    producesAmount: 1,
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: false,
-    survivalBase: 0.98,
-  },
-
-  'Mox Amber': {
-    type: 'ROCK',
-    castCostGeneric: 0,
-    castCostColors: {},
-    delay: 0,
-    isCreature: false,
-    producesAmount: 1,
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: false,
-    survivalBase: 0.98,
-  },
-
   'Mana Crypt': {
     type: 'ROCK',
     castCostGeneric: 0,
@@ -484,20 +440,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     producesAny: false,
     oneShot: false,
     survivalBase: 0.99,
-  },
-
-  'Jeweled Lotus': {
-    type: 'ONE_SHOT',
-    castCostGeneric: 0,
-    castCostColors: {},
-    delay: 0,
-    isCreature: false,
-    producesAmount: 3, // Commander only
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: true,
-    survivalBase: 1.0,
   },
 
   // ===========================================================================
@@ -516,6 +458,20 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     producesAny: false,
     oneShot: false,
     survivalBase: 0.99,
+  },
+
+  // Cast with one kicker: {2} for one counter.
+  'Everflowing Chalice': {
+    type: 'ROCK',
+    castCostGeneric: 2,
+    castCostColors: {},
+    delay: 0,
+    isCreature: false,
+    producesAmount: 1,
+    activationTax: 0,
+    producesMask: mask('C'),
+    producesAny: false,
+    oneShot: false,
   },
 
   'Mana Vault': {
@@ -1014,20 +970,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     survivalBase: 1.0,
   },
 
-  "Lion's Eye Diamond": {
-    type: 'ONE_SHOT',
-    castCostGeneric: 0,
-    castCostColors: {},
-    delay: 0,
-    isCreature: false,
-    producesAmount: 3,
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: true,
-    survivalBase: 1.0,
-  },
-
   'Lotus Bloom': {
     type: 'ONE_SHOT',
     castCostGeneric: 0,
@@ -1053,7 +995,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 3,
-    activationTax: 0,
+    activationTax: 1, // Its own cost
     producesMask: mask('B'),
     producesAny: false,
     oneShot: true,
@@ -1067,7 +1009,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 3, // 5 with threshold
-    activationTax: 0,
+    activationTax: 2, // Its own cost
     producesMask: mask('B'),
     producesAny: false,
     oneShot: true,
@@ -1081,7 +1023,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 2, // Scales with copies
-    activationTax: 0,
+    activationTax: 1, // Its own cost
     producesMask: mask('R'),
     producesAny: false,
     oneShot: true,
@@ -1095,7 +1037,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 3,
-    activationTax: 0,
+    activationTax: 2, // Its own cost
     producesMask: mask('R'),
     producesAny: false,
     oneShot: true,
@@ -1109,7 +1051,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 3,
-    activationTax: 0,
+    activationTax: 2, // Its own cost
     producesMask: mask('R'),
     producesAny: false,
     oneShot: true,
@@ -1123,7 +1065,7 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     delay: 0,
     isCreature: false,
     producesAmount: 5,
-    activationTax: 0,
+    activationTax: 3, // Its own cost
     producesMask: mask('R'),
     producesAny: false,
     oneShot: true,
@@ -1161,34 +1103,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
   // ===========================================================================
   // TREASURE PRODUCERS (simplified)
   // ===========================================================================
-
-  'Dockside Extortionist': {
-    type: 'TREASURE',
-    castCostGeneric: 1,
-    castCostColors: { R: 1 },
-    delay: 0, // ETB creates treasures
-    isCreature: true,
-    producesAmount: 3, // Average in Commander
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: true, // Treasures are one-shot
-    survivalBase: 0.7,
-  },
-
-  'Smothering Tithe': {
-    type: 'TREASURE',
-    castCostGeneric: 3,
-    castCostColors: { W: 1 },
-    delay: 1, // Need opponents to draw
-    isCreature: false,
-    producesAmount: 2, // Average per turn
-    activationTax: 0,
-    producesMask: ANY_COLOR,
-    producesAny: true,
-    oneShot: true,
-    survivalBase: 0.85,
-  },
 
   // ===========================================================================
   // LAND AURAS - Enchantments that make lands produce extra mana
@@ -1388,34 +1302,6 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     oneShot: true,
   },
 
-  'Pawn of Ulamog': {
-    type: 'SPAWN_SCION',
-    castCostGeneric: 1,
-    castCostColors: { B: 2 },
-    delay: 1,
-    isCreature: true,
-    producesAmount: 1,
-    activationTax: 0,
-    producesMask: mask('C'),
-    producesAny: false,
-    oneShot: true,
-    survivalBase: 0.7,
-  },
-
-  'Glaring Fleshraker': {
-    type: 'SPAWN_SCION',
-    castCostGeneric: 1,
-    castCostColors: { C: 2 },
-    delay: 1,
-    isCreature: true,
-    producesAmount: 1,
-    activationTax: 0,
-    producesMask: mask('C'),
-    producesAny: false,
-    oneShot: true,
-    survivalBase: 0.7,
-  },
-
   // ===========================================================================
   // LANDFALL MANA - Generates mana on land ETB
   // ===========================================================================
@@ -1565,6 +1451,23 @@ const SEED_DATA: Record<string, Omit<ManaProducerDef, 'name'>> = {
     doublerMultiplier: 2,
     survivalBase: 0.65,
   },
+}
+
+/**
+ * Mana cards that do not count, because they need another card, an opponent or a given spell.
+ * Kept here so that they are explained at once, without a Scryfall request.
+ */
+export const UNCOUNTED_RAMP_SEED: Record<string, RampSkipped> = {
+  'Dockside Extortionist': RAMP_SKIPPED.depends,
+  'Gene Pollinator': RAMP_SKIPPED.needs,
+  'Glaring Fleshraker': RAMP_SKIPPED.depends,
+  'Jeweled Lotus': RAMP_SKIPPED.restricted,
+  "Lion's Eye Diamond": RAMP_SKIPPED.needs,
+  'Mox Amber': RAMP_SKIPPED.needs,
+  'Mox Opal': RAMP_SKIPPED.needs,
+  'Pawn of Ulamog': RAMP_SKIPPED.depends,
+  'Smothering Tithe': RAMP_SKIPPED.depends,
+  'Springleaf Drum': RAMP_SKIPPED.needs,
 }
 
 // =============================================================================

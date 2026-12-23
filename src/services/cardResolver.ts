@@ -71,6 +71,21 @@ export type CardResolveResult = {
   notFound: boolean
 }
 
+/**
+ * When the bulk request fails, one card is tried alone. If that fails too, the service is down:
+ * the other names are not asked one by one. The next bulk request always gets its chance.
+ */
+let doubtful = false
+let downUntil = 0
+const SERVICE_PAUSE_MS = 10_000
+const PROBE_TIMEOUT_MS = 4000
+const isDown = () => Date.now() < downUntil
+
+function setService(state: 'up' | 'doubtful' | 'down') {
+  doubtful = state === 'doubtful'
+  downUntil = state === 'down' ? Date.now() + SERVICE_PAUSE_MS : 0
+}
+
 type Lookup = { name: string; printing?: CardPrinting }
 const printingKey = (set: string, number: string) => `${set}/${number}`.toLowerCase()
 
@@ -114,6 +129,7 @@ async function batchFetch(lookups: Lookup[], signal?: AbortSignal): Promise<void
         startRequest(
           missing.map(([key]) => key),
           async (requestSignal) => {
+            setService('up')
             const { response, data } = await fetchJsonWithTimeout<{ data?: ScryfallCard[] }>(
               'https://api.scryfall.com/cards/collection',
               {
@@ -130,7 +146,12 @@ async function batchFetch(lookups: Lookup[], signal?: AbortSignal): Promise<void
               { timeoutMs: 8000, retries: 1, signal: requestSignal }
             )
             throwIfAborted(requestSignal)
-            if (!response.ok) return
+            if (!response.ok) {
+              // A 429 asks to stop. A 5xx may concern this address only.
+              if (response.status === 429) setService('down')
+              else if (response.status >= 500) setService('doubtful')
+              return
+            }
             const returned = new Map<string, ScryfallCard>()
             const printed = new Map<string, ScryfallCard>()
             for (const card of data?.data ?? []) {
@@ -157,8 +178,9 @@ async function batchFetch(lookups: Lookup[], signal?: AbortSignal): Promise<void
     }
     const outcomes = await Promise.allSettled([...requests].map((r) => joinRequest(r, signal)))
     throwIfAborted(signal)
-    if (outcomes.some((o) => o.status === 'rejected' && o.reason instanceof HttpTimeoutError))
-      return
+    const failures = outcomes.flatMap((o) => (o.status === 'rejected' ? [o.reason] : []))
+    if (failures.length) setService('doubtful')
+    if (isDown() || failures.some((reason) => reason instanceof HttpTimeoutError)) return
   }
 }
 
@@ -194,6 +216,8 @@ export async function fetchCardFromScryfallWithMeta(
     return fetchCardFromScryfallWithMeta(cardName, signal)
   }
 
+  if (isDown()) return { data: null, notFound: false }
+
   let result: CardResolveResult = { data: null, notFound: false }
   const request = startRequest([key], async (requestSignal) => {
     result = await resolveNamed(cardName.trim(), requestSignal)
@@ -221,7 +245,9 @@ async function resolveNamed(cardName: string, signal: AbortSignal): Promise<Card
       const { response, data } = await fetchJsonWithTimeout<ScryfallCard>(
         url,
         {},
-        { timeoutMs: 8000, retries: 1, signal }
+        doubtful
+          ? { timeoutMs: PROBE_TIMEOUT_MS, retries: 0, signal }
+          : { timeoutMs: 8000, retries: 1, signal }
       )
 
       if (response.ok) {
@@ -247,6 +273,11 @@ async function resolveNamed(cardName: string, signal: AbortSignal): Promise<Card
 
   let result = await tryFetch(exactUrl)
   throwIfAborted(signal)
+
+  if (doubtful) {
+    setService(result.kind === 'error' ? 'down' : 'up')
+    if (result.kind === 'error') return { data: null, notFound: false }
+  }
 
   if (result.kind !== 'ok') {
     const fuzzy = await tryFetch(fuzzyUrl)
@@ -280,6 +311,7 @@ export async function fetchCardFromScryfall(
 export function clearCardResolverCache(): void {
   for (const request of new Set(pending.values())) request.controller.abort()
   pending.clear()
+  setService('up')
   scryfallCache.clear()
 }
 
