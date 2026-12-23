@@ -350,7 +350,7 @@ const AnalyzerPage: React.FC = () => {
           result?.cards?.filter((c) => !c.isSideboard).reduce((s, c) => s + (c.quantity || 1), 0) ||
           result?.totalCards
         if (mainSize && mainSize > 0) {
-          suggestFromDeckSize(mainSize)
+          suggestFromDeckSize(mainSize, result.standardLegal)
           if (
             detectDeckFormatFamily(mainSize) === 'edh' ||
             result.cards.some((c) => c.isCommander && !c.isSideboard)

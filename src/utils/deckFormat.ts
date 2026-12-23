@@ -25,14 +25,17 @@ export function detectDeckFormatFamily(totalCards: number): DeckFormatFamily {
 }
 
 /** Default acceleration / removal preset for a family (user can override). */
-export function suggestedFormatPreset(family: DeckFormatFamily): FormatPreset {
+export function suggestedFormatPreset(
+  family: DeckFormatFamily,
+  standardLegal = false
+): FormatPreset {
   switch (family) {
     case 'edh':
       return 'casual_edh'
     case 'limited':
       return 'limited'
     default:
-      return 'modern'
+      return standardLegal ? 'standard' : 'modern'
   }
 }
 

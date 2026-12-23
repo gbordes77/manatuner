@@ -1,5 +1,6 @@
 import { Alert, Box, Button, Link, Paper, Typography } from '@mui/material'
 import React from 'react'
+import { HelpHint } from '../common/HelpHint'
 import { decisionSummary } from './decisionSummary'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { computeColorDeltas } from './karstenDeltas'
@@ -57,6 +58,8 @@ function detectFormatFamily(totalCards: number): FormatFamily {
   if (totalCards >= EDH_MIN_CARDS) return 'edh'
   return 'constructed'
 }
+
+const karstenHelp = <HelpHint id="karsten-target" label="What is a Karsten target?" />
 
 /** Phones keep every action on one line. The accessible name stays complete. */
 const ShortLabel: React.FC<{ full: string; short: string }> = ({ full, short }) => (
@@ -188,13 +191,15 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
               {COLOR_NAMES[deficit.color] ?? deficit.color} needs the most help: {deficit.actual}{' '}
               sources for a Karsten target of {deficit.required}.
             </strong>
+            {karstenHelp}
             {shortColors > 1 && ` ${shortColors} colors short in total.`}
             {shortColors === 1 && ' 1 color short.'}
           </Typography>
         )}
         {scored && manabaseVerdict && !deficit && (
           <Typography variant="body1" sx={{ mt: 0.5 }}>
-            Every color meets its Karsten target.
+            Every color has enough lands (Karsten target).
+            {karstenHelp}
           </Typography>
         )}
       </Box>
@@ -260,11 +265,11 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
             <Typography variant="body2">
               {SCORE_DEFINITIONS.health} {HEALTH_SCORE_BANDS}.
             </Typography>
-            {deficit && (
+            {scored && manabaseVerdict && (
               <Typography variant="body2">
                 Karsten targets count the lands that make a color
-                {deficit.wasScaled ? ', scaled to your deck size' : ''}
-                {deficit.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
+                {deficit?.wasScaled ? ', scaled to your deck size' : ''}
+                {deficit?.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
                 answer another question than the Health Score.
               </Typography>
             )}

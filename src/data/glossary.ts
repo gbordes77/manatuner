@@ -37,6 +37,10 @@ export const GLOSSARY: Record<string, { short: string; long?: string }> = {
       'Frank Karsten — Pro Tour Hall of Fame & mathematician who calculated color source requirements.',
     long: 'His tables define how many sources of a color you need to cast spells reliably (e.g., 14 sources for a single-colored one-drop by turn 1).',
   },
+  'karsten-target': {
+    short: 'How many lands of a color you need to cast your spells of that color on time.',
+    long: 'The numbers come from Frank Karsten, a Pro Tour Hall of Famer. ManaTuner uses the hardest spell to cast in each color.',
+  },
   'color-sources': {
     short: 'Lands, rocks, and dorks that produce a specific color of mana.',
     long: 'A Steam Vents counts as both a blue source and a red source. Llanowar Elves count as a green source.',

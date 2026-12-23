@@ -77,6 +77,17 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.10.1] - 2026-12-23 — Karsten target explained, Standard detected
+
+### Added
+
+- A "?" next to "Karsten target" explains it on the spot. It works with a mouse, a keyboard and a finger.
+
+### Changed
+
+- "Every color meets its Karsten target" now reads "Every color has enough lands (Karsten target)".
+- A 60-card deck whose spells are all legal in Standard selects the Standard setting instead of Modern / Pioneer. It assumes less creature removal (20% instead of 35%), so decks with mana creatures can show slightly higher odds. Lands known locally are not checked, except two-color fetch lands. A format picked by hand stays.
+
 ## [2.10.0] - 2026-12-23 — One number per spell, everywhere
 
 **Many numbers in Compare are lower than in 2.9.1. Your deck did not get worse: Compare still used an older estimate that ignored tapped lands and activation conditions, while the spell list already counted them.** Example: Cut Down on turn one in a Dimir list showed 88% in Compare and 65% in the list. Both now say 65%. Images shared from Compare in earlier versions carry the old numbers.

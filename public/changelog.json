@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.10.0",
+  "current": "2.10.1",
   "versions": [
+    {
+      "version": "2.10.1",
+      "date": "2026-12-23",
+      "title": "Karsten target explained, Standard detected",
+      "highlights": [
+        "A \"?\" next to \"Karsten target\" explains it on the spot, with a mouse, a keyboard or a finger.",
+        "A 60-card deck whose spells are all legal in Standard selects the Standard setting. Decks with mana creatures can show slightly higher odds."
+      ]
+    },
     {
       "version": "2.10.0",
       "date": "2026-12-23",

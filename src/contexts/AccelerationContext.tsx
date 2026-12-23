@@ -156,12 +156,12 @@ export const AccelerationProvider: React.FC<AccelerationProviderProps> = ({ chil
   )
 
   const suggestFromDeckSize = useCallback(
-    (totalCards: number) => {
+    (totalCards: number, standardLegal?: boolean) => {
       const family = detectDeckFormatFamily(totalCards)
       setDetectedFamily(family)
       setSettings((prev) => {
         if (prev.formatSource === 'user') return prev
-        const format = suggestedFormatPreset(family)
+        const format = suggestedFormatPreset(family, standardLegal)
         if (prev.format === format) return prev
         const updated: AccelerationSettings = {
           ...prev,

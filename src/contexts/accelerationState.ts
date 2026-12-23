@@ -47,10 +47,11 @@ export interface AccelerationContextValue {
   setShowAcceleration: (show: boolean) => void
 
   /**
-   * If formatSource is auto, set format from deck size (Commander / Limited / Modern).
+   * If formatSource is auto, set format from deck size (Commander / Limited / Modern), or
+   * Standard when every card that could be checked is legal there.
    * Always updates detectedFamily for UI banners.
    */
-  suggestFromDeckSize: (totalCards: number) => void
+  suggestFromDeckSize: (totalCards: number, standardLegal?: boolean) => void
 
   /** Allow auto format again (e.g. after loading a new sample) */
   unlockFormatAuto: () => void

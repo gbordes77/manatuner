@@ -138,8 +138,8 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
 
     // P1-9: auto format from main deck size (not main+side = 75)
     useEffect(() => {
-      if (mainCount > 0) suggestFromDeckSize(mainCount)
-    }, [mainCount, suggestFromDeckSize])
+      if (mainCount > 0) suggestFromDeckSize(mainCount, analysisResult.standardLegal)
+    }, [mainCount, analysisResult.standardLegal, suggestFromDeckSize])
 
     // Command zone cards in effective board
     const commanderCards = useMemo(

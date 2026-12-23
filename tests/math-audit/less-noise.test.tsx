@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AnalysisTab } from '../../src/components/analyzer/AnalysisTab'
 import { CastabilityTab } from '../../src/components/analyzer/CastabilityTab'
+import { QuickVerdict } from '../../src/components/analyzer/QuickVerdict'
+import {
+  computeColorDeltas,
+  summarizeColorDeltas,
+} from '../../src/components/analyzer/karstenDeltas'
 import { DeckAnalyzer } from '../../src/services/deckAnalyzer'
 import { stubScryfall } from '../fixtures/offline-scryfall'
 import decks from '../fixtures/persona-decks.json'
@@ -51,4 +56,25 @@ it('exact mode names its column Exact, and the method matches the order shown', 
   fireEvent.click(screen.getByText('Exact goldfish potential', { selector: 'button' }))
   expect(legend.textContent).toContain('Exact')
   expect(legend.textContent).not.toContain('Realistic')
+})
+
+it.each([
+  ['sarah', 'Every color has enough lands (Karsten target).'],
+  ['natsuki', 'Red needs the most help: 20 sources for a Karsten target of 21.'],
+] as const)('%s can ask what a Karsten target is, on the spot', async (key, sentence) => {
+  const analysis = await DeckAnalyzer.analyzeDeck(decks[key])
+  render(
+    <QuickVerdict
+      analysisResult={analysis}
+      manabaseVerdict={summarizeColorDeltas(computeColorDeltas(analysis))}
+    />
+  )
+  expect(screen.getByTestId('quick-verdict').textContent).toContain(sentence)
+  expect(screen.getByTestId('verdict-method').textContent).toContain(
+    'Karsten targets count the lands'
+  )
+  fireEvent.click(screen.getByLabelText('What is a Karsten target?'))
+  expect((await screen.findByRole('tooltip')).textContent).toContain(
+    'cast your spells of that color'
+  )
 })

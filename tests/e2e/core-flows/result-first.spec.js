@@ -92,3 +92,17 @@ for (const theme of ['light', 'dark']) {
     expect(found).toEqual([])
   })
 }
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  test('a tap keeps the Karsten explanation open until the next one', async ({ page }) => {
+    await page.goto('/analyzer?sample=midrange')
+    const help = page.getByRole('button', { name: 'What is a Karsten target?' })
+    await expect(help).toBeVisible({ timeout: 45000 })
+    await help.tap()
+    await page.waitForTimeout(2000) // The first version closed by itself.
+    await expect(page.getByRole('tooltip')).toContainText('Frank Karsten')
+    await help.tap()
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+  })
+})

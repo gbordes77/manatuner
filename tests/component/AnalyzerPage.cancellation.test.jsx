@@ -147,7 +147,7 @@ describe('F05 analysis generation ownership', () => {
     expect(harness.save).toHaveBeenCalledTimes(1)
     expect(sendMetric).toHaveBeenCalledTimes(1)
     expect(harness.save.mock.calls[0][0].deckList).toBe('40 Forest')
-    expect(harness.suggest.mock.calls).toEqual([[40]])
+    expect(harness.suggest.mock.calls).toEqual([[40, undefined]])
   })
 
   it.each(['resolve', 'reject'])(

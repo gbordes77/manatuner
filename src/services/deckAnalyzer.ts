@@ -214,6 +214,8 @@ export interface AnalysisResult {
   colorAccessNotes?: string[]
   /** Set only when the marked commanders have a certain color identity. */
   commanderIdentity?: { allowed: string[]; conflicts: string[] }
+  /** Every spell is legal in Standard today. Lands known locally are not checked, except fetches. */
+  standardLegal?: boolean
   colorAccessByTurn?: { turn2: number; turn4: number }
   rating: 'excellent' | 'good' | 'average' | 'poor' | null
   averageCMC: number
@@ -1119,6 +1121,16 @@ export class DeckAnalyzer {
       conflicts: identity.conflicts.map((conflict) => conflict.replace(/ \([WUBRG]+\)$/, '')),
     }
 
+    const spellCards = importedCards.filter((card) => !card.isLand)
+    const standardLegal =
+      spellCards.length > 0 &&
+      importedCards.every((card) => {
+        const land = card.landMetadata
+        if (land?.category === 'fetch' && !land.producesAny) return false
+        const standard = getResolvedCard(card.name)?.data?.legalities?.standard
+        return standard === 'legal' || (card.isLand && standard === undefined)
+      })
+
     const partialAnalysis = {
       totalCards,
       totalLands,
@@ -1133,6 +1145,7 @@ export class DeckAnalyzer {
       manaAssessmentNotApplicable,
       colorAccessNotes,
       commanderIdentity,
+      standardLegal,
       colorAccessByTurn,
       rating,
     }
