@@ -9,6 +9,8 @@ export interface PayableSpells {
   counted: number
   /** Copies whose printed payment uses symbols outside the model, such as Phyrexian mana. */
   skipped: number
+  /** Left out because the printed cost is almost never paid in full. */
+  reduced: { name: string; copies: number }[]
 }
 
 export interface LandsOnlyOdds {
@@ -44,12 +46,16 @@ export function landsOnlyOdds(library: DeckCard[]) {
   }
 }
 
-/** Zero-cost spells are left out of the average: they say nothing about the lands. */
+/**
+ * Zero-cost spells are left out of the average: they say nothing about the lands.
+ * So are spells with a cost reduction, whose printed cost would invent a problem.
+ */
 export function payableSpells(cards: DeckCard[]): PayableSpells {
   const odds = landsOnlyOdds(cards)
   let total = 0
   let counted = 0
   let skipped = 0
+  const reduced: PayableSpells['reduced'] = []
   for (const card of cards) {
     if (card.isLand) continue
     const result = odds(card)
@@ -58,8 +64,12 @@ export function payableSpells(cards: DeckCard[]): PayableSpells {
       continue
     }
     if (!parsePhysicalCost(card.manaCost).mv) continue
+    if (card.realCost === 'reduced') {
+      reduced.push({ name: card.name, copies: card.quantity })
+      continue
+    }
     total += result.probability * card.quantity
     counted += card.quantity
   }
-  return { average: counted ? total / counted : null, counted, skipped }
+  return { average: counted ? total / counted : null, counted, skipped, reduced }
 }

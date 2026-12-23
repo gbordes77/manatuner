@@ -90,7 +90,10 @@ export function DecisionPanel({
   const report = estimated ? estimate : exact
   const available = report.rows
     .filter((r) => r.delta !== undefined)
-    .sort((l, r) => Math.abs(r.delta!) - Math.abs(l.delta!))
+    .sort(
+      (l, r) =>
+        Number(!!l.lowPriority) - Number(!!r.lowPriority) || Math.abs(r.delta!) - Math.abs(l.delta!)
+    )
   const row = available.find((r) => r.name === choice) ?? available[0]
 
   const changes = snapshotChanges(a, b)
@@ -344,23 +347,25 @@ export function DecisionPanel({
           )}
           <details open={estimated}>
             <summary style={{ cursor: 'pointer' }}>All {label.toLowerCase()} results</summary>
-            {report.rows.map((r) => (
-              <Box
-                key={r.name}
-                data-testid="comparison-spell"
-                sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}
-              >
-                <strong>
-                  {r.name} · T{r.turn ?? '?'}
-                  {r.note && ` · ${r.note}`}
-                </strong>
-                <br />
-                {pct(r.A.percentage)} → {pct(r.B.percentage)}{' '}
-                {r.delta !== undefined
-                  ? delta(r.delta)
-                  : [...new Set([r.A.reason, r.B.reason])].join(' ')}
-              </Box>
-            ))}
+            {[...report.rows]
+              .sort((l, r) => Number(!!l.lowPriority) - Number(!!r.lowPriority))
+              .map((r) => (
+                <Box
+                  key={r.name}
+                  data-testid="comparison-spell"
+                  sx={{ py: 1, borderBottom: 1, borderColor: 'divider' }}
+                >
+                  <strong>
+                    {r.name} · T{r.turn ?? '?'}
+                    {r.note && ` · ${r.note}`}
+                  </strong>
+                  <br />
+                  {pct(r.A.percentage)} → {pct(r.B.percentage)}{' '}
+                  {r.delta !== undefined
+                    ? delta(r.delta)
+                    : [...new Set([r.A.reason, r.B.reason])].join(' ')}
+                </Box>
+              ))}
           </details>
         </>
       )}

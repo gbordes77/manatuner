@@ -164,6 +164,9 @@ export function TempoPanel({
           </select>
         </label>
       )}
+      {row?.note && (
+        <Typography variant="body2">{row.note}. Tempo uses the printed cost.</Typography>
+      )}
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
         <select
           aria-label="Tempo draw rule"

@@ -4,7 +4,7 @@
 
 - [x] Lot 1 · Compare utilise le calcul de la liste
 - [x] Lot 2 · Cartes à deux moitiés
-- [ ] Lot 3 · Sorts rarement payés plein tarif
+- [x] Lot 3 · Sorts rarement payés plein tarif
 - [ ] Lot 4 · Commander sans conseil interdit
 - [ ] Lot 5 · Retirer ce qui embrouille
 - [ ] Validation, profils, mise en ligne
@@ -27,3 +27,29 @@
 - Les 11 sorts de Karim ont un chiffre (9 avant).
 - Choix pris seul : une recette Castability ou Mulligan enregistrée en 2.9.1 avec l'ancien coût double s'ouvre toujours (`sameCards`). Sans cela, elle aurait été refusée.
 - Choix pris seul : un producteur de mana à deux moitiés compte aussi son seul premier coût.
+
+## Lot 3 · Les sorts qu'on ne paie pas plein tarif
+
+- `realCostFromText` (`src/utils/spellCost.ts`) lit le texte de la carte, sans les rappels entre parenthèses ni les textes entre guillemets. Une carte qui donne Convoke aux autres n'est donc pas marquée.
+- « Real cost is lower » : chiffre au coût imprimé conservé, en fin de liste, hors du Health Score. « Can be cast another way » : en fin de liste, compté dans la note. Même mention dans Compare, où ces sorts ne sont plus proposés d'office dans l'image.
+- « How this is calculated » donne le nombre et le nom des cartes exclues. Si tout est exclu, la note est indisponible.
+- `HEALTH_MODEL` passe à `payable-spells-v2` : une note enregistrée en 2.9.1 est signalée et n'est plus comparée. Seuils 80/70/60 inchangés.
+
+| Liste                   | Note 2.9.1 | Note 2.10.0 | Compare 2.9.1 | Compare 2.10.0 | Cause                                   |
+| ----------------------- | ---------- | ----------- | ------------- | -------------- | --------------------------------------- |
+| Léo, Mono-Red           | 88,2       | 88,2        | 10/10         | 10/10          |                                         |
+| Sarah, Dimir            | 76,7       | 76,7        | 10/10         | 10/10          |                                         |
+| Karim, Rakdos           | 84,4       | 83,2        | 9/11          | 11/11          | Bonecrusher et Unholy Annex comptés     |
+| Natsuki, Burn           | 85,1       | 85,1        | 10/10         | 10/10          | Rift Bolt et Skewer restent comptés     |
+| David, mono-bleu        | 75,1       | 92,0        | 10/10         | 10/10          | Tolarian Terror, Cryptic Serpent exclus |
+| Thibault, Atraxa        | 65,5       | 66,5        | 0/56          | 55/56          | The Great Henge exclu                   |
+| Thibault, partenaires   | 62,6       | 63,5        | 0/58          | 58/58          | The Great Henge exclu                   |
+| Exemple exact           | 97,8       | 97,8        | 1/1           | 1/1            |                                         |
+| Exemple Nature's Rhythm | 69,7       | 69,7        | 0/14          | 14/14          |                                         |
+| Exemple Mono-Red        | 88,2       | 89,9        | 11/11         | 11/11          | Witchstalker Frenzy exclu               |
+| Exemple Azorius         | 86,9       | 86,9        | 0/12          | 12/12          |                                         |
+| Exemple Limited         | 80,0       | 80,0        | 16/17         | 17/17          |                                         |
+
+La colonne Compare donne le nombre de sorts chiffrés par l'estimation. Mesure faite hors ligne, avec les données Scryfall du 23 décembre.
+
+- Limite : Fierce Guardianship (« without paying its mana cost ») et Undaunted ne sont pas reconnus. Ils ne figurent pas dans la liste demandée.

@@ -9,6 +9,7 @@ import {
 } from './cardResolver'
 import { payableSpells, type PayableSpells } from './payableSpells'
 import { HEALTH_MODEL } from '../utils/healthScore'
+import { realCostFromText, type RealCost } from '../utils/spellCost'
 import { hypergeom } from './castability/hypergeom'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import { calculatePhysical, calculateTempo } from './castability/physicalWorkerClient'
@@ -48,6 +49,14 @@ export async function yieldToMain(): Promise<void> {
     return
   }
   await new Promise<void>((resolve) => setTimeout(resolve, 0))
+}
+
+function reducedCostNote({ reduced, counted }: PayableSpells): string {
+  const copies = reduced.reduce((sum, card) => sum + card.copies, 0)
+  const names = reduced.map((card) => `${card.copies} ${card.name}`).join(', ')
+  return counted
+    ? `${copies} card${copies > 1 ? 's' : ''} left out of the Health Score because their real cost is lower than the printed one: ${names}.`
+    : `Health Score unavailable: the real cost of every measured spell is lower than the printed one (${names}).`
 }
 
 /** Error thrown when a newer analyzeDeck supersedes this run (T06). */
@@ -109,6 +118,8 @@ export interface DeckCard {
   cmc: number
   /** Two-half card (Adventure, split, Room): cost, colors and turn are those of the first half. */
   firstHalfOnly?: boolean
+  /** The printed cost is rarely the one paid, according to the card's own text. */
+  realCost?: RealCost
   // Card type detection (from Scryfall type_line)
   isCreature?: boolean
   /**
@@ -544,6 +555,7 @@ export class DeckAnalyzer {
 
       let isCreature = false
       let firstHalfOnly = false
+      let realCost: RealCost | undefined
       // resolved=true only when land seed or Scryfall found the card
       let resolved = false
       let resolution: 'ok' | 'not_found' | 'unavailable' = 'unavailable'
@@ -565,6 +577,7 @@ export class DeckAnalyzer {
           canonicalName = cleanCardNamePure(scryfallData.name)
           resolved = true
           resolution = 'ok'
+          realCost = realCostFromText(frontFace?.oracle_text ?? scryfallData.oracle_text)
           // Scryfall joins both halves: "{2}{R} // {1}{R}". Only one of them is cast.
           const joinedCost = scryfallData.mana_cost || frontFace?.mana_cost
           firstHalfOnly = Boolean(joinedCost?.includes('//'))
@@ -607,6 +620,7 @@ export class DeckAnalyzer {
         isLand,
         isCreature: isCreature || undefined,
         firstHalfOnly: firstHalfOnly || undefined,
+        realCost,
         isCommander: entry.section === 'commander' || undefined,
         producedMana,
         cmc,
@@ -1059,6 +1073,7 @@ export class DeckAnalyzer {
               : 'Health Score unavailable: every payment uses symbols outside the model, such as Phyrexian or snow mana.',
           ]
         : []),
+      ...(payable?.reduced.length ? [reducedCostNote(payable)] : []),
     ]
     const accessAtTurn = (turn: number): number => {
       const access = [...masks].map((mask) => {

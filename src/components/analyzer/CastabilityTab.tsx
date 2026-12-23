@@ -355,6 +355,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
     }, [effectiveCards])
 
     // Spells that miss most often come first, counting copies. `index` keeps the recipe order.
+    // Spells rarely paid at their printed cost go last: they would point at a false problem.
     const listed = useMemo(() => {
       const ramp = settings.showAcceleration && producersInDeck.length > 0
       const missed = ({ card, result }: { card: DeckCard; result: CastabilityEstimate | null }) =>
@@ -383,7 +384,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         })
         .sort(
           (a, b) =>
-            Number(!!b.card.isCommander) - Number(!!a.card.isCommander) || missed(b) - missed(a)
+            Number(!!b.card.isCommander) - Number(!!a.card.isCommander) ||
+            Number(!!a.card.realCost) - Number(!!b.card.realCost) ||
+            missed(b) - missed(a)
         )
     }, [
       nonLandCards,
@@ -800,6 +803,13 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}{' '}
               No number includes mulligans or drawing the target spell.
             </Typography>
+            {effectiveCards.some((card) => card.realCost) && (
+              <Typography variant="body2">
+                Spells marked “Real cost is lower” or “Can be cast another way” show the odds of
+                their printed cost and come last. The reduction is not estimated. Only the first
+                group is left out of the Health Score.
+              </Typography>
+            )}
             {!incomplete && horizon && (
               <Typography variant="body2">
                 {horizon.description}

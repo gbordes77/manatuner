@@ -1,8 +1,43 @@
 import type { DeckCard } from '../services/deckAnalyzer'
 
+/**
+ * reduced: the printed cost is almost never paid in full.
+ * alternative: the card also offers another payment.
+ */
+export type RealCost = 'reduced' | 'alternative'
+
+/**
+ * Read from the card's own rules text. Reminder text and quoted abilities are
+ * dropped, so a card that gives Convoke to other spells is not marked.
+ * Scryfall's `keywords` cannot tell the two apart.
+ */
+export function realCostFromText(oracleText?: string): RealCost | undefined {
+  const lines = (oracleText ?? '')
+    .replace(/’/g, "'")
+    .replace(/\([^)]*\)|"[^"]*"/g, '')
+    .split('\n')
+    .map((line) => line.trim())
+  const isReduction = (line: string) =>
+    /\bthis spell costs [^.]*\bless to cast\b/i.test(line) ||
+    // A keyword line, such as "Convoke, delve". "… have convoke" is about other spells.
+    (!/\b(?:have|has|gains?|with)\b/i.test(line) &&
+      line
+        .split(/[,;]/)
+        .some((part) => /^(?:delve|convoke|improvise|affinity for .+)$/i.test(part.trim())))
+  if (lines.some(isReduction)) return 'reduced'
+  const isAlternative = (line: string) =>
+    /^(?:suspend (?:\d+|X)|spectacle|evoke|warp)\s*(?:—|\{)/i.test(line) ||
+    /\brather than pay this spell's mana cost\b/i.test(line)
+  return lines.some(isAlternative) ? 'alternative' : undefined
+}
+
 /** Short notes shown next to a number, in the list and in Compare. */
-export function costNotes(card: Pick<DeckCard, 'firstHalfOnly'>): string[] {
-  return card.firstHalfOnly ? ['First half only'] : []
+export function costNotes(card: Pick<DeckCard, 'firstHalfOnly' | 'realCost'>): string[] {
+  return [
+    ...(card.firstHalfOnly ? ['First half only'] : []),
+    ...(card.realCost === 'reduced' ? ['Real cost is lower'] : []),
+    ...(card.realCost === 'alternative' ? ['Can be cast another way'] : []),
+  ]
 }
 
 /**
@@ -14,7 +49,7 @@ export function sameCards(saved: unknown, cards: DeckCard[]): boolean {
   const comparable = (list: unknown[]) =>
     JSON.stringify(
       list.map((item) => {
-        const { firstHalfOnly, ...card } = (item ?? {}) as Partial<DeckCard>
+        const { firstHalfOnly, realCost: _realCost, ...card } = (item ?? {}) as Partial<DeckCard>
         const cost = card.manaCost
         return firstHalfOnly || cost?.includes('//')
           ? { ...card, manaCost: cost?.split('//')[0].trim(), cmc: 0, colors: [] }

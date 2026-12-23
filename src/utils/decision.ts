@@ -89,6 +89,8 @@ export function decision(a: AnalysisRecord, b: AnalysisRecord, model: Model) {
         B,
         delta,
         note: costNotes(spell).join(' · ') || undefined,
+        // The printed cost is rarely paid, so these rows never lead the list or the image.
+        lowPriority: Boolean(spell.realCost) || undefined,
       },
     ]
   })

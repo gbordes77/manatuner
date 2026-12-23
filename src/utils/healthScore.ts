@@ -1,5 +1,8 @@
-/** Version of the Health Score question. Saved scores without it used turn-two color access. */
-export const HEALTH_MODEL = 'payable-spells-v1'
+/**
+ * Version of the Health Score question. Saved scores without it used turn-two color access.
+ * v2 (2.10.0) reads two-half cards and leaves out spells with a cost reduction.
+ */
+export const HEALTH_MODEL = 'payable-spells-v2'
 
 /**
  * Editorial bands, set on 2026-12-23 by looking at eleven project lists (65–98)
