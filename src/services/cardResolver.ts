@@ -13,6 +13,7 @@ import {
   throwIfAborted,
 } from './http'
 import { BoundedMap } from './boundedMap'
+import type { CardPrinting } from './deckParser'
 
 // Audit fix H4 (2026-04-13): BoundedMap (LRU, cap 500) instead of unbounded Map.
 const scryfallCache = new BoundedMap<string, CardResolveResult>(500)
@@ -70,16 +71,34 @@ export type CardResolveResult = {
   notFound: boolean
 }
 
+type Lookup = { name: string; printing?: CardPrinting }
+const printingKey = (set: string, number: string) => `${set}/${number}`.toLowerCase()
+
 /**
  * Batch fetch up to 75 cards at once via Scryfall /cards/collection.
  * Populates the shared in-memory cache used by fetchCardFromScryfallWithMeta.
  */
-export async function batchFetchFromScryfall(
-  cardNames: string[],
+export function batchFetchFromScryfall(cardNames: string[], signal?: AbortSignal): Promise<void> {
+  return batchFetch(
+    cardNames.map((name) => ({ name })),
+    signal
+  )
+}
+
+/**
+ * Same, by set and collector number. Collections only know English names, so this is how
+ * a translated Arena export resolves without two requests per card.
+ */
+export function batchFetchPrintings(
+  lookups: { name: string; printing: CardPrinting }[],
   signal?: AbortSignal
 ): Promise<void> {
+  return batchFetch(lookups, signal)
+}
+
+async function batchFetch(lookups: Lookup[], signal?: AbortSignal): Promise<void> {
   throwIfAborted(signal)
-  const unique = [...new Map(cardNames.map((name) => [nameKey(name), name.trim()])).entries()]
+  const unique = [...new Map(lookups.map((lookup) => [nameKey(lookup.name), lookup])).entries()]
   for (let i = 0; i < unique.length; i += SCRYFALL_COLLECTION_CHUNK_SIZE) {
     throwIfAborted(signal)
     const batch = unique.slice(i, i + SCRYFALL_COLLECTION_CHUNK_SIZE)
@@ -100,23 +119,37 @@ export async function batchFetchFromScryfall(
               {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identifiers: missing.map(([, name]) => ({ name })) }),
+                body: JSON.stringify({
+                  identifiers: missing.map(([, { name, printing }]) =>
+                    printing
+                      ? { set: printing.set, collector_number: printing.number }
+                      : { name: name.trim() }
+                  ),
+                }),
               },
               { timeoutMs: 8000, retries: 1, signal: requestSignal }
             )
             throwIfAborted(requestSignal)
             if (!response.ok) return
             const returned = new Map<string, ScryfallCard>()
+            const printed = new Map<string, ScryfallCard>()
             for (const card of data?.data ?? []) {
+              if (card.collector_number)
+                printed.set(printingKey(card.set, card.collector_number), card)
               returned.set(nameKey(card.name), card)
               for (const face of card.card_faces ?? []) {
                 const key = nameKey(face.name)
                 if (!returned.has(key)) returned.set(key, card)
               }
             }
-            for (const [key] of missing) {
-              const card = returned.get(key)
-              if (card) scryfallCache.set(key, { data: card, notFound: false })
+            for (const [key, { printing }] of missing) {
+              const card = printing
+                ? printed.get(printingKey(printing.set, printing.number))
+                : returned.get(key)
+              if (!card) continue
+              scryfallCache.set(key, { data: card, notFound: false })
+              // Later lookups use the English name, for legality and commander identity.
+              if (printing) scryfallCache.set(nameKey(card.name), { data: card, notFound: false })
             }
           }
         )

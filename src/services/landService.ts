@@ -188,8 +188,8 @@ class LandService implements ILandService {
       return null
     }
 
-    // 3. Analyze the Scryfall data
-    const metadata = this.analyzeFromScryfall(scryfallData)
+    // 3. A translated name may lead to a land we already describe. Otherwise read its text.
+    const metadata = this.getLandSync(scryfallData.name) ?? this.analyzeFromScryfall(scryfallData)
 
     // 4. Cache the result
     landCacheService.set(cardName, metadata, 'scryfall')

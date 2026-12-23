@@ -4,6 +4,7 @@ import type { LandManaColor, LandMetadata } from '../types/lands'
 import type { ScryfallCard } from '../types/scryfall'
 import {
   batchFetchFromScryfall,
+  batchFetchPrintings,
   fetchCardFromScryfall as resolveCardFromScryfall,
   fetchCardFromScryfallWithMeta as resolveCardFromScryfallWithMeta,
   getResolvedCard,
@@ -542,6 +543,13 @@ export class DeckAnalyzer {
       cardNames.filter((name) => !landService.getLandSync(name)),
       signal
     )
+    // Names Scryfall does not know in bulk, such as translated ones: use the exact printing.
+    const printings = entries.flatMap(({ name, printing }) =>
+      printing && !landService.getLandSync(name) && !getResolvedCard(name)
+        ? [{ name, printing }]
+        : []
+    )
+    if (printings.length) await batchFetchPrintings(printings, signal)
     const resolutions = new Map<
       string,
       Awaited<ReturnType<typeof resolveCardFromScryfallWithMeta>>

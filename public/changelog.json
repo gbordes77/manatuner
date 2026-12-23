@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.11.1",
+  "current": "2.11.2",
   "versions": [
+    {
+      "version": "2.11.2",
+      "date": "2026-12-23",
+      "title": "French Arena decklists",
+      "highlights": [
+        "A deck exported from Arena in French now gets its Health Score: Forêt and Île are recognized.",
+        "Translated cards are found by set and number, in one request instead of two per card."
+      ]
+    },
     {
       "version": "2.11.1",
       "date": "2026-12-23",

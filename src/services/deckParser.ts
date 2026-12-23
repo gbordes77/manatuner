@@ -4,6 +4,26 @@
  */
 
 /**
+ * French basic lands. Scryfall calls "Forêt" and "Île" ambiguous, so they are translated here.
+ * Keys carry no accent: players often leave them out.
+ */
+const FRENCH_BASICS: Record<string, string> = {
+  plaine: 'Plains',
+  ile: 'Island',
+  marais: 'Swamp',
+  montagne: 'Mountain',
+  foret: 'Forest',
+  lande: 'Wastes',
+  'plaine enneigee': 'Snow-Covered Plains',
+  'ile enneigee': 'Snow-Covered Island',
+  'marais enneige': 'Snow-Covered Swamp',
+  'montagne enneigee': 'Snow-Covered Mountain',
+  'foret enneigee': 'Snow-Covered Forest',
+}
+
+const withoutAccents = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+/**
  * Normalize card names from any source (MTGA, MTGO, Moxfield, manual input)
  * into the front-face name that Scryfall's `exact=` endpoint accepts.
  *
@@ -13,27 +33,47 @@
  * - Adventure/DFC split notation: "Front // Back" → "Front"
  * - Arena rebalanced "A-" prefix
  * - Unicode whitespace (nbsp, ideographic space)
+ * - French basic lands: "Forêt" → "Forest"
  */
 export function cleanCardName(name: string): string {
-  return (
-    name
-      // Normalize unicode whitespace to regular space
-      .replace(/[\u00A0\u2000-\u200B\u3000]/g, ' ')
-      // Strip Arena markers (*CMDR*, *F*, *E*, *CMP*, *COMPANION*, etc.)
-      .replace(/\s*\*[A-Z]+\*\s*/gi, ' ')
-      // Remove MTGA set codes and collector numbers: "(SET) 123", "(SET) 123a"
-      .replace(/\s*\([A-Z0-9]{2,4}\)\s*\d+[a-z★]?\s*$/i, '')
-      // Remove "A-" prefix for Arena rebalanced cards
-      .replace(/^A-/, '')
-      // Take only the front face for DFC/adventure/split cards: "Front // Back"
-      // Scryfall `exact=` rejects the full "//" form for DFCs like
-      // "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki". The front
-      // face alone is always accepted.
-      .split(/\s*\/\/\s*/)[0]
-      // Collapse runs of whitespace and trim
-      .replace(/\s+/g, ' ')
-      .trim()
-  )
+  const cleaned = name
+    // Normalize unicode whitespace to regular space
+    .replace(/[\u00A0\u2000-\u200B\u3000]/g, ' ')
+    // Strip Arena markers (*CMDR*, *F*, *E*, *CMP*, *COMPANION*, etc.)
+    .replace(/\s*\*[A-Z]+\*\s*/gi, ' ')
+    // Remove MTGA set codes and collector numbers: "(SET) 123", "(SET) 123a"
+    .replace(/\s*\([A-Z0-9]{2,4}\)\s*\d+[a-z★]?\s*$/i, '')
+    // Remove "A-" prefix for Arena rebalanced cards
+    .replace(/^A-/, '')
+    // Take only the front face for DFC/adventure/split cards: "Front // Back"
+    // Scryfall `exact=` rejects the full "//" form for DFCs like
+    // "Fable of the Mirror-Breaker // Reflection of Kiki-Jiki". The front
+    // face alone is always accepted.
+    .split(/\s*\/\/\s*/)[0]
+    // Collapse runs of whitespace and trim
+    .replace(/\s+/g, ' ')
+    .trim()
+  return FRENCH_BASICS[withoutAccents(cleaned).toLowerCase()] ?? cleaned
+}
+
+/** Exact printing carried by an Arena export: "Loup embusqué (FDN) 98". */
+export interface CardPrinting {
+  set: string
+  number: string
+}
+
+// Arena kept its own code for Dominaria.
+const SCRYFALL_SET: Record<string, string> = { dar: 'dom' }
+
+function readPrinting(rawName: string): CardPrinting | undefined {
+  const match = rawName
+    .replace(/\s*\*[A-Z]+\*\s*/gi, ' ')
+    .match(/\(([A-Z0-9]{2,4})\)\s*(\d+[a-z★]?)\s*$/i)
+  if (!match) return undefined
+  const set = match[1].toLowerCase()
+  // Alchemy codes such as Y24 do not number cards the way Scryfall does.
+  if (/^y\d\d$/.test(set)) return undefined
+  return { set: SCRYFALL_SET[set] ?? set, number: match[2].toLowerCase() }
 }
 
 /**
@@ -177,18 +217,20 @@ export interface ParsedDeckEntry {
   quantity: number
   section: DeckSection
   line: number
+  printing?: CardPrinting
 }
 
 function sectionHeader(line: string): DeckSection | undefined {
-  const header = line
+  const header = withoutAccents(line)
     .replace(/^(?:\/\/|#)\s*/, '')
     .replace(/:$/, '')
     .replace(/\s*\(\d+\)$/, '')
     .trim()
     .toLowerCase()
   if (/^(deck|mainboard|main\s*board|main)$/.test(header)) return 'main'
-  if (/^(sideboard|sb)$/.test(header)) return 'sideboard'
-  if (/^commanders?$/.test(header)) return 'commander'
+  if (/^(sideboard|sb|reserve)$/.test(header)) return 'sideboard'
+  if (/^(commanders?|commandants?)$/.test(header)) return 'commander'
+  if (header === 'compagnon') return 'companion'
   if (header === 'maybeboard' || header === 'companion') return header
   return undefined
 }
@@ -258,7 +300,14 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
         : /\*CMDR\*/i.test(parsed.name)
           ? 'commander'
           : section
-    entries.push({ name, quantity: parsed.quantity, section: entrySection, line: index + 1 })
+    const printing = readPrinting(parsed.name)
+    entries.push({
+      name,
+      quantity: parsed.quantity,
+      section: entrySection,
+      line: index + 1,
+      ...(printing && { printing }),
+    })
     if (entrySection === 'maybeboard' || entrySection === 'companion') {
       warnings.push(
         `Line ${index + 1}: ${entrySection} excluded from analysis (${parsed.quantity} ${name}).`

@@ -77,6 +77,15 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.11.2] - 2026-12-23 — French Arena decklists
+
+### Fixed
+
+- "Forêt" and "Île" are ambiguous names for Scryfall, so any French deck playing them lost its Health Score. French basic lands are now read directly, with or without accents.
+- Translated cards are found by the set and collector number of the Arena export, in one request. They used to need two requests each and could hit Scryfall's rate limit.
+- A translated dual land gets the same reviewed record as its English name.
+- "Réserve", "Commandant" and "Compagnon" section titles are understood.
+
 ## [2.11.1] - 2026-12-23 — Bounce lands and two-mana lands, finished
 
 Found by judging 2.11.0 on 50 tournament lists that had not been used to prepare it. Their average gap goes from 4.3 points before 2.11.0 to 0.5.

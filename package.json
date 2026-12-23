@@ -1,6 +1,6 @@
 {
   "name": "manatuner",
-  "version": "2.11.1",
+  "version": "2.11.2",
   "private": true,
   "description": "ManaTuner - Advanced MTG Manabase Analyzer inspired by Charles Wickham's Project Manabase",
   "main": "index.js",

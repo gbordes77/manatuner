@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
-[![Version](https://img.shields.io/badge/Version-2.11.1-blue)](https://github.com/gbordes77/manatuner/releases)
+[![Version](https://img.shields.io/badge/Version-2.11.2-blue)](https://github.com/gbordes77/manatuner/releases)
 
 **MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Opening-hand simulations describe your deck and give no keep or mulligan rule. Free to use, no account required.
 
@@ -43,9 +43,9 @@ Built on Frank Karsten's mathematical research, it provides:
 
 **Client-side deck analysis** runs in your browser. Scryfall resolves card names and share links use a URL hash (`#d=`).
 
-**Current release:** **v2.11.1** (2026-12-23)
+**Current release:** **v2.11.2** (2026-12-23)
 
-**Previous release:** **v2.11.0** (2026-12-23)
+**Previous release:** **v2.11.1** (2026-12-23)
 
 **Day log:** `docs/session/HANDOFF_2026-08-01.md` · **Next:** `docs/session/HANDOFF_NEXT.md` · **Status:** `docs/product/STATUS.md` · **Security:** `docs/session/SECURITY_AUDIT_2026-08-01.md` · **Business:** `LAUNCH.md` (distribution).  
 **Docs layout:** all product docs under `docs/` — see `docs/README.md`. Root keeps only README / LAUNCH / SESSION_START / CHANGELOG / CLAUDE / legal.

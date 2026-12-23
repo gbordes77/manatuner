@@ -1,7 +1,9 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.11.1
+## État courant · 2.11.2
 
+- **Première communication, 23 décembre :** étude d'une communauté francophone faite, dossier gardé en local. Rien n'a été posté.
+- **2.11.2, import Arena en français, 23 décembre :** Terrains de base traduits, titres « Réserve », « Commandant » et « Compagnon » lus, cartes trouvées par extension et numéro (`batchFetchPrintings`), fiche vérifiée pour les terrains traduits. Tests : `frenchImport.test.ts`. Reste : une liste française sans numéro passe encore carte par carte. Repli : 2.11.1, `6b2a609`, ou `git revert` puis push.
 - **Terrains, 23 décembre :** trois lots livrés, 2.11.0 (`12052ad`) puis 2.11.1 (`6b2a609`). [Résultats](docs/audits/audit-terrains-2026-12-23/RESULTATS.md) ([page](docs/audits/audit-terrains-2026-12-23/resultats.html)) : 379 terrains faux avant, 67 après. Écart moyen de 3,27 à 0,29 point sur 50 listes neuves. Restent 3 terrains Standard, les filtres et Tron. [Audit](docs/audits/audit-terrains-2026-12-23/RAPPORT.md).
 - Page en ligne pour le propriétaire : artefact « Résultats terrains ManaTuner ». Chaque terrain est lu dans son texte par `landReader.ts`, et `landSeed.ts` est contrôlé contre les cartes dans les tests. Nouvelle extension : `npm run lands:check -- <code>`. Modèle de note `payable-spells-v3` : les anciennes analyses sont signalées et non comparées.
 - Repli : 2.10.1, `38700ec`, Vercel `GjgqSx5etcJ28DdGWN3NQ3tUn2Pt`, ou `git revert 6b2a609 12052ad` puis push.

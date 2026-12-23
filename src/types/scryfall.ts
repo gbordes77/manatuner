@@ -27,6 +27,7 @@ export interface ScryfallCard {
   keywords?: string[]
   layout: string
   set: string
+  collector_number?: string
   set_name?: string
   rarity: string
   image_uris?: {
