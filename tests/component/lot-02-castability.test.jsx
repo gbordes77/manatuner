@@ -47,13 +47,15 @@ it('F03 post-board preserves duplicate main and reserve counts and leaves the co
     card('Lightning Bolt', 1, { isSideboard: true }),
     card('Lightning Bolt', 1, { isSideboard: true }),
   ])
-  fireEvent.click(screen.getByRole('button', { name: 'Post-board', exact: true }))
-  fireEvent.click(screen.getByRole('button', { name: 'Post-Board Analysis', exact: true }))
+  // Text and label queries: each role query walks the whole tree, about 100 ms here
+  // and enough on Vercel's build machine to pass the 5 s limit.
+  fireEvent.click(screen.getByText('Post-board', { selector: 'button' }))
+  fireEvent.click(screen.getByText('Post-Board Analysis').closest('button, [role="button"]'))
   for (let i = 0; i < 2; i++) {
-    fireEvent.click(screen.getByRole('button', { name: 'Increase sideboard Lightning Bolt' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Increase maindeck Opt' }))
+    fireEvent.click(screen.getByLabelText('Increase sideboard Lightning Bolt'))
+    fireEvent.click(screen.getByLabelText('Increase maindeck Opt'))
   }
-  fireEvent.click(screen.getByRole('button', { name: 'Apply Swaps' }))
+  fireEvent.click(screen.getByText('Apply Swaps', { selector: 'button' }))
   expect(
     screen.getAllByTestId('payment-Opt').map((row) => row.textContent.split(' in ')[0])
   ).toEqual(['1', '2'])
