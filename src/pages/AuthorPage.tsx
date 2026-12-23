@@ -12,7 +12,8 @@ import {
   Typography,
 } from '@mui/material'
 import React, { useMemo } from 'react'
-import { Link as RouterLink, Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link as RouterLink, Navigate, T, useI18n } from '../i18n'
 import { ArticleCard } from '../components/library/ArticleCard'
 import { SEO } from '../components/common/SEO'
 import { articlesReferenceSeed } from '../data/articlesReferenceSeed'
@@ -21,6 +22,8 @@ import { CATEGORY_LABELS, TRACK_METADATA } from '../types/referenceArticle'
 import { findAuthorsBySlug, slugifyAuthor } from '../utils/libraryHelpers'
 
 export const AuthorPage: React.FC = () => {
+  const { t, tn, href } = useI18n()
+
   const { slug } = useParams<{ slug: string }>()
   const progress = useLibraryProgress()
 
@@ -42,16 +45,21 @@ export const AuthorPage: React.FC = () => {
   const yearRange = firstYear === lastYear ? String(firstYear) : `${firstYear}–${lastYear}`
 
   const tracks = Array.from(
-    new Set(articles.map((a) => a.curatorTrack).filter((t): t is NonNullable<typeof t> => !!t))
+    new Set(articles.map((a) => a.curatorTrack).filter((id): id is NonNullable<typeof id> => !!id))
   )
   const categories = Array.from(new Set(articles.map((a) => a.category)))
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `Articles by ${displayName} on ManaTuner`,
-    description: `${articles.length} curated article${articles.length > 1 ? 's' : ''} by ${displayName} in the ManaTuner Competitive MTG Library (${yearRange}).`,
-    url: `https://www.manatuner.app${canonicalPath}`,
+    name: t('Articles by {displayName} on ManaTuner', { displayName }),
+    description: tn(
+      '{n} curated article by {displayName} in the ManaTuner Competitive MTG Library ({yearRange}).',
+      '{n} curated articles by {displayName} in the ManaTuner Competitive MTG Library ({yearRange}).',
+      articles.length,
+      { displayName, yearRange }
+    ),
+    url: `https://www.manatuner.app${href(canonicalPath)}`,
     about: {
       '@type': 'Person',
       name: displayName,
@@ -67,7 +75,7 @@ export const AuthorPage: React.FC = () => {
           '@type': 'Article',
           headline: a.title,
           datePublished: `${a.year}-01-01`,
-          url: `https://www.manatuner.app/library/${a.id}`,
+          url: `https://www.manatuner.app${href(`/library/${a.id}`)}`,
         },
       })),
     },
@@ -76,8 +84,18 @@ export const AuthorPage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title={`${displayName} — ${articles.length} article${articles.length > 1 ? 's' : ''} | ManaTuner Library`}
-        description={`Every curated piece by ${displayName} in the ManaTuner Competitive MTG Library — ${articles.length} article${articles.length > 1 ? 's' : ''} from ${yearRange}, restored from archive.org where needed.`}
+        title={tn(
+          '{displayName} — {n} article | ManaTuner Library',
+          '{displayName} — {n} articles | ManaTuner Library',
+          articles.length,
+          { displayName }
+        )}
+        description={tn(
+          'Every curated piece by {displayName} in the ManaTuner Competitive MTG Library — {n} article from {yearRange}, restored from archive.org where needed.',
+          'Every curated piece by {displayName} in the ManaTuner Competitive MTG Library — {n} articles from {yearRange}, restored from archive.org where needed.',
+          articles.length,
+          { displayName, yearRange }
+        )}
         path={canonicalPath}
         breadcrumb={displayName}
         jsonLd={jsonLd}
@@ -85,10 +103,10 @@ export const AuthorPage: React.FC = () => {
 
       <Breadcrumbs sx={{ mb: 3, position: 'relative', zIndex: 1 }}>
         <MuiLink component={RouterLink} to="/" underline="hover" color="inherit">
-          Home
+          {t('Home')}
         </MuiLink>
         <MuiLink component={RouterLink} to="/library" underline="hover" color="inherit">
-          Library
+          {t('Library')}
         </MuiLink>
         <Typography color="text.primary">{displayName}</Typography>
       </Breadcrumbs>
@@ -100,7 +118,7 @@ export const AuthorPage: React.FC = () => {
         size="small"
         sx={{ mb: 3, textTransform: 'none', position: 'relative', zIndex: 1 }}
       >
-        Back to the Library
+        {t('Back to the Library')}
       </Button>
 
       <Box sx={{ textAlign: 'center', mb: 5, position: 'relative', zIndex: 1 }}>
@@ -120,45 +138,47 @@ export const AuthorPage: React.FC = () => {
           {displayName}
         </Typography>
         <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, mb: 2 }}>
-          {articles.length} article{articles.length > 1 ? 's' : ''} · {yearRange}
+          {tn('{n} article', '{n} articles', articles.length)} · {yearRange}
         </Typography>
 
         {slug === 'frank-karsten' && (
           <Typography sx={{ maxWidth: 680, mx: 'auto', mb: 3 }}>
-            Start with land counts for your curve, then check the colors your hardest spell needs.
-            Try a{' '}
-            <MuiLink color="inherit" href="/land-calculator">
-              land drop
-            </MuiLink>
-            ,{' '}
-            <MuiLink color="inherit" href="/mana-sources">
-              double blue on turn two
-            </MuiLink>{' '}
-            or a{' '}
-            <MuiLink color="inherit" href="/commander-lands">
-              Commander library
-            </MuiLink>
-            . These examples use random draws before mulligans. Karsten’s targets use their own
-            assumptions.
+            <T>
+              Start with land counts for your curve, then check the colors your hardest spell needs.
+              Try a{' '}
+              <MuiLink color="inherit" href={href('/land-calculator')}>
+                land drop
+              </MuiLink>
+              ,{' '}
+              <MuiLink color="inherit" href={href('/mana-sources')}>
+                double blue on turn two
+              </MuiLink>{' '}
+              or a{' '}
+              <MuiLink color="inherit" href={href('/commander-lands')}>
+                Commander library
+              </MuiLink>
+              . These examples use random draws before mulligans. Karsten’s targets use their own
+              assumptions.
+            </T>
           </Typography>
         )}
 
         <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" sx={{ gap: 1 }}>
-          {tracks.map((t) => {
-            const meta = TRACK_METADATA[t]
+          {tracks.map((track) => {
+            const meta = TRACK_METADATA[track]
             return (
               <Chip
-                key={t}
+                key={track}
                 label={
                   <Box component="span">
                     <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
                       {meta.emoji}
                     </Box>
-                    {meta.title}
+                    {t(meta.title)}
                   </Box>
                 }
                 component={RouterLink}
-                to={`/library#track-${t}`}
+                to={`/library#track-${track}`}
                 clickable
                 variant="outlined"
                 color="primary"
@@ -170,7 +190,7 @@ export const AuthorPage: React.FC = () => {
           {categories.map((c) => (
             <Chip
               key={c}
-              label={CATEGORY_LABELS[c]}
+              label={t(CATEGORY_LABELS[c])}
               size="small"
               variant="outlined"
               component={RouterLink}
@@ -210,11 +230,13 @@ export const AuthorPage: React.FC = () => {
         }}
       >
         <Typography variant="body2" color="text.secondary">
-          Looking for another author? Every card in the{' '}
-          <MuiLink component={RouterLink} to="/library" underline="hover">
-            Library
-          </MuiLink>{' '}
-          links to the author's full index — click the author name on any card.
+          <T>
+            Looking for another author? Every card in the{' '}
+            <MuiLink component={RouterLink} to="/library" underline="hover">
+              Library
+            </MuiLink>{' '}
+            links to the author's full index — click the author name on any card.
+          </T>
         </Typography>
       </Box>
 

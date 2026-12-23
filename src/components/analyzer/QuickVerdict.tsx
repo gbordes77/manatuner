@@ -7,14 +7,15 @@ import { computeColorDeltas } from './karstenDeltas'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { HEALTH_SCORE_BANDS, healthScoreBand } from '../../utils/healthScore'
 import { AnalysisResult } from '../../services/deckAnalyzer'
+import { T, useI18n, msg } from '../../i18n'
 
 const COLOR_NAMES: Record<string, string> = {
-  W: 'White',
-  U: 'Blue',
-  B: 'Black',
-  R: 'Red',
-  G: 'Green',
-  C: 'Colorless',
+  W: msg('White'),
+  U: msg('Blue'),
+  B: msg('Black'),
+  R: msg('Red'),
+  G: msg('Green'),
+  C: msg('Colorless'),
 }
 
 interface QuickVerdictProps {
@@ -59,8 +60,6 @@ function detectFormatFamily(totalCards: number): FormatFamily {
   return 'constructed'
 }
 
-const karstenHelp = <HelpHint id="karsten-target" label="What is a Karsten target?" />
-
 /** Phones keep every action on one line. The accessible name stays complete. */
 const ShortLabel: React.FC<{ full: string; short: string }> = ({ full, short }) => (
   <>
@@ -82,6 +81,9 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   onShare,
   onRetry,
 }) => {
+  const { t, tn, tm, href } = useI18n()
+  const karstenHelp = <HelpHint id="karsten-target" label={t('What is a Karsten target?')} />
+
   if (hasIncompleteLibrary(analysisResult)) {
     return (
       <Alert
@@ -91,17 +93,18 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         action={
           onRetry ? (
             <Button color="inherit" onClick={onRetry}>
-              Retry analysis
+              {t('Retry analysis')}
             </Button>
           ) : undefined
         }
         sx={{ mb: 2 }}
       >
-        <strong>Health Score unavailable</strong>
+        <strong>{t('Health Score unavailable')}</strong>
         <Typography variant="body2">
-          Some library cards could not be identified. Confirmed quantities:{' '}
-          {analysisResult.totalCards} library cards, including {analysisResult.totalLands} confirmed
-          lands.
+          {t(
+            'Some library cards could not be identified. Confirmed quantities: {cards} library cards, including {lands} confirmed lands.',
+            { cards: analysisResult.totalCards, lands: analysisResult.totalLands }
+          )}
         </Typography>
       </Alert>
     )
@@ -161,45 +164,60 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
           }}
         >
           {notApplicable
-            ? 'Health Score not applicable'
+            ? t('Health Score not applicable')
             : scored
-              ? `Health Score ${percent}% · ${band}`
-              : 'Health Score unavailable'}
+              ? t('Health Score {percent}% · {band}', { percent, band: t(band) })
+              : t('Health Score unavailable')}
         </Typography>
         <Typography variant="body1" sx={{ lineHeight: 1.45 }}>
           {notApplicable === 'no-spells'
-            ? 'The main deck contains no spells.'
+            ? t('The main deck contains no spells.')
             : notApplicable === 'zero-mana-costs'
-              ? 'The modeled spell costs require no mana.'
+              ? t('The modeled spell costs require no mana.')
               : scored
-                ? `On average, your lands alone pay for a spell on its turn ${percent}% of the time.`
-                : 'No spell payment could be measured. Review individual spell limitations.'}
+                ? t(
+                    'On average, your lands alone pay for a spell on its turn {percent}% of the time.',
+                    { percent }
+                  )
+                : t('No spell payment could be measured. Review individual spell limitations.')}
         </Typography>
         {commanders > 0 && (
           <Typography variant="body2" data-testid="commander-verdict">
-            {`Commander · ${analysisResult.totalCards} library cards · ${commanders} commander${commanders === 1 ? '' : 's'}`}
+            {tn(
+              'Commander · {totalCards} library cards · {n} commander',
+              'Commander · {totalCards} library cards · {n} commanders',
+              commanders,
+              { totalCards: analysisResult.totalCards }
+            )}
           </Typography>
         )}
         {conflicts.length > 0 && (
           <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="identity-conflicts">
-            <strong>{`Outside your commander's colors: ${conflicts.join(', ')}`}</strong>
+            <strong>
+              {t("Outside your commander's colors: {v}", { v: conflicts.join(', ') })}
+            </strong>
           </Typography>
         )}
         {deficit && (
           <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="priority-source-deficit">
             <strong>
-              {COLOR_NAMES[deficit.color] ?? deficit.color} needs the most help: {deficit.actual}{' '}
-              sources for a Karsten target of {deficit.required}.
+              {t(
+                '{color} needs the most help: {actual} sources for a Karsten target of {required}.',
+                {
+                  color: t(COLOR_NAMES[deficit.color] ?? deficit.color),
+                  actual: deficit.actual,
+                  required: deficit.required,
+                }
+              )}
             </strong>
             {karstenHelp}
-            {shortColors > 1 && ` ${shortColors} colors short in total.`}
-            {shortColors === 1 && ' 1 color short.'}
+            {shortColors > 1 && ' ' + t('{shortColors} colors short in total.', { shortColors })}
+            {shortColors === 1 && ' ' + t('1 color short.')}
           </Typography>
         )}
         {scored && manabaseVerdict && !deficit && (
           <Typography variant="body1" sx={{ mt: 0.5 }}>
-            Every color has enough lands (Karsten target).
-            {karstenHelp}
+            {t('Every color has enough lands (Karsten target).')} {karstenHelp}
           </Typography>
         )}
       </Box>
@@ -217,9 +235,9 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
             variant="contained"
             size="small"
             onClick={onCompare}
-            aria-label="Compare a change"
+            aria-label={t('Compare a change')}
           >
-            <ShortLabel full="Compare a change" short="Compare" />
+            <ShortLabel full={t('Compare a change')} short={t('Compare')} />
           </Button>
         )}
         {deficit && onReviewManabase && (
@@ -227,23 +245,23 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
             variant="outlined"
             size="small"
             onClick={onReviewManabase}
-            aria-label="Review mana sources"
+            aria-label={t('Review mana sources')}
           >
-            <ShortLabel full="Review mana sources" short="Sources" />
+            <ShortLabel full={t('Review mana sources')} short={t('Sources')} />
           </Button>
         )}
         {onViewCurve && (
-          <Button size="small" onClick={onViewCurve} aria-label="View mana curve">
-            <ShortLabel full="View mana curve" short="Curve" />
+          <Button size="small" onClick={onViewCurve} aria-label={t('View mana curve')}>
+            <ShortLabel full={t('View mana curve')} short={t('Curve')} />
           </Button>
         )}
         {onShare && (
           <Button
             size="small"
             onClick={onShare}
-            title="Copy a link containing the full deck, name and tab"
+            title={t('Copy a link containing the full deck, name and tab')}
           >
-            Share
+            {t('Share')}
           </Button>
         )}
       </Box>
@@ -259,54 +277,69 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
       >
         <Box component="details" data-testid="verdict-method">
           <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-            How this is calculated
+            {t('How this is calculated')}
           </Typography>
           <Box sx={{ '& > *': { mt: 0.75 } }}>
             <Typography variant="body2">
-              {SCORE_DEFINITIONS.health} {HEALTH_SCORE_BANDS}.
+              {t(SCORE_DEFINITIONS.health)} {t(HEALTH_SCORE_BANDS)}.
             </Typography>
             {scored && manabaseVerdict && (
               <Typography variant="body2">
-                Karsten targets count the lands that make a color
-                {deficit?.wasScaled ? ', scaled to your deck size' : ''}
-                {deficit?.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
-                answer another question than the Health Score.
+                {deficit?.wasScaled && deficit.wasClamped
+                  ? t(
+                      'Karsten targets count the lands that make a color, scaled to your deck size and extrapolated beyond the published table.'
+                    )
+                  : deficit?.wasScaled
+                    ? t(
+                        'Karsten targets count the lands that make a color, scaled to your deck size.'
+                      )
+                    : deficit?.wasClamped
+                      ? t(
+                          'Karsten targets count the lands that make a color and extrapolated beyond the published table.'
+                        )
+                      : t('Karsten targets count the lands that make a color.')}{' '}
+                {t('They answer another question than the Health Score.')}
               </Typography>
             )}
             {analysisResult.colorAccessNotes?.map((note) => (
               <Typography key={note} variant="body2">
-                {note}
+                {tm(note)}
               </Typography>
             ))}
             <Typography variant="body2">
-              {SCORE_DEFINITIONS.hands} {SCORE_DEFINITIONS.limitation}
+              {t(SCORE_DEFINITIONS.hands)} {t(SCORE_DEFINITIONS.limitation)}
             </Typography>
             {format === 'edh' && (
               <Typography variant="body2">
-                Commander: the Health Score leaves ramp out, so four-color or ramp-heavy lists score
-                lower than they play. Commanders count only when explicitly marked, and their
-                payment is shown in Castability.{' '}
-                <Link href="/guide#commander" color="inherit">
-                  Guide
-                </Link>
+                <T>
+                  Commander: the Health Score leaves ramp out, so four-color or ramp-heavy lists
+                  score lower than they play. Commanders count only when explicitly marked, and
+                  their payment is shown in Castability.{' '}
+                  <Link href={href('/guide#commander')} color="inherit">
+                    Guide
+                  </Link>
+                </T>
               </Typography>
             )}
             {format === 'limited' && (
               <Typography variant="body2">
-                Limited: Karsten targets are scaled down from the 60-card tables. Aim for about 17
-                lands and at most a 10/7 color split.
+                {t(
+                  'Limited: Karsten targets are scaled down from the 60-card tables. Aim for about 17 lands and at most a 10/7 color split.'
+                )}
               </Typography>
             )}
             {total > 0 && !notApplicable && (
               <Box data-testid="decision-summary">
                 <Typography variant="body2">
-                  Exact calculation available for {measured.length} of {total} spells, offered as a
-                  second choice in Compare a change.
+                  {t(
+                    'Exact calculation available for {n} of {total} spells, offered as a second choice in Compare a change.',
+                    { n: measured.length, total }
+                  )}
                 </Typography>
                 {unavailable.map(({ name, turn, reason }) => (
                   <Typography key={name} variant="caption" display="block">
                     {name}
-                    {turn && ` · T${turn}`} — {reason}
+                    {turn && ` · T${turn}`} — {tm(reason)}
                   </Typography>
                 ))}
               </Box>
@@ -316,12 +349,12 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
         {recommendations.length > 0 && (
           <Box component="details" data-testid="top-recommendations">
             <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-              Suggestions ({recommendations.length})
+              {t('Suggestions ({n})', { n: recommendations.length })}
             </Typography>
             <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
               {recommendations.map((text) => (
                 <Typography component="li" variant="body2" key={text} sx={{ mt: 0.5 }}>
-                  {text}
+                  {tm(text)}
                 </Typography>
               ))}
             </Box>

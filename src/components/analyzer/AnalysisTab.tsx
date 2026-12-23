@@ -7,6 +7,7 @@ import EnhancedRecommendations from '../EnhancedRecommendations'
 
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { computeAtRiskSpells } from '../../services/spellSummary'
+import { useI18n } from '../../i18n'
 
 // Lazy-load heavy Recharts components to reduce initial bundle size
 const EnhancedCharts = React.lazy(() => import('../EnhancedCharts'))
@@ -27,6 +28,8 @@ interface AnalysisTabProps {
 
 export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
   ({ analysisResult, isMobile, cards, curveRef }) => {
+    const { t } = useI18n()
+
     const [subTab, setSubTab] = useState(0)
     React.useEffect(() => {
       if (curveRef) setSubTab(0)
@@ -56,19 +59,19 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = memo(
           <Tab
             icon={<BarChartIcon />}
             iconPosition="start"
-            label="Probabilities"
+            label={t('Probabilities')}
             data-testid="analysis-subtab-probabilities"
           />
           <Tab
             icon={<LightbulbIcon />}
             iconPosition="start"
-            label="Recommendations"
+            label={t('Recommendations')}
             data-testid="analysis-subtab-recommendations"
           />
         </Tabs>
 
         {incomplete && (
-          <Alert severity="info">Unavailable until all library cards are identified.</Alert>
+          <Alert severity="info">{t('Unavailable until all library cards are identified.')}</Alert>
         )}
 
         {/* Probabilities */}

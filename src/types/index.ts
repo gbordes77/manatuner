@@ -1,3 +1,5 @@
+import { msg } from '../i18n/message'
+
 // MTG Card Types
 /** MTG mana color including Colorless ('C') */
 export type ManaColor = 'W' | 'U' | 'B' | 'R' | 'G' | 'C'
@@ -226,12 +228,12 @@ export const MANA_COLORS: ManaColor[] = ['W', 'U', 'B', 'R', 'G', 'C']
 export const WUBRG_COLORS: ManaColor[] = ['W', 'U', 'B', 'R', 'G']
 
 export const COLOR_NAMES: Record<ManaColor, string> = {
-  W: 'White',
-  U: 'Blue',
-  B: 'Black',
-  R: 'Red',
-  G: 'Green',
-  C: 'Colorless',
+  W: msg('White'),
+  U: msg('Blue'),
+  B: msg('Black'),
+  R: msg('Red'),
+  G: msg('Green'),
+  C: msg('Colorless'),
 }
 
 // Simulation Types

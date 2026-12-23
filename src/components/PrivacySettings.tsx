@@ -28,8 +28,11 @@ import React, { useState } from 'react'
 import { PrivacyStorage } from '../lib/privacy'
 import { persistor, store } from '../store'
 import { clearAnalyzer } from '../store/slices/analyzerSlice'
+import { T, useI18n, msg, msgf } from '../i18n'
 
 export const PrivacySettings: React.FC = () => {
+  const { t, href, tm } = useI18n()
+
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
@@ -43,7 +46,7 @@ export const PrivacySettings: React.FC = () => {
     try {
       data = PrivacyStorage.exportAnalyses()
     } catch (error) {
-      setSnackbarMessage(error instanceof Error ? error.message : 'Export failed.')
+      setSnackbarMessage(error instanceof Error ? error.message : msg('Export failed.'))
       setShowSnackbar(true)
       return
     }
@@ -56,7 +59,7 @@ export const PrivacySettings: React.FC = () => {
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
-    setSnackbarMessage('Data exported successfully!')
+    setSnackbarMessage(msg('Data exported successfully!'))
     setShowSnackbar(true)
   }
 
@@ -73,22 +76,29 @@ export const PrivacySettings: React.FC = () => {
           try {
             const result = PrivacyStorage.importAnalyses(data)
             setSnackbarMessage(
-              `Imported ${result.imported} analyses; ${result.duplicates} duplicate IDs kept unchanged; ${result.recovered} legacy decks require re-analysis. Import merges with existing history.`
+              msgf(
+                'Imported {imported} analyses; {duplicates} duplicate IDs kept unchanged; {recovered} legacy decks require re-analysis. Import merges with existing history.',
+                {
+                  imported: result.imported,
+                  duplicates: result.duplicates,
+                  recovered: result.recovered,
+                }
+              )
             )
             setShowSnackbar(true)
           } catch (error) {
             setSnackbarMessage(
-              error instanceof Error ? error.message : 'Import failed. No history was changed.'
+              error instanceof Error ? error.message : msg('Import failed. No history was changed.')
             )
             setShowSnackbar(true)
           }
         }
         reader.onerror = () => {
-          setSnackbarMessage('Could not read file. No history was changed.')
+          setSnackbarMessage(msg('Could not read file. No history was changed.'))
           setShowSnackbar(true)
         }
         if (file.size > 10_000_000) {
-          setSnackbarMessage('Import exceeds 10 MB. No history was changed.')
+          setSnackbarMessage(msg('Import exceeds 10 MB. No history was changed.'))
           setShowSnackbar(true)
           return
         }
@@ -114,7 +124,7 @@ export const PrivacySettings: React.FC = () => {
           <Box display="flex" alignItems="center" justifyContent="center" gap={2} mb={1}>
             <StorageIcon />
             <Typography variant="h6" component="h2" sx={{ color: 'white' }}>
-              💾 Your Data
+              {t('💾 Your Data')}
             </Typography>
           </Box>
 
@@ -127,7 +137,7 @@ export const PrivacySettings: React.FC = () => {
             }}
           >
             <Typography variant="body2" sx={{ color: 'white', textAlign: 'center' }}>
-              📱 All your analyses are stored locally in your browser
+              {t('📱 All your analyses are stored locally in your browser')}
             </Typography>
           </Box>
 
@@ -149,7 +159,7 @@ export const PrivacySettings: React.FC = () => {
                 '&:hover': { borderColor: 'white' },
               }}
             >
-              Export
+              {t('Export')}
             </Button>
 
             <Button
@@ -162,7 +172,7 @@ export const PrivacySettings: React.FC = () => {
                 '&:hover': { borderColor: 'white' },
               }}
             >
-              Import (merge)
+              {t('Import (merge)')}
             </Button>
 
             <Button
@@ -175,7 +185,7 @@ export const PrivacySettings: React.FC = () => {
                 '&:hover': { borderColor: 'white' },
               }}
             >
-              Info
+              {t('Info')}
             </Button>
 
             <Button
@@ -191,7 +201,7 @@ export const PrivacySettings: React.FC = () => {
                 },
               }}
             >
-              Reset
+              {t('Reset')}
             </Button>
           </Box>
         </CardContent>
@@ -206,8 +216,7 @@ export const PrivacySettings: React.FC = () => {
         fullScreen={isMobile}
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <StorageIcon color="primary" />
-          How Your Data is Stored
+          <StorageIcon color="primary" /> {t('How Your Data is Stored')}{' '}
           {isMobile && (
             <IconButton onClick={() => setShowInfoDialog(false)} sx={{ ml: 'auto' }}>
               <CloseIcon />
@@ -216,92 +225,118 @@ export const PrivacySettings: React.FC = () => {
         </DialogTitle>
         <DialogContent>
           <Typography variant="h6" color="primary" gutterBottom>
-            ✅ Local Storage
+            {t('✅ Local Storage')}
           </Typography>
           <List dense>
             <ListItem>
-              <ListItemText primary="• Saved analyses and the current deck stay in this browser only (no ManaTuner server)" />
+              <ListItemText
+                primary={t(
+                  '• Saved analyses and the current deck stay in this browser only (no ManaTuner server)'
+                )}
+              />
             </ListItem>
             <ListItem>
-              <ListItemText primary="• Card lookups send names or identifiers to Scryfall; images and fonts also use external services" />
+              <ListItemText
+                primary={t(
+                  '• Card lookups send names or identifiers to Scryfall; images and fonts also use external services'
+                )}
+              />
             </ListItem>
             <ListItem>
-              <ListItemText primary={import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN
-                ? '• No account required. The Sentry SDK is configured in this build; event delivery is not confirmed.'
-                : '• No account required. Sentry error monitoring is disabled in this build.'} />
+              <ListItemText
+                primary={
+                  import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN
+                    ? t(
+                        '• No account required. The Sentry SDK is configured in this build; event delivery is not confirmed.'
+                      )
+                    : t('• No account required. Sentry error monitoring is disabled in this build.')
+                }
+              />
             </ListItem>
             <ListItem>
-              <ListItemText primary="• Share links encode your deck in the URL hash — anyone with the link can open it" />
+              <ListItemText
+                primary={t(
+                  '• Share links encode your deck in the URL hash — anyone with the link can open it'
+                )}
+              />
             </ListItem>
             <ListItem>
-              <ListItemText primary="• Reset requests deletion of local data; IndexedDB cleanup is asynchronous and best effort. Reload to release memory caches." />
+              <ListItemText
+                primary={t(
+                  '• Reset requests deletion of local data; IndexedDB cleanup is asynchronous and best effort. Reload to release memory caches.'
+                )}
+              />
             </ListItem>
           </List>
 
           <Divider sx={{ my: 2 }} />
 
           <Typography variant="h6" color="primary" gutterBottom>
-            💡 Tips
+            {t('💡 Tips')}
           </Typography>
           <List dense>
             <ListItem>
               <ListItemText
-                primary="Backup regularly"
-                secondary="Use Export to save your analyses as a JSON file"
+                primary={t('Backup regularly')}
+                secondary={t('Use Export to save your analyses as a JSON file')}
               />
             </ListItem>
             <ListItem>
               <ListItemText
-                primary="Transfer between devices"
-                secondary="Export from one device, Import on another"
+                primary={t('Transfer between devices')}
+                secondary={t('Export from one device, Import on another')}
               />
             </ListItem>
           </List>
 
           <Alert severity="info" sx={{ mt: 2 }}>
             <Typography variant="body2">
-              <strong>Privacy:</strong> External services receive connection metadata. Reset does not
-              revoke shared links or delete exported files, browser history or third-party logs.
-              Read the <a href="/privacy">privacy policy</a> for storage durations, the optional
-              daily analysis count and error monitoring.
+              <T>
+                <strong>Privacy:</strong> External services receive connection metadata. Reset does
+                not revoke shared links or delete exported files, browser history or third-party
+                logs. Read the <a href={href('/privacy')}>privacy policy</a> for storage durations,
+                the optional daily analysis count and error monitoring.
+              </T>
             </Typography>
           </Alert>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setShowInfoDialog(false)} variant="contained">
-            Got it
+            {t('Got it')}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Data Management Dialog */}
       <Dialog open={showDataDialog} onClose={() => setShowDataDialog(false)} maxWidth="sm">
-        <DialogTitle color="error">⚠️ Delete all local data</DialogTitle>
+        <DialogTitle color="error">{t('⚠️ Delete all local data')}</DialogTitle>
         <DialogContent>
           <Typography gutterBottom>
-            This requests deletion of saved analyses, the current deck in this browser, caches,
-            library progress, and preferences. IndexedDB cleanup is asynchronous and best effort.
-            Reload afterward to release memory caches. Exported files and shared links remain.
+            {t(
+              'This requests deletion of saved analyses, the current deck in this browser, caches, library progress, and preferences. IndexedDB cleanup is asynchronous and best effort. Reload afterward to release memory caches. Exported files and shared links remain.'
+            )}
           </Typography>
           <Alert severity="warning" sx={{ mt: 2 }}>
-            This action is irreversible! Consider exporting first.
+            {t('This action is irreversible! Consider exporting first.')}
           </Alert>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setShowDataDialog(false)}>Cancel</Button>
+          <Button onClick={() => setShowDataDialog(false)}>{t('Cancel')}</Button>
           <Button
             onClick={() => {
               PrivacyStorage.clearAllLocalData()
               store.dispatch(clearAnalyzer())
               void persistor.purge()
               setShowDataDialog(false)
-              setSnackbarMessage('Local reset requested. Reload to release memory caches; see Info for limits.')
+              setSnackbarMessage(
+                msg('Local reset requested. Reload to release memory caches; see Info for limits.')
+              )
               setShowSnackbar(true)
             }}
             color="error"
             variant="contained"
           >
-            Delete
+            {t('Delete')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -311,7 +346,7 @@ export const PrivacySettings: React.FC = () => {
         open={showSnackbar}
         autoHideDuration={3000}
         onClose={() => setShowSnackbar(false)}
-        message={snackbarMessage}
+        message={tm(snackbarMessage)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       />
     </>

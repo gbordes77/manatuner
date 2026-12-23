@@ -68,6 +68,7 @@ export function toCloneableDeckCards(cards: DeckCard[]): DeckCard[] {
 export type RngFn = () => number
 
 import { createSeededRng } from './seededRng'
+import { msg, msgf } from '../i18n/message'
 export { createSeededRng }
 
 export interface AnalyzeArchetypeOptions {
@@ -288,8 +289,8 @@ export interface AdvancedMulliganResult {
 
 export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
   aggro: {
-    name: 'Aggro',
-    description: 'Low curve, kill fast — keep hands with early action',
+    name: msg('Aggro'),
+    description: msg('Low curve, kill fast — keep hands with early action'),
     icon: '⚡',
     weights: {
       manaEfficiency: 0.2,
@@ -300,15 +301,15 @@ export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
     },
     idealLands: { min: 1, optimal: 2, max: 3 },
     priorities: [
-      '1-drop on T1 is critical',
-      'Curve out T1-T2-T3',
-      '2-3 lands is ideal, 4+ is flood',
-      'Early plays matter more than late power',
+      msg('1-drop on T1 is critical'),
+      msg('Curve out T1-T2-T3'),
+      msg('2-3 lands is ideal, 4+ is flood'),
+      msg('Early plays matter more than late power'),
     ],
   },
   midrange: {
-    name: 'Midrange',
-    description: 'Threats + interaction — balanced 2–4 land openers',
+    name: msg('Midrange'),
+    description: msg('Threats + interaction — balanced 2–4 land openers'),
     icon: '⚖️',
     weights: {
       manaEfficiency: 0.25,
@@ -319,15 +320,15 @@ export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
     },
     idealLands: { min: 2, optimal: 3, max: 4 },
     priorities: [
-      'Smooth curve T2-T3-T4',
-      '3-4 lands is ideal',
-      'Balance threats and interaction',
-      'Keep hands with good mana',
+      msg('Smooth curve T2-T3-T4'),
+      msg('3-4 lands is ideal'),
+      msg('Balance threats and interaction'),
+      msg('Keep hands with good mana'),
     ],
   },
   control: {
-    name: 'Control',
-    description: 'Go long — more lands, interaction, late payoffs',
+    name: msg('Control'),
+    description: msg('Go long — more lands, interaction, late payoffs'),
     icon: '🛡️',
     weights: {
       manaEfficiency: 0.15,
@@ -338,15 +339,15 @@ export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
     },
     idealLands: { min: 3, optimal: 4, max: 5 },
     priorities: [
-      'Hit land drops every turn',
-      'Have answers for early threats',
-      '4+ lands is ideal',
-      'Color access is critical',
+      msg('Hit land drops every turn'),
+      msg('Have answers for early threats'),
+      msg('4+ lands is ideal'),
+      msg('Color access is critical'),
     ],
   },
   combo: {
-    name: 'Combo',
-    description: 'Decks looking to assemble specific pieces',
+    name: msg('Combo'),
+    description: msg('Decks looking to assemble specific pieces'),
     icon: '🔮',
     weights: {
       manaEfficiency: 0.15,
@@ -357,10 +358,10 @@ export const ARCHETYPE_CONFIGS: Record<Archetype, ArchetypeConfig> = {
     },
     idealLands: { min: 2, optimal: 3, max: 4 },
     priorities: [
-      'Find combo pieces',
-      'Have mana to combo off',
-      'Cantrips and draw are premium',
-      'Can keep slower hands',
+      msg('Find combo pieces'),
+      msg('Have mana to combo off'),
+      msg('Cantrips and draw are premium'),
+      msg('Can keep slower hands'),
     ],
   },
 }
@@ -394,10 +395,22 @@ export function suggestArchetypeFromDeck(
 
 /** Descriptive bands of the hand score. They do not say whether to keep the hand. */
 export const SCORE_LEGEND = {
-  excellent: { min: 85, label: 'Excellent', description: 'Smooth first turns in this model' },
-  good: { min: 70, label: 'Good', description: 'Few wasted turns' },
-  marginal: { min: 55, label: 'Marginal', description: 'Playable, depends on the next draws' },
-  poor: { min: 0, label: 'Poor', description: 'Too few or too many lands, colors or early plays' },
+  excellent: {
+    min: 85,
+    label: msg('Excellent'),
+    description: msg('Smooth first turns in this model'),
+  },
+  good: { min: 70, label: msg('Good'), description: msg('Few wasted turns') },
+  marginal: {
+    min: 55,
+    label: msg('Marginal'),
+    description: msg('Playable, depends on the next draws'),
+  },
+  poor: {
+    min: 0,
+    label: msg('Poor'),
+    description: msg('Too few or too many lands, colors or early plays'),
+  },
 } as const
 
 export type ScoreCategory = keyof typeof SCORE_LEGEND
@@ -852,13 +865,22 @@ function generateReasoningForHand(
 
   // Land assessment
   if (hand.landCount === config.idealLands.optimal) {
-    reasons.push(`✅ Perfect land count (${hand.landCount}) for ${config.name}`)
+    reasons.push(
+      msgf('✅ Perfect land count ({landCount}) for {archetype}', {
+        landCount: hand.landCount,
+        archetype: config.name,
+      })
+    )
   } else if (hand.landCount < config.idealLands.min) {
-    reasons.push(`❌ Too few lands (${hand.landCount}) - risk of mana screw`)
+    reasons.push(
+      msgf('❌ Too few lands ({landCount}) - risk of mana screw', { landCount: hand.landCount })
+    )
   } else if (hand.landCount > config.idealLands.max) {
-    reasons.push(`⚠️ High land count (${hand.landCount}) - risk of flooding`)
+    reasons.push(
+      msgf('⚠️ High land count ({landCount}) - risk of flooding', { landCount: hand.landCount })
+    )
   } else {
-    reasons.push(`👍 Acceptable land count (${hand.landCount})`)
+    reasons.push(msgf('👍 Acceptable land count ({landCount})', { landCount: hand.landCount }))
   }
 
   // Early game
@@ -866,26 +888,26 @@ function generateReasoningForHand(
   const has2Drop = hand.spells.some((s) => s.cmc === 2)
 
   if (archetype === 'aggro') {
-    if (has1Drop) reasons.push('✅ Has T1 play - critical for aggro')
-    else reasons.push('❌ No 1-drop - slow start for aggro')
+    if (has1Drop) reasons.push(msg('✅ Has T1 play - critical for aggro'))
+    else reasons.push(msg('❌ No 1-drop - slow start for aggro'))
   }
 
-  if (has2Drop) reasons.push('✅ Has T2 play')
-  else if (archetype !== 'control') reasons.push('⚠️ No 2-drop')
+  if (has2Drop) reasons.push(msg('✅ Has T2 play'))
+  else if (archetype !== 'control') reasons.push(msg('⚠️ No 2-drop'))
 
   // Breakdown insights
   if (breakdown.manaEfficiency === null) {
-    reasons.push('Mana efficiency unavailable: the score uses the remaining criteria.')
+    reasons.push(msg('Mana efficiency unavailable: the score uses the remaining criteria.'))
   } else if (breakdown.manaEfficiency >= 80) {
-    reasons.push('✅ Excellent mana efficiency')
+    reasons.push(msg('✅ Excellent mana efficiency'))
   } else if (breakdown.manaEfficiency < 50) {
-    reasons.push('❌ Poor mana efficiency - wasted mana early')
+    reasons.push(msg('❌ Poor mana efficiency - wasted mana early'))
   }
 
   if (breakdown.colorAccess >= 90) {
-    reasons.push('✅ Good color access')
+    reasons.push(msg('✅ Good color access'))
   } else if (breakdown.colorAccess < 70) {
-    reasons.push('⚠️ Color access concerns')
+    reasons.push(msg('⚠️ Color access concerns'))
   }
 
   return reasons
@@ -904,7 +926,9 @@ function createSampleHand(
   const reasoning = generateReasoningForHand(hand, breakdown, archetype)
   if (!turnByTurn.length)
     reasoning.unshift(
-      'Turn plan unavailable: this history contains mana mechanics outside the illustrative model.'
+      msg(
+        'Turn plan unavailable: this history contains mana mechanics outside the illustrative model.'
+      )
     )
 
   let recommendation: SampleHand['recommendation']
@@ -1111,17 +1135,17 @@ export function analyzeWithArchetype(
   options?: AnalyzeArchetypeOptions
 ): AdvancedMulliganResult {
   if (!Number.isSafeInteger(iterations) || iterations <= 0) {
-    throw new RangeError('iterations must be a positive integer')
+    throw new RangeError(msg('iterations must be a positive integer'))
   }
   const libraryCards = cards.filter(isLibraryCard)
   if (libraryCards.some((c) => c.resolved === false))
-    throw new Error('Mulligan analysis requires resolved card data')
+    throw new Error(msg('Mulligan analysis requires resolved card data'))
   if (libraryCards.some((c) => !Number.isSafeInteger(c.quantity) || c.quantity < 0))
-    throw new RangeError('Card quantities must be nonnegative integers')
+    throw new RangeError(msg('Card quantities must be nonnegative integers'))
   const deck = prepareDeckForSimulation(cards)
 
   if (deck.length < 40) {
-    throw new Error('Deck must have at least 40 cards')
+    throw new Error(msg('Deck must have at least 40 cards'))
   }
 
   const config = ARCHETYPE_CONFIGS[archetype]
@@ -1237,11 +1261,21 @@ export function analyzeWithArchetype(
   const recommendations: string[] = []
 
   if (qualityScore >= 80) {
-    recommendations.push(`✅ Excellent expected opening score for the ${config.name} heuristic`)
+    recommendations.push(
+      msgf('✅ Excellent expected opening score for the {archetype} heuristic', {
+        archetype: config.name,
+      })
+    )
   } else if (qualityScore >= 65) {
-    recommendations.push(`👍 Good ${config.name} consistency - be selective with marginal hands`)
+    recommendations.push(
+      msgf('👍 Good {archetype} consistency - be selective with marginal hands', {
+        archetype: config.name,
+      })
+    )
   } else {
-    recommendations.push(`⚠️ Consider tuning your manabase for ${config.name} strategy`)
+    recommendations.push(
+      msgf('⚠️ Consider tuning your manabase for {archetype} strategy', { archetype: config.name })
+    )
   }
 
   // Archetype-specific advice
@@ -1252,7 +1286,9 @@ export function analyzeWithArchetype(
   const mulliganValue = initialEv7 - rawEv7
   if (mulliganValue > 2) {
     recommendations.push(
-      `📊 The selected mulligan policy gains ~${Math.round(mulliganValue)} points on average`
+      msgf('📊 The selected mulligan policy gains ~{v} points on average', {
+        v: Math.round(mulliganValue),
+      })
     )
   }
 

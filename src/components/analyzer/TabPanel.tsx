@@ -1,5 +1,6 @@
 import { Box } from '@mui/material'
 import React, { Suspense } from 'react'
+import { useI18n } from '../../i18n'
 
 interface TabPanelProps {
   children?: React.ReactNode
@@ -8,6 +9,8 @@ interface TabPanelProps {
 }
 
 export function TabPanel(props: TabPanelProps) {
+  const { t } = useI18n()
+
   const { children, value, index, ...other } = props
   const isActive = value === index
 
@@ -25,7 +28,7 @@ export function TabPanel(props: TabPanelProps) {
           <Suspense
             fallback={
               <Box role="status" data-testid="analysis-panel-loading">
-                Loading analysis panel…
+                {t('Loading analysis panel…')}
               </Box>
             }
           >

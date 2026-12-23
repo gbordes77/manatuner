@@ -17,6 +17,7 @@ export const CombinedContext = createContext<CombinedContextType | undefined>(un
 export const useNotification = () => {
   const context = useContext(CombinedContext)
   if (!context) {
+    // i18n-ignore: developer error
     throw new Error('useNotification must be used within NotificationProvider')
   }
   return {
@@ -27,6 +28,7 @@ export const useNotification = () => {
 export const useTheme = () => {
   const context = useContext(CombinedContext)
   if (!context) {
+    // i18n-ignore: developer error
     throw new Error('useTheme must be used within NotificationProvider')
   }
   return {

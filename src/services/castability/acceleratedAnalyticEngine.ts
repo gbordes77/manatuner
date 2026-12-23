@@ -28,6 +28,7 @@ import type {
 import { colorsFromMask, maskHasColor, netManaPerTurn } from '../../types/manaProducers'
 import { Hypergeom, cardsSeenByTurn, hypergeom } from './hypergeom'
 import { jointPayment, landOutcomes, type FreeSource } from './jointPayment'
+import { msg } from '../../i18n/message'
 
 // =============================================================================
 // CONSTANTS (no magic numbers in calculations)
@@ -38,14 +39,16 @@ const MAX_PRODUCER_CANDIDATES = 18
 
 const legacyMethod = {
   method: 'heuristic' as const,
-  assumptions:
-    'Legacy aggregate source/producer estimate; p1 conditions on perfect land drops. Not an exact joint payment probability.',
+  assumptions: msg(
+    'Legacy aggregate source/producer estimate; p1 conditions on perfect land drops. Not an exact joint payment probability.'
+  ),
 }
 
 const jointMethod = {
   method: 'heuristic' as const,
-  assumptions:
-    'Joint payment by distinct lands drawn by the target turn. Entry conditions of conditional lands and ramp availability are approximated.',
+  assumptions: msg(
+    'Joint payment by distinct lands drawn by the target turn. Entry conditions of conditional lands and ramp availability are approximated.'
+  ),
 }
 
 /** Joint payment when land identities are known, undefined for aggregate profiles. */
@@ -630,8 +633,9 @@ export function computeAcceleratedCastabilityAtTurn(
     if (exact.status === 'exact')
       return {
         method: 'exact',
-        assumptions:
-          'Payment potential with foresight, external target, no mulligan; p1 conditional on generic payment.',
+        assumptions: msg(
+          'Payment potential with foresight, external target, no mulligan; p1 conditional on generic payment.'
+        ),
         p1: exact.p1,
         p2: exact.p2,
       }

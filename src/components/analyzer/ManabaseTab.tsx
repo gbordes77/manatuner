@@ -7,6 +7,7 @@ import { LandBreakdownList } from './LandBreakdownList'
 import { ManaDistributionChart } from './ManaDistributionChart'
 import { ManabaseStats } from './ManabaseStats'
 import { categorizeLandFromMetadata } from './landUtils'
+import { useI18n } from '../../i18n'
 
 interface ManabaseTabProps {
   analysisResult: AnalysisResult
@@ -19,6 +20,8 @@ export const ManabaseTab: React.FC<ManabaseTabProps> = ({
   isMobile,
   isSmallMobile,
 }) => {
+  const { t } = useI18n()
+
   // Use analysisResult.cards which has accurate Scryfall-based land detection
   const landTypes = useMemo(() => {
     const types: Record<string, string[]> = {}
@@ -44,13 +47,14 @@ export const ManabaseTab: React.FC<ManabaseTabProps> = ({
       MANA_COLORS.map((color) => {
         const style = MANA_COLOR_STYLES[color]
         return {
-          name: COLOR_NAMES[color],
+          symbol: color,
+          name: t(COLOR_NAMES[color]),
           value: analysisResult.colorDistribution[color] || 0,
           color: style.bg,
           textColor: style.text,
         }
       }).filter((item) => item.value > 0),
-    [analysisResult.colorDistribution]
+    [analysisResult.colorDistribution, t]
   )
 
   const totalMana = useMemo(() => colorData.reduce((sum, item) => sum + item.value, 0), [colorData])
@@ -58,11 +62,12 @@ export const ManabaseTab: React.FC<ManabaseTabProps> = ({
   return (
     <>
       <Typography variant="h6" gutterBottom>
-        Manabase Analysis
+        {t('Manabase Analysis')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Detailed analysis of your land base and mana production capabilities. Click on any land name
-        to view it on Scryfall.
+        {t(
+          'Detailed analysis of your land base and mana production capabilities. Click on any land name to view it on Scryfall.'
+        )}
       </Typography>
 
       <Grid container spacing={4}>
@@ -101,8 +106,9 @@ export const ManabaseTab: React.FC<ManabaseTabProps> = ({
             textAlign: isMobile ? 'center' : 'left',
           }}
         >
-          This manabase analysis helps you understand your land distribution and mana production
-          capabilities for optimal deck performance.
+          {t(
+            'This manabase analysis helps you understand your land distribution and mana production capabilities for optimal deck performance.'
+          )}
         </Typography>
       </Box>
     </>

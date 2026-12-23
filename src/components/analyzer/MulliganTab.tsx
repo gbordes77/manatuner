@@ -70,6 +70,8 @@ import {
   type Archetype,
   type SampleHand,
 } from '../../services/mulliganSimulatorAdvanced'
+import { T, V, useI18n, msg } from '../../i18n'
+import { FileInput } from '../common/FileInput'
 
 // =============================================================================
 // PROPS
@@ -93,17 +95,20 @@ interface ArchetypeSelectorProps {
 }
 
 const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, disabled }) => {
+  const { t } = useI18n()
+
   return (
     <Box sx={{ mb: 3 }} data-testid="archetype-selector">
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
         <Typography variant="subtitle2" fontWeight={700}>
-          Deck archetype (mulligan lens)
+          {t('Deck archetype (mulligan lens)')}
         </Typography>
-        <InfoTooltip title={TOOLTIPS.archetype} />
+        <InfoTooltip title={t(TOOLTIPS.archetype)} />
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-        Sets what a smooth opening hand looks like for your deck. Aggro looks for early plays,
-        Control for more lands.
+        {t(
+          'Sets what a smooth opening hand looks like for your deck. Aggro looks for early plays, Control for more lands.'
+        )}
       </Typography>
 
       <Grid container spacing={1}>
@@ -146,7 +151,7 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
                   {config.icon}
                 </Typography>
                 <Typography variant="subtitle2" fontWeight="bold">
-                  {config.name}
+                  {t(config.name)}
                 </Typography>
                 <Typography
                   variant="caption"
@@ -158,7 +163,7 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
                     px: 0.25,
                   }}
                 >
-                  {config.description}
+                  {t(config.description)}
                 </Typography>
               </Paper>
             </Grid>
@@ -173,13 +178,15 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
       >
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
           <strong>
-            {ARCHETYPE_CONFIGS[value].icon} {ARCHETYPE_CONFIGS[value].name} — what “good hand”
-            means:
+            {ARCHETYPE_CONFIGS[value].icon}{' '}
+            {t('{archetype} — what “good hand” means:', {
+              archetype: t(ARCHETYPE_CONFIGS[value].name),
+            })}
           </strong>
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
           {ARCHETYPE_CONFIGS[value].priorities.map((priority, i) => (
-            <Chip key={i} label={priority} size="small" variant="outlined" />
+            <Chip key={i} label={t(priority)} size="small" variant="outlined" />
           ))}
         </Box>
       </Box>
@@ -192,73 +199,37 @@ const ArchetypeSelector: React.FC<ArchetypeSelectorProps> = ({ value, onChange, 
 // =============================================================================
 
 const TOOLTIPS = {
-  manaEfficiency: `Mana Efficiency (0-100%)
+  manaEfficiency: msg(
+    "Mana Efficiency (0-100%)\n\nEstimates mana use in the supported lands-only plan over the first four turns; no ramp or opponent interaction.\n\n100% = You spend all your mana every turn (ideal)\n50% = You waste half your mana (problematic)\n\nA low score means your mana curve doesn't match your lands."
+  ),
 
-Estimates mana use in the supported lands-only plan over the first four turns; no ramp or opponent interaction.
+  curvePlayability: msg(
+    'Curve Playability (0-100%)\n\nMeasures if you can play spells optimally each turn.\n\nChecks if you have:\n• A 1-drop for Turn 1 (crucial for Aggro)\n• A 2-drop for Turn 2\n• A 3-drop for Turn 3\n• etc.'
+  ),
 
-100% = You spend all your mana every turn (ideal)
-50% = You waste half your mana (problematic)
+  colorAccess: msg(
+    'Color Access (0-100%)\n\nMeasures if your lands produce the right colors to cast your spells.\n\n100% = Maximum color-access component of this hand heuristic; not a spell-castability probability\n70% = Some spells are blocked by missing colors\n\nA low score indicates a multicolor manabase problem.'
+  ),
 
-A low score means your mana curve doesn't match your lands.`,
+  earlyGame: msg(
+    'Early Game (0-100%)\n\nEvaluates if you can act in the first turns.\n\nFor Aggro: Do you have a 1-drop + enough lands?\nFor Midrange: Do you have a playable 2-drop or 3-drop?\nFor Control: Do you have answers and enough lands?'
+  ),
 
-  curvePlayability: `Curve Playability (0-100%)
+  landBalance: msg(
+    'Land Balance (0-100%)\n\nChecks if you have the right number of lands for your archetype.\n\nAggro: 2-3 lands ideal (4+ = flood)\nMidrange: 3-4 lands ideal\nControl: 4-5 lands ideal (less = screw)'
+  ),
 
-Measures if you can play spells optimally each turn.
+  distribution: msg(
+    'Distribution of hand scores\n\nShare of random seven-card hands at each score, before any mulligan.\nThe further right the curve, the smoother the first turns in this model.'
+  ),
 
-Checks if you have:
-• A 1-drop for Turn 1 (crucial for Aggro)
-• A 2-drop for Turn 2
-• A 3-drop for Turn 3
-• etc.`,
+  sampleHands: msg(
+    'Sample Hands\n\nThese are REAL hands your deck can generate, drawn from the simulation.\n\nEach hand shows:\n• The cards (lands in green, spells outlined)\n• The hand score and its band\n• The turn-by-turn game plan (T1-T4)\n• What raises or lowers the score'
+  ),
 
-  colorAccess: `Color Access (0-100%)
-
-Measures if your lands produce the right colors to cast your spells.
-
-100% = Maximum color-access component of this hand heuristic; not a spell-castability probability
-70% = Some spells are blocked by missing colors
-
-A low score indicates a multicolor manabase problem.`,
-
-  earlyGame: `Early Game (0-100%)
-
-Evaluates if you can act in the first turns.
-
-For Aggro: Do you have a 1-drop + enough lands?
-For Midrange: Do you have a playable 2-drop or 3-drop?
-For Control: Do you have answers and enough lands?`,
-
-  landBalance: `Land Balance (0-100%)
-
-Checks if you have the right number of lands for your archetype.
-
-Aggro: 2-3 lands ideal (4+ = flood)
-Midrange: 3-4 lands ideal
-Control: 4-5 lands ideal (less = screw)`,
-
-  distribution: `Distribution of hand scores
-
-Share of random seven-card hands at each score, before any mulligan.
-The further right the curve, the smoother the first turns in this model.`,
-
-  sampleHands: `Sample Hands
-
-These are REAL hands your deck can generate, drawn from the simulation.
-
-Each hand shows:
-• The cards (lands in green, spells outlined)
-• The hand score and its band
-• The turn-by-turn game plan (T1-T4)
-• What raises or lowers the score`,
-
-  archetype: `Deck Archetype
-
-Your deck's strategy changes what the hand score rewards:
-
-⚡ Aggro: Priority on 1-drops, 2-3 lands max
-⚖️ Midrange: Balanced curve, 3-4 lands
-🛡️ Control: Answers + lands, 4+ lands OK
-🔮 Combo: Combo pieces + mana to cast them`,
+  archetype: msg(
+    "Deck Archetype\n\nYour deck's strategy changes what the hand score rewards:\n\n⚡ Aggro: Priority on 1-drops, 2-3 lands max\n⚖️ Midrange: Balanced curve, 3-4 lands\n🛡️ Control: Answers + lands, 4+ lands OK\n🔮 Combo: Combo pieces + mana to cast them"
+  ),
 }
 
 // Helper component for tooltip with question mark
@@ -298,67 +269,77 @@ const ShareRow: React.FC<{ label: string; detail?: string; share: number; color:
   detail,
   share,
   color,
-}) => (
-  <Box sx={{ mb: 1.25 }}>
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.25 }}>
-      <Typography variant="body2">
-        {label}
-        {detail && (
-          <Typography component="span" variant="caption" color="text.secondary">
-            {' '}
-            · {detail}
-          </Typography>
-        )}
-      </Typography>
-      <Typography variant="body2" fontWeight="bold">
-        {Math.round(share * 100)}%
-      </Typography>
+}) => {
+  const { pct } = useI18n()
+  return (
+    <Box sx={{ mb: 1.25 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.25 }}>
+        <Typography variant="body2">
+          {label}
+          {detail && (
+            <Typography component="span" variant="caption" color="text.secondary">
+              {' '}
+              · {detail}
+            </Typography>
+          )}
+        </Typography>
+        <Typography variant="body2" fontWeight="bold">
+          {pct(share * 100)}
+        </Typography>
+      </Box>
+      <LinearProgress
+        variant="determinate"
+        aria-label={label}
+        value={Math.min(100, share * 100)}
+        sx={{
+          height: 8,
+          borderRadius: 4,
+          backgroundColor: 'action.hover',
+          '& .MuiLinearProgress-bar': { backgroundColor: color, borderRadius: 4 },
+        }}
+      />
     </Box>
-    <LinearProgress
-      variant="determinate"
-      aria-label={label}
-      value={Math.min(100, share * 100)}
-      sx={{
-        height: 8,
-        borderRadius: 4,
-        backgroundColor: 'action.hover',
-        '& .MuiLinearProgress-bar': { backgroundColor: color, borderRadius: 4 },
-      }}
-    />
-  </Box>
-)
+  )
+}
 
 const OpeningHandsSummary: React.FC<{ result: AdvancedMulliganResult }> = ({ result }) => {
+  const { t } = useI18n()
   const { average, bands, lands } = result.openingHands
   const between = (from: number, to: number) =>
     lands.slice(from, to + 1).reduce((sum, share) => sum + share, 0)
   return (
     <Paper sx={{ p: 2, mb: 3 }} data-testid="opening-hands">
       <Typography variant="subtitle1" component="h3" color="text.primary" fontWeight="bold">
-        Your random seven-card hands
+        {t('Your random seven-card hands')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Average score {Math.round(average)}/100 for {result.archetypeConfig.name}, before any
-        mulligan.
+        {t('Average score {score}/100 for {archetype}, before any mulligan.', {
+          score: Math.round(average),
+          archetype: t(result.archetypeConfig.name),
+        })}
       </Typography>
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" gutterBottom>
-            Lands in hand
+            {t('Lands in hand')}
           </Typography>
-          <ShareRow label="0–1 land" share={between(0, 1)} color={BAND_COLORS.poor} />
-          <ShareRow label="2–4 lands" share={between(2, 4)} color={BAND_COLORS.excellent} />
-          <ShareRow label="5 lands or more" share={between(5, 7)} color={BAND_COLORS.marginal} />
+          <ShareRow label={t('0–1 land')} share={between(0, 1)} color={BAND_COLORS.poor} />
+          <ShareRow label={t('2–4 lands')} share={between(2, 4)} color={BAND_COLORS.excellent} />
+          <ShareRow
+            label={t('5 lands or more')}
+            share={between(5, 7)}
+            color={BAND_COLORS.marginal}
+          />
         </Grid>
         <Grid item xs={12} md={6}>
           <Typography variant="subtitle2" gutterBottom>
-            Hand score
+            {t('Hand score')}
           </Typography>
           {(Object.keys(SCORE_LEGEND) as ScoreCategory[]).map((key) => (
             <ShareRow
               key={key}
-              label={`${SCORE_LEGEND[key].label} (${key === 'poor' ? `below ${SCORE_LEGEND.marginal.min}` : `${SCORE_LEGEND[key].min}+`})`}
-              detail={SCORE_LEGEND[key].description}
+              label={`${t(SCORE_LEGEND[key].label)} (${key === 'poor' ? t('below {min}', { min: SCORE_LEGEND.marginal.min }) : t('{min}+', { min: SCORE_LEGEND[key].min })})`}
+              detail={t(SCORE_LEGEND[key].description)}
               share={bands[key]}
               color={BAND_COLORS[key]}
             />
@@ -378,9 +359,10 @@ interface DistributionChartProps {
 }
 
 const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
+  const { t, pct } = useI18n()
   const data = result.distributions.hand7.map((d7) => ({
     score: d7.score,
-    'Seven-card hands': d7.frequency * 100,
+    hands: d7.frequency * 100,
   }))
 
   return (
@@ -388,18 +370,27 @@ const DistributionChart: React.FC<DistributionChartProps> = ({ result }) => {
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
         <Typography variant="subtitle2" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <TrendingUpIcon fontSize="small" aria-hidden />
-          Hand Quality Distribution
+          {t('Hand Quality Distribution')}
         </Typography>
-        <InfoTooltip title={TOOLTIPS.distribution} />
+        <InfoTooltip title={t(TOOLTIPS.distribution)} />
       </Box>
       <ResponsiveContainer width="100%" height={250}>
         <AreaChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="score" label={{ value: 'Hand Score', position: 'bottom', offset: -5 }} />
-          <YAxis label={{ value: 'Frequency %', angle: -90, position: 'insideLeft' }} />
-          <RechartsTooltip formatter={(value) => Number(value).toFixed(2) + '%'} />
+          <XAxis
+            dataKey="score"
+            label={{ value: t('Hand Score'), position: 'bottom', offset: -5 }}
+          />
+          <YAxis label={{ value: t('Frequency %'), angle: -90, position: 'insideLeft' }} />
+          <RechartsTooltip formatter={(value) => pct(Number(value), 2)} />
           <Legend />
-          <Area type="monotone" dataKey="Seven-card hands" stroke="#1565c0" fill="#1565c066" />
+          <Area
+            type="monotone"
+            dataKey="hands"
+            name={t('Seven-card hands')}
+            stroke="#1565c0"
+            fill="#1565c066"
+          />
         </AreaChart>
       </ResponsiveContainer>
     </Paper>
@@ -415,33 +406,34 @@ interface ScoreBreakdownProps {
 }
 
 const ScoreBreakdownDisplay: React.FC<ScoreBreakdownProps> = ({ breakdown }) => {
+  const { t, pct } = useI18n()
   const metrics = [
     {
-      label: 'Mana Efficiency',
+      label: t('Mana Efficiency'),
       value: breakdown.manaEfficiency,
       icon: <BoltIcon sx={{ fontSize: 16 }} aria-hidden />,
       tooltip: TOOLTIPS.manaEfficiency,
     },
     {
-      label: 'Curve Playability',
+      label: t('Curve Playability'),
       value: breakdown.curvePlayability,
       icon: <TrendingUpIcon sx={{ fontSize: 16 }} aria-hidden />,
       tooltip: TOOLTIPS.curvePlayability,
     },
     {
-      label: 'Color Access',
+      label: t('Color Access'),
       value: breakdown.colorAccess,
       icon: <PaletteIcon sx={{ fontSize: 16 }} aria-hidden />,
       tooltip: TOOLTIPS.colorAccess,
     },
     {
-      label: 'Early Game',
+      label: t('Early Game'),
       value: breakdown.earlyGame,
       icon: <RocketLaunchIcon sx={{ fontSize: 16 }} aria-hidden />,
       tooltip: TOOLTIPS.earlyGame,
     },
     {
-      label: 'Land Balance',
+      label: t('Land Balance'),
       value: breakdown.landBalance,
       icon: <LandscapeIcon sx={{ fontSize: 16 }} aria-hidden />,
       tooltip: TOOLTIPS.landBalance,
@@ -463,7 +455,7 @@ const ScoreBreakdownDisplay: React.FC<ScoreBreakdownProps> = ({ breakdown }) => 
           key={i}
           title={
             <Typography sx={{ whiteSpace: 'pre-line', fontSize: '0.85rem' }}>
-              {m.tooltip}
+              {t(m.tooltip)}
             </Typography>
           }
           arrow
@@ -471,7 +463,10 @@ const ScoreBreakdownDisplay: React.FC<ScoreBreakdownProps> = ({ breakdown }) => 
         >
           <Chip
             icon={m.icon as React.ReactElement}
-            label={`${m.label}: ${m.value === null ? 'Unavailable' : `${m.value}%`}`}
+            label={t('{label}: {value}', {
+              label: m.label,
+              value: m.value === null ? t('Unavailable') : pct(m.value),
+            })}
             size="small"
             sx={{
               backgroundColor: `${getColor(m.value)}22`,
@@ -496,6 +491,8 @@ interface SampleHandCardProps {
 }
 
 const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
+  const { t, tm } = useI18n()
+
   const category = getScoreCategory(hand.score)
 
   return (
@@ -504,14 +501,14 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
         {/* Header */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Typography variant="subtitle1" fontWeight="bold">
-            Sample Hand #{index + 1}
+            {t('Sample Hand #{n}', { n: index + 1 })}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant="h6" component="span" fontWeight="bold">
               {hand.score}
             </Typography>
             <Chip
-              label={SCORE_LEGEND[category].label}
+              label={t(SCORE_LEGEND[category].label)}
               size="small"
               variant="outlined"
               sx={{ borderColor: BAND_COLORS[category], borderWidth: 2, fontWeight: 'bold' }}
@@ -522,7 +519,7 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
         {/* Cards in hand */}
         <Box sx={{ mb: 2 }}>
           <Typography variant="caption" color="text.secondary" gutterBottom>
-            Opening Hand:
+            {t('Opening Hand:')}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
             {hand.cards.map((card, i) => (
@@ -546,7 +543,7 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
         {/* Turn by Turn Plan */}
         <Accordion>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="caption">📅 Turn by Turn Plan (T1-T4)</Typography>
+            <Typography variant="caption">{t('📅 Turn by Turn Plan (T1-T4)')}</Typography>
           </AccordionSummary>
           <AccordionDetails>
             <Grid container spacing={1}>
@@ -561,10 +558,10 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
                     }}
                   >
                     <Typography variant="caption" fontWeight="bold">
-                      Turn {turn.turn}
+                      {t('Turn {turn}', { turn: turn.turn })}
                     </Typography>
                     <Typography variant="body2" sx={{ fontSize: '0.75rem' }}>
-                      {turn.landDrop ? `🏔️ ${turn.landDrop.split(' ')[0]}` : '❌ No land'}
+                      {turn.landDrop ? `🏔️ ${turn.landDrop.split(' ')[0]}` : t('❌ No land')}
                     </Typography>
                     <Typography variant="body2" sx={{ fontSize: '0.75rem' }}>
                       {turn.plays.length > 0
@@ -572,7 +569,10 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
                         : '—'}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {turn.manaUsed}/{turn.manaAvailable} mana
+                      {t('{used}/{available} mana', {
+                        used: turn.manaUsed,
+                        available: turn.manaAvailable,
+                      })}
                     </Typography>
                   </Box>
                 </Grid>
@@ -585,7 +585,7 @@ const SampleHandCard: React.FC<SampleHandCardProps> = ({ hand, index }) => {
         <Box sx={{ mt: 2 }}>
           {hand.reasoning.map((reason, i) => (
             <Typography key={i} variant="caption" display="block" color="text.secondary">
-              {reason}
+              {tm(reason)}
             </Typography>
           ))}
         </Box>
@@ -603,18 +603,20 @@ interface SampleHandsSectionProps {
 }
 
 const SampleHandsSection: React.FC<SampleHandsSectionProps> = ({ sampleHands }) => {
+  const { t } = useI18n()
+
   const categories = [
-    { key: 'excellent', label: '🌟 Excellent Hands (85+)', hands: sampleHands.excellent },
-    { key: 'good', label: '✅ Good Hands (70-84)', hands: sampleHands.good },
-    { key: 'marginal', label: '⚠️ Marginal Hands (55-69)', hands: sampleHands.marginal },
-    { key: 'poor', label: '❌ Poor Hands (<55)', hands: sampleHands.poor },
+    { key: 'excellent', label: t('🌟 Excellent Hands (85+)'), hands: sampleHands.excellent },
+    { key: 'good', label: t('✅ Good Hands (70-84)'), hands: sampleHands.good },
+    { key: 'marginal', label: t('⚠️ Marginal Hands (55-69)'), hands: sampleHands.marginal },
+    { key: 'poor', label: t('❌ Poor Hands (<55)'), hands: sampleHands.poor },
   ]
 
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-        <Typography variant="subtitle2">🃏 Sample Hands From Your Deck</Typography>
-        <InfoTooltip title={TOOLTIPS.sampleHands} />
+        <Typography variant="subtitle2">{t('🃏 Sample Hands From Your Deck')}</Typography>
+        <InfoTooltip title={t(TOOLTIPS.sampleHands)} />
       </Box>
 
       {categories.map((cat) => (
@@ -624,7 +626,7 @@ const SampleHandsSection: React.FC<SampleHandsSectionProps> = ({ sampleHands }) 
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <Typography variant="body2">
-              {cat.label} ({cat.hands.length} examples)
+              {t('{category} ({n} examples)', { category: t(cat.label), n: cat.hands.length })}
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
@@ -632,7 +634,7 @@ const SampleHandsSection: React.FC<SampleHandsSectionProps> = ({ sampleHands }) 
               cat.hands.map((hand, i) => <SampleHandCard key={i} hand={hand} index={i} />)
             ) : (
               <Typography variant="body2" color="text.secondary">
-                No hands in this category from the simulation
+                {t('No hands in this category from the simulation')}
               </Typography>
             )}
           </AccordionDetails>
@@ -673,7 +675,9 @@ function publishedResult(result: AdvancedMulliganResult) {
     distributions: { hand7: distributions.hand7 },
     sampleHands: hands,
     keepThresholds: null,
+    // i18n-ignore: the JSON file is identical in both languages
     keepThresholdsNote:
+      // i18n-ignore: the JSON file is identical in both languages
       'Withdrawn on 2026-12-23. The stopping model did not charge the card lost by a mulligan.',
   }
 }
@@ -707,6 +711,8 @@ function saveSimulation(request: MulliganWorkerRequest, result: AdvancedMulligan
 
 export const MulliganTab: React.FC<MulliganTabProps> = memo(
   ({ cards, multiplayer, setMultiplayer, isMobile: _isMobile = false }) => {
+    const { t, href, tm, num, int } = useI18n()
+
     const [archetype, setArchetype] = useState<Archetype>(() => suggestArchetypeFromDeck(cards))
     const [archetypeLocked, setArchetypeLocked] = useState(false)
     const [iterations, setIterations] = useState(10000)
@@ -741,9 +747,9 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
     }, [])
 
     const ITERATION_PRESETS = [
-      { value: 3000, label: 'Quick (3k)', desc: '3,000 random opening hands' },
-      { value: 10000, label: 'Standard (10k)', desc: '10,000 random opening hands' },
-      { value: 50000, label: 'Precise (50k)', desc: '50,000 random opening hands' },
+      { value: 3000, label: t('Quick (3k)'), desc: t('3,000 random opening hands') },
+      { value: 10000, label: t('Standard (10k)'), desc: t('10,000 random opening hands') },
+      { value: 50000, label: t('Precise (50k)'), desc: t('50,000 random opening hands') },
     ]
 
     const [restoreStatus, setRestoreStatus] = useState('')
@@ -783,7 +789,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       stopWorker()
       setIsAnalyzing(false)
       setCompleted(null)
-      setError('Analysis cancelled. You can run it again.')
+      setError(msg('Analysis cancelled. You can run it again.'))
     }, [stopWorker])
 
     const runAnalysis = useCallback(() => {
@@ -792,7 +798,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       setError(null)
       setIsAnalyzing(false)
       if (totalCards < 40) {
-        setError('You need at least 40 cards for mulligan analysis')
+        setError(msg('You need at least 40 cards for mulligan analysis'))
         return
       }
       const id = requestIdRef.current
@@ -800,7 +806,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       try {
         worker = new MulliganArchetypeWorker()
       } catch {
-        setError('Failed to start mulligan analysis. The worker could not load; try again.')
+        setError(msg('Failed to start mulligan analysis. The worker could not load; try again.'))
         return
       }
       setIsAnalyzing(true)
@@ -824,10 +830,10 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       }
       const onError = (event: ErrorEvent) => {
         event.preventDefault()
-        fail('The mulligan worker stopped unexpectedly. Try running the analysis again.')
+        fail(msg('The mulligan worker stopped unexpectedly. Try running the analysis again.'))
       }
       const onMessageError = () => {
-        fail('The mulligan worker returned an unreadable message. Try again.')
+        fail(msg('The mulligan worker returned an unreadable message. Try again.'))
       }
       const handler = (event: MessageEvent<MulliganWorkerResponse>) => {
         if (!ownsRequest() || event.data?.id !== id) return
@@ -848,7 +854,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
       worker.addEventListener('error', onError)
       worker.addEventListener('messageerror', onMessageError)
       const startupTimer = setTimeout(() => {
-        fail('The mulligan worker did not respond when starting. Try again.')
+        fail(msg('The mulligan worker did not respond when starting. Try again.'))
       }, 15000)
 
       try {
@@ -862,7 +868,9 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         }
         worker.postMessage(request)
       } catch {
-        fail('Failed to start mulligan analysis. The worker message could not be sent; try again.')
+        fail(
+          msg('Failed to start mulligan analysis. The worker message could not be sent; try again.')
+        )
       }
     }, [cards, archetype, iterations, totalCards, multiplayer, seed, stopWorker])
 
@@ -878,8 +886,10 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
     if (totalCards < 40) {
       return (
         <Alert severity="warning">
-          You need at least 40 cards in your deck for mulligan analysis. Currently: {totalCards}{' '}
-          cards.
+          {t(
+            'You need at least 40 cards in your deck for mulligan analysis. Currently: {totalCards} cards.',
+            { totalCards }
+          )}
         </Alert>
       )
     }
@@ -889,7 +899,8 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         {/* Header */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <CasinoIcon /> Opening Hands and Mulligans
+            <CasinoIcon />
+            {t('Opening Hands and Mulligans')}
           </Typography>
           <Button
             variant="outlined"
@@ -897,7 +908,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             onClick={isAnalyzing ? cancelAnalysis : runAnalysis}
             size="small"
           >
-            {isAnalyzing ? 'Cancel analysis' : 'Re-run Analysis'}
+            {isAnalyzing ? t('Cancel analysis') : t('Re-run Analysis')}
           </Button>
         </Box>
 
@@ -914,25 +925,25 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             sx={{ display: 'block', mb: 2, mt: -1 }}
             data-testid="archetype-auto-hint"
           >
-            Suggested from your curve (avg CMC) — click a card above to lock a different lens.
+            {t(
+              'Suggested from your curve (avg CMC) — click a card above to lock a different lens.'
+            )}
           </Typography>
         )}
 
         <Alert severity="info" sx={{ mb: 2 }}>
-          This tab describes your opening hands. It does not tell you when to mulligan. The earlier
-          keep threshold ignored the card you lose and rejected about half of all seven-card hands,
-          so it was withdrawn until it can be checked against real games. After a mulligan you draw
-          seven again, then put one card on the bottom for each mulligan taken. In multiplayer mode
-          the first mulligan is free and turn one includes a draw.
+          {t(
+            'This tab describes your opening hands. It does not tell you when to mulligan. The earlier keep threshold ignored the card you lose and rejected about half of all seven-card hands, so it was withdrawn until it can be checked against real games. After a mulligan you draw seven again, then put one card on the bottom for each mulligan taken. In multiplayer mode the first mulligan is free and turn one includes a draw.'
+          )}
         </Alert>
         <FormControlLabel
           control={<Switch checked={multiplayer} onChange={(_, value) => setMultiplayer(value)} />}
-          label="Multiplayer: free first mulligan and turn-one draw"
+          label={t('Multiplayer: free first mulligan and turn-one draw')}
         />
         {/* Simulation Precision */}
         <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           <Typography variant="subtitle2" color="text.secondary">
-            Simulation precision:
+            {t('Simulation precision:')}
           </Typography>
           {ITERATION_PRESETS.map((preset) => (
             <Chip
@@ -953,44 +964,50 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             title={
               <Box sx={{ p: 0.5, maxWidth: 280 }}>
                 <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                  How Monte Carlo Simulation Works
+                  {t('How Monte Carlo Simulation Works')}
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                  We shuffle your deck thousands of times and describe each opening hand.
+                  {t('We shuffle your deck thousands of times and describe each opening hand.')}
                 </Typography>
                 <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                  What is the margin?
+                  {t('What is the margin?')}
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                  For an observed hand frequency near 72%, 10,000 independent samples give an
-                  approximate 95% interval of 71.1–72.9%. This interval does not apply to hand
-                  scores and does not include model error.
+                  {t(
+                    'For an observed hand frequency near 72%, 10,000 independent samples give an approximate 95% interval of 71.1–72.9%. This interval does not apply to hand scores and does not include model error.'
+                  )}
                 </Typography>
                 <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                  Which precision to choose?
+                  {t('Which precision to choose?')}
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 0.5 }}>
-                  <strong>Quick (3k)</strong> — Fast overview, good enough for casual testing
+                  <T>
+                    <strong>Quick (3k)</strong> — Fast overview, good enough for casual testing
+                  </T>
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 0.5 }}>
-                  <strong>Standard (10k)</strong> — Default, stable to about one point
+                  <T>
+                    <strong>Standard (10k)</strong> — Default, stable to about one point
+                  </T>
                 </Typography>
                 <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                  <strong>Precise (50k)</strong> — Reduce sampling noise. May take a few seconds.
+                  <T>
+                    <strong>Precise (50k)</strong> — Reduce sampling noise. May take a few seconds.
+                  </T>
                 </Typography>
                 <Button
                   component="a"
-                  href="/mathematics"
+                  href={href('/mathematics')}
                   size="small"
                   variant="text"
                   sx={{ mt: 0.5, p: 0, minWidth: 0, textTransform: 'none', fontSize: '0.75rem' }}
                 >
-                  Learn the full math behind this →
+                  {t('Learn the full math behind this →')}
                 </Button>
               </Box>
             }
           >
-            <IconButton size="small" aria-label="How the simulation works" sx={{ p: 0.5 }}>
+            <IconButton size="small" aria-label={t('How the simulation works')} sx={{ p: 0.5 }}>
               <HelpIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
             </IconButton>
           </Tooltip>
@@ -998,23 +1015,26 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
 
         <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
           <Typography variant="subtitle2">
-            Seed {seed} · {archetype} · {multiplayer ? 'Multiplayer' : 'Duel, on the play'}
+            {t('Seed')} {seed} · {t(ARCHETYPE_CONFIGS[archetype].name).toLowerCase()} ·{' '}
+            {multiplayer ? t('Multiplayer') : t('Duel, on the play')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Re-run repeats the same shuffles. Try another seed to see sampling variation. Near 50%,
-            a single hand frequency has an approximate 95% margin of ±
-            {(98 / Math.sqrt(iterations)).toFixed(2)} percentage points. This excludes model error
-            and does not apply to hand scores.
+            <T>
+              Re-run repeats the same shuffles. Try another seed to see sampling variation. Near
+              50%, a single hand frequency has an approximate 95% margin of ±
+              <V>{num(98 / Math.sqrt(iterations), 2)}</V> percentage points. This excludes model
+              error and does not apply to hand scores.
+            </T>
           </Typography>
           <details>
-            <summary style={{ cursor: 'pointer', marginTop: 8 }}>Replay &amp; export</summary>
+            <summary style={{ cursor: 'pointer', marginTop: 8 }}>{t('Replay & export')}</summary>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 2 }}>
               <TextField
                 size="small"
-                label="Replay seed"
+                label={t('Replay seed')}
                 value={draftSeed}
                 error={invalidSeed}
-                helperText={invalidSeed ? 'Use 0 to 4294967295' : undefined}
+                helperText={invalidSeed ? t('Use 0 to 4294967295') : undefined}
                 onChange={(event) => setDraftSeed(event.target.value)}
               />
               <Button
@@ -1023,7 +1043,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   Number(draftSeed) === seed ? runAnalysis() : setSeed(Number(draftSeed))
                 }
               >
-                Run seed
+                {t('Run seed')}
               </Button>
               <Button
                 disabled={isAnalyzing}
@@ -1033,15 +1053,13 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   setSeed(next)
                 }}
               >
-                New seed
+                {t('New seed')}
               </Button>
             </Box>
             <label>
-              Import mulligan JSON
-              <input
-                type="file"
+              {t('Import mulligan JSON')}
+              <FileInput
                 accept=".json,application/json"
-                style={{ display: 'block', maxWidth: '100%' }}
                 onChange={async (event) => {
                   const file = event.target.files?.[0]
                   event.target.value = ''
@@ -1068,7 +1086,9 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                       throw Error()
                     if (!sameCards(data.cards, cards)) {
                       setRestoreStatus(
-                        'Cards, order, zones or metadata differ. Analyze the original deck first. No settings changed.'
+                        msg(
+                          'Cards, order, zones or metadata differ. Analyze the original deck first. No settings changed.'
+                        )
                       )
                       return
                     }
@@ -1091,7 +1111,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
                   } catch {
                     if (id === importId.current)
                       setRestoreStatus(
-                        'Invalid mulligan recipe. Use a supported v1 file up to 1 MiB.'
+                        msg('Invalid mulligan recipe. Use a supported v1 file up to 1 MiB.')
                       )
                   }
                 }}
@@ -1099,32 +1119,39 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
             </label>
             <Typography role="status" variant="body2">
               {restoreStatus !== 'matched'
-                ? restoreStatus
+                ? tm(restoreStatus)
                 : replayKey === requestKey
-                  ? 'Matched the active deck. Imported scores ignored. ' +
+                  ? t('Matched the active deck. Imported scores ignored.') +
+                    ' ' +
                     (result
-                      ? 'Local replay complete.'
+                      ? t('Local replay complete.')
                       : isAnalyzing
-                        ? 'Recalculating locally.'
-                        : 'Replay stopped.')
-                  : 'Settings changed since import.'}
+                        ? t('Recalculating locally.')
+                        : t('Replay stopped.'))
+                  : t('Settings changed since import.')}
             </Typography>
             <Typography variant="body2">
-              Repeat with identical cards in the same order, card data, budget and rules. Scores use
-              the visible hand, mana use through turn four, curve, colors, early plays and land
-              balance. Only example plans see future draws. A higher score means a better fit for
-              this archetype.
+              {t(
+                'Repeat with identical cards in the same order, card data, budget and rules. Scores use the visible hand, mana use through turn four, curve, colors, early plays and land balance. Only example plans see future draws. A higher score means a better fit for this archetype.'
+              )}
             </Typography>
             {result && completed && (
               <Box>
                 <Typography variant="body2" sx={{ my: 1 }}>
-                  Replay summary · london-bellman-v1 · Mulberry32 · seed {seed} · {iterations}{' '}
-                  samples per size · {archetype} ·{' '}
-                  {multiplayer ? 'free redraw, draw T1' : 'duel, play'} · {totalCards} library cards
-                  · average hand score {Math.round(result.openingHands.average)}/100. No ramp.
+                  {t(
+                    'Replay summary · london-bellman-v1 · Mulberry32 · seed {seed} · {iterations} samples per size · {archetype} · {rules} · {totalCards} library cards · average hand score {average}/100. No ramp.',
+                    {
+                      seed,
+                      iterations,
+                      archetype: t(ARCHETYPE_CONFIGS[archetype].name).toLowerCase(),
+                      rules: multiplayer ? t('free redraw, draw T1') : t('duel, play'),
+                      totalCards,
+                      average: Math.round(result.openingHands.average),
+                    }
+                  )}
                 </Typography>
                 <Button onClick={() => saveSimulation(completed.request, result)}>
-                  Export mulligan JSON (includes full deck)
+                  {t('Export mulligan JSON (includes full deck)')}
                 </Button>
               </Box>
             )}
@@ -1134,7 +1161,7 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
         {/* Error */}
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
+            {tm(error)}
           </Alert>
         )}
 
@@ -1143,7 +1170,9 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <CircularProgress />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-              Running Monte Carlo simulation ({result ? 'updating' : 'initial analysis'})...
+              {result
+                ? t('Running Monte Carlo simulation (updating)...')
+                : t('Running Monte Carlo simulation (initial analysis)...')}
             </Typography>
           </Box>
         )}
@@ -1163,8 +1192,10 @@ export const MulliganTab: React.FC<MulliganTabProps> = memo(
               color="text.secondary"
               sx={{ display: 'block', mt: 2, textAlign: 'center' }}
             >
-              Based on {result.iterations.toLocaleString()} random seven-card hands. The score
-              describes the first turns. It is not a win probability.
+              <T>
+                Based on <V>{int(result.iterations)}</V> random seven-card hands. The score
+                describes the first turns. It is not a win probability.
+              </T>
             </Typography>
           </>
         )}

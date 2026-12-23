@@ -8,7 +8,7 @@ const origin = 'https://www.manatuner.app'
 
 export function generateSitemap(articles, routes, outputDir) {
   const entries = routes
-    .filter((route) => route !== '/my-analyses')
+    .filter((route) => !['/my-analyses', '/fr/mes-analyses'].includes(route))
     .map((route) => `  <url><loc>${origin}${route}</loc></url>`)
   writeFileSync(
     join(outputDir, 'sitemap.xml'),

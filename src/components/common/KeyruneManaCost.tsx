@@ -1,5 +1,6 @@
 import { Box, Typography, useTheme } from '@mui/material'
 import React, { memo } from 'react'
+import { useI18n } from '../../i18n'
 
 // Keyrune mana symbol component
 const KeyruneManaSymbol: React.FC<{ symbol: string; size?: number }> = ({ symbol, size = 18 }) => {
@@ -132,10 +133,12 @@ const KeyruneManaSymbol: React.FC<{ symbol: string; size?: number }> = ({ symbol
 // Parse and render full mana cost string with Keyrune
 export const KeyruneManaCost: React.FC<{ manaCost: string; size?: number }> = memo(
   ({ manaCost, size = 18 }) => {
+    const { t } = useI18n()
+
     if (!manaCost) {
       return (
         <Typography variant="body2" color="text.secondary" component="span">
-          No cost
+          {t('No cost')}
         </Typography>
       )
     }

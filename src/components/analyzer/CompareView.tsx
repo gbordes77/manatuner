@@ -17,14 +17,18 @@ import {
   comparisonBlockReason,
   sameHealthQuestion,
 } from '../../utils/comparison'
+import { useI18n } from '../../i18n'
+import { deckNameText } from '../../utils/deckNameText'
+
 // ─── Delta Display Helper ───────────────────────────────────────────────────
 
 const DeltaChip: React.FC<{ value: number; suffix?: string }> = ({ value, suffix = '' }) => {
+  const i18n = useI18n()
   if (value === 0) return <Chip label="=" size="small" variant="outlined" />
   const positive = value > 0
   return (
     <Chip
-      label={formatComparisonDelta(value, suffix)}
+      label={formatComparisonDelta(value, suffix, i18n)}
       size="small"
       sx={{
         fontWeight: 'bold',
@@ -44,10 +48,12 @@ const HealthBadge: React.FC<{
   notApplicable?: ManaAssessmentNotApplicable
   size?: 'small' | 'large'
 }> = ({ consistency, unavailable, outdated, notApplicable, size = 'large' }) => {
+  const { t, pct } = useI18n()
   if (notApplicable)
-    return <Typography color="text.secondary">Health Score not applicable</Typography>
-  if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
-  if (outdated) return <Typography color="text.secondary">{OLDER_HEALTH}</Typography>
+    return <Typography color="text.secondary">{t('Health Score not applicable')}</Typography>
+  if (unavailable)
+    return <Typography color="text.secondary">{t('Health Score unavailable')}</Typography>
+  if (outdated) return <Typography color="text.secondary">{t(OLDER_HEALTH)}</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
   const color = severity === 'info' ? 'primary' : severity
@@ -59,10 +65,10 @@ const HealthBadge: React.FC<{
         fontWeight="bold"
         color={`${color}.main`}
       >
-        {percent}%
+        {pct(percent)}
       </Typography>
       <Chip
-        label={label}
+        label={t(label)}
         color={color as 'success' | 'primary' | 'warning' | 'error'}
         size="small"
       />
@@ -78,8 +84,11 @@ export const CompareView: React.FC<{
   controls?: CompareControls
   onLoad?: (record: AnalysisRecord) => void
 }> = ({ a, b, onLoad, controls }) => {
+  const i18n = useI18n()
+  const { t, href, pct, num, tm } = i18n
+
   const getStats = (record: AnalysisRecord) => ({
-    name: record.deckName || 'Unnamed Deck',
+    name: record.deckName ? deckNameText(record.deckName, i18n) : t('Unnamed Deck'),
     incomplete: hasIncompleteLibrary(record.analysis),
     unavailable:
       Boolean(record.analysis?.consistencyUnavailable) || hasIncompleteLibrary(record.analysis),
@@ -140,23 +149,23 @@ export const CompareView: React.FC<{
     !sa.unavailable && !sb.unavailable && !sa.notApplicable && !sb.notApplicable
   const scoreValue = (stats: typeof sa) =>
     stats.notApplicable
-      ? 'Not applicable'
+      ? t('Not applicable')
       : stats.unavailable
-        ? 'Unavailable'
+        ? t('Unavailable')
         : stats.outdated
-          ? 'Older score'
-          : `${(stats.consistency * 100).toFixed(1)}%`
+          ? t('Older score')
+          : pct(stats.consistency * 100, 1)
   const averageValue = (stats: typeof sa) =>
     stats.incomplete
-      ? 'Unavailable'
+      ? t('Unavailable')
       : stats.notApplicable === 'no-spells'
-        ? 'Not applicable'
-        : stats.avgCMC.toFixed(2)
+        ? t('Not applicable')
+        : num(stats.avgCMC, 2)
 
   return (
     <Box
       role="region"
-      aria-label="Saved build comparison"
+      aria-label={t('Saved build comparison')}
       tabIndex={0}
       sx={{ overflowX: 'auto', overflowWrap: 'anywhere' }}
     >
@@ -170,12 +179,17 @@ export const CompareView: React.FC<{
         <DecisionPanel a={a} b={b} controls={controls} />
       ) : (
         <Alert severity="info">
-          Reanalyze both decks to compare individual payments. Saved summaries remain available
-          below.
+          {t(
+            'Reanalyze both decks to compare individual payments. Saved summaries remain available below.'
+          )}
         </Alert>
       )}
       <Box sx={{ minWidth: 0 }}>
-        {blocked && <Alert severity="warning">{blocked} Exact and score deltas are hidden.</Alert>}
+        {blocked && (
+          <Alert severity="warning">
+            {tm(blocked)} {t('Exact and score deltas are hidden.')}
+          </Alert>
+        )}
         {/* Header */}
         <Box
           sx={{
@@ -193,7 +207,7 @@ export const CompareView: React.FC<{
               {sa.name}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Version A
+              {t('Version A')}
             </Typography>
           </Box>
           <CompareIcon sx={{ mx: 2, color: 'text.secondary' }} />
@@ -202,7 +216,7 @@ export const CompareView: React.FC<{
               {sb.name}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Version B
+              {t('Version B')}
             </Typography>
           </Box>
         </Box>
@@ -210,15 +224,19 @@ export const CompareView: React.FC<{
         {!healthComparable && !sa.incomplete && !sb.incomplete && (
           <Alert severity="info">
             {sa.outdated || sb.outdated
-              ? 'A saved Health Score uses the older method. Analyze both lists again to compare it.'
-              : 'The two lists have different spell costs, so the Health Score delta is hidden. It would mix the effect of the lands with a different curve.'}
+              ? t(
+                  'A saved Health Score uses the older method. Analyze both lists again to compare it.'
+                )
+              : t(
+                  'The two lists have different spell costs, so the Health Score delta is hidden. It would mix the effect of the lands with a different curve.'
+                )}
           </Alert>
         )}
         {/* Health Score comparison */}
         <Paper sx={{ p: 3, mb: 3, textAlign: 'center' }}>
-          <Typography variant="caption">{SCORE_DEFINITIONS.health}</Typography>
+          <Typography variant="caption">{t(SCORE_DEFINITIONS.health)}</Typography>
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-            Health Score
+            {t('Health Score')}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
             <HealthBadge
@@ -229,7 +247,7 @@ export const CompareView: React.FC<{
             />
             <Box>
               {!blocked && healthComparable && scoreAvailable && (
-                <DeltaChip value={consistencyDelta} suffix=" points" />
+                <DeltaChip value={consistencyDelta} suffix={' ' + t('points')} />
               )}
             </Box>
             <HealthBadge
@@ -245,7 +263,7 @@ export const CompareView: React.FC<{
         <Paper sx={{ mb: 3, overflow: 'hidden' }}>
           <Box sx={{ display: 'flex', py: 1.5, px: 2, bgcolor: 'primary.main', color: 'white' }}>
             <Typography variant="subtitle2" sx={{ flex: 1 }}>
-              Metric
+              {t('Metric')}
             </Typography>
             <Typography variant="subtitle2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
               A
@@ -254,34 +272,34 @@ export const CompareView: React.FC<{
               variant="subtitle2"
               sx={{ width: { xs: 68, sm: 100 }, textAlign: 'center' }}
             >
-              Delta
+              {t('Delta')}
             </Typography>
             <Typography variant="subtitle2" sx={{ width: { xs: 54, sm: 80 }, textAlign: 'center' }}>
               B
             </Typography>
           </Box>
           <StatRow
-            label="Total Cards"
+            label={t('Total Cards')}
             va={String(sa.totalCards)}
             vb={String(sb.totalCards)}
             delta={sb.totalCards - sa.totalCards}
             independent
           />
           <StatRow
-            label="Total Lands"
-            va={sa.incomplete ? `${sa.totalLands} confirmed` : String(sa.totalLands)}
-            vb={sb.incomplete ? `${sb.totalLands} confirmed` : String(sb.totalLands)}
+            label={t('Total Lands')}
+            va={sa.incomplete ? t('{n} confirmed', { n: sa.totalLands }) : String(sa.totalLands)}
+            vb={sb.incomplete ? t('{n} confirmed', { n: sb.totalLands }) : String(sb.totalLands)}
             delta={sb.totalLands - sa.totalLands}
           />
           <StatRow
-            label="Land Ratio"
-            va={sa.incomplete ? 'Unavailable' : `${(sa.landRatio * 100).toFixed(1)}%`}
-            vb={sb.incomplete ? 'Unavailable' : `${(sb.landRatio * 100).toFixed(1)}%`}
+            label={t('Land Ratio')}
+            va={sa.incomplete ? t('Unavailable') : pct(sa.landRatio * 100, 1)}
+            vb={sb.incomplete ? t('Unavailable') : pct(sb.landRatio * 100, 1)}
             delta={(sb.landRatio - sa.landRatio) * 100}
-            suffix=" points"
+            suffix={' ' + t('points')}
           />
           <StatRow
-            label="Avg CMC"
+            label={t('Avg CMC')}
             va={averageValue(sa)}
             vb={averageValue(sb)}
             delta={
@@ -291,11 +309,11 @@ export const CompareView: React.FC<{
             }
           />
           <StatRow
-            label="Health Score"
+            label={t('Health Score')}
             va={scoreValue(sa)}
             vb={scoreValue(sb)}
             delta={healthComparable && scoreAvailable ? consistencyDelta : undefined}
-            suffix=" points"
+            suffix={' ' + t('points')}
           />
         </Paper>
 
@@ -303,7 +321,9 @@ export const CompareView: React.FC<{
         {!sa.incomplete && !sb.incomplete && sa.probabilities && sb.probabilities && (
           <Paper sx={{ mb: 3, overflow: 'hidden' }}>
             <Box sx={{ py: 1.5, px: 2, bgcolor: 'secondary.main', color: 'white' }}>
-              <Typography variant="subtitle2">Color Probability by Turn (Any Color)</Typography>
+              <Typography variant="subtitle2">
+                {t('Color Probability by Turn (Any Color)')}
+              </Typography>
             </Box>
             {(['turn1', 'turn2', 'turn3', 'turn4'] as const).map((turn) => {
               const pa = sa.probabilities?.[turn]?.anyColor
@@ -312,11 +332,11 @@ export const CompareView: React.FC<{
               return (
                 <StatRow
                   key={turn}
-                  label={turn.replace('turn', 'Turn ')}
-                  va={`${(pa * 100).toFixed(1)}%`}
-                  vb={`${(pb * 100).toFixed(1)}%`}
+                  label={t('Turn {turn}', { turn: turn.replace('turn', '') })}
+                  va={pct(pa * 100, 1)}
+                  vb={pct(pb * 100, 1)}
                   delta={(pb - pa) * 100}
-                  suffix=" points"
+                  suffix={' ' + t('points')}
                 />
               )
             })}
@@ -324,9 +344,11 @@ export const CompareView: React.FC<{
         )}
 
         <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {onLoad && <Button onClick={() => onLoad(a)}>Load A in Analyzer</Button>}
-          {onLoad && <Button onClick={() => onLoad(b)}>Load B in Analyzer</Button>}
-          <Button href="/analyzer?sample=exact">Try the basic-land exact example</Button>
+          {onLoad && <Button onClick={() => onLoad(a)}>{t('Load A in Analyzer')}</Button>}
+          {onLoad && <Button onClick={() => onLoad(b)}>{t('Load B in Analyzer')}</Button>}
+          <Button href={href('/analyzer?sample=exact')}>
+            {t('Try the basic-land exact example')}
+          </Button>
         </Box>
       </Box>
     </Box>

@@ -5,6 +5,10 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router-dom'
 import { PersistGate } from 'redux-persist/integration/react'
 import App from './App'
+import { loadLanguage } from './i18n/core'
+import { LanguageFallback, LanguageProvider } from './i18n/LanguageProvider'
+import { readLanguageChoice } from './i18n/preference'
+import { languageOf } from './i18n/routes'
 import { ErrorFallback, PersistLoader } from './components/common/BootFallbacks'
 import { persistor, store } from './store'
 import './styles/contrast-fixes.css'
@@ -62,7 +66,7 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE || 'production',
-    release: 'manatuner@2.11.2',
+    release: 'manatuner@2.12.0',
     tracesSampleRate: 0.05,
     sendDefaultPii: false,
     beforeSend: scrubSentryEvent,
@@ -93,21 +97,33 @@ if ('serviceWorker' in navigator) {
   })
 }
 
-try {
-  ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>
-      <Provider store={store}>
-        <PersistGate loading={<PersistLoader />} persistor={persistor}>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
-        </PersistGate>
-      </Provider>
-    </React.StrictMode>
-  )
-} catch (error) {
-  console.error('Failed to render app:', error)
-  ReactDOM.createRoot(document.getElementById('root')!).render(
-    <ErrorFallback error={error as Error} />
-  )
+function start() {
+  try {
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <Provider store={store}>
+          <PersistGate loading={<PersistLoader />} persistor={persistor}>
+            <BrowserRouter>
+              <LanguageProvider>
+                <App />
+              </LanguageProvider>
+            </BrowserRouter>
+          </PersistGate>
+        </Provider>
+      </React.StrictMode>
+    )
+  } catch (error) {
+    console.error('Failed to render app:', error)
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <LanguageFallback>
+        <ErrorFallback error={error as Error} />
+      </LanguageFallback>
+    )
+  }
 }
+
+// The French sentences are ready before the first render: no flash of English. If their file is
+// missing, the site still starts, in English, and the language button can retry.
+void loadLanguage(readLanguageChoice() ?? languageOf(window.location.pathname))
+  .catch((error) => console.error('[i18n] French catalog unavailable', error))
+  .then(start)

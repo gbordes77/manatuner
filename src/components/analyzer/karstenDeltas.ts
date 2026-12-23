@@ -7,6 +7,7 @@ import {
   scaleKarstenSources,
 } from '../../utils/deckFormat'
 import { parseManaPayment, type KarstenColor } from '../../utils/manaCostParser'
+import { msgf } from '../../i18n/message'
 
 const COLORS: readonly KarstenColor[] = ['W', 'U', 'B', 'R', 'G']
 
@@ -136,11 +137,17 @@ export function colorTargetLimitations(analysis: AnalysisResult): string[] {
       const cost = parseManaPayment(card.manaCost)
       if (cost.unsupportedSymbols)
         return [
-          `${card.name}: per-color target unavailable for this payment (including phyrexian, snow or other unsupported symbols).`,
+          msgf(
+            '{name}: per-color target unavailable for this payment (including phyrexian, snow or other unsupported symbols).',
+            { name: card.name }
+          ),
         ]
       if (cost.hybrid?.length)
         return [
-          `${card.name}: hybrid alternatives have no independent per-color Karsten target; see castability for physical payment.`,
+          msgf(
+            '{name}: hybrid alternatives have no independent per-color Karsten target; see castability for physical payment.',
+            { name: card.name }
+          ),
         ]
       return []
     })

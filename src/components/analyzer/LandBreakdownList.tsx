@@ -16,7 +16,7 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useI18n } from '../../i18n'
 import { CardImageTooltip } from '../CardImageTooltip'
 
 // Land category power ranking (1 = most powerful)
@@ -41,6 +41,8 @@ interface LandBreakdownListProps {
 }
 
 export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes, isMobile }) => {
+  const { t } = useI18n()
+
   // Sort land types by power ranking
   const sortedLandTypes = Object.entries(landTypes).sort(([typeA], [typeB]) => {
     const orderA = LAND_CATEGORY_ORDER[typeA] ?? 99
@@ -58,9 +60,9 @@ export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes,
             fontWeight: 'bold',
           }}
         >
-          Land Breakdown
+          {t('Land Breakdown')}
         </Typography>
-        <Tooltip title="Learn about land types and their power ranking" arrow>
+        <Tooltip title={t('Learn about land types and their power ranking')} arrow>
           <IconButton component={RouterLink} to="/land-glossary" size="small" sx={{ ml: 1 }}>
             <HelpOutlineIcon fontSize="small" />
           </IconButton>
@@ -77,7 +79,7 @@ export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes,
               <ListItemText
                 primary={
                   <Typography variant="subtitle1" fontWeight="bold">
-                    {type} ({lands.length} types)
+                    {t('{category} ({n} types)', { category: t(type), n: lands.length })}
                   </Typography>
                 }
               />

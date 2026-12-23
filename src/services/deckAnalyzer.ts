@@ -29,6 +29,7 @@ import {
   hasIncompleteLibrary,
   type ManaAssessmentNotApplicable,
 } from '../utils/manaAssessment'
+import { msg, msgf } from '../i18n/message'
 
 // Re-export pure parser helpers so existing imports keep working (T08).
 export {
@@ -59,13 +60,21 @@ function reducedCostNote({ reduced, counted }: PayableSpells): string {
   const copies = reduced.reduce((sum, card) => sum + card.copies, 0)
   const names = reduced.map((card) => `${card.copies} ${card.name}`).join(', ')
   return counted
-    ? `${copies} card${copies > 1 ? 's' : ''} left out of the Health Score because their real cost is lower than the printed one: ${names}.`
-    : `Health Score unavailable: the real cost of every measured spell is lower than the printed one (${names}).`
+    ? msgf(
+        copies > 1
+          ? '{copies} cards left out of the Health Score because their real cost is lower than the printed one: {names}.'
+          : '{copies} card left out of the Health Score because their real cost is lower than the printed one: {names}.',
+        { copies, names }
+      )
+    : msgf(
+        'Health Score unavailable: the real cost of every measured spell is lower than the printed one ({names}).',
+        { names }
+      )
 }
 
 /** Error thrown when a newer analyzeDeck supersedes this run (T06). */
 export class AnalysisCancelledError extends Error {
-  constructor(message = 'Analysis cancelled') {
+  constructor(message = msg('Analysis cancelled')) {
     super(message)
     this.name = 'AnalysisCancelledError'
   }
@@ -304,8 +313,11 @@ export class DeckAnalyzer {
       'spire',
       'foundry',
       'confluence',
+      // i18n-ignore: card name
       'command tower',
+      // i18n-ignore: card name
       'city of brass',
+      // i18n-ignore: card name
       'mana confluence',
       // Additional land types
       'courtyard',
@@ -826,11 +838,15 @@ export class DeckAnalyzer {
     const excellent = !analysis.consistencyUnavailable && analysis.rating === 'excellent'
     if (!excellent && analysis.landRatio !== undefined && analysis.landRatio < 0.35) {
       recommendations.push(
-        `🏔️ Consider adding more lands (current: ${Math.round(analysis.landRatio * 100)}%, recommended: 35-40%)`
+        msgf('🏔️ Consider adding more lands (current: {v}%, recommended: 35-40%)', {
+          v: Math.round(analysis.landRatio * 100),
+        })
       )
     } else if (analysis.landRatio !== undefined && analysis.landRatio > 0.45) {
       recommendations.push(
-        `🎯 Consider reducing lands (current: ${Math.round(analysis.landRatio * 100)}%, recommended: 35-40%)`
+        msgf('🎯 Consider reducing lands (current: {v}%, recommended: 35-40%)', {
+          v: Math.round(analysis.landRatio * 100),
+        })
       )
     }
 
@@ -848,13 +864,18 @@ export class DeckAnalyzer {
     ).length
     if (activeWubrgCount >= 3) {
       recommendations.push(
-        `🌈 Multi-color deck detected (${activeWubrgCount} colors). Consider more dual lands and mana fixing.`
+        msgf(
+          '🌈 Multi-color deck detected ({activeWubrgCount} colors). Consider more dual lands and mana fixing.',
+          { activeWubrgCount }
+        )
       )
 
       // Starting Town specific recommendation for multicolor decks
       if (complexAnalysis.flexibleManaLands < activeWubrgCount * 2) {
         recommendations.push(
-          `✨ Starting Town would be excellent here - provides any color early game and remains useful late game.`
+          msg(
+            '✨ Starting Town would be excellent here - provides any color early game and remains useful late game.'
+          )
         )
       }
     }
@@ -862,7 +883,9 @@ export class DeckAnalyzer {
     // Mana curve recommendations
     if (analysis.totalNonLands && analysis.averageCMC !== undefined && analysis.averageCMC > 3.5) {
       recommendations.push(
-        `⚡ High mana curve (${analysis.averageCMC.toFixed(1)}). Consider more ramp or lower-cost spells.`
+        msgf('⚡ High mana curve ({v}). Consider more ramp or lower-cost spells.', {
+          v: analysis.averageCMC.toFixed(1),
+        })
       )
     } else if (
       analysis.totalNonLands &&
@@ -870,26 +893,36 @@ export class DeckAnalyzer {
       analysis.averageCMC < 2.0
     ) {
       recommendations.push(
-        `🏃 Very aggressive curve (${analysis.averageCMC.toFixed(1)}). Ensure sufficient early mana sources.`
+        msgf('🏃 Very aggressive curve ({v}). Ensure sufficient early mana sources.', {
+          v: analysis.averageCMC.toFixed(1),
+        })
       )
     }
 
     // Complex land mechanics recommendations
     if (complexAnalysis.timingDependentLands.length > 0) {
       recommendations.push(
-        `⏰ Timing-dependent lands detected: ${complexAnalysis.timingDependentLands.join(', ')}`
+        msgf('⏰ Timing-dependent lands detected: {v}', {
+          v: complexAnalysis.timingDependentLands.join(', '),
+        })
       )
     }
 
     if (complexAnalysis.lifeCostLands > 8) {
       recommendations.push(
-        `❤️ High life cost from lands (${complexAnalysis.lifeCostLands} sources). Consider life gain or aggressive strategy.`
+        msgf(
+          '❤️ High life cost from lands ({lifeCostLands} sources). Consider life gain or aggressive strategy.',
+          { lifeCostLands: complexAnalysis.lifeCostLands }
+        )
       )
     }
 
     if (complexAnalysis.flexibleManaLands >= 8) {
       recommendations.push(
-        `🎨 Excellent mana flexibility (${complexAnalysis.flexibleManaLands} flexible sources). Great for multicolor strategies.`
+        msgf(
+          '🎨 Excellent mana flexibility ({flexibleManaLands} flexible sources). Great for multicolor strategies.',
+          { flexibleManaLands: complexAnalysis.flexibleManaLands }
+        )
       )
     }
 
@@ -897,10 +930,15 @@ export class DeckAnalyzer {
     const startingTowns = cards.find((card) => card.name.toLowerCase().includes('starting town'))
     if (startingTowns && startingTowns.quantity >= 4) {
       recommendations.push(
-        `🏘️ Starting Town (${startingTowns.quantity}x): Excellent early game mana base. Optimal in aggressive multicolor decks.`
+        msgf(
+          '🏘️ Starting Town ({quantity}x): Excellent early game mana base. Optimal in aggressive multicolor decks.',
+          { quantity: startingTowns.quantity }
+        )
       )
       recommendations.push(
-        `💡 Starting Town tip: Prioritize playing it turns 1-3 for maximum value (enters untapped).`
+        msg(
+          '💡 Starting Town tip: Prioritize playing it turns 1-3 for maximum value (enters untapped).'
+        )
       )
     }
 
@@ -911,7 +949,10 @@ export class DeckAnalyzer {
       analysis.consistency < 0.6
     ) {
       recommendations.push(
-        `🎲 Your lands pay for a spell on its turn only ${Math.round(analysis.consistency * 100)}% of the time on average. Check the land count first, then the colors of your most fragile spells.`
+        msgf(
+          '🎲 Your lands pay for a spell on its turn only {v}% of the time on average. Check the land count first, then the colors of your most fragile spells.',
+          { v: Math.round(analysis.consistency * 100) }
+        )
       )
     }
 
@@ -939,7 +980,7 @@ export class DeckAnalyzer {
    * seed hits) do not abort analysis, while pure garbage still fails.
    */
   public static assertCardResolution(cards: DeckCard[]): void {
-    if (!cards.length) throw new Error('No main-deck cards found.')
+    if (!cards.length) throw new Error(msg('No main-deck cards found.'))
 
     const totalQty = cards.reduce((sum, c) => sum + (c.quantity || 1), 0)
     if (totalQty <= 0) return
@@ -963,16 +1004,17 @@ export class DeckAnalyzer {
     if (okQty === 0) {
       if (notFoundQty > 0) {
         throw new Error(
-          `Could not resolve any cards (cards not found on Scryfall). Check names${
-            sampleFrom(notFoundCards) ? `: ${sampleFrom(notFoundCards)}` : ''
-          }`
+          msgf('Could not resolve any cards (cards not found on Scryfall). Check names: {names}', {
+            names: sampleFrom(notFoundCards),
+          })
         )
       }
       // All unavailable (rate limit / offline) — still refuse empty trust signal
       throw new Error(
-        `Could not resolve any cards (Scryfall unavailable or cards not found). Try again in a moment${
-          sampleFrom(unavailableCards) ? ` — ${sampleFrom(unavailableCards)}` : ''
-        }`
+        msgf(
+          'Could not resolve any cards (Scryfall unavailable or cards not found). Try again in a moment — {names}',
+          { names: sampleFrom(unavailableCards) }
+        )
       )
     }
 
@@ -980,9 +1022,10 @@ export class DeckAnalyzer {
     // so a land-seeded deck under 429 still analyzes.
     if (notFoundQty / totalQty > 0.5) {
       throw new Error(
-        `Could not resolve most cards (${notFoundQty}/${totalQty} not found). Check names${
-          sampleFrom(notFoundCards) ? `: ${sampleFrom(notFoundCards)}` : ''
-        }`
+        msgf(
+          'Could not resolve most cards ({notFoundQty}/{totalQty} not found). Check names: {names}',
+          { notFoundQty, totalQty, names: sampleFrom(notFoundCards) }
+        )
       )
     }
   }
@@ -1025,8 +1068,8 @@ export class DeckAnalyzer {
     const lands = cards.filter((card) => card.isLand && card.resolved)
     const nonLands = cards.filter((card) => !card.isLand && card.resolved)
     for (const [resolution, message] of [
-      ['unavailable', 'Try again to resolve'],
-      ['not_found', 'Check these card names'],
+      ['unavailable', msg('Try again to resolve: {names}.')],
+      ['not_found', msg('Check these card names: {names}.')],
     ] as const) {
       const names = [
         ...new Set(
@@ -1038,7 +1081,7 @@ export class DeckAnalyzer {
             )
         ),
       ]
-      if (names.length) inputWarnings.push(`${message}: ${names.join(', ')}.`)
+      if (names.length) inputWarnings.push(msgf(message, { names: names.join(', ') }))
     }
 
     const totalLands = lands.reduce((sum, card) => sum + card.quantity, 0)
@@ -1093,13 +1136,20 @@ export class DeckAnalyzer {
     const consistencyUnavailable = payable?.average == null
     const colorAccessNotes = [
       ...(resolutionIncomplete
-        ? ['Mana calculations are unavailable until all library cards are resolved.']
+        ? [msg('Mana calculations are unavailable until all library cards are resolved.')]
         : []),
       ...(payable?.skipped
         ? [
             payable.counted
-              ? `${payable.skipped} card${payable.skipped > 1 ? 's' : ''} left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.`
-              : 'Health Score unavailable: every payment uses symbols outside the model, such as Phyrexian or snow mana.',
+              ? msgf(
+                  payable.skipped > 1
+                    ? '{skipped} cards left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.'
+                    : '{skipped} card left out of the Health Score: the payment uses symbols outside the model, such as Phyrexian or snow mana.',
+                  { skipped: payable.skipped }
+                )
+              : msg(
+                  'Health Score unavailable: every payment uses symbols outside the model, such as Phyrexian or snow mana.'
+                ),
           ]
         : []),
       ...(payable?.reduced.length ? [reducedCostNote(payable)] : []),
@@ -1247,7 +1297,7 @@ export class DeckAnalyzer {
             ? { status: 'exact' as const, p2: 1 }
             : {
                 status: 'unsupported' as const,
-                reason: 'Complete resolved card and land metadata is required',
+                reason: msg('Complete resolved card and land metadata is required'),
               }
         throwIfCancelled()
         if (physical.status === 'exact') {
@@ -1469,7 +1519,11 @@ export class DeckAnalyzer {
             flexibleManaLands += land.quantity
           }
           timingDependentLands.push(
-            `${land.quantity}x ${land.name} (optimal turns 1-${etbCondition.threshold ?? 3})`
+            msgf('{quantity}x {name} (optimal turns 1-{v})', {
+              quantity: land.quantity,
+              name: land.name,
+              v: etbCondition.threshold ?? 3,
+            })
           )
         }
 
@@ -1483,7 +1537,12 @@ export class DeckAnalyzer {
         // Fastlands: untapped with ≤2 other lands
         else if (category === 'fast') {
           earlyGameLands += land.quantity
-          timingDependentLands.push(`${land.quantity}x ${land.name} (optimal with ≤2 other lands)`)
+          timingDependentLands.push(
+            msgf('{quantity}x {name} (optimal with ≤2 other lands)', {
+              quantity: land.quantity,
+              name: land.name,
+            })
+          )
         }
 
         // Rainbow / any-color producers with life activation (Mana Confluence, City of Brass…)

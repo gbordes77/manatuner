@@ -1,5 +1,6 @@
 import { LAND_CATEGORY_NAMES, type LandMetadata } from '../../types/lands'
 import { landService } from '../../services/landService'
+import { msg } from '../../i18n/message'
 
 /**
  * Categorize a land using Scryfall-verified metadata.
@@ -16,7 +17,7 @@ export function categorizeLandFromMetadata(
 ): string {
   // If we have verified metadata, use it
   if (landMetadata) {
-    return LAND_CATEGORY_NAMES[landMetadata.category] || 'Other Land'
+    return LAND_CATEGORY_NAMES[landMetadata.category] || msg('Other Land')
   }
 
   // Fallback: seed/cache sync lookup (no network)

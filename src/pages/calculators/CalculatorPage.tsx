@@ -6,7 +6,9 @@ import { SEO } from '../../components/common/SEO'
 import { BASE_URL } from '../../components/common/seoMetadata'
 import { KARSTEN_REFERENCE_URL } from '../../data/karstenReference'
 import { hypergeom } from '../../services/castability/hypergeom'
-import { calculatorPaths, topics, type Topic, type Language } from './routes'
+import { useI18n } from '../../i18n'
+import { saveLanguageChoice } from '../../i18n/preference'
+import { calculatorPaths, topics, type Topic } from './routes'
 import { content } from './content'
 import {
   compareDraws,
@@ -20,7 +22,6 @@ import './calculator.css'
 
 interface Props {
   topic: Topic
-  lang: Language
 }
 
 // Use the hash as a key so browser history restores a previously shared scenario.
@@ -29,7 +30,9 @@ export default function CalculatorPage(props: Props) {
   return <Calculator {...props} key={hash} hash={hash} />
 }
 
-function Calculator({ topic, lang, hash }: Props & { hash: string }) {
+function Calculator({ topic, hash }: Props & { hash: string }) {
+  // Both languages were written side by side here, so the page reads them from `content`.
+  const { lang, num, href } = useI18n()
   const { isDark } = useTheme()
   const heading = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => {
@@ -56,7 +59,7 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
   const { size, count, turn, copies, draw } = settings
   const result = compareDraws(topic, settings)
   const unit = (n: number) => (sources ? 'source' : fr ? 'terrain' : 'land') + (n === 1 ? '' : 's')
-  const format = (n: number) => (n * 100).toFixed(1).replace('.', fr ? ',' : '.')
+  const format = (n: number) => num(n * 100, 1)
   const pct = (n: number) => {
     const value =
       n > 0 && n < 0.0005
@@ -83,9 +86,7 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
       <SEO
         title={page.title}
         description={page.description}
-        path={path}
-        alternates={paths}
-        lang={lang}
+        path={paths.en}
         breadcrumb={page.label}
         ogImage={`${BASE_URL}/og-${topic}-${lang}.jpg`}
         ogAlt={page.imageAlt}
@@ -104,7 +105,7 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
             name: page.label + ' · ManaTuner',
             url: BASE_URL + path,
             applicationCategory: 'UtilityApplication',
-            operatingSystem: 'Any',
+            operatingSystem: fr ? 'Tous' : 'Any',
             inLanguage: lang,
             isAccessibleForFree: true,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -117,6 +118,7 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
           lang={other}
           hrefLang={other}
           href={paths[other] + (linkHash === scenarioHash(example(topic)) ? '' : linkHash)}
+          onClick={() => saveLanguageChoice(other)}
         >
           {fr ? 'English' : 'Français'} ↗
         </a>
@@ -314,27 +316,27 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
             {fr
               ? 'Le repère de Frank Karsten pour le double bleu au tour 2 est de 21 sources sur 60 cartes avec 25 terrains. Sa cible de 91 % suppose au moins deux terrains vus, en commençant la partie, après son mulligan de Londres. Ici, les mains à zéro ou un terrain restent dans le calcul.'
               : 'Frank Karsten’s double-blue benchmark is 21 sources in 60 cards with 25 lands. His 91% target assumes at least two lands seen by turn two, on the play, after his London mulligan policy. This calculation includes zero- and one-land draws.'}{' '}
-            <a href={KARSTEN_REFERENCE_URL}>{fr ? 'Étude de 2022 (EN)' : '2022 study'}</a>
+            <a href={KARSTEN_REFERENCE_URL}>{fr ? 'Étude de 2022 (en anglais)' : '2022 study'}</a>
           </p>
         )}
         <h2>{fr ? 'Vérifier sur une liste complète' : 'Check a full decklist'}</h2>
         <p>{page.next}</p>
         <div className="mt-links">
-          <a href="/analyzer">{fr ? 'Analyser ma liste (EN)' : 'Analyze my deck'} →</a>
-          <a href={commander ? '/guide#commander' : '/guide'}>
-            {fr ? 'Voir le guide (EN)' : 'Read the walkthrough'}
+          <a href={href('/analyzer')}>{fr ? 'Analyser ma liste' : 'Analyze my deck'} →</a>
+          <a href={href(commander ? '/guide#commander' : '/guide')}>
+            {fr ? 'Voir le guide' : 'Read the walkthrough'}
           </a>
         </div>
         <p className="mt-note">
           {fr
             ? 'Le calcul ci-dessus reste dans le navigateur. L’analyseur peut envoyer les noms des cartes à Scryfall. Les paramètres du calcul ne sont pas importés.'
             : 'The numbers above stay in your browser. The analyzer can send card names to Scryfall. Calculator settings do not carry over.'}{' '}
-          <a href="/privacy">{fr ? 'Confidentialité (EN)' : 'Privacy'}</a>
+          <a href={href('/privacy')}>{fr ? 'Confidentialité' : 'Privacy'}</a>
         </p>
         <h2>{fr ? 'Comment vérifier le résultat ?' : 'How can I verify the result?'}</h2>
         <p>
           {fr
-            ? 'La loi hypergéométrique donne la probabilité de voir au moins le nombre choisi de cartes recherchées parmi les cartes vues. On part de sept cartes aléatoires et on ajoute une pioche par tour, sauf au premier tour si vous avez choisi « Non ». La taille de la bibliothèque reste identique entre les deux listes.'
+            ? 'La loi hypergéométrique donne la probabilité de voir au moins le nombre choisi de cartes recherchées parmi les cartes vues. On part de sept cartes aléatoires et on ajoute une pioche par tour, sauf au premier tour si vous avez choisi « Non ». La taille de la bibliothèque reste identique entre les deux listes.'
             : 'The hypergeometric distribution gives the chance of seeing at least the required number of hits in a sample without replacement. Start with seven random cards and draw one per turn, skipping turn one if you chose “No”. Both lists have the same library size.'}
         </p>
         <p>
@@ -343,19 +345,19 @@ function Calculator({ topic, lang, hash }: Props & { hash: string }) {
             : 'No mulligans, Arena hand smoothing, ramp or extra draws. The model ignores tapped-land sequencing and whether you drew the spell. These are draw odds. Paying a cost is a separate question. Percentage-point differences use unrounded values.'}
         </p>
         <div className="mt-links">
-          <a href="/mathematics">
-            {fr ? 'Formules et hypothèses (EN)' : 'Formulas and assumptions'}
+          <a href={href('/mathematics')}>
+            {fr ? 'Formules et hypothèses' : 'Formulas and assumptions'}
           </a>
           <a
-            href={
+            href={href(
               commander
                 ? '/library/karsten-commander-manabase'
                 : sources
                   ? '/library/karsten-colored-sources-2022'
                   : '/library/karsten-how-many-lands-2022'
-            }
+            )}
           >
-            {fr ? 'Lire Frank Karsten (EN)' : 'Read Frank Karsten'}
+            {fr ? 'Lire Frank Karsten (en anglais)' : 'Read Frank Karsten'}
           </a>
           {commander && (
             <a href={`https://magic.wizards.com/${lang}/formats/commander`}>

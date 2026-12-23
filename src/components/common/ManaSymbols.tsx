@@ -1,5 +1,6 @@
-import { Box, Typography } from '@mui/material';
-import React from 'react';
+import { Box, Typography } from '@mui/material'
+import React from 'react'
+import { useI18n, msg } from '../../i18n'
 
 /**
  * Mana Symbols using Keyrune font (MIT Licensed)
@@ -9,10 +10,10 @@ import React from 'react';
  */
 
 interface ManaSymbolProps {
-  color: 'W' | 'U' | 'B' | 'R' | 'G' | 'C';
-  size?: 'small' | 'medium' | 'large' | number;
-  glow?: boolean;
-  animated?: boolean;
+  color: 'W' | 'U' | 'B' | 'R' | 'G' | 'C'
+  size?: 'small' | 'medium' | 'large' | number
+  glow?: boolean
+  animated?: boolean
 }
 
 // Map from our color codes to Keyrune classes
@@ -23,22 +24,22 @@ const KEYRUNE_CLASSES: Record<string, string> = {
   R: 'ms-r',
   G: 'ms-g',
   C: 'ms-c',
-};
+}
 
 const COLOR_CONFIGS = {
-  W: { name: 'White', glowColor: 'rgba(248, 246, 216, 0.6)' },
-  U: { name: 'Blue', glowColor: 'rgba(14, 104, 171, 0.6)' },
-  B: { name: 'Black', glowColor: 'rgba(90, 60, 90, 0.6)' },
-  R: { name: 'Red', glowColor: 'rgba(211, 32, 42, 0.6)' },
-  G: { name: 'Green', glowColor: 'rgba(0, 115, 62, 0.6)' },
-  C: { name: 'Colorless', glowColor: 'rgba(200, 200, 200, 0.6)' }
-};
+  W: { name: msg('White'), glowColor: 'rgba(248, 246, 216, 0.6)' },
+  U: { name: msg('Blue'), glowColor: 'rgba(14, 104, 171, 0.6)' },
+  B: { name: msg('Black'), glowColor: 'rgba(90, 60, 90, 0.6)' },
+  R: { name: msg('Red'), glowColor: 'rgba(211, 32, 42, 0.6)' },
+  G: { name: msg('Green'), glowColor: 'rgba(0, 115, 62, 0.6)' },
+  C: { name: msg('Colorless'), glowColor: 'rgba(200, 200, 200, 0.6)' },
+}
 
 const SIZE_CONFIGS: Record<string, number> = {
   small: 16,
   medium: 24,
-  large: 32
-};
+  large: 32,
+}
 
 export const ManaSymbol: React.FC<ManaSymbolProps> = ({
   color,
@@ -46,9 +47,11 @@ export const ManaSymbol: React.FC<ManaSymbolProps> = ({
   glow = false,
   animated = false,
 }) => {
-  const colorConfig = COLOR_CONFIGS[color];
-  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size];
-  const keyruneClass = KEYRUNE_CLASSES[color];
+  const { t } = useI18n()
+
+  const colorConfig = COLOR_CONFIGS[color]
+  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size]
+  const keyruneClass = KEYRUNE_CLASSES[color]
 
   return (
     <Box
@@ -69,9 +72,9 @@ export const ManaSymbol: React.FC<ManaSymbolProps> = ({
           animation: 'mana-pulse 2s ease-in-out infinite',
         }),
       }}
-      title={`${colorConfig.name} mana source`}
+      title={t('{name} mana source', { name: colorConfig.name })}
       role="img"
-      aria-label={`${colorConfig.name} mana symbol`}
+      aria-label={t('{name} mana symbol', { name: colorConfig.name })}
     >
       <i
         className={`ms ${keyruneClass} ms-cost`}
@@ -84,15 +87,14 @@ export const ManaSymbol: React.FC<ManaSymbolProps> = ({
         }}
       />
     </Box>
-  );
-};
+  )
+}
 
 // Fallback component if Keyrune font fails to load
-export const ManaSymbolFallback: React.FC<ManaSymbolProps> = ({
-  color,
-  size = 'medium'
-}) => {
-  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size];
+export const ManaSymbolFallback: React.FC<ManaSymbolProps> = ({ color, size = 'medium' }) => {
+  const { t } = useI18n()
+
+  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size]
 
   const FALLBACK_COLORS = {
     W: { bg: '#FFFBD5', border: '#F0E68C', text: '#8B4513' },
@@ -100,10 +102,10 @@ export const ManaSymbolFallback: React.FC<ManaSymbolProps> = ({
     B: { bg: '#150B00', border: '#4A4A4A', text: '#FFFFFF' },
     R: { bg: '#D3202A', border: '#FF6B6B', text: '#FFFFFF' },
     G: { bg: '#00733E', border: '#4CAF50', text: '#FFFFFF' },
-    C: { bg: '#CCCCCC', border: '#999999', text: '#333333' }
-  };
+    C: { bg: '#CCCCCC', border: '#999999', text: '#333333' },
+  }
 
-  const colorConfig = FALLBACK_COLORS[color];
+  const colorConfig = FALLBACK_COLORS[color]
 
   return (
     <Box
@@ -123,17 +125,17 @@ export const ManaSymbolFallback: React.FC<ManaSymbolProps> = ({
         margin: '0 1px',
         flexShrink: 0,
       }}
-      title={`${COLOR_CONFIGS[color].name} mana source`}
+      title={t('{name} mana source', { name: COLOR_CONFIGS[color].name })}
     >
       {color}
     </Box>
-  );
-};
+  )
+}
 
 interface ManaSequenceProps {
-  sequence: Array<'W' | 'U' | 'B' | 'R' | 'G' | 'C'>;
-  size?: 'small' | 'medium' | 'large' | number;
-  glow?: boolean;
+  sequence: Array<'W' | 'U' | 'B' | 'R' | 'G' | 'C'>
+  size?: 'small' | 'medium' | 'large' | number
+  glow?: boolean
 }
 
 export const ManaSequence: React.FC<ManaSequenceProps> = ({
@@ -147,14 +149,14 @@ export const ManaSequence: React.FC<ManaSequenceProps> = ({
         <ManaSymbol key={`${color}-${index}`} color={color} size={size} glow={glow} />
       ))}
     </Box>
-  );
-};
+  )
+}
 
 // WUBRG bar component for easy use
 interface WUBRGBarProps {
-  size?: 'small' | 'medium' | 'large' | number;
-  glow?: boolean;
-  animated?: boolean;
+  size?: 'small' | 'medium' | 'large' | number
+  glow?: boolean
+  animated?: boolean
 }
 
 export const WUBRGBar: React.FC<WUBRGBarProps> = ({
@@ -162,7 +164,7 @@ export const WUBRGBar: React.FC<WUBRGBarProps> = ({
   glow = false,
   animated = false,
 }) => {
-  const colors: Array<'W' | 'U' | 'B' | 'R' | 'G'> = ['W', 'U', 'B', 'R', 'G'];
+  const colors: Array<'W' | 'U' | 'B' | 'R' | 'G'> = ['W', 'U', 'B', 'R', 'G']
 
   return (
     <Box
@@ -179,56 +181,52 @@ export const WUBRGBar: React.FC<WUBRGBarProps> = ({
       }}
     >
       {colors.map((color) => (
-        <ManaSymbol
-          key={color}
-          color={color}
-          size={size}
-          glow={glow}
-          animated={animated}
-        />
+        <ManaSymbol key={color} color={color} size={size} glow={glow} animated={animated} />
       ))}
     </Box>
-  );
-};
+  )
+}
 
 interface ManaRequirementProps {
-  requirements: Record<string, number>;
-  size?: 'small' | 'medium' | 'large' | number;
+  requirements: Record<string, number>
+  size?: 'small' | 'medium' | 'large' | number
 }
 
 export const ManaRequirement: React.FC<ManaRequirementProps> = ({
   requirements,
-  size = 'medium'
+  size = 'medium',
 }) => {
-  const sequence: Array<'W' | 'U' | 'B' | 'R' | 'G' | 'C'> = [];
+  const { t } = useI18n()
+
+  const sequence: Array<'W' | 'U' | 'B' | 'R' | 'G' | 'C'> = []
 
   // Convertir les requirements en séquence de symboles
   Object.entries(requirements).forEach(([color, count]) => {
     if (count > 0 && ['W', 'U', 'B', 'R', 'G', 'C'].includes(color)) {
       for (let i = 0; i < count; i++) {
-        sequence.push(color as 'W' | 'U' | 'B' | 'R' | 'G' | 'C');
+        sequence.push(color as 'W' | 'U' | 'B' | 'R' | 'G' | 'C')
       }
     }
-  });
+  })
 
   if (sequence.length === 0) {
     return (
       <Typography variant="body2" component="span" color="text.secondary">
-        No mana required
+        {t('No mana required')}
       </Typography>
-    );
+    )
   }
 
-  return <ManaSequence sequence={sequence} size={size} />;
-};
+  return <ManaSequence sequence={sequence} size={size} />
+}
 
 /**
  * Composant pour afficher les sources disponibles
  */
 interface ManaSourcesProps {
-  sources: Record<string, number>;
-  showCounts?: boolean;
-  size?: 'small' | 'medium' | 'large' | number;
+  sources: Record<string, number>
+  showCounts?: boolean
+  size?: 'small' | 'medium' | 'large' | number
 }
 
 export const ManaSources: React.FC<ManaSourcesProps> = ({
@@ -251,45 +249,45 @@ export const ManaSources: React.FC<ManaSourcesProps> = ({
           </Box>
         ))}
     </Box>
-  );
-};
+  )
+}
 
 /**
  * Inline mana cost display (for spell costs)
  */
 interface ManaCostProps {
-  cost: string; // e.g., "2WU", "3BB", "WUBRG"
-  size?: 'small' | 'medium' | 'large' | number;
+  cost: string // e.g., "2WU", "3BB", "WUBRG"
+  size?: 'small' | 'medium' | 'large' | number
 }
 
 export const ManaCost: React.FC<ManaCostProps> = ({ cost, size = 'small' }) => {
-  const symbols: Array<{ type: 'generic' | 'color'; value: string | number }> = [];
+  const symbols: Array<{ type: 'generic' | 'color'; value: string | number }> = []
 
   // Parse mana cost string
-  let i = 0;
+  let i = 0
   while (i < cost.length) {
-    const char = cost[i];
+    const char = cost[i]
     if (/[0-9]/.test(char)) {
       // Collect all digits for generic mana
-      let num = '';
+      let num = ''
       while (i < cost.length && /[0-9]/.test(cost[i])) {
-        num += cost[i];
-        i++;
+        num += cost[i]
+        i++
       }
-      symbols.push({ type: 'generic', value: parseInt(num) });
+      symbols.push({ type: 'generic', value: parseInt(num) })
     } else if (['W', 'U', 'B', 'R', 'G', 'C'].includes(char.toUpperCase())) {
-      symbols.push({ type: 'color', value: char.toUpperCase() });
-      i++;
+      symbols.push({ type: 'color', value: char.toUpperCase() })
+      i++
     } else {
-      i++;
+      i++
     }
   }
 
-  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size];
+  const fontSize = typeof size === 'number' ? size : SIZE_CONFIGS[size]
 
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25 }}>
-      {symbols.map((symbol, index) => (
+      {symbols.map((symbol, index) =>
         symbol.type === 'generic' ? (
           <Box
             key={index}
@@ -317,10 +315,10 @@ export const ManaCost: React.FC<ManaCostProps> = ({ cost, size = 'small' }) => {
             size={size}
           />
         )
-      ))}
+      )}
     </Box>
-  );
-};
+  )
+}
 
 export default {
   ManaSymbol,
@@ -330,4 +328,4 @@ export default {
   ManaSources,
   ManaCost,
   WUBRGBar,
-};
+}

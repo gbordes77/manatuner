@@ -8,6 +8,3 @@ export const calculatorPaths = {
 export type Topic = keyof typeof calculatorPaths
 export type Language = 'en' | 'fr'
 export const topics = Object.keys(calculatorPaths) as Topic[]
-export const calculatorRoutes = topics.flatMap((topic) =>
-  (['en', 'fr'] as const).map((lang) => ({ topic, lang, path: calculatorPaths[topic][lang] }))
-)

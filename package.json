@@ -1,6 +1,6 @@
 {
   "name": "manatuner",
-  "version": "2.11.2",
+  "version": "2.12.0",
   "private": true,
   "description": "ManaTuner - Advanced MTG Manabase Analyzer inspired by Charles Wickham's Project Manabase",
   "main": "index.js",
@@ -13,6 +13,7 @@
     "build:prerender:static": "npm run build:prerender",
     "build:vercel": "node scripts/delivery-gate.mjs",
     "prerender": "node scripts/prerender.mjs",
+    "i18n:check": "node scripts/i18n/check.mjs",
     "lands:check": "node scripts/check-lands.mjs",
     "library:feeds": "node scripts/generate-library-feeds.mjs && node scripts/generate-sitemap.mjs",
     "preview": "vite preview",

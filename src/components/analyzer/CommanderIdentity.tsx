@@ -3,8 +3,11 @@ import { useEffect, useState } from 'react'
 import { batchFetchFromScryfall, getResolvedCard } from '../../services/cardResolver'
 import { checkCommanderIdentity, type IdentityReport } from '../../services/commanderIdentity'
 import type { DeckCard } from '../../services/deckAnalyzer'
+import { msg, useI18n } from '../../i18n'
 
 export function CommanderIdentity({ cards }: { cards: DeckCard[] }) {
+  const { t, tm } = useI18n()
+
   const [running, setRunning] = useState(false)
   const [report, setReport] = useState<IdentityReport>()
   useEffect(() => {
@@ -22,8 +25,8 @@ export function CommanderIdentity({ cards }: { cards: DeckCard[] }) {
       } catch {
         if (!signal.aborted)
           setReport({
-            status: 'Unknown',
-            unknown: ['Card lookup failed. Please retry.'],
+            status: msg('Unknown'),
+            unknown: [msg('Card lookup failed. Please retry.')],
             conflicts: [],
           })
       } finally {
@@ -36,19 +39,25 @@ export function CommanderIdentity({ cards }: { cards: DeckCard[] }) {
   return (
     <Paper variant="outlined" sx={{ p: 1.5, mb: 2, overflowWrap: 'anywhere' }}>
       <Typography variant="subtitle2" role="status">
-        Commander color identity · {running ? 'Checking…' : (report?.status ?? 'Not checked')}
-        {report?.allowed && ' · ' + (report.allowed.join('') || 'Colorless')}
+        {t('Commander color identity')} ·{' '}
+        {running ? t('Checking…') : report ? t(report.status) : t('Not checked')}
+        {report?.allowed && ' · ' + (report.allowed.join('') || t('Colorless'))}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        Active list only. Uses Scryfall card identities across faces and basic land types. Missing
-        names are sent to Scryfall. House rules and full legality are outside this check.
+        {t(
+          'Active list only. Uses Scryfall card identities across faces and basic land types. Missing names are sent to Scryfall. House rules and full legality are outside this check.'
+        )}
       </Typography>
       {!!report?.conflicts.length && (
         <Typography color="error">
-          Outside commander colors · {report.conflicts.join(', ')}
+          {t('Outside commander colors')} · {report.conflicts.join(', ')}
         </Typography>
       )}
-      {!!report?.unknown.length && <Typography>Unknown · {report.unknown.join(', ')}</Typography>}
+      {!!report?.unknown.length && (
+        <Typography>
+          {t('Unknown')} · {report.unknown.map(tm).join(', ')}
+        </Typography>
+      )}
       <Button
         size="small"
         onClick={() => {
@@ -56,7 +65,7 @@ export function CommanderIdentity({ cards }: { cards: DeckCard[] }) {
           setRunning(!running)
         }}
       >
-        {running ? 'Cancel check' : 'Check color identity'}
+        {running ? t('Cancel check') : t('Check color identity')}
       </Button>
     </Paper>
   )

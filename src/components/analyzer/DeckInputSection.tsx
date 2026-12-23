@@ -7,6 +7,7 @@ import { Box, Button, LinearProgress, Paper, TextField, Typography } from '@mui/
 import React, { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { DECK_NAME_MAX_LENGTH } from '../../lib/deckName'
 import { AnalysisResult } from '../../services/deckAnalyzer'
+import { useI18n } from '../../i18n'
 
 /** Debounce before writing decklist keystrokes into redux-persist (T01). */
 export const DECKLIST_PERSIST_DEBOUNCE_MS = 300
@@ -52,6 +53,8 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
     isMobile,
     isSmallMobile: _isSmallMobile,
   }) => {
+    const { t } = useI18n()
+
     const editorId = useId()
     const deckInputRef = useRef<HTMLTextAreaElement>(null)
     const focusOnExpand = useRef(false)
@@ -182,7 +185,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
           }}
         >
           <DescriptionOutlinedIcon fontSize="small" color="action" aria-hidden />
-          Your Deck
+          {t('Your Deck')}
         </Typography>
 
         <Box id={editorId} hidden={Boolean(isDeckMinimized && analysisResult)}>
@@ -191,9 +194,11 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
               <TextField
                 fullWidth
                 size="small"
-                label="Deck Name (optional)"
+                label={t('Deck Name (optional)')}
                 placeholder={
-                  localDeckList === deckList && exampleName ? exampleName : 'e.g. Rakdos Midrange'
+                  localDeckList === deckList && exampleName
+                    ? exampleName
+                    : t('e.g. Rakdos Midrange')
                 }
                 value={deckName}
                 onChange={(e) => setDeckName(e.target.value)}
@@ -205,21 +210,26 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                 multiline
                 inputRef={deckInputRef}
                 rows={isMobile ? 7 : 12}
-                label="Deck List"
-                placeholder="Paste your decklist here...&#10;Format: 4 Lightning Bolt&#10;3 Counterspell&#10;..."
+                label={t('Deck List')}
+                placeholder={t(
+                  'Paste your decklist here...\nFormat: 4 Lightning Bolt\n3 Counterspell\n...'
+                )}
                 value={localDeckList}
                 onChange={(e) => handleDeckListChange(e.target.value)}
                 onBlur={(e) => flushDeckList(e.target.value)}
                 // Audit fix UX/WCAG (2026-04-13): proper accessibility labels for
                 // screen readers + maxLength to prevent multi-MB paste pathology.
                 inputProps={{
-                  'aria-label':
-                    'Paste your decklist in MTGA, Moxfield, Archidekt, or plain text format. Each line should be quantity followed by card name, e.g. "4 Lightning Bolt".',
+                  'aria-label': t(
+                    'Paste your decklist in MTGA, Moxfield, Archidekt, or plain text format. Each line should be quantity followed by card name, e.g. "4 Lightning Bolt".'
+                  ),
                   'aria-describedby': 'deck-format-hint',
                   maxLength: 20000,
                 }}
                 FormHelperTextProps={{ id: 'deck-format-hint' }}
-                helperText="One card per line, e.g. 4 Lightning Bolt. Use Sideboard for your reserve and *CMDR* after each commander."
+                helperText={t(
+                  'One card per line, e.g. 4 Lightning Bolt. Use Sideboard for your reserve and *CMDR* after each commander.'
+                )}
                 sx={{
                   mb: 2,
                   '& .MuiInputBase-root': {
@@ -250,7 +260,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                     fontSize: isMobile ? '0.875rem' : undefined,
                   }}
                 >
-                  {isAnalyzing ? 'Analyzing...' : 'Analyze Manabase'}
+                  {isAnalyzing ? t('Analyzing...') : t('Analyze Manabase')}
                 </Button>
 
                 <Box
@@ -282,7 +292,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                       },
                     }}
                   >
-                    Clear
+                    {t('Clear')}
                   </Button>
 
                   <Button
@@ -296,7 +306,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                       fontWeight: 600,
                     }}
                   >
-                    Try Example
+                    {t('Try Example')}
                   </Button>
                 </Box>
               </Box>
@@ -312,7 +322,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                       fontSize: isMobile ? '0.75rem' : undefined,
                     }}
                   >
-                    Looking up cards and checking mana payments…
+                    {t('Looking up cards and checking mana payments…')}
                   </Typography>
                 </Box>
               )}
@@ -324,7 +334,10 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
         {isDeckMinimized && analysisResult && (
           <Box sx={{ textAlign: 'center', py: 2 }}>
             <Typography variant="body2" color="text.secondary">
-              {analysisResult.totalCards} cards • {analysisResult.totalLands} lands
+              {t('{cards} cards • {lands} lands', {
+                cards: analysisResult.totalCards,
+                lands: analysisResult.totalLands,
+              })}
             </Typography>
             <Button
               type="button"
@@ -336,7 +349,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
               }}
               sx={{ '&:focus-visible': { outline: '3px solid #1565c0', outlineOffset: '3px' } }}
             >
-              Edit Deck
+              {t('Edit Deck')}
             </Button>
           </Box>
         )}

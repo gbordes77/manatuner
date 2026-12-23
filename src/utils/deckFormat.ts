@@ -7,6 +7,7 @@
  */
 
 import type { FormatPreset } from '../types/manaProducers'
+import { msg, msgf } from '../i18n/message'
 
 /** Coarse family for UI banners, land guidance, QuickVerdict tiers. */
 export type DeckFormatFamily = 'limited' | 'edh' | 'constructed'
@@ -42,11 +43,11 @@ export function suggestedFormatPreset(
 export function formatFamilyLabel(family: DeckFormatFamily): string {
   switch (family) {
     case 'edh':
-      return 'Commander (100-card)'
+      return msg('Commander (100-card)')
     case 'limited':
-      return 'Limited (40-card)'
+      return msg('Limited (40-card)')
     default:
-      return 'Constructed (60-card)'
+      return msg('Constructed (60-card)')
   }
 }
 
@@ -57,13 +58,16 @@ export function landCountGuidance(
   totalCards: number
 ): string {
   if (family === 'edh') {
-    const target = '36–38 lands typical'
-    return `${totalLands} lands in ${totalCards} — ${target}`
+    const target = msg('36–38 lands typical')
+    return msgf('{totalLands} lands in {totalCards} — {target}', { totalLands, totalCards, target })
   }
   if (family === 'limited') {
-    return `${totalLands} lands in ${totalCards} — aim ~17 lands in a 40-card draft deck`
+    return msgf('{totalLands} lands in {totalCards} — aim ~17 lands in a 40-card draft deck', {
+      totalLands,
+      totalCards,
+    })
   }
-  return `${totalLands} lands in ${totalCards}`
+  return msgf('{totalLands} lands in {totalCards}', { totalLands, totalCards })
 }
 
 // ---------------------------------------------------------------------------
@@ -92,8 +96,9 @@ export function castabilityHorizon(family: DeckFormatFamily): CastabilityHorizon
       minTurn: 4,
       maxTurn: 8,
       label: 'T4–T8',
-      description:
-        'Commander games resolve mid-curve — priority spells are CMC 4–8 (commander, ramp payoffs, haymakers). Early rocks/dorks still listed below.',
+      description: msg(
+        'Commander games resolve mid-curve — priority spells are CMC 4–8 (commander, ramp payoffs, haymakers). Early rocks/dorks still listed below.'
+      ),
     }
   }
   if (family === 'limited') {
@@ -101,14 +106,14 @@ export function castabilityHorizon(family: DeckFormatFamily): CastabilityHorizon
       minTurn: 1,
       maxTurn: 4,
       label: 'T1–T4',
-      description: 'Limited is won on the early curve — priority spells are CMC 1–4.',
+      description: msg('Limited is won on the early curve — priority spells are CMC 1–4.'),
     }
   }
   return {
     minTurn: 1,
     maxTurn: 4,
     label: 'T1–T4',
-    description: 'Constructed priority curve is CMC 1–4 (on-curve threats and interaction).',
+    description: msg('Constructed priority curve is CMC 1–4 (on-curve threats and interaction).'),
   }
 }
 
@@ -158,6 +163,8 @@ export function commanderCaveats(opts?: {
   listSize?: number
 }): {
   commandZone: string
+  /** Same text, one sentence per item, so that each one can be translated. */
+  commandZoneSentences: string[]
   karstenScaled: string
   multiplayer: string
 } {
@@ -165,26 +172,35 @@ export function commanderCaveats(opts?: {
   const librarySize = opts?.librarySize
   const listSize = opts?.listSize
 
-  let commandZone: string
+  let commandZoneSentences: string[]
   if (names.length > 0) {
     const who = names.slice(0, 2).join(' + ')
     const more = names.length > 2 ? ` (+${names.length - 2})` : ''
     const libNote =
       librarySize != null && listSize != null && librarySize < listSize
-        ? ` Library for other spells uses ${librarySize} cards (commander(s) excluded from the draw pile).`
-        : ' Treated as always available (command zone), not drawn from the library.'
-    commandZone = `Commander detected: ${who}${more}.${libNote}`
+        ? msgf(
+            'Library for other spells uses {librarySize} cards (commander(s) excluded from the draw pile).',
+            { librarySize }
+          )
+        : msg('Treated as always available (command zone), not drawn from the library.')
+    commandZoneSentences = [msgf('Commander detected: {names}.', { names: who + more }), libNote]
   } else {
-    commandZone =
-      'No commander marker found — paste with *CMDR* or a Commander section, or put the commander first in a 100-card list. Until then, odds treat the full list as the library.'
+    commandZoneSentences = [
+      msg(
+        'No commander marker found — paste with *CMDR* or a Commander section, or put the commander first in a 100-card list. Until then, odds treat the full list as the library.'
+      ),
+    ]
   }
 
   return {
-    commandZone,
-    karstenScaled:
-      'Karsten source targets are scaled from the 60-card tables by deck size (N/60). Useful guide, not a published EDH table.',
-    multiplayer:
-      'Multiplayer politics and Rule 0 are out of scope — this is a manabase / castability lens only.',
+    commandZone: commandZoneSentences.join(' '),
+    commandZoneSentences,
+    karstenScaled: msg(
+      'Karsten source targets are scaled from the 60-card tables by deck size (N/60). Useful guide, not a published EDH table.'
+    ),
+    multiplayer: msg(
+      'Multiplayer politics and Rule 0 are out of scope — this is a manabase / castability lens only.'
+    ),
   }
 }
 
@@ -235,10 +251,15 @@ const BASIC_LAND_NAMES = new Set(
     'Mountain',
     'Forest',
     'Wastes',
+    // i18n-ignore: card name
     'Snow-Covered Plains',
+    // i18n-ignore: card name
     'Snow-Covered Island',
+    // i18n-ignore: card name
     'Snow-Covered Swamp',
+    // i18n-ignore: card name
     'Snow-Covered Mountain',
+    // i18n-ignore: card name
     'Snow-Covered Forest',
   ].map((n) => n.toLowerCase())
 )

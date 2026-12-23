@@ -64,6 +64,7 @@ export const AccelerationContext = createContext<AccelerationContextValue | null
 export function useAcceleration(): AccelerationContextValue {
   const context = useContext(AccelerationContext)
   if (!context) {
+    // i18n-ignore: developer error
     throw new Error('useAcceleration must be used within an AccelerationProvider')
   }
   return context

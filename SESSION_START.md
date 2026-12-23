@@ -23,7 +23,7 @@
 1. Local d’abord → `http://localhost:3000`
 2. Privacy client-side ; share = hash `#d=`
 3. Prioriser ce qui amène des utilisateurs (`LAUNCH.md`)
-4. **Ne pas rouvrir sans owner :** Moxfield URL, i18n FR, backend, **Sentry DSN**, analytics decklist
+4. **Ne pas rouvrir sans owner :** Moxfield URL, backend, **Sentry DSN**, analytics decklist. Le français est ouvert depuis le 2026-12-23 : site bilingue, règles dans `CLAUDE.md` et `docs/i18n/GLOSSAIRE.md`
 5. Dependabot **désactivé** — bumps manuels seulement
 6. Tech audit T01–T15 **shippé** — ne pas re-faire
 
@@ -36,7 +36,7 @@ npm run test:unit    # 440 pass / 2 skip
 npm run build:vercel # prod Vercel (prerender soft-fail)
 ```
 
-Routes : `/` · `/analyzer` · `/my-analyses` · `/library` · `/guide` · `/mathematics` · `/land-glossary` · `/about` · `/privacy`
+Routes : `/` · `/analyzer` · `/my-analyses` · `/library` · `/guide` · `/mathematics` · `/land-glossary` · `/about` · `/privacy` · les mêmes en français sous `/fr`
 
 ## Invariants
 

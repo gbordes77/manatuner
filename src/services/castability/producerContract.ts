@@ -1,4 +1,5 @@
 import type { ManaProducerDef } from '../../types/manaProducers'
+import { msgf } from '../../i18n/message'
 
 // Only independently audited activation contracts are admitted in exact mode.
 const auditedProducers: Record<
@@ -23,12 +24,12 @@ export function producerActivationIssue(def: ManaProducerDef): string | undefine
     def.producesAmount !== audited.amount ||
     def.delay !== audited.delay
   )
-    return `Producer activation has not been audited: ${def.name}`
+    return msgf('Producer activation has not been audited: {name}', { name: def.name })
   if (
     !['DORK', 'ROCK'].includes(def.type) ||
     def.oneShot ||
     def.activationTax !== 0 ||
     ![0, 1].includes(def.delay)
   )
-    return `Unsupported producer mechanic: ${def.name}`
+    return msgf('Unsupported producer mechanic: {name}', { name: def.name })
 }

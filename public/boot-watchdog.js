@@ -1,9 +1,30 @@
 /** Install before the app executes. Only a live React route can signal readiness. */
-(function () {
+;(function () {
   var recovery = document.getElementById('mt-boot-recovery')
   var status = document.getElementById('mt-boot-status')
   var retry = document.getElementById('mt-boot-recover')
   if (!recovery || !status || !retry) return
+
+  // The language button remembers a choice (src/i18n/preference.ts). Without one, the address decides.
+  var choice = null
+  try {
+    choice = localStorage.getItem('manatuner-language')
+  } catch {
+    /* blocked storage */
+  }
+  var french = choice === 'fr' || (choice !== 'en' && /^\/fr(\/|$)/.test(window.location.pathname))
+  if (french) {
+    recovery.setAttribute('aria-label', 'Reprise du démarrage de ManaTuner')
+    recovery.lang = 'fr'
+    retry.textContent = 'Recharger ManaTuner'
+  }
+  // The snapshot of the page is in the other language: wait for the app instead of flashing it.
+  var snapshot = document.getElementById('root')
+  if (snapshot && french !== (document.documentElement.lang === 'fr'))
+    snapshot.style.visibility = 'hidden'
+  function showPage() {
+    if (snapshot) snapshot.style.visibility = ''
+  }
 
   var ready = false
   var failed = false
@@ -20,18 +41,25 @@
 
   function updateStatus() {
     if (!navigator.onLine) {
-      status.textContent = 'You are offline. Reconnect, then reload ManaTuner.'
+      status.textContent = french
+        ? 'Vous êtes hors ligne. Reconnectez-vous, puis rechargez ManaTuner.'
+        : 'You are offline. Reconnect, then reload ManaTuner.'
     } else if (retrying) {
-      status.textContent = 'Reloading ManaTuner…'
+      status.textContent = french ? 'Rechargement de ManaTuner…' : 'Reloading ManaTuner…'
+    } else if (failed) {
+      status.textContent = french
+        ? 'ManaTuner n’a pas pu se charger. Rechargez pour réessayer.'
+        : 'ManaTuner could not load. Reload to try again.'
     } else {
-      status.textContent = failed
-        ? 'ManaTuner could not load. Reload to try again.'
+      status.textContent = french
+        ? 'ManaTuner met plus de temps que prévu. Vous pouvez attendre ou recharger.'
         : 'ManaTuner is taking longer than expected. You can wait or reload.'
     }
   }
 
   function showRecovery() {
     if (ready) return
+    showPage()
     recovery.hidden = false
     updateStatus()
   }
@@ -48,14 +76,19 @@
     if (failed || ready) return
     mark('ready')
     ready = true
+    showPage()
     clearTimeout(deadline)
     recovery.hidden = true
   })
-  window.addEventListener('error', function (event) {
-    if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
-      showFailure()
-    }
-  }, true)
+  window.addEventListener(
+    'error',
+    function (event) {
+      if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+        showFailure()
+      }
+    },
+    true
+  )
   window.addEventListener('vite:preloadError', showFailure)
   window.addEventListener('online', updateStatus)
   window.addEventListener('offline', updateStatus)
@@ -66,12 +99,20 @@
       (async function () {
         if (!('serviceWorker' in navigator)) return
         var registrations = await navigator.serviceWorker.getRegistrations()
-        await Promise.all(registrations.map(function (registration) { return registration.unregister() }))
+        await Promise.all(
+          registrations.map(function (registration) {
+            return registration.unregister()
+          })
+        )
       })(),
       (async function () {
         if (!('caches' in window)) return
         var keys = await window.caches.keys()
-        await Promise.all(keys.map(function (key) { return window.caches.delete(key) }))
+        await Promise.all(
+          keys.map(function (key) {
+            return window.caches.delete(key)
+          })
+        )
       })(),
     ])
   }
@@ -90,7 +131,9 @@
     var cleanupDeadline
     await Promise.race([
       clearClientCaches(),
-      new Promise(function (resolve) { cleanupDeadline = setTimeout(resolve, 1500) }),
+      new Promise(function (resolve) {
+        cleanupDeadline = setTimeout(resolve, 1500)
+      }),
     ])
     clearTimeout(cleanupDeadline)
     if (ready || !navigator.onLine) {

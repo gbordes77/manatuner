@@ -19,6 +19,7 @@ import {
   type AdvancedMulliganResult,
   type Archetype,
 } from '../services/mulliganSimulatorAdvanced'
+import { msg, msgf } from '../i18n/message'
 
 export interface MulliganWorkerRequest {
   id: number
@@ -62,7 +63,9 @@ export function clampMulliganIterations(raw: number): {
   if (!Number.isFinite(raw)) {
     return {
       iterations: MULLIGAN_ITERATIONS_MIN,
-      warning: `iterations non-finite; clamped to ${MULLIGAN_ITERATIONS_MIN}`,
+      warning: msgf('iterations non-finite; clamped to {MULLIGAN_ITERATIONS_MIN}', {
+        MULLIGAN_ITERATIONS_MIN,
+      }),
     }
   }
   const n = Math.floor(raw)
@@ -103,7 +106,7 @@ ctx.addEventListener('message', (event: MessageEvent<MulliganWorkerRequest>) => 
     const response: MulliganWorkerFailure = {
       id,
       ok: false,
-      error: err instanceof Error ? err.message : 'Unknown analysis error',
+      error: err instanceof Error ? err.message : msg('Unknown analysis error'),
     }
     ctx.postMessage(response)
   }

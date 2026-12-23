@@ -36,6 +36,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import { COLOR_NAMES } from '../../constants/manaColors'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 import { countPipsInCost, type KarstenColor } from '../../utils/manaCostParser'
+import { useI18n, msg } from '../../i18n'
 
 // Blueprint color palette - signature design
 const BLUEPRINT_COLORS = {
@@ -62,15 +63,15 @@ const getHealthLevel = (
 } => {
   if (score === null)
     return {
-      label: 'Unavailable',
+      label: msg('Unavailable'),
       color: BLUEPRINT_COLORS.textMuted,
-      description: 'No spell payment could be measured',
+      description: msg('No spell payment could be measured'),
     }
   const { label, severity } = healthScoreBand(score)
   return {
     label,
     color: severity === 'info' ? BLUEPRINT_COLORS.cyan : BLUEPRINT_COLORS[severity],
-    description: 'Average chance to pay a spell on its turn, lands only',
+    description: msg('Average chance to pay a spell on its turn, lands only'),
   }
 }
 
@@ -82,15 +83,19 @@ interface ManaBlueprintProps {
 
 export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   analysisResult,
-  deckName = 'Unnamed Deck',
+  deckName: givenName,
   format,
 }) => {
+  const i18n = useI18n()
+  const { t, tm, pct, num, date } = i18n
+  const deckName = givenName ?? t('Unnamed Deck')
+
   const blueprintRef = useRef<HTMLDivElement>(null)
   const [isExporting, setIsExporting] = useState(false)
   const [textOpen, setTextOpen] = useState(false)
   const reportText = useMemo(
-    () => analysisTextReport(analysisResult, deckName),
-    [analysisResult, deckName]
+    () => analysisTextReport(analysisResult, deckName, i18n),
+    [analysisResult, deckName, i18n]
   )
   const sourceAccess = useMemo(() => getBlueprintSourceAccess(analysisResult), [analysisResult])
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -103,12 +108,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const notApplicable = incomplete ? undefined : analysisResult.manaAssessmentNotApplicable
   const health = notApplicable
     ? {
-        label: 'Not applicable',
+        label: t('Not applicable'),
         color: BLUEPRINT_COLORS.textMuted,
         description:
           notApplicable === 'no-spells'
-            ? 'No spells in the main deck'
-            : 'Modeled spell costs require no mana',
+            ? t('No spells in the main deck')
+            : t('Modeled spell costs require no mana'),
       }
     : getHealthLevel(healthScore)
 
@@ -120,12 +125,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const detectedFormat =
     format ||
     (commanderCount > 0
-      ? 'Commander'
+      ? msg('Commander')
       : analysisResult.totalCards <= 45
-        ? 'Limited'
+        ? msg('Limited')
         : analysisResult.totalCards >= 99
-          ? 'Commander'
-          : 'Constructed')
+          ? msg('Commander')
+          : msg('Constructed'))
 
   const handleExportClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget)
@@ -206,7 +211,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
           slice.width = canvas.width
           slice.height = source.height
           const context = slice.getContext('2d')
-          if (!context) throw new Error('PDF canvas unavailable')
+          if (!context) throw new Error('PDF canvas unavailable') // i18n-ignore: console log
           context.drawImage(
             canvas,
             0,
@@ -253,8 +258,10 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
         mulligans: false,
         ramp: false,
         xValue: 2,
+        // i18n-ignore: the JSON file is identical in both languages
         targetTurn: 'max(1, mana value)',
         targetSpellDrawIncluded: false,
+        // i18n-ignore: the JSON file is identical in both languages
         note: 'Saved lands-only potential, not interactive Castability settings.',
       },
       healthScore,
@@ -325,21 +332,25 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
     handleClose()
     const escape = csvText
     const lines: string[] = []
-    lines.push('# ManaTuner CSV export')
-    lines.push('# manatuner.blueprint/v2 · Original deck · no post-board swaps')
-    lines.push(csvDeckComment(deckName))
-    lines.push(`# Format: ${detectedFormat}`)
-    lines.push(`# Generated: ${new Date().toISOString()}`)
-    lines.push(`# Health Score: ${healthScore ?? health.label}`)
-    lines.push(`# Engine: ${engineVersion}`)
+    // Comments follow the language. Column names, zones and numbers stay identical, so that a
+    // spreadsheet or a script reads both files the same way.
+    lines.push(t('# ManaTuner CSV export'))
+    lines.push(t('# manatuner.blueprint/v2 · Original deck · no post-board swaps'))
+    lines.push(csvDeckComment(deckName, t('# Deck:')))
+    lines.push(t('# Format: {format}', { format: t(detectedFormat) }))
+    lines.push(t('# Generated: {date}', { date: new Date().toISOString() }))
+    lines.push(t('# Health Score: {v}', { v: healthScore ?? t(health.label) }))
+    lines.push(t('# Engine: {version}', { version: engineVersion }))
     for (const [index, definition] of Object.entries(SCORE_DEFINITIONS)) {
-      lines.push(`# ${index}: ${escape(definition)}`)
+      lines.push(`# ${index}: ${escape(t(definition))}`)
     }
     lines.push(
-      '# Model: saved lands-only potential; PLAY; no mulligans or ramp; X=2; target turn=max(1 mana value); target spell draw excluded'
+      t(
+        '# Model: saved lands-only potential; PLAY; no mulligans or ramp; X=2; target turn=max(1 mana value); target spell draw excluded'
+      )
     )
     lines.push(
-      '# Share links carry deck/name/tab only; interactive model settings are not transported'
+      t('# Share links carry deck/name/tab only; interactive model settings are not transported')
     )
     lines.push('')
 
@@ -397,10 +408,11 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
       lines.push(`summary,pip_count_${color},${incomplete ? '' : pipCount}`)
     }
 
-    lines.push('', `# Source access: ${BLUEPRINT_SOURCE_ACCESS_MODEL}`)
-    if (!sourceAccess) lines.push('# Source access unavailable: incomplete library card metadata')
+    lines.push('', t('# Source access: {model}', { model: t(BLUEPRINT_SOURCE_ACCESS_MODEL) }))
+    if (!sourceAccess)
+      lines.push(t('# Source access unavailable: incomplete library card metadata'))
     else if (sourceAccess.unsupportedPayments)
-      lines.push('# Some payments use symbols outside this matrix')
+      lines.push(t('# Some payments use symbols outside this matrix'))
     lines.push(
       'section,requirement,status,sources,t1_probability,t2_probability,t3_probability,t4_probability'
     )
@@ -444,7 +456,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
         aria-labelledby="blueprint-text-title"
       >
         <DialogTitle id="blueprint-text-title" sx={{ color: 'text.primary' }}>
-          Text report
+          {t('Text report')}
         </DialogTitle>
         <DialogContent>
           <TextField
@@ -453,15 +465,15 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             multiline
             minRows={12}
             maxRows={20}
-            label="Analysis report"
+            label={t('Analysis report')}
             value={reportText}
             InputProps={{ readOnly: true }}
             sx={{ mt: 1 }}
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={downloadText}>Download text</Button>
-          <Button onClick={() => setTextOpen(false)}>Close</Button>
+          <Button onClick={downloadText}>{t('Download text')}</Button>
+          <Button onClick={() => setTextOpen(false)}>{t('Close')}</Button>
         </DialogActions>
       </Dialog>
       {/* Export Controls */}
@@ -479,16 +491,16 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
               },
             }}
           >
-            Export Blueprint
+            {t('Export Blueprint')}
           </Button>
         </ButtonGroup>
 
         <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
           <MenuItem onClick={handleExportPNG}>
-            <ImageIcon sx={{ mr: 1 }} /> PNG (Social Media)
+            <ImageIcon sx={{ mr: 1 }} /> {t('PNG (Social Media)')}
           </MenuItem>
           <MenuItem onClick={handleExportPDF}>
-            <PdfIcon sx={{ mr: 1 }} /> PDF (Documentation)
+            <PdfIcon sx={{ mr: 1 }} /> {t('PDF (Documentation)')}
           </MenuItem>
           <MenuItem
             onClick={() => {
@@ -496,28 +508,28 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
               setTextOpen(true)
             }}
           >
-            <DownloadIcon sx={{ mr: 1 }} /> Text report (accessible)
+            <DownloadIcon sx={{ mr: 1 }} /> {t('Text report (accessible)')}
           </MenuItem>
           <MenuItem onClick={handleExportJSON}>
-            <ShareIcon sx={{ mr: 1 }} /> JSON (Backup)
+            <ShareIcon sx={{ mr: 1 }} /> {t('JSON (Backup)')}
           </MenuItem>
           <MenuItem onClick={handleExportCSV}>
-            <TableChartIcon sx={{ mr: 1 }} /> CSV (Sheets / Pandas)
+            <TableChartIcon sx={{ mr: 1 }} /> {t('CSV (Sheets / Pandas)')}
           </MenuItem>
         </Menu>
       </Box>
 
       <Typography variant="caption" display="block" sx={{ mb: 1 }}>
-        PDF and PNG are visual snapshots. Use Text report for selectable text and the complete deck
-        by zone. CSV contains separate deck and summary tables. These exports use the original deck.
-        For applied swaps, download the Castability recipe.
+        {t(
+          'PDF and PNG are visual snapshots. Use Text report for selectable text and the complete deck by zone. CSV contains separate deck and summary tables. These exports use the original deck. For applied swaps, download the Castability recipe.'
+        )}
       </Typography>
       <Typography variant="caption" sx={{ display: { xs: 'block', md: 'none' }, mb: 1 }}>
-        Scroll horizontally to view the full blueprint. Exports include its entire width.
+        {t('Scroll horizontally to view the full blueprint. Exports include its entire width.')}
       </Typography>
       <Box
         role="region"
-        aria-label="Scrollable mana blueprint"
+        aria-label={t('Scrollable mana blueprint')}
         tabIndex={0}
         sx={{ overflowX: 'auto' }}
       >
@@ -565,7 +577,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                     fontSize: '0.75rem',
                   }}
                 >
-                  ◆ MANA BLUEPRINT · ORIGINAL DECK
+                  {t('◆ MANA BLUEPRINT · ORIGINAL DECK')}
                 </Typography>
                 <Typography
                   variant="h4"
@@ -579,7 +591,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
                   <Chip
-                    label={detectedFormat}
+                    label={t(detectedFormat)}
                     size="small"
                     sx={{
                       bgcolor: BLUEPRINT_COLORS.cyanLight,
@@ -592,8 +604,11 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                     data-testid="blueprint-deck-zones"
                     label={
                       commanderCount > 0
-                        ? `Library: ${analysisResult.totalCards} + commander: ${commanderCount}`
-                        : `${analysisResult.totalCards} cards`
+                        ? t('Library: {totalCards} + commander: {commanderCount}', {
+                            totalCards: analysisResult.totalCards,
+                            commanderCount,
+                          })
+                        : t('{totalCards} cards', { totalCards: analysisResult.totalCards })
                     }
                     size="small"
                     sx={{
@@ -642,7 +657,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                   fontSize: '0.65rem',
                 }}
               >
-                DECK LIST
+                {t('DECK LIST')}
               </Typography>
 
               {commanderCount > 0 && (
@@ -654,7 +669,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                     fontSize: '0.75rem',
                   }}
                 >
-                  COMMANDER ({commanderCount}):{' '}
+                  {t('COMMANDER ({n}):', { n: commanderCount })}{' '}
                   {analysisResult.cards
                     .filter((card) => card.isCommander && !card.isSideboard)
                     .map((card) => `${card.quantity}x ${card.name}`)
@@ -683,16 +698,16 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       borderBottom: `1px solid ${BLUEPRINT_COLORS.grid}`,
                     }}
                   >
-                    LANDS (
-                    {analysisResult.cards
-                      .filter((c) => c.isLand && !c.isSideboard && !c.isCommander)
-                      .reduce((sum, c) => sum + c.quantity, 0)}
-                    )
+                    {t('LANDS ({n})', {
+                      n: analysisResult.cards
+                        .filter((c) => c.isLand && !c.isSideboard && !c.isCommander)
+                        .reduce((sum, c) => sum + c.quantity, 0),
+                    })}
                   </Typography>
                   <Box
                     tabIndex={0}
                     role="group"
-                    aria-label="Lands"
+                    aria-label={t('Lands')}
                     sx={{ maxHeight: 200, overflowY: 'auto' }}
                   >
                     {analysisResult.cards
@@ -741,16 +756,16 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       borderBottom: `1px solid ${BLUEPRINT_COLORS.grid}`,
                     }}
                   >
-                    SPELLS (
-                    {analysisResult.cards
-                      .filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
-                      .reduce((sum, c) => sum + c.quantity, 0)}
-                    )
+                    {t('SPELLS ({n})', {
+                      n: analysisResult.cards
+                        .filter((c) => !c.isLand && !c.isSideboard && !c.isCommander)
+                        .reduce((sum, c) => sum + c.quantity, 0),
+                    })}
                   </Typography>
                   <Box
                     tabIndex={0}
                     role="group"
-                    aria-label="Spells"
+                    aria-label={t('Spells')}
                     sx={{ maxHeight: 200, overflowY: 'auto' }}
                   >
                     {analysisResult.cards
@@ -814,11 +829,11 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       mb: 1,
                     }}
                   >
-                    SIDEBOARD (
-                    {analysisResult.cards
-                      .filter((c) => c.isSideboard)
-                      .reduce((sum, c) => sum + c.quantity, 0)}
-                    )
+                    {t('SIDEBOARD ({n})', {
+                      n: analysisResult.cards
+                        .filter((c) => c.isSideboard)
+                        .reduce((sum, c) => sum + c.quantity, 0),
+                    })}
                   </Typography>
                   <Box
                     sx={{
@@ -866,17 +881,19 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
 
           <Box data-pdf-block sx={{ px: 3, py: 2, color: BLUEPRINT_COLORS.text }}>
             <Typography variant="caption" display="block">
-              Engine {engineVersion}
+              {t('Engine {version}', { version: engineVersion })}
             </Typography>
             <Typography variant="caption" display="block">
-              {SCORE_DEFINITIONS.health}
+              {t(SCORE_DEFINITIONS.health)}
             </Typography>
             <Typography variant="caption" display="block">
-              {SCORE_DEFINITIONS.limitation} Saved lands-only potential: PLAY, no mulligans or ramp,
-              X=2, target turn=max(1, mana value); target spell draw excluded.
+              {t(SCORE_DEFINITIONS.limitation)}{' '}
+              {t(
+                'Saved lands-only potential: PLAY, no mulligans or ramp, X=2, target turn=max(1, mana value); target spell draw excluded.'
+              )}
             </Typography>
             <Typography variant="caption" display="block">
-              Share links carry deck, name and tab. Model settings must be selected again.
+              {t('Share links carry deck, name and tab. Model settings must be selected again.')}
             </Typography>
           </Box>
           {/* Health Score, the same number as the Analyzer verdict */}
@@ -901,7 +918,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.65rem',
               }}
             >
-              HEALTH SCORE
+              {t('HEALTH SCORE')}
             </Typography>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mt: 1 }}>
@@ -937,7 +954,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       fontSize: '0.9rem',
                     }}
                   >
-                    {health.label}
+                    {t(health.label)}
                   </Typography>
                   <Typography
                     sx={{
@@ -946,7 +963,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       fontSize: '0.75rem',
                     }}
                   >
-                    {health.description}
+                    {t(health.description)}
                   </Typography>
                 </Box>
 
@@ -954,7 +971,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                   <>
                     <LinearProgress
                       variant="determinate"
-                      aria-label="Health Score"
+                      aria-label={t('Health Score')}
                       value={healthScore}
                       sx={{
                         height: 8,
@@ -975,7 +992,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           fontFamily: 'monospace',
                         }}
                       >
-                        NEEDS WORK
+                        {t('NEEDS WORK')}
                       </Typography>
                       <Typography
                         sx={{
@@ -984,7 +1001,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           fontFamily: 'monospace',
                         }}
                       >
-                        EXCELLENT
+                        {t('EXCELLENT')}
                       </Typography>
                     </Box>
                   </>
@@ -999,10 +1016,10 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
               data-pdf-block
               sx={{ position: 'relative', zIndex: 1, mb: 3, p: 2, color: BLUEPRINT_COLORS.text }}
             >
-              <Typography fontWeight={700}>Mana calculations unavailable</Typography>
-              <Typography>Some library cards could not be identified.</Typography>
+              <Typography fontWeight={700}>{t('Mana calculations unavailable')}</Typography>
+              <Typography>{t('Some library cards could not be identified.')}</Typography>
               {analysisResult.inputWarnings?.map((warning) => (
-                <Typography key={warning}>{warning}</Typography>
+                <Typography key={warning}>{tm(warning)}</Typography>
               ))}
             </Box>
           )}
@@ -1028,19 +1045,19 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.65rem',
               }}
             >
-              HYPERGEOMETRIC PROBABILITY MATRIX
+              {t('HYPERGEOMETRIC PROBABILITY MATRIX')}
             </Typography>
 
             <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.text }}>
-              {BLUEPRINT_SOURCE_ACCESS_MODEL}
+              {t(BLUEPRINT_SOURCE_ACCESS_MODEL)}
             </Typography>
             {sourceAccess?.unsupportedPayments && (
               <Typography variant="caption" display="block" sx={{ color: BLUEPRINT_COLORS.text }}>
-                Some payments use symbols outside this matrix.
+                {t('Some payments use symbols outside this matrix.')}
               </Typography>
             )}
             {sourceAccess?.rows.length ? (
-              <Box role="table" aria-label="Color source probabilities">
+              <Box role="table" aria-label={t('Color source probabilities')}>
                 <Box
                   role="row"
                   sx={{
@@ -1055,7 +1072,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                     variant="caption"
                     sx={{ color: BLUEPRINT_COLORS.cyan }}
                   >
-                    Requirement
+                    {t('Requirement')}
                   </Typography>
                   {['T1', 'T2', 'T3', 'T4'].map((turn) => (
                     <Typography
@@ -1071,8 +1088,8 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 </Box>
                 {sourceAccess.rows.map((row) => {
                   const label = row.colors
-                    .map((color) => (color === 'C' ? 'Colorless' : COLOR_NAMES[color]))
-                    .join(' or ')
+                    .map((color) => t(color === 'C' ? 'Colorless' : COLOR_NAMES[color]))
+                    .join(` ${t('or')} `)
                   return (
                     <Box
                       key={row.colors.join('/')}
@@ -1102,8 +1119,8 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           display="block"
                           sx={{ color: BLUEPRINT_COLORS.textMuted }}
                         >
-                          {SOURCE_ROW_LABEL[row.status]} · {row.sources}{' '}
-                          {row.sources === 1 ? 'source' : 'sources'}
+                          {t(SOURCE_ROW_LABEL[row.status])} · {row.sources}{' '}
+                          {row.sources === 1 ? t('source') : t('sources')}
                         </Typography>
                       </Box>
                       {(row.probabilities ?? [null, null, null, null]).map((probability, index) => (
@@ -1111,7 +1128,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           key={index}
                           role="cell"
                           aria-label={
-                            probability === null ? SOURCE_ROW_LABEL[row.status] : undefined
+                            probability === null ? t(SOURCE_ROW_LABEL[row.status]) : undefined
                           }
                           sx={{
                             color:
@@ -1128,7 +1145,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {probability === null ? '—' : `${(probability * 100).toFixed(2)}%`}
+                          {probability === null ? '—' : pct(probability * 100, 2)}
                         </Typography>
                       ))}
                     </Box>
@@ -1141,7 +1158,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 display="block"
                 sx={{ color: BLUEPRINT_COLORS.textMuted }}
               >
-                No color source rows.
+                {t('No color source rows.')}
               </Typography>
             )}
           </Box>
@@ -1160,29 +1177,29 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
           >
             {[
               {
-                label: incomplete ? 'Confirmed lands' : 'Lands',
+                label: incomplete ? t('Confirmed lands') : t('Lands'),
                 value: analysisResult.totalLands,
                 icon: '🏔️',
               },
               {
-                label: incomplete ? 'Confirmed spells' : 'Spells',
+                label: incomplete ? t('Confirmed spells') : t('Spells'),
                 value: analysisResult.totalNonLands,
                 icon: '⚡',
               },
               {
-                label: 'Avg CMC',
+                label: t('Avg CMC'),
                 value: incomplete
-                  ? 'Unavailable'
+                  ? t('Unavailable')
                   : notApplicable === 'no-spells'
-                    ? 'Not applicable'
-                    : analysisResult.averageCMC.toFixed(1),
+                    ? t('Not applicable')
+                    : num(analysisResult.averageCMC, 1),
                 icon: '📊',
               },
               {
-                label: 'Land %',
+                label: t('Land %'),
                 value: incomplete
-                  ? 'Unavailable'
-                  : `${Math.round(analysisResult.landRatio * 100)}%`,
+                  ? t('Unavailable')
+                  : pct(Math.round(analysisResult.landRatio * 100)),
                 icon: '🎯',
               },
             ].map((stat) => (
@@ -1243,28 +1260,28 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.65rem',
               }}
             >
-              OPENING HAND ANALYSIS
+              {t('OPENING HAND ANALYSIS')}
             </Typography>
 
             <Box sx={{ mt: 2 }}>
               {[
                 {
-                  label: 'Perfect Hand (2-4 lands + early play)',
+                  label: t('Perfect Hand (2-4 lands + early play)'),
                   value: analysisResult.mulliganAnalysis.perfectHand,
                   color: BLUEPRINT_COLORS.success,
                 },
                 {
-                  label: 'Good Hand (2-4 lands)',
+                  label: t('Good Hand (2-4 lands)'),
                   value: analysisResult.mulliganAnalysis.goodHand,
                   color: BLUEPRINT_COLORS.cyan,
                 },
                 {
-                  label: 'Borderline (1 or 5 lands)',
+                  label: t('Borderline (1 or 5 lands)'),
                   value: analysisResult.mulliganAnalysis.averageHand,
                   color: BLUEPRINT_COLORS.warning,
                 },
                 {
-                  label: 'Poor Hand (0 or 6 lands)',
+                  label: t('Poor Hand (0 or 6 lands)'),
                   value: analysisResult.mulliganAnalysis.poorHand,
                   color: BLUEPRINT_COLORS.error,
                 },
@@ -1317,7 +1334,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                         textAlign: 'right',
                       }}
                     >
-                      {item.value}%
+                      {pct(item.value)}
                     </Typography>
                   </Box>
                 </Box>
@@ -1348,7 +1365,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                   fontSize: '0.65rem',
                 }}
               >
-                💡 SUGGESTIONS
+                {t('💡 SUGGESTIONS')}
               </Typography>
 
               <Typography
@@ -1362,7 +1379,9 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                   opacity: 0.8,
                 }}
               >
-                ⚠️ Heuristics only — not mathematical certainties. Your meta and playstyle matter.
+                {t(
+                  '⚠️ Heuristics only — not mathematical certainties. Your meta and playstyle matter.'
+                )}
               </Typography>
 
               <Box>
@@ -1380,7 +1399,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       opacity: 0.9,
                     }}
                   >
-                    {rec}
+                    {tm(rec)}
                   </Typography>
                 ))}
               </Box>
@@ -1406,7 +1425,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.7rem',
               }}
             >
-              Generated {new Date().toLocaleDateString()} • manatuner.app
+              {t('Generated {date} • manatuner.app', { date: date(new Date()) })}
             </Typography>
 
             <Typography
@@ -1416,7 +1435,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.7rem',
               }}
             >
-              #ManaTunerBlueprint
+              {t('#ManaTunerBlueprint')}
             </Typography>
           </Box>
         </Paper>

@@ -3,9 +3,11 @@ import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import type { AnalysisResult } from '../services/deckAnalyzer'
 import { MANA_COLORS, type ManaColor } from '../types'
 import { hasIncompleteLibrary } from './manaAssessment'
+import { msg } from '../i18n/message'
 
-export const BLUEPRINT_SOURCE_ACCESS_MODEL =
+export const BLUEPRINT_SOURCE_ACCESS_MODEL = msg(
   'Chance to see at least one land producing a listed color by that turn, on the play without mulligans. T1–T4 see 7–10 cards. Hybrid rows count either color once per land. Other mana costs, land timing and simultaneous payment are outside this calculation.'
+)
 
 export interface BlueprintSourceRow {
   colors: ManaColor[]
@@ -15,10 +17,10 @@ export interface BlueprintSourceRow {
 }
 
 export const SOURCE_ROW_LABEL: Record<BlueprintSourceRow['status'], string> = {
-  required: 'Required',
-  'either-color': 'Either color',
-  'alternative-only': 'Alternative only',
-  'not-required': 'Not required',
+  required: msg('Required'),
+  'either-color': msg('Either color'),
+  'alternative-only': msg('Alternative only'),
+  'not-required': msg('Not required'),
 }
 
 export function getBlueprintSourceAccess(result: AnalysisResult) {

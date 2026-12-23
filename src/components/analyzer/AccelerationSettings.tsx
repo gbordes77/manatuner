@@ -32,6 +32,7 @@ import React, { useState } from 'react'
 import { useAcceleration } from '../../contexts/accelerationState'
 import type { FormatPreset, ProducerInDeck } from '../../types/manaProducers'
 import { formatFamilyLabel } from '../../utils/deckFormat'
+import { useI18n, msg } from '../../i18n'
 
 // =============================================================================
 // FORMAT OPTIONS — plain language first
@@ -40,38 +41,38 @@ import { formatFamilyLabel } from '../../utils/deckFormat'
 const FORMAT_OPTIONS: Array<{ value: FormatPreset; label: string; description: string }> = [
   {
     value: 'goldfish',
-    label: 'Goldfish (no interaction)',
-    description: '0% removal — test pure mana odds only',
+    label: msg('Goldfish (no interaction)'),
+    description: msg('0% removal — test pure mana odds only'),
   },
   {
     value: 'casual_edh',
-    label: 'Commander / EDH',
-    description: '~10% creature removal — multiplayer casual',
+    label: msg('Commander / EDH'),
+    description: msg('~10% creature removal — multiplayer casual'),
   },
   {
     value: 'cedh',
     label: 'cEDH',
-    description: '~15% removal — competitive EDH, less random creature kill',
+    description: msg('~15% removal — competitive EDH, less random creature kill'),
   },
   {
     value: 'limited',
-    label: 'Limited (Draft / Sealed)',
-    description: '~15% removal — 40-card decks',
+    label: msg('Limited (Draft / Sealed)'),
+    description: msg('~15% removal — 40-card decks'),
   },
   {
     value: 'standard',
-    label: 'Standard',
+    label: msg('Standard'),
     description: '~20% removal',
   },
   {
     value: 'modern',
-    label: 'Modern / Pioneer',
-    description: '~35% removal — “Bolt the Bird” density',
+    label: msg('Modern / Pioneer'),
+    description: msg('~35% removal — “Bolt the Bird” density'),
   },
   {
     value: 'legacy',
-    label: 'Legacy / Vintage',
-    description: '~40% removal — highest interaction',
+    label: msg('Legacy / Vintage'),
+    description: msg('~40% removal — highest interaction'),
   },
 ]
 
@@ -105,6 +106,8 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
   deckSize = 60,
   children,
 }) => {
+  const { t, pct } = useI18n()
+
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -148,12 +151,15 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
           variant="caption"
           sx={{ flex: 1, display: { xs: open ? 'none' : 'block', sm: 'none' } }}
         >
-          {settings.playDraw === 'DRAW' ? 'On the draw' : 'On the play'} ·{' '}
-          {rampCounted ? `ramp counted, ${Math.round(removalRate * 100)}% removal` : 'lands only'}
+          {settings.playDraw === 'DRAW' ? t('On the draw') : t('On the play')} ·{' '}
+          {rampCounted
+            ? t('ramp counted, {v}% removal', { v: Math.round(removalRate * 100) })
+            : t('lands only')}
         </Typography>
         <Box
           sx={{
             flex: 1,
+            minWidth: 0,
             display: { xs: open ? 'flex' : 'none', sm: 'flex' },
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -162,17 +168,17 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
           }}
         >
           <FormControl size="small" sx={{ width: { xs: '100%', sm: 200 } }}>
-            <InputLabel id="format-label">Format</InputLabel>
+            <InputLabel id="format-label">{t('Format')}</InputLabel>
             <Select
               labelId="format-label"
               value={settings.format}
-              label="Format"
+              label={t('Format')}
               onChange={(e) => setFormat(e.target.value as FormatPreset)}
               data-testid="format-select"
             >
               {FORMAT_OPTIONS.map((opt) => (
                 <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {t(opt.label)}
                 </MenuItem>
               ))}
             </Select>
@@ -186,13 +192,13 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
               if (v) setPlayDraw(v)
             }}
             data-testid="play-draw-toggle"
-            aria-label="On the play or on the draw"
+            aria-label={t('On the play or on the draw')}
           >
             <ToggleButton value="PLAY" sx={{ textTransform: 'none', px: 1.5 }}>
-              On the play
+              {t('On the play')}
             </ToggleButton>
             <ToggleButton value="DRAW" sx={{ textTransform: 'none', px: 1.5 }}>
-              On the draw
+              {t('On the draw')}
             </ToggleButton>
           </ToggleButtonGroup>
 
@@ -210,14 +216,14 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
                 variant="body2"
                 color={producersInDeck.length === 0 ? 'text.disabled' : 'text.primary'}
               >
-                Count rocks & dorks
+                {t('Count rocks & dorks')}
               </Typography>
             }
             sx={{ ml: 0 }}
           />
           {rampCounted && (
             <Typography variant="caption" sx={{ display: { xs: 'none', md: 'inline' } }}>
-              {Math.round(removalRate * 100)}% creature removal
+              {t('{v}% creature removal', { v: Math.round(removalRate * 100) })}
             </Typography>
           )}
         </Box>
@@ -227,7 +233,7 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
           onClick={() => setOpen((value) => !value)}
           sx={{ flex: 'none', alignSelf: { xs: 'flex-start', sm: 'center' } }}
         >
-          {open ? 'Hide settings' : 'Settings'}
+          {open ? t('Hide settings') : t('Settings')}
         </Button>
       </Box>
       <Box
@@ -246,8 +252,10 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
               size="small"
               label={
                 settings.formatSource === 'auto'
-                  ? `Auto: ${formatFamilyLabel(detectedFamily)}`
-                  : `Deck looks like ${formatFamilyLabel(detectedFamily)} (format locked by you)`
+                  ? t('Auto: {v}', { v: t(formatFamilyLabel(detectedFamily)) })
+                  : t('Deck looks like {v} (format locked by you)', {
+                      v: t(formatFamilyLabel(detectedFamily)),
+                    })
               }
               color={settings.formatSource === 'auto' ? 'primary' : 'default'}
               variant="outlined"
@@ -262,13 +270,16 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
             />
           )}
           <Tooltip
-            title={`${formatLabel}. Creature removal ~${Math.round(removalRate * 100)}% (affects dork survival; rocks ~98%).`}
+            title={t('{formatLabel}. Creature removal ~{v}% (affects dork survival; rocks ~98%).', {
+              formatLabel,
+              v: Math.round(removalRate * 100),
+            })}
             arrow
           >
             <Chip
               size="small"
               icon={<HelpOutlineIcon sx={{ fontSize: '14px !important' }} />}
-              label={`${Math.round(removalRate * 100)}% removal`}
+              label={t('{v}% removal', { v: Math.round(removalRate * 100) })}
               variant="outlined"
               sx={{ fontSize: '0.75rem' }}
             />
@@ -281,28 +292,28 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
                 <Chip
                   size="small"
                   color="success"
-                  label={`${totalRamp} ramp · ${pOpener}% in opener`}
+                  label={t('{totalRamp} ramp · {pOpener}% in opener', { totalRamp, pOpener })}
                   sx={{ fontWeight: 600 }}
                 />
               )
             })()
           ) : (
-            <Chip size="small" label="No ramp detected" variant="outlined" />
+            <Chip size="small" label={t('No ramp detected')} variant="outlined" />
           )}
 
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Tooltip title="Reset format & play/draw to defaults">
+            <Tooltip title={t('Reset format & play/draw to defaults')}>
               <IconButton
                 size="small"
                 onClick={resetToDefaults}
-                aria-label="Reset analysis settings"
+                aria-label={t('Reset analysis settings')}
               >
                 <RestoreIcon fontSize="small" />
               </IconButton>
             </Tooltip>
             <Chip
               size="small"
-              label={advancedOpen ? 'Hide advanced' : 'Advanced'}
+              label={advancedOpen ? t('Hide advanced') : t('Advanced')}
               onClick={() => setAdvancedOpen((o) => !o)}
               onDelete={() => setAdvancedOpen((o) => !o)}
               deleteIcon={
@@ -330,16 +341,16 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
           }}
         >
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-            Creature removal rate (override format default). Higher = dorks die more often.
+            {t('Creature removal rate (override format default). Higher = dorks die more often.')}
           </Typography>
           <Box
             sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}
           >
             <Typography variant="caption" color="text.secondary">
-              Custom removal
+              {t('Custom removal')}
             </Typography>
             <Typography variant="caption" fontWeight="bold">
-              {Math.round(removalRate * 100)}%
+              {pct(Math.round(removalRate * 100))}
             </Typography>
           </Box>
           <Slider
@@ -348,18 +359,13 @@ export const AccelerationSettings: React.FC<AccelerationSettingsProps> = ({
             min={0}
             max={60}
             step={5}
-            marks={[
-              { value: 0, label: '0%' },
-              { value: 20, label: '20%' },
-              { value: 40, label: '40%' },
-              { value: 60, label: '60%' },
-            ]}
+            marks={[0, 20, 40, 60].map((value) => ({ value, label: pct(value) }))}
             valueLabelDisplay="auto"
-            valueLabelFormat={(v) => `${v}%`}
+            valueLabelFormat={(v) => pct(v)}
             sx={{ '& .MuiSlider-markLabel': { fontSize: '0.65rem' } }}
           />
           <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1 }}>
-            Dork survival ≈ (1 − removal)^turns exposed. Rocks stay ~98% survival.
+            {t('Dork survival ≈ (1 − removal)^turns exposed. Rocks stay ~98% survival.')}
           </Typography>
         </Box>
       </Collapse>

@@ -4,6 +4,7 @@ import { aggregateDeckCards } from '../services/deckCardAggregation'
 import { FORMAT_REMOVAL_RATES, type ProducerManaCost } from '../types/manaProducers'
 import { sameCards } from './spellCost'
 import type { SideboardSwap } from '../components/analyzer/SideboardSwapEditor'
+import { msg } from '../i18n/message'
 
 export const recipeModels = { exact: 'goldfish-v1', estimate: 'joint-lands-v1' } as const
 /** Only settings and swaps are restored, so older estimate recipes remain readable. */
@@ -46,7 +47,7 @@ export function applySwaps(cards: DeckCard[], swaps: SideboardSwap[]) {
       quantity > from.quantity ||
       quantity > to.quantity
     )
-      throw new Error('Invalid swap for this deck. Check zones and quantities.')
+      throw new Error(msg('Invalid swap for this deck. Check zones and quantities.'))
     from.quantity -= quantity
     to.quantity -= quantity
     incoming.push({ ...from, quantity, isSideboard: false })
@@ -57,9 +58,9 @@ export function applySwaps(cards: DeckCard[], swaps: SideboardSwap[]) {
 // Imported results, producer definitions and metadata never enter a calculation.
 export function readControls(raw: string, cards: DeckCard[]): RecipeControls {
   const data = JSON.parse(raw)
-  if (data?.schema !== recipeSchema) throw new Error('Unsupported Castability recipe version.')
+  if (data?.schema !== recipeSchema) throw new Error(msg('Unsupported Castability recipe version.'))
   if (!sameCards(data.originalCards, cards))
-    throw new Error('Analyze the original list first. Card order, zones or metadata differ.')
+    throw new Error(msg('Analyze the original list first. Card order, zones or metadata differ.'))
   const { scope, model, swaps, settings } = data
   if (
     !['main', 'postboard'].includes(scope) ||
@@ -80,7 +81,7 @@ export function readControls(raw: string, cards: DeckCard[]): RecipeControls {
         settings.customRemovalRate < 0 ||
         settings.customRemovalRate > 1))
   )
-    throw new Error('Invalid board or settings.')
+    throw new Error(msg('Invalid board or settings.'))
   const checked = swaps.map(({ cardIn, cardOut, quantity }: SideboardSwap) => ({
     cardIn,
     cardOut,

@@ -71,6 +71,7 @@ export const useCardImage = (cardName: string) => {
       )
 
       if (!response.ok) {
+        // i18n-ignore: internal error, the tooltip shows its own sentence
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
@@ -87,6 +88,7 @@ export const useCardImage = (cardName: string) => {
           setData({ imageUrl, loading: false, error: false })
         }
       } else {
+        // i18n-ignore: internal error, the tooltip shows its own sentence
         throw new Error('No image found')
       }
     } catch (error: unknown) {

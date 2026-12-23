@@ -1,6 +1,7 @@
 import contracts from '../../data/paymentPolicyCards.json'
 import type { DeckCard } from '../deckAnalyzer'
 import type { LandFace, PolicyCard } from './types'
+import { msg, msgf } from '../../i18n/message'
 const audited = contracts as Record<string, PolicyCard>
 /** Compile physical library cards, never flatten MDFC faces into separate copies. */
 export function policyDeck(
@@ -12,13 +13,14 @@ export function policyDeck(
   const ignoredEffects: string[] = []
   for (const card of cards) {
     if (card.isSideboard || card.isCommander) continue
-    if (!card.resolved) return { reason: `Missing card metadata: ${card.name}` }
+    if (!card.resolved)
+      return { reason: msgf('Missing card metadata: {name}', { name: card.name }) }
     if (card.name === 'Arcane Signet' && includeResources) {
       if (
         !commanderIdentity ||
         commanderIdentity.some((c) => !'WUBRG'.includes(c) || c.length !== 1)
       )
-        return { reason: 'Arcane Signet requires an explicit commander color identity' }
+        return { reason: msg('Arcane Signet requires an explicit commander color identity') }
       result.push({
         name: card.name,
         count: card.quantity,
@@ -38,7 +40,9 @@ export function policyDeck(
         spell: includeResources ? contract.spell : undefined,
       })
       if (contract.lands && !contract.searchable)
-        ignoredEffects.push(`${card.name}: non-mana spell face effects excluded`)
+        ignoredEffects.push(
+          msgf('{name}: non-mana spell face effects excluded', { name: card.name })
+        )
       continue
     }
     if (!card.isLand) {
@@ -47,7 +51,7 @@ export function policyDeck(
         includeResources &&
         (card.producesMana || card.name === 'Arcane Signet' || card.name === 'Desperate Ritual')
       )
-        return { reason: `Resource contract not represented: ${card.name}` }
+        return { reason: msgf('Resource contract not represented: {name}', { name: card.name }) }
       result.push({ name: card.name, count: card.quantity })
       continue
     }
@@ -61,10 +65,10 @@ export function policyDeck(
         land.category
       )
     )
-      return { reason: `Land contract not represented: ${card.name}` }
+      return { reason: msgf('Land contract not represented: {name}', { name: card.name }) }
     const colors = land.producesAny ? Array.from('WUBRG') : land.produces
     if (!colors.length || (land.producesAmount ?? 1) !== 1)
-      return { reason: `Land production not represented: ${card.name}` }
+      return { reason: msgf('Land production not represented: {name}', { name: card.name }) }
     const face: LandFace = {
       name: land.name,
       basic: land.category === 'basic',
@@ -74,7 +78,8 @@ export function policyDeck(
     }
     if (land.etbBehavior.type === 'conditional') {
       const condition = land.etbBehavior.condition
-      if (!condition) return { reason: `Missing entry condition: ${card.name}` }
+      if (!condition)
+        return { reason: msgf('Missing entry condition: {name}', { name: card.name }) }
       if (condition.type === 'pay_life') {
         face.entryLife = condition.amount
       } else face.entry = condition

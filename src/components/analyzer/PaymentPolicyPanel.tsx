@@ -13,9 +13,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { DeckCard } from '../../services/deckAnalyzer'
 import { policyDeck } from '../../services/paymentPolicy/deck'
 import type { PaymentKind, PolicyInput, PolicyResult } from '../../services/paymentPolicy/types'
+import { msg, useI18n } from '../../i18n'
 
 /** A separate, versioned policy; never substitutes for a saved physical-v1 result. */
 export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
+  const { t, num, int, tm } = useI18n()
+
   const [cost, setCost] = useState('{G}')
   const [turn, setTurn] = useState(2)
   const [life, setLife] = useState(20)
@@ -92,7 +95,7 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
           status: 'unsupported',
           model: 'payment-policy-v2',
           code: 'execution',
-          reason: 'Worker unavailable; no probability calculated',
+          reason: msg('Worker unavailable; no probability calculated'),
         })
         setRunning(false)
         next.terminate()
@@ -107,7 +110,7 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
         status: 'unsupported',
         model: 'payment-policy-v2',
         code: 'execution',
-        reason: 'Worker unavailable; no probability calculated',
+        reason: msg('Worker unavailable; no probability calculated'),
       })
     }
   }
@@ -132,26 +135,26 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
   }
   return (
     <Paper variant="outlined" sx={{ p: 2, my: 2 }} data-testid="payment-policy-panel">
-      <Typography variant="h6">Payment strategy — no foresight</Typography>
+      <Typography variant="h6">{t('Payment strategy — no foresight')}</Typography>
       <Alert severity="info" sx={{ my: 1 }}>
-        Separate model: payment at the target main phase using the best represented mana-resource
-        decisions, without seeing future draws. The target is external; its chance of being drawn is
-        excluded. No mulligan, opponent or non-mana spell effects. Existing potential scores and
-        saved comparisons keep their original model.
+        {t(
+          'Separate model: payment at the target main phase using the best represented mana-resource decisions, without seeing future draws. The target is external; its chance of being drawn is excluded. No mulligan, opponent or non-mana spell effects. Existing potential scores and saved comparisons keep their original model.'
+        )}
       </Alert>
       <Typography variant="body2" sx={{ mb: 2 }}>
-        Audited searches, land/spell faces, snow, hybrid and life costs, filters, rituals, treasures
-        and ramp. Unknown resource contracts and exceeded budgets remain unavailable.
+        {t(
+          'Audited searches, land/spell faces, snow, hybrid and life costs, filters, rituals, treasures and ramp. Unknown resource contracts and exceeded budgets remain unavailable.'
+        )}
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
         <TextField
-          label="Target mana cost"
+          label={t('Target mana cost')}
           value={cost}
           onChange={(e) => setCost(e.target.value)}
           size="small"
         />
         <TextField
-          label="Target turn"
+          label={t('Target turn')}
           type="number"
           value={turn}
           onChange={(e) => setTurn(Number(e.target.value))}
@@ -159,7 +162,7 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
           size="small"
         />
         <TextField
-          label="X value"
+          label={t('X value')}
           type="number"
           value={x}
           onChange={(e) => setX(Number(e.target.value))}
@@ -167,14 +170,14 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
           size="small"
         />
         <TextField
-          label="Starting life"
+          label={t('Starting life')}
           type="number"
           value={life}
           onChange={(e) => setLife(Number(e.target.value))}
           size="small"
         />
         <TextField
-          label="Minimum life to retain"
+          label={t('Minimum life to retain')}
           type="number"
           value={floor}
           onChange={(e) => setFloor(Number(e.target.value))}
@@ -182,28 +185,28 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
         />
         <TextField
           select
-          label="Target kind"
+          label={t('Target kind')}
           value={kind}
           onChange={(e) => setKind(e.target.value as PaymentKind)}
           size="small"
         >
-          <MenuItem value="other">Noncreature spell</MenuItem>
-          <MenuItem value="creature">Creature spell</MenuItem>
-          <MenuItem value="ability">Activated ability</MenuItem>
+          <MenuItem value="other">{t('Noncreature spell')}</MenuItem>
+          <MenuItem value="creature">{t('Creature spell')}</MenuItem>
+          <MenuItem value="ability">{t('Activated ability')}</MenuItem>
         </TextField>
         <TextField
           select
-          label="First-turn draw"
+          label={t('First-turn draw')}
           value={draw}
           onChange={(e) => setDraw(e.target.value as 'PLAY' | 'DRAW')}
           size="small"
         >
-          <MenuItem value="PLAY">No (duel, on play)</MenuItem>
-          <MenuItem value="DRAW">Yes (draw / multiplayer)</MenuItem>
+          <MenuItem value="PLAY">{t('No (duel, on play)')}</MenuItem>
+          <MenuItem value="DRAW">{t('Yes (draw / multiplayer)')}</MenuItem>
         </TextField>
         <TextField
-          label="Commander identity for Arcane Signet"
-          placeholder="WUBRG letters, or C for colorless"
+          label={t('Commander identity for Arcane Signet')}
+          placeholder={t('WUBRG letters, or C for colorless')}
           value={identity}
           onChange={(e) => setIdentity(e.target.value)}
           size="small"
@@ -211,30 +214,36 @@ export default function PaymentPolicyPanel({ cards }: { cards: DeckCard[] }) {
       </Box>
       <FormControlLabel
         control={<Checkbox checked={resources} onChange={(e) => setResources(e.target.checked)} />}
-        label="Include audited mana resource spells"
+        label={t('Include audited mana resource spells')}
       />
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Button variant="contained" onClick={calculate} disabled={running}>
-          Calculate payment strategy
+          {t('Calculate payment strategy')}
         </Button>
-        {running && <Button onClick={cancel}>Cancel calculation</Button>}
-        {result && snapshot.current && <Button onClick={download}>Export policy JSON</Button>}
+        {running && <Button onClick={cancel}>{t('Cancel calculation')}</Button>}
+        {result && snapshot.current && (
+          <Button onClick={download}>{t('Export policy JSON')}</Button>
+        )}
       </Box>
-      {running && <Typography role="status">Calculating in background…</Typography>}
+      {running && <Typography role="status">{t('Calculating in background…')}</Typography>}
       {result && (
         <Box role="status" sx={{ mt: 2 }}>
           {result.status === 'exact' ? (
             <>
               <Typography>
-                Policy payment probability: {(result.probability * 100).toFixed(2)}%
+                {t('Policy payment probability: {n}%', { n: num(result.probability * 100, 2) })}
               </Typography>
               <Typography variant="caption">
-                Exact for the represented policy model (payment-policy-v2), with floating-point
-                arithmetic. {result.work.toLocaleString()} work units.
+                {t(
+                  'Exact for the represented policy model (payment-policy-v2), with floating-point arithmetic. {n} work units.',
+                  { n: int(result.work) }
+                )}
               </Typography>
             </>
           ) : (
-            <Alert severity="info">Calculation unavailable: {result.reason}</Alert>
+            <Alert severity="info">
+              {t('Calculation unavailable: {reason}', { reason: tm(result.reason) })}
+            </Alert>
           )}
         </Box>
       )}

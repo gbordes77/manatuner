@@ -7,6 +7,7 @@ import { producerActivationIssue } from './producerContract'
 import { auditedPathwayColors } from '../../data/auditedPathways'
 import type { ETBCondition, LandMetadata } from '../../types/lands'
 import type { DeckManaProfile, ProducerInDeck, ProducerManaCost } from '../../types/manaProducers'
+import { msg, msgf } from '../../i18n/message'
 
 export type PhysicalManaResult =
   | { status: 'exact'; p1: number; p2: number; histories: number }
@@ -109,8 +110,11 @@ function isPlainTapland(land: LandMetadata): boolean {
     return false
   if (
     ![
+      // i18n-ignore: Oracle text of the card, compared with it
       'This land enters tapped.',
+      // i18n-ignore: Oracle text of the card, compared with it
       `${land.name} enters the battlefield tapped.`,
+      // i18n-ignore: Oracle text of the card, compared with it
       `${land.name} enters tapped.`,
     ].includes(lines[0])
   )
@@ -126,7 +130,7 @@ function isPlainTapland(land: LandMetadata): boolean {
 function landSource(land: LandMetadata): Source | string {
   if (land.category === 'pathway') {
     const faces = auditedPathwayColors(land)
-    if (!faces) return `Unsupported pathway face metadata: ${land.name}`
+    if (!faces) return msgf('Unsupported pathway face metadata: {name}', { name: land.name })
     return {
       count: 1,
       land: true,
@@ -137,7 +141,8 @@ function landSource(land: LandMetadata): Source | string {
       cost: emptyCost(),
     }
   }
-  if (land.produces.some((c) => !colors.includes(c))) return `Invalid produced mana: ${land.name}`
+  if (land.produces.some((c) => !colors.includes(c)))
+    return msgf('Invalid produced mana: {name}', { name: land.name })
   if (
     land.isFetch ||
     land.producesAnyForCreaturesOnly ||
@@ -145,7 +150,7 @@ function landSource(land: LandMetadata): Source | string {
       !isPlainTapland(land)) ||
     land.isMDFC
   )
-    return `Unsupported land restriction: ${land.name}`
+    return msgf('Unsupported land restriction: {name}', { name: land.name })
   const entry = land.etbBehavior.type === 'conditional' ? land.etbBehavior.condition : undefined
   if (land.etbBehavior.type === 'conditional') {
     if (
@@ -154,7 +159,7 @@ function landSource(land: LandMetadata): Source | string {
         entry.type
       )
     )
-      return `Unsupported conditional entry: ${land.name}`
+      return msgf('Unsupported conditional entry: {name}', { name: land.name })
     if (entry.type === 'control_basic') {
       if (
         !entry.basicTypes?.length ||
@@ -162,9 +167,9 @@ function landSource(land: LandMetadata): Source | string {
           (t) => !['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].includes(t)
         )
       )
-        return `Invalid required land types: ${land.name}`
+        return msgf('Invalid required land types: {name}', { name: land.name })
     } else if (!Number.isSafeInteger(entry.threshold) || entry.threshold! < 0) {
-      return `Invalid land threshold: ${land.name}`
+      return msgf('Invalid land threshold: {name}', { name: land.name })
     }
   }
   const sourceMask = (land.producesAny ? 31 : 0) | mask(land.produces)
@@ -175,7 +180,7 @@ function landSource(land: LandMetadata): Source | string {
     amount < 1 ||
     (amount > 1 && (sourceMask & (sourceMask - 1)) !== 0)
   )
-    return `Unsupported mana production: ${land.name}`
+    return msgf('Unsupported mana production: {name}', { name: land.name })
   return {
     count: 1,
     land: true,
@@ -198,14 +203,14 @@ function sourceModel(
   const sources: Source[] = []
   if (deck.physicalLands) {
     if (deck.physicalLands.length !== deck.totalLands)
-      return 'Physical land count does not match deck profile'
+      return msg('Physical land count does not match deck profile')
     for (const land of deck.physicalLands) {
       const s = landSource(land)
       if (typeof s === 'string') return s
       sources.push(s)
     }
   } else {
-    if (deck.unconditionalMultiMana) return 'Physical multi-mana land identities are required'
+    if (deck.unconditionalMultiMana) return msg('Physical multi-mana land identities are required')
     const relevant = new Set<string>(
       Object.keys(spell.pips).filter((c) => (spell.pips[c as (typeof colors)[number]] ?? 0) > 0)
     )
@@ -222,10 +227,10 @@ function sourceModel(
       needed.length > 1 &&
       !needed.every((c) => deck.landColorSources[c as (typeof colors)[number]] === deck.totalLands)
     )
-      return 'Physical land identities are required for joint color probabilities'
+      return msg('Physical land identities are required for joint color probabilities')
     const K =
       needed.length === 0 ? 0 : (deck.landColorSources[needed[0] as (typeof colors)[number]] ?? 0)
-    if (!Number.isSafeInteger(K) || K < 0 || K > deck.totalLands) return 'Invalid source count'
+    if (!Number.isSafeInteger(K) || K < 0 || K > deck.totalLands) return msg('Invalid source count')
     // Bit 6 is unspecified off-color mana: can pay generic, never a colored/C pip.
     if (K)
       sources.push({
@@ -247,7 +252,7 @@ function sourceModel(
       })
   }
   for (const { def, copies } of producers) {
-    if (!Number.isSafeInteger(copies) || copies < 0) return 'Invalid producer count'
+    if (!Number.isSafeInteger(copies) || copies < 0) return msg('Invalid producer count')
     if (!copies) continue
     const issue = producerActivationIssue(def)
     if (issue) return issue
@@ -257,11 +262,12 @@ function sourceModel(
       def.producesAmount < 1 ||
       (def.producesAmount > 1 && (sourceMask & (sourceMask - 1)) !== 0)
     )
-      return `Unsupported producer output: ${def.name}`
+      return msgf('Unsupported producer output: {name}', { name: def.name })
     const mv =
       def.castCostGeneric + Object.values(def.castCostColors).reduce((a, b) => a + (b ?? 0), 0)
     const cost = costOf({ mv, generic: def.castCostGeneric, pips: def.castCostColors })
-    if (!cost || sourceMask <= 0 || sourceMask > 63) return `Invalid producer: ${def.name}`
+    if (!cost || sourceMask <= 0 || sourceMask > 63)
+      return msgf('Invalid producer: {name}', { name: def.name })
     sources.push({
       name: def.name,
       count: copies,
@@ -312,8 +318,9 @@ function computePhysicalManaProbability(
   if (turn > 10 || deck.deckSize > 1000 || !Number.isSafeInteger(maxWork) || maxWork < 1)
     return {
       status: 'unsupported',
-      reason:
-        'Exact mode supports turns 1–10, libraries up to 1000 cards and a finite state budget',
+      reason: msg(
+        'Exact mode supports turns 1–10, libraries up to 1000 cards and a finite state budget'
+      ),
     }
   const demand = costOf(spell)
   const seen = 7 + turn - (playDraw === 'PLAY' ? 1 : 0)
@@ -327,7 +334,7 @@ function computePhysicalManaProbability(
     deck.totalLands > deck.deckSize ||
     seen > deck.deckSize
   )
-    return { status: 'unsupported', reason: 'Invalid mana cost, population or horizon' }
+    return { status: 'unsupported', reason: msg('Invalid mana cost, population or horizon') }
   const model = sourceModel(deck, spell, producers, onlineProducer)
   if (typeof model === 'string') return { status: 'unsupported', reason: model }
   const sources = model,
@@ -337,12 +344,15 @@ function computePhysicalManaProbability(
     deck.deckSize - sources.reduce((sum, s) => sum + s.count, 0),
   ]
   if (counts[g] < 0)
-    return { status: 'unsupported', reason: 'Land and producer counts exceed the library size' }
+    return {
+      status: 'unsupported',
+      reason: msg('Land and producer counts exceed the library size'),
+    }
   // With only untapped one-mana lands, order can be eliminated exactly:
   // one new card per draw step allows any payable subset of at most `turn` lands.
   if (sources.every((s) => s.land && !s.faceMasks && !s.entry && s.delay === 0 && s.amount === 1)) {
     if (onlineProducer)
-      return { status: 'unsupported', reason: 'Producer is absent from the source model' }
+      return { status: 'unsupported', reason: msg('Producer is absent from the source model') }
     if (spell.mv > turn) return { status: 'exact', p1: 0, p2: 0, histories: 0 }
     let visited = 0,
       numerator = 0,
@@ -361,7 +371,7 @@ function computePhysicalManaProbability(
       return false
     }
     const enumerate = (i: number, left: number, picks: number[], weight: number): void => {
-      if (++visited > maxWork) throw new Error('Exact state budget exceeded')
+      if (++visited > maxWork) throw new Error(msg('Exact state budget exceeded'))
       if (i === counts.length) {
         if (left) return
         if (picks.slice(0, g).reduce((a, b) => a + b, 0) < spell.mv) return
@@ -377,7 +387,7 @@ function computePhysicalManaProbability(
     } catch (error) {
       return {
         status: 'unsupported',
-        reason: error instanceof Error ? error.message : 'Exact calculation failed',
+        reason: error instanceof Error ? error.message : msg('Exact calculation failed'),
       }
     }
     return {
@@ -393,7 +403,7 @@ function computePhysicalManaProbability(
     genericSuccess = 0
   const genericDemand: Cost = { generic: spell.mv, symbols: [] }
   function tick() {
-    if (++work > maxWork) throw new Error('Exact state budget exceeded')
+    if (++work > maxWork) throw new Error(msg('Exact state budget exceeded'))
   }
 
   const closureCache = new Map<string, { next: State[]; colored: boolean; generic: boolean }>()
@@ -571,7 +581,7 @@ function computePhysicalManaProbability(
   } catch (error) {
     return {
       status: 'unsupported',
-      reason: error instanceof Error ? error.message : 'Exact calculation failed',
+      reason: error instanceof Error ? error.message : msg('Exact calculation failed'),
     }
   }
   return {

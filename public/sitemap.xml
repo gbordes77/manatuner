@@ -9,10 +9,18 @@
   <url><loc>https://www.manatuner.app/privacy</loc></url>
   <url><loc>https://www.manatuner.app/library</loc></url>
   <url><loc>https://www.manatuner.app/land-calculator</loc></url>
-  <url><loc>https://www.manatuner.app/fr/calculateur-terrains</loc></url>
   <url><loc>https://www.manatuner.app/mana-sources</loc></url>
-  <url><loc>https://www.manatuner.app/fr/sources-de-mana</loc></url>
   <url><loc>https://www.manatuner.app/commander-lands</loc></url>
+  <url><loc>https://www.manatuner.app/fr</loc></url>
+  <url><loc>https://www.manatuner.app/fr/analyseur</loc></url>
+  <url><loc>https://www.manatuner.app/fr/guide</loc></url>
+  <url><loc>https://www.manatuner.app/fr/mathematiques</loc></url>
+  <url><loc>https://www.manatuner.app/fr/glossaire-terrains</loc></url>
+  <url><loc>https://www.manatuner.app/fr/a-propos</loc></url>
+  <url><loc>https://www.manatuner.app/fr/confidentialite</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque</loc></url>
+  <url><loc>https://www.manatuner.app/fr/calculateur-terrains</loc></url>
+  <url><loc>https://www.manatuner.app/fr/sources-de-mana</loc></url>
   <url><loc>https://www.manatuner.app/fr/terrains-commander</loc></url>
   <url><loc>https://www.manatuner.app/library/reid-duke-level-one-building-a-deck</loc></url>
   <url><loc>https://www.manatuner.app/library/karsten-how-many-lands-2022</loc></url>
@@ -106,4 +114,96 @@
   <url><loc>https://www.manatuner.app/library/author/charles-wickham-theau-mery</loc></url>
   <url><loc>https://www.manatuner.app/library/author/charles-wickham-theau-mery-jean-emmanuel-depraz</loc></url>
   <url><loc>https://www.manatuner.app/library/author/theau-mery-erwan-maisonneuve</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-building-a-deck</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-how-many-lands-2022</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/kuisma-beat-bad-luck</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/chapin-art-of-mulligan</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-2-having-fun</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-mulligans</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-sequencing</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-6-heuristics</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/manfield-prepare-tournament</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-sideboarding</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-sideboard-plans</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-mulligans-part-iii-constructed</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-one-mistake-archive</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/fortier-ladder-series</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/zvi-using-time-wisely</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-when-to-mulligan</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-1-concentration</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/fortier-dash-method</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/dagen-puzzling-improvements</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/moudou-game-theory-series</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/chapin-61-cards-russian-roulette</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/yahi-maths-inventory</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-best-vs-known</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/chapin-information-cascades</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/zvi-elephant-method</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-3-environment</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-4-metagame</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-5-connections</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/saito-part-7-other-lessons</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-pv-rule</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-colored-sources-2022</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-hypergeometric-intro</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-colored-sources-2018-archive</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-commander-manabase</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/wizards-commander-brackets-2024</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/command-zone-podcast</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/game-knights-command-zone-studios</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/edhrec-articles-hub</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/limited-resources-podcast</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/seventeen-lands-blog</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/lsv-draft-signals-classic</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-signals-booster-draft</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-sideboarding-limited</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-mulligans-part-ii-limited</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/chapin-next-level-deckbuilding</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-role-assignment</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-play-or-draw</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/chapin-next-level-magic-tempo</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/reid-duke-level-one-full-course</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/zvi-whos-the-beatdown-2-multitasking</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-ten-commandments</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/flores-whos-the-beatdown</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/karsten-london-mulligan</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/lsv-mulligans</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pvddr-how-to-sideboard</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/wizards-banned-restricted</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/boa-mtgo-getting-started</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/depraz-mtgo-stops</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/battle-chads-mtg-study-win-rates</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pcm-15-avoir-un-plan</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pcm-67-coherence-depraz</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pcm-92-tourner-cartes</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pcm-125-heuristiques</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/pcm-164-erwan-control</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/lsv-looter-problem-lost</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/reid-duke</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/frank-karsten</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/matti-kuisma</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/patrick-chapin</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/tomoharu-saito</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/paulo-vitor-damo-da-rosa</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/seth-manfield</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/remi-fortier</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/zvi-mowshowitz</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/pierre-dagen</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/moudou</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/anael-yahi</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/gavin-verhey-wizards-of-the-coast</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/jimmy-wong-josh-lee-kwai</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/josh-lee-kwai-jimmy-wong</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/edhrec-staff-contributors</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/marshall-sutcliffe-luis-scott-vargas</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/17lands-team</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/luis-scott-vargas</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/mike-flores</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/wizards-of-the-coast</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/el-gran-boa</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/jean-emmanuel-depraz</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/battle-chads-with-eduardo-sajgalik-sahar-mirhadi</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/charles-wickham-theau-mery</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/charles-wickham-theau-mery-jean-emmanuel-depraz</loc></url>
+  <url><loc>https://www.manatuner.app/fr/bibliotheque/auteur/theau-mery-erwan-maisonneuve</loc></url>
 </urlset>

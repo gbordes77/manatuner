@@ -17,12 +17,15 @@ import {
 } from '../../lib/browserStorage'
 import { darkTheme, lightTheme } from '../../theme'
 import { CombinedContext, CombinedContextType } from './notificationContext'
+import { useI18n } from '../../i18n'
 
 interface NotificationProviderProps {
   children: ReactNode
 }
 
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
+  const { t, tm } = useI18n()
+
   const [notification, setNotification] = useState<{
     open: boolean
     message: string
@@ -57,11 +60,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
       const next = !prev
       // Defer snackbar to after state commit
       queueMicrotask(() => {
-        showNotification(`${next ? 'Dark' : 'Light'} theme enabled`, 'success')
+        showNotification(next ? t('Dark theme enabled') : t('Light theme enabled'), 'success')
       })
       return next
     })
-  }, [showNotification])
+  }, [showNotification, t])
 
   const handleClose = useCallback(() => {
     setNotification((prev) => ({ ...prev, open: false }))
@@ -90,8 +93,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         />
         {storageUnavailable && (
           <Alert severity="warning">
-            Browser storage is unavailable or full. You can still analyze, compare and export decks.
-            Changes may be lost when you reload or close this page.
+            {t(
+              'Browser storage is unavailable or full. You can still analyze, compare and export decks. Changes may be lost when you reload or close this page.'
+            )}
           </Alert>
         )}
         {children}
@@ -110,6 +114,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
         >
           <Alert
             onClose={handleClose}
+            closeText={t('Close')}
             severity={notification.severity}
             variant="filled"
             sx={{
@@ -120,7 +125,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
               },
             }}
           >
-            {notification.message}
+            {tm(notification.message)}
           </Alert>
         </Snackbar>
       </ThemeProvider>

@@ -1,9 +1,7 @@
 import { Box, Grid, Paper, Typography } from '@mui/material'
 import React from 'react'
-import {
-  AnalysisResult,
-  countActiveWubrgFromSpells,
-} from '../../services/deckAnalyzer'
+import { AnalysisResult, countActiveWubrgFromSpells } from '../../services/deckAnalyzer'
+import { useI18n } from '../../i18n'
 
 interface ManabaseStatsProps {
   analysisResult: AnalysisResult
@@ -14,6 +12,8 @@ const safeNumber = (n: number | undefined | null, fallback = 0): number =>
   Number.isFinite(n as number) ? (n as number) : fallback
 
 export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, isMobile }) => {
+  const { t, num, pct } = useI18n()
+
   const landRatio = safeNumber(analysisResult.landRatio)
   const averageCMC = safeNumber(analysisResult.averageCMC)
   return (
@@ -26,7 +26,7 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
           fontWeight: 'bold',
         }}
       >
-        Manabase Statistics
+        {t('Manabase Statistics')}
       </Typography>
 
       <Grid container spacing={isMobile ? 2 : 3}>
@@ -44,7 +44,7 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
               color="text.secondary"
               sx={{ fontSize: isMobile ? '0.7rem' : undefined }}
             >
-              Total Lands
+              {t('Total Lands')}
             </Typography>
           </Box>
         </Grid>
@@ -55,14 +55,14 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
               color="primary"
               sx={{ fontSize: isMobile ? '1.2rem' : undefined }}
             >
-              {(landRatio * 100).toFixed(1)}%
+              {pct(landRatio * 100, 1)}
             </Typography>
             <Typography
               variant={isMobile ? 'caption' : 'body2'}
               color="text.secondary"
               sx={{ fontSize: isMobile ? '0.7rem' : undefined }}
             >
-              Land Ratio
+              {t('Land Ratio')}
             </Typography>
           </Box>
         </Grid>
@@ -85,7 +85,7 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
               color="text.secondary"
               sx={{ fontSize: isMobile ? '0.7rem' : undefined }}
             >
-              Spell Colors (Identity)
+              {t('Spell Colors (Identity)')}
             </Typography>
           </Box>
         </Grid>
@@ -96,14 +96,14 @@ export const ManabaseStats: React.FC<ManabaseStatsProps> = ({ analysisResult, is
               color="primary"
               sx={{ fontSize: isMobile ? '1.2rem' : undefined }}
             >
-              {analysisResult.totalNonLands === 0 ? 'Not applicable' : averageCMC.toFixed(1)}
+              {analysisResult.totalNonLands === 0 ? t('Not applicable') : num(averageCMC, 1)}
             </Typography>
             <Typography
               variant={isMobile ? 'caption' : 'body2'}
               color="text.secondary"
               sx={{ fontSize: isMobile ? '0.7rem' : undefined }}
             >
-              Average CMC
+              {t('Average CMC')}
             </Typography>
           </Box>
         </Grid>

@@ -10,6 +10,7 @@ import { hypergeom } from '../services/castability/hypergeom'
 
 // Karsten tables — unified from types/maths.ts (single source of truth)
 import { KARSTEN_TABLES } from '../types/maths'
+import { msg } from '../i18n/message'
 
 /** Lookup Karsten sources needed: intensity = 1/2/3 colored pips, turn = 1-10 */
 function getKarstenSources(intensity: number, turn: number): number {
@@ -126,6 +127,7 @@ export const analyzeCard = (
   _deckSize: number = 60
 ): TurnAnalysis[] => {
   throw new Error(
+    // i18n-ignore: developer error
     'Legacy castability API retired; use physicalManaProbability with physical source metadata'
   )
 }
@@ -177,6 +179,7 @@ export const runManabaseSimulation = (
   _params: SimulationParams
 ): SimulationResult => {
   throw new Error(
+    // i18n-ignore: developer error
     'Legacy simulation API retired; use the explicitly modeled physical mana or mulligan services'
   )
 }
@@ -213,7 +216,7 @@ export const calculateOptimalColorDistribution = (
   const totalDemand = Object.values(colorDemand).reduce((sum, demand) => sum + demand, 0)
 
   if (!Number.isSafeInteger(totalLands) || totalLands < 0)
-    throw new RangeError('Land count must be a nonnegative integer')
+    throw new RangeError(msg('Land count must be a nonnegative integer'))
   if (!totalDemand) return {}
   // Largest-remainder allocation: integer counts sum exactly to totalLands.
   const shares = Object.entries(colorDemand).map(([color, demand]) => ({

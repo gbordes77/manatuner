@@ -3,6 +3,7 @@ import { aggregateDeckCards, isLibraryCard } from './deckCardAggregation'
 import { prepareTempo } from './tempo'
 import { createSeededRng } from './seededRng'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
+import { msg } from '../i18n/message'
 
 export interface TempoOptions {
   seed: number
@@ -52,7 +53,7 @@ function population(cards: DeckCard[], seen: number) {
         typeof c.isLand !== 'boolean'
     )
   )
-    throw Error('Verify all library cards and quantities (up to 250).')
+    throw Error(msg('Verify all library cards and quantities (up to 250).'))
   return aggregateDeckCards(library)
 }
 
@@ -81,7 +82,8 @@ export function simulateTempo(
   try {
     const payment = parsePhysicalCost(cost)
     const turn = Math.max(1, payment.mv)
-    if (payment.unsupportedSymbols || turn > 8) throw Error('Requires a verified payment at T1–8.')
+    if (payment.unsupportedSymbols || turn > 8)
+      throw Error(msg('Requires a verified payment at T1–8.'))
     if (
       !Number.isInteger(seed) ||
       seed < 0 ||
@@ -91,7 +93,7 @@ export function simulateTempo(
       samples > 10000 ||
       typeof draw !== 'boolean'
     )
-      throw Error('Invalid simulation settings.')
+      throw Error(msg('Invalid simulation settings.'))
     const opening = draw ? 8 : 7,
       seen = opening + turn - 1
     const left = population(a, seen),
@@ -100,8 +102,8 @@ export function simulateTempo(
       B = prepareTempo(right, cost, turn)
     if ('reason' in A || 'reason' in B)
       return {
-        A: 'reason' in A ? A : { reason: 'Other list unsupported.' },
-        B: 'reason' in B ? B : { reason: 'Other list unsupported.' },
+        A: 'reason' in A ? A : { reason: msg('Other list unsupported.') },
+        B: 'reason' in B ? B : { reason: msg('Other list unsupported.') },
       }
     const [ia, ib] = positions(left, right)
     const rng = createSeededRng(seed)
@@ -143,7 +145,7 @@ export function simulateTempo(
       margin: Math.max(delta - gl + lu, gu - ll - delta),
     }
   } catch (e) {
-    const reason = e instanceof Error ? e.message : 'Simulation unavailable.'
+    const reason = e instanceof Error ? e.message : msg('Simulation unavailable.')
     return { A: { reason }, B: { reason } }
   }
 }

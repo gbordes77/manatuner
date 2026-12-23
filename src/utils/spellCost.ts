@@ -1,4 +1,5 @@
 import type { DeckCard } from '../services/deckAnalyzer'
+import { msg } from '../i18n/message'
 
 /**
  * reduced: the printed cost is almost never paid in full.
@@ -34,9 +35,9 @@ export function realCostFromText(oracleText?: string): RealCost | undefined {
 /** Short notes shown next to a number, in the list and in Compare. */
 export function costNotes(card: Pick<DeckCard, 'firstHalfOnly' | 'realCost'>): string[] {
   return [
-    ...(card.firstHalfOnly ? ['First half only'] : []),
-    ...(card.realCost === 'reduced' ? ['Real cost is lower'] : []),
-    ...(card.realCost === 'alternative' ? ['Can be cast another way'] : []),
+    ...(card.firstHalfOnly ? [msg('First half only')] : []),
+    ...(card.realCost === 'reduced' ? [msg('Real cost is lower')] : []),
+    ...(card.realCost === 'alternative' ? [msg('Can be cast another way')] : []),
   ]
 }
 

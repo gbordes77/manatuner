@@ -29,6 +29,8 @@ import {
   calculateEffectiveX,
   getXCountFromManaCost,
 } from './manaCostHooks'
+import { msg, useI18n, type Translator } from '../i18n'
+import { frenchTypeLine } from '../utils/frenchTypeLine'
 
 // Helper to get mana cost from card data, handling DFCs (double-faced cards)
 // Get color based on probability
@@ -37,10 +39,10 @@ import {
 // NOTE (2026-04-12): `baseProbability` was previously in the signature but was
 // never read in the body — including it in the deps array invalidated the
 // memo on every P2 recalc, defeating the optimization. Removed.
-function displayPercent(p: number) {
-  if (p > 0 && p < 0.005) return '<1'
-  if (p < 1 && p >= 0.995) return '>99'
-  return Math.round(p * 100)
+function displayPercent(p: number, { pct }: Pick<Translator, 'pct'>): string {
+  if (p > 0 && p < 0.005) return '<' + pct(1)
+  if (p < 1 && p >= 0.995) return '>' + pct(99)
+  return pct(Math.round(p * 100))
 }
 
 /** Dark: realistic. Light: what never missing a land drop would add. */
@@ -88,6 +90,9 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     reportRow,
     precomputed,
   }) => {
+    const i18n = useI18n()
+    const { t, tm } = i18n
+
     const theme = useTheme()
     const isDark = theme.palette.mode === 'dark'
     const [fetchedCardData, setCardData] = useState<MTGCard | null>(initialCardData ?? null)
@@ -142,11 +147,11 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
     const exactRequest = useMemo<PhysicalArgs | PhysicalResult | null>(() => {
       if (probabilityModel === 'estimate' || !cardData) return null
       if (physicalLands == null)
-        return { status: 'unsupported', reason: 'Physical land metadata is incomplete' }
+        return { status: 'unsupported', reason: msg('Physical land metadata is incomplete') }
       if (showAcceleration && (producers?.length ?? 0) > 0 && removalRate !== 0)
         return {
           status: 'unsupported',
-          reason: 'Exact sequencing currently supports goldfish only (removal rate 0)',
+          reason: msg('Exact sequencing currently supports goldfish only (removal rate 0)'),
         }
       const cost = parsePhysicalCost(manaCost || '')
       return [
@@ -190,7 +195,10 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
           if (!controller.signal.aborted)
             setCalculation({
               request: exactRequest,
-              result: { status: 'unsupported', reason: 'Exact calculation worker is unavailable' },
+              result: {
+                status: 'unsupported',
+                reason: msg('Exact calculation worker is unavailable'),
+              },
             })
         }
       )
@@ -213,8 +221,10 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
         : undefined
     const unavailable =
       physicalLands == null
-        ? 'Physical land metadata is incomplete'
-        : 'Missing metadata or cost outside the estimate model. Special costs can be explored in the policy model.'
+        ? msg('Physical land metadata is incomplete')
+        : msg(
+            'Missing metadata or cost outside the estimate model. Special costs can be explored in the policy model.'
+          )
 
     // Register the exact displayed branch at commit time, never an old worker response.
     React.useLayoutEffect(() => {
@@ -265,7 +275,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
         },
         () => {
           if (controller.signal.aborted) return
-          setError('Failed to fetch card data')
+          setError(msg('Failed to fetch card data'))
           setLoading(false)
         }
       )
@@ -284,7 +294,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
             <Grid item xs={4} display="flex" alignItems="center" gap={1}>
               <CircularProgress size={18} />
               <Typography variant="body2" color="text.secondary">
-                Loading...
+                {t('Loading...')}
               </Typography>
             </Grid>
             <Grid item xs={2}>
@@ -313,7 +323,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
             </Grid>
             <Grid item xs={4}>
               <Typography variant="caption" color="error">
-                Card not found
+                {t('Card not found')}
               </Typography>
             </Grid>
             <Grid item xs={2}>
@@ -348,7 +358,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
       odds &&
       !odds.exact &&
       showAcceleration &&
-      displayPercent(acceleratedResult!.base.p2) !== displayPercent(odds.realistic)
+      displayPercent(acceleratedResult!.base.p2, i18n) !== displayPercent(odds.realistic, i18n)
     )
 
     // Extract set code from card data
@@ -372,8 +382,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
               ? {
                   borderLeft: '3px solid',
                   borderLeftColor: 'secondary.main',
-                  bgcolor: (t) =>
-                    t.palette.mode === 'dark'
+                  bgcolor: (theme) =>
+                    theme.palette.mode === 'dark'
                       ? 'rgba(156, 39, 176, 0.12)'
                       : 'rgba(156, 39, 176, 0.06)',
                 }
@@ -381,8 +391,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                 ? {
                     borderLeft: '3px solid',
                     borderLeftColor: 'primary.main',
-                    bgcolor: (t) =>
-                      t.palette.mode === 'dark'
+                    bgcolor: (theme) =>
+                      theme.palette.mode === 'dark'
                         ? 'rgba(25, 118, 210, 0.08)'
                         : 'rgba(25, 118, 210, 0.04)',
                   }
@@ -406,7 +416,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
               </CardImageTooltip>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.5 }}>
                 <Box component="span" sx={visuallyHidden}>
-                  Cost: {getManaCostFromCard(cardData) || '—'}
+                  {t('Cost: {cost}', { cost: getManaCostFromCard(cardData) || '—' })}
                 </Box>
                 <KeyruneManaCost manaCost={getManaCostFromCard(cardData) || ''} size={14} />
                 {xInfo ? (
@@ -414,29 +424,35 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     title={
                       <Box sx={{ p: 0.5 }}>
                         <Typography variant="body2" fontWeight="bold" gutterBottom>
-                          Variable Cost (X spell)
+                          {t('Variable Cost (X spell)')}
                         </Typography>
                         <Typography variant="caption" component="div" sx={{ mb: 1 }}>
-                          This spell has X in its cost. We calculate castability assuming you want a
-                          meaningful X value.
+                          {t(
+                            'This spell has X in its cost. We calculate castability assuming you want a meaningful X value.'
+                          )}
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Fixed cost: {xInfo.fixedCost}
+                          {t('• Fixed cost: {cost}', { cost: xInfo.fixedCost })}
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Calculated with X = {xInfo.xValue}
+                          {t('• Calculated with X = {x}', { x: xInfo.xValue })}
                         </Typography>
                         <Typography variant="caption" component="div">
-                          • Target turn: {xInfo.targetTurn}
+                          {t('• Target turn: {turn}', { turn: xInfo.targetTurn })}
                         </Typography>
                         <Typography
                           variant="caption"
                           component="div"
                           sx={{ mt: 1, fontStyle: 'italic' }}
                         >
-                          At turn {xInfo.targetTurn}, you'd have {xInfo.targetTurn} mana, spending{' '}
-                          {getFixedCmcFromManaCost(getManaCostFromCard(cardData))} on fixed costs
-                          and {xInfo.xValue} on X.
+                          {t(
+                            "At turn {turn}, you'd have {turn} mana, spending {fixed} on fixed costs and {x} on X.",
+                            {
+                              turn: xInfo.targetTurn,
+                              fixed: getFixedCmcFromManaCost(getManaCostFromCard(cardData)),
+                              x: xInfo.xValue,
+                            }
+                          )}
                         </Typography>
                       </Box>
                     }
@@ -460,8 +476,11 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                   {[
                     isCommander && horizonLabel,
                     turn && `T${turn}`,
-                    showsRamp && `lands only ${displayPercent(acceleratedResult!.base.p2)}%`,
-                    ...notes,
+                    showsRamp &&
+                      t('lands only {odds}', {
+                        odds: displayPercent(acceleratedResult!.base.p2, i18n),
+                      }),
+                    ...notes.map(tm),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -477,15 +496,15 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                   data-testid={odds.exact ? 'exact-odds' : 'mana-estimate'}
                 >
                   <Box component="span" sx={visuallyHidden}>
-                    {odds.exact ? 'Potential castability: ' : 'Realistic: '}
+                    {odds.exact ? t('Potential castability:') : t('Realistic:')}{' '}
                   </Box>
-                  {displayPercent(odds.realistic)}%
+                  {displayPercent(odds.realistic, i18n)}
                 </Typography>
                 <Typography textAlign="right" color="text.secondary" data-testid="best-case">
                   <Box component="span" sx={visuallyHidden}>
-                    Best case:{' '}
+                    {t('Best case:')}{' '}
                   </Box>
-                  {displayPercent(odds.best)}%
+                  {displayPercent(odds.best, i18n)}
                 </Typography>
               </>
             ) : Array.isArray(exactRequest) && !physicalResult ? (
@@ -494,13 +513,15 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                 color="text.secondary"
                 sx={{ gridColumn: { sm: '2 / -1' } }}
               >
-                Calculating exact castability…
+                {t('Calculating exact castability…')}
               </Typography>
             ) : (
               <Box role="status" sx={{ gridColumn: { xs: '1 / -1', sm: '2 / -1' } }}>
-                <Typography variant="body2">Calculation unavailable</Typography>
+                <Typography variant="body2">{t('Calculation unavailable')}</Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {physicalResult?.status === 'unsupported' ? physicalResult.reason : unavailable}
+                  {physicalResult?.status === 'unsupported'
+                    ? tm(physicalResult.reason)
+                    : tm(unavailable)}
                 </Typography>
               </Box>
             )}
@@ -520,12 +541,18 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
             >
               {cardData?.type_line && (
                 <Typography variant="caption" color="text.secondary">
-                  Type: {cardData.type_line}
+                  {t('Type: {type}', {
+                    type:
+                      i18n.lang === 'fr' ? frenchTypeLine(cardData.type_line) : cardData.type_line,
+                  })}
                 </Typography>
               )}
               {setCode && (
                 <Typography variant="caption" color="text.secondary">
-                  Set: {cardData?.set_name || setCode} ({setCode})
+                  {i18n.lang === 'fr'
+                    ? t('Set: {code}', { code: setCode })
+                    : // i18n-ignore: English branch, French is just above
+                      `Set: ${cardData?.set_name || setCode} (${setCode})`}
                 </Typography>
               )}
             </Box>

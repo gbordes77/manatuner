@@ -2,9 +2,10 @@ import CloseIcon from '@mui/icons-material/Close'
 import { Box, Button, IconButton, TextField, Typography } from '@mui/material'
 import { useRef, useState } from 'react'
 import { maxComment, safeComment } from './comment.mjs'
+import { useI18n, msg } from '../../i18n'
 
 const hiddenKey = 'manatuner-decision-feedback-hidden'
-const answers = { yes: 'Yes', partly: 'Partly', no: 'No' } as const
+const answers = { yes: msg('Yes'), partly: msg('Partly'), no: msg('No') } as const
 type Answer = keyof typeof answers
 
 function hidden() {
@@ -17,6 +18,8 @@ function hidden() {
 
 // Deliberately receives no props from the analyzer, including deck data.
 export function DecisionFeedback() {
+  const { t, tm } = useI18n()
+
   const [dismissed, setDismissed] = useState(hidden)
   const [answer, setAnswer] = useState<Answer>()
   const [comment, setComment] = useState('')
@@ -60,12 +63,13 @@ export function DecisionFeedback() {
         signal: controller.signal,
       })
       if (response.status === 204) finish(true)
-      else if (response.status === 429) setError('Feedback limit reached. Please try again later.')
+      else if (response.status === 429)
+        setError(msg('Feedback limit reached. Please try again later.'))
       else if (response.status === 400)
-        setError('Please check your comment or send just your answer.')
+        setError(msg('Please check your comment or send just your answer.'))
       else throw Error()
     } catch {
-      setError('We couldn’t confirm delivery. Your reply is still here. Please try again.')
+      setError(msg('We couldn’t confirm delivery. Your reply is still here. Please try again.'))
     } finally {
       clearTimeout(timer)
       setSending(false)
@@ -76,7 +80,7 @@ export function DecisionFeedback() {
   return (
     <Box
       component="aside"
-      aria-label="Optional feedback"
+      aria-label={t('Optional feedback')}
       sx={{
         mt: 2,
         position: 'relative',
@@ -92,7 +96,7 @@ export function DecisionFeedback() {
         '@media print': { display: 'none' },
       }}
     >
-      <Box role="status">{sent && 'Thank you for helping improve ManaTuner.'}</Box>
+      <Box role="status">{sent && t('Thank you for helping improve ManaTuner.')}</Box>
       {!sent && (
         <>
           <Box
@@ -112,10 +116,10 @@ export function DecisionFeedback() {
               fontWeight={650}
               sx={{ fontSize: '0.95rem', pr: 5, '@container (min-width: 710px)': { pr: 0 } }}
             >
-              Did ManaTuner help you make a better deckbuilding decision?
+              {t('Did ManaTuner help you make a better deckbuilding decision?')}
             </Typography>
             <IconButton
-              aria-label="Dismiss for this session"
+              aria-label={t('Dismiss for this session')}
               onClick={() => finish(false)}
               disabled={sending}
               sx={{
@@ -190,7 +194,7 @@ export function DecisionFeedback() {
                       fontSize: '0.9rem',
                     }}
                   >
-                    {answers[value]}
+                    {t(answers[value])}
                   </Box>
                 </Box>
               ))}
@@ -205,10 +209,12 @@ export function DecisionFeedback() {
                 maxRows={5}
                 value={comment}
                 sx={{ mt: 2.5, '& textarea': { fontSize: 16 } }}
-                label="Comment (optional)"
+                label={t('Comment (optional)')}
                 error={!valid}
                 placeholder={
-                  answer === 'yes' ? 'What helped you decide?' : 'What was missing or unclear?'
+                  answer === 'yes'
+                    ? t('What helped you decide?')
+                    : t('What was missing or unclear?')
                 }
                 disabled={sending}
                 inputProps={{ maxLength: maxComment, spellCheck: false }}
@@ -218,8 +224,10 @@ export function DecisionFeedback() {
                 }}
                 helperText={
                   (valid
-                    ? 'Leave out decklists, links and personal details.'
-                    : 'Use a single line of plain text without decklists, links or personal details.') +
+                    ? t('Leave out decklists, links and personal details.')
+                    : t(
+                        'Use a single line of plain text without decklists, links or personal details.'
+                      )) +
                   ' ' +
                   comment.length +
                   '/' +
@@ -228,7 +236,7 @@ export function DecisionFeedback() {
               />
               {error && (
                 <Typography role="alert" color="error" variant="body2" mt={1}>
-                  {error}
+                  {tm(error)}
                 </Typography>
               )}
               <Box display="flex" flexWrap="wrap" alignItems="center" gap={1.5} mt={1.5}>
@@ -239,10 +247,10 @@ export function DecisionFeedback() {
                   onClick={send}
                   sx={{ minHeight: 44, textTransform: 'none' }}
                 >
-                  {sending ? 'Sending…' : 'Send feedback'}
+                  {sending ? t('Sending…') : t('Send feedback')}
                 </Button>
                 <Typography variant="caption" color="text.secondary" sx={{ flex: '1 1 165px' }}>
-                  Private feedback. No deck is attached.
+                  {t('Private feedback. No deck is attached.')}
                 </Typography>
               </Box>
             </>

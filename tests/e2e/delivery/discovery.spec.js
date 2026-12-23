@@ -76,7 +76,8 @@ test('a numeric scenario round-trips across languages without sending or copying
   expect(lookups).toEqual([])
   await page.locator('.mt-links a[href="/analyzer"]').click()
   await expect(page.getByPlaceholder(/paste your decklist/i)).toBeEnabled()
-  await expect(page.locator('head link[hreflang]')).toHaveCount(0)
+  // The analyzer has its own French address since the site became bilingual.
+  await expect(page.locator('head link[hreflang]')).toHaveCount(3)
 })
 
 test('home links open the requested reading track and French calculator', async ({ page }) => {

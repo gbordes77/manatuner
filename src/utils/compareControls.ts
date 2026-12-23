@@ -10,6 +10,7 @@ import {
 } from '../services/deckParser'
 import { ESTIMATE_MODEL, type Model } from './decision'
 import { variantChanges } from './variant'
+import { msg } from '../i18n/message'
 
 export type BoardPlan = { originalDeck: string; swaps: SideboardSwap[] }
 export type CompareOptions = {
@@ -69,7 +70,7 @@ export function buildBoard({ originalDeck, swaps }: BoardPlan) {
       quantity <= 0 ||
       quantity > card.quantity
     )
-      throw new Error('Invalid exchange. Check names, quantities and original zones.')
+      throw new Error(msg('Invalid exchange. Check names, quantities and original zones.'))
     card.quantity -= quantity
   }
   for (const { cardIn, cardOut, quantity } of swaps) {
@@ -124,6 +125,7 @@ const common = {
   ramp: z.literal(false),
   requireTarget: z.literal(false),
   x: z.literal(2),
+  // i18n-ignore: formula of the JSON recipe
   turnRule: z.literal('max(1, payment MV)'),
 }
 const recipe = z
@@ -220,7 +222,7 @@ function resolvePlan(plan: BoardPlan, cards: Count[]): BoardPlan {
 }
 
 export function readCompare(raw: string) {
-  if (raw.length > compareFileLimit) throw new Error('Compare file exceeds 1 MiB.')
+  if (raw.length > compareFileLimit) throw new Error(msg('Compare file exceeds 1 MiB.'))
   const input = JSON.parse(raw)
   // Bound arrays before allocating individual schema diagnostics.
   for (const i of [0, 1]) {
@@ -228,10 +230,11 @@ export function readCompare(raw: string) {
       input?.revisions?.[i]?.cards?.length > DECKLIST_MAX_CARDS ||
       input?.plans?.[i]?.swaps?.length > DECKLIST_MAX_CARDS
     )
-      throw new Error('Too many card entries or exchanges.')
+      throw new Error(msg('Too many card entries or exchanges.'))
   }
   const parsed = recipe.safeParse(input)
-  if (!parsed.success) throw new Error('Invalid Compare recipe, unsupported version or settings.')
+  if (!parsed.success)
+    throw new Error(msg('Invalid Compare recipe, unsupported version or settings.'))
   const data = parsed.data
   const plans: [BoardPlan, BoardPlan] = data.plans ?? [
     { originalDeck: data.revisions[0].deck, swaps: [] },
@@ -264,10 +267,10 @@ export function readCompare(raw: string) {
       variantChanges(declared, r.deck).changes.length ||
       variantChanges(boards[i].deck, r.deck).changes.length
     )
-      throw new Error('The active list, quantities and board plan disagree.')
+      throw new Error(msg('The active list, quantities and board plan disagree.'))
   })
   if (variantChanges(boards[0].deck, boards[1].deck).commanderChanged)
-    throw new Error('The commanders differ.')
+    throw new Error(msg('The commanders differ.'))
   const options: CompareOptions = {
     ...initialCompare,
     model: data.model === 'pool-v1' ? ESTIMATE_MODEL : data.model,

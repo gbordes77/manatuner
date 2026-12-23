@@ -1,7 +1,8 @@
 import { Box, Button, Container, Typography } from '@mui/material'
 import React, { Suspense } from 'react'
 import { Helmet, HelmetProvider } from 'react-helmet-async'
-import { Link, Navigate, Route, Routes, useMatch } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { Link, msg, Navigate, useI18n } from './i18n'
 import { BetaBanner } from './components'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { NotificationProvider } from './components/common/NotificationProvider'
@@ -10,20 +11,23 @@ import { Header } from './components/layout/Header'
 import { AccelerationProvider } from './contexts/AccelerationContext'
 
 // Only HomePage is loaded immediately (landing page)
-import { calculatorRoutes } from './pages/calculators/routes'
+import { calculatorPaths, topics } from './pages/calculators/routes'
+import { LANGUAGES, localizePath, toEnglishPath } from './i18n/routes'
 import { HomePage } from './pages/HomePage'
 
 // MTG-themed loading messages
 const MTG_LOADING_MESSAGES = [
-  { main: 'Tapping mana sources...', sub: 'Calculating probabilities' },
-  { main: 'Shuffling up...', sub: 'Preparing your analysis' },
-  { main: 'Reading the stack...', sub: 'Processing deck data' },
-  { main: 'Resolving triggers...', sub: 'Loading components' },
-  { main: 'Drawing seven...', sub: 'Initializing analyzer' },
+  { main: msg('Tapping mana sources...'), sub: msg('Calculating probabilities') },
+  { main: msg('Shuffling up...'), sub: msg('Preparing your analysis') },
+  { main: msg('Reading the stack...'), sub: msg('Processing deck data') },
+  { main: msg('Resolving triggers...'), sub: msg('Loading components') },
+  { main: msg('Drawing seven...'), sub: msg('Initializing analyzer') },
 ]
 
 // Loading component for Suspense fallback with MTG flavor
 const PageLoader = () => {
+  const { t } = useI18n()
+
   const [messageIndex] = React.useState(() =>
     Math.floor(Math.random() * MTG_LOADING_MESSAGES.length)
   )
@@ -63,10 +67,10 @@ const PageLoader = () => {
           ))}
         </Box>
         <Typography variant="h6" color="text.secondary" fontFamily='"Cinzel", serif'>
-          {message.main}
+          {t(message.main)}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {message.sub}
+          {t(message.sub)}
         </Typography>
       </Box>
     </Container>
@@ -112,30 +116,72 @@ const PrivacyPage = React.lazy(() =>
   }))
 )
 
-const NotFoundPage = () => (
-  <Container maxWidth="sm" sx={{ py: 8, textAlign: 'center' }}>
-    <Helmet>
-      <title>Page not found — ManaTuner</title>
-      <meta name="robots" content="noindex,follow" />
-      <meta name="description" content="This ManaTuner page does not exist." />
-    </Helmet>
-    <Typography variant="h2" fontWeight="bold" color="text.secondary" gutterBottom>
-      404
-    </Typography>
-    <Typography variant="h5" component="h1" gutterBottom>
-      Page not found
-    </Typography>
-    <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-      This page doesn't exist. Maybe your spell fizzled?
-    </Typography>
-    <Button variant="contained" component={Link} to="/">
-      Back to Home
-    </Button>
-  </Container>
-)
+const NotFoundPage = () => {
+  const { t } = useI18n()
+  return (
+    <Container maxWidth="sm" sx={{ py: 8, textAlign: 'center' }}>
+      <Helmet>
+        <title>{t('Page not found — ManaTuner')}</title>
+        <meta name="robots" content="noindex,follow" />
+        <meta name="description" content={t('This ManaTuner page does not exist.')} />
+      </Helmet>
+      <Typography variant="h2" fontWeight="bold" color="text.secondary" gutterBottom>
+        404
+      </Typography>
+      <Typography variant="h5" component="h1" gutterBottom>
+        {t('Page not found')}
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        {t("This page doesn't exist. Maybe your spell fizzled?")}
+      </Typography>
+      <Button variant="contained" component={Link} to="/">
+        {t('Back to Home')}
+      </Button>
+    </Container>
+  )
+}
+
+/**
+ * English path → page. Each page also answers at its French address, with the same element:
+ * React keeps its state (deck, results, open tab) when only the language changes.
+ */
+const pages: Array<[path: string, element: React.ReactElement]> = [
+  ['/', <HomePage />],
+  ['/analyzer', <AnalyzerPage />],
+  ...topics.map((topic): [string, React.ReactElement] => [
+    calculatorPaths[topic].en,
+    <CalculatorPage key={topic} topic={topic} />,
+  ]),
+  ['/guide', <GuidePage />],
+  ['/mathematics', <MathematicsPage />],
+  ['/my-analyses', <MyAnalysesPage />],
+  ['/land-glossary', <LandGlossaryPage />],
+  [
+    '/library',
+    <ErrorBoundary label="Library.Index">
+      <ReferenceArticlesPage />
+    </ErrorBoundary>,
+  ],
+  [
+    '/library/author/:slug',
+    <ErrorBoundary label="Library.Author">
+      <AuthorPage />
+    </ErrorBoundary>,
+  ],
+  [
+    '/library/:slug',
+    <ErrorBoundary label="Library.Article">
+      <ArticleDetailPage />
+    </ErrorBoundary>,
+  ],
+  ['/about', <AboutPage />],
+  ['/privacy', <PrivacyPage />],
+]
 
 function App() {
-  const analyzer = useMatch('/analyzer')
+  const { t } = useI18n()
+
+  const analyzer = toEnglishPath(useLocation().pathname) === '/analyzer'
   return (
     <HelmetProvider>
       <ErrorBoundary>
@@ -151,7 +197,6 @@ function App() {
               {/* Skip navigation for keyboard/screen reader users */}
               <Box
                 component="a"
-                lang="en"
                 href="#main-content"
                 sx={{
                   position: 'absolute',
@@ -179,7 +224,7 @@ function App() {
                   },
                 }}
               >
-                Skip to main content
+                {t('Skip to main content')}
               </Box>
 
               {(!analyzer || !import.meta.env.VITE_FEEDBACK_ENABLED) && <BetaBanner />}
@@ -196,47 +241,17 @@ function App() {
               >
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/analyzer" element={<AnalyzerPage />} />
-                    {calculatorRoutes.map(({ path, lang, topic }) => (
-                      <Route
-                        key={path}
-                        path={path}
-                        element={<CalculatorPage key={path} lang={lang} topic={topic} />}
-                      />
-                    ))}
-                    <Route path="/guide" element={<GuidePage />} />
-                    <Route path="/mathematics" element={<MathematicsPage />} />
-                    <Route path="/my-analyses" element={<MyAnalysesPage />} />
+                    {pages.map(([path, element]) =>
+                      LANGUAGES.map((language) => (
+                        <Route
+                          key={language + path}
+                          path={localizePath(path, language)}
+                          element={element}
+                        />
+                      ))
+                    )}
                     <Route path="/mes-analyses" element={<Navigate to="/my-analyses" replace />} />
-                    <Route path="/land-glossary" element={<LandGlossaryPage />} />
-                    <Route
-                      path="/library"
-                      element={
-                        <ErrorBoundary label="Library.Index">
-                          <ReferenceArticlesPage />
-                        </ErrorBoundary>
-                      }
-                    />
-                    <Route
-                      path="/library/author/:slug"
-                      element={
-                        <ErrorBoundary label="Library.Author">
-                          <AuthorPage />
-                        </ErrorBoundary>
-                      }
-                    />
-                    <Route
-                      path="/library/:slug"
-                      element={
-                        <ErrorBoundary label="Library.Article">
-                          <ArticleDetailPage />
-                        </ErrorBoundary>
-                      }
-                    />
                     <Route path="/reading-list" element={<Navigate to="/library" replace />} />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/privacy" element={<PrivacyPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                   <BootReady />

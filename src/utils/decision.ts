@@ -7,6 +7,7 @@ import { landsOnlyOdds } from '../services/payableSpells'
 import { costNotes } from './spellCost'
 import { recipeModels } from './castabilityRecipe'
 import { comparisonBlockReason, savedSpellResult, COMPARISON_MODEL } from './comparison'
+import { msg, msgf } from '../i18n/message'
 
 // A pair contributes 0.05 or 0.01 points. Round only the bound outwards,
 // and use the same displayed interval for the verdict in the UI and PNG.
@@ -22,8 +23,9 @@ export function tempoInterval(delta: number, margin: number) {
 
 /** Compare answers the lands-only question of the Castability list, with the same function. */
 export const ESTIMATE_MODEL = recipeModels.estimate
-export const estimateContract =
+export const estimateContract = msg(
   'Lands-only estimate, the same calculation as the Castability list. Every colored symbol is paid at once, each with a different land, and lands that enter tapped count as tapped. Active library, duel, on the play, seven cards, no ramp or mulligans. Printed payment only, X=2. Does not require drawing the spell. With ramp on, Compare matches the "lands only" number of the list, not its main number.'
+)
 export type Model = typeof ESTIMATE_MODEL | 'physical-v1'
 type Value = { percentage?: number; reason?: string }
 const library = (r: AnalysisRecord): DeckCard[] =>
@@ -34,17 +36,18 @@ function libraryProblem(r: AnalysisRecord, cards: DeckCard[]): string | undefine
   const count = (list: DeckCard[]) => list.reduce((sum, card) => sum + card.quantity, 0)
   // A saved analysis keeps the land sheets of its time. Two readings cannot be compared.
   if (cards.some((card) => card.isLand) && !hasCurrentHealth(r.analysis))
-    return 'Saved with an older reading of lands. Load this deck and analyze it again.'
+    return msg('Saved with an older reading of lands. Load this deck and analyze it again.')
   for (const card of cards) {
     if (card.resolved !== true || !Number.isSafeInteger(card.quantity) || card.quantity < 1)
-      return 'Missing card data or invalid quantity.'
-    if (card.isLand && !card.landMetadata) return 'Incomplete land data: ' + card.name
+      return msg('Missing card data or invalid quantity.')
+    if (card.isLand && !card.landMetadata)
+      return msgf('Incomplete land data: {name}', { name: card.name })
   }
   if (
     count(cards) !== r.analysis.totalCards ||
     count(cards.filter((card) => card.isLand)) !== r.analysis.totalLands
   )
-    return 'Inconsistent library quantities.'
+    return msg('Inconsistent library quantities.')
 }
 
 function estimator(r: AnalysisRecord, cards: DeckCard[]): (spell: DeckCard) => Value {
@@ -56,7 +59,9 @@ function estimator(r: AnalysisRecord, cards: DeckCard[]): (spell: DeckCard) => V
     return result
       ? { percentage: result.probability * 100 }
       : {
-          reason: 'Printed payment missing or outside the model, such as Phyrexian or snow mana.',
+          reason: msg(
+            'Printed payment missing or outside the model, such as Phyrexian or snow mana.'
+          ),
         }
   }
 }
@@ -111,6 +116,7 @@ export function decision(a: AnalysisRecord, b: AnalysisRecord, model: Model) {
       ramp: false,
       requireTarget: false,
       x: 2,
+      // i18n-ignore: formula of the JSON recipe
       turnRule: 'max(1, payment MV)',
       budget: estimated ? { maxCards: DECKLIST_MAX_CARDS } : { maxStates: 50000 },
     },

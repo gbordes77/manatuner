@@ -1,7 +1,8 @@
 # ManaTuner · 23 décembre 2026
 
-## État courant · 2.11.2
+## État courant · 2.12.0
 
+- **2.12.0, site bilingue EN/FR, 23 décembre :** demande du propriétaire, interdiction « i18n FR » levée. Bouton EN/FR dans l'en-tête, choix gardé sur l'appareil, adresses `/fr/…` (`src/i18n/routes.ts`), textes dans `src/i18n/fr/*.json`, [glossaire](docs/i18n/GLOSSAIRE.md). La phrase anglaise du code sert de clé : une phrase modifiée doit être retraduite. Contrôle : `npm run i18n:check`, `completeness.test.js` et `tests/e2e/delivery/french.spec.js`. Le prérendu passe de 104 à 208 pages. Menu tiroir sous 1 200 px. Validé : 1 546 Vitest, 16 Node, 208 pages, 58 parcours de livraison, anglais identique à la 2.11.2 sur 25 écrans. Trois parcours de `core-flows` échouent, comme sur la 2.11.2 : `probability-recovery` (Selesnya, 86 %) et `result-first` (deux largeurs). Rendu et publication validés par le propriétaire le 23 décembre. Repli : 2.11.2, `3999704`, ou `git revert` puis push.
 - **Première communication, 23 décembre :** étude d'une communauté francophone faite, dossier gardé en local. Rien n'a été posté.
 - **2.11.2, import Arena en français, 23 décembre :** Terrains de base traduits, titres « Réserve », « Commandant » et « Compagnon » lus, cartes trouvées par extension et numéro (`batchFetchPrintings`), fiche vérifiée pour les terrains traduits. Tests : `frenchImport.test.ts`. Reste : une liste française sans numéro passe encore carte par carte. Repli : 2.11.1, `6b2a609`, ou `git revert` puis push.
 - **Terrains, 23 décembre :** trois lots livrés, 2.11.0 (`12052ad`) puis 2.11.1 (`6b2a609`). [Résultats](docs/audits/audit-terrains-2026-12-23/RESULTATS.md) ([page](docs/audits/audit-terrains-2026-12-23/resultats.html)) : 379 terrains faux avant, 67 après. Écart moyen de 3,27 à 0,29 point sur 50 listes neuves. Restent 3 terrains Standard, les filtres et Tron. [Audit](docs/audits/audit-terrains-2026-12-23/RAPPORT.md).

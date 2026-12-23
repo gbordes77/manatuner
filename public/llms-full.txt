@@ -19,7 +19,7 @@ Author: Guillaume Bordes
 - [Colored mana sources](https://www.manatuner.app/mana-sources) · [Sources de mana coloré](https://www.manatuner.app/fr/sources-de-mana)
 - [Commander land drops](https://www.manatuner.app/commander-lands) · [Terrains en Commander](https://www.manatuner.app/fr/terrains-commander)
 
-Compare K and K+1 hits at fixed library size. These are hypergeometric draw probabilities from seven random cards plus natural draws, with an explicit turn-one draw setting. No mulligans, smoothing, ramp, extra draws, sequencing or target spell requirement. Commander uses 99 or 98 drawable cards for one or two commanders. The optional #odds= link contains only numeric settings. No card lookup is needed here. The full analyzer is in English.
+Compare K and K+1 hits at fixed library size. These are hypergeometric draw probabilities from seven random cards plus natural draws, with an explicit turn-one draw setting. No mulligans, smoothing, ramp, extra draws, sequencing or target spell requirement. Commander uses 99 or 98 drawable cards for one or two commanders. The optional #odds= link contains only numeric settings. No card lookup is needed here. Every page of the site also exists in French under /fr, with the same results.
 
 ## Health Score
 

@@ -5,10 +5,13 @@ import React, { useMemo, useState } from 'react'
 import { Box, Button, Typography, ToggleButtonGroup, ToggleButton } from '@mui/material'
 import type { AnalysisRecord } from '../../lib/privacy'
 import { decision, ESTIMATE_MODEL, estimateContract, snapshotChanges } from '../../utils/decision'
-import { formatComparisonDelta, formatComparisonPercentage as pct } from '../../utils/comparison'
+import { formatComparisonDelta, formatComparisonPercentage } from '../../utils/comparison'
 import { analysisDeckText } from '../../utils/analysisText'
+import { useI18n, msg } from '../../i18n'
 
 export function PreviewCoverage({ a }: { a: AnalysisRecord }) {
+  const { t, tm } = useI18n()
+
   const [exact, estimate] = useMemo(
     () => [decision(a, a, 'physical-v1'), decision(a, a, ESTIMATE_MODEL)],
     [a]
@@ -16,15 +19,19 @@ export function PreviewCoverage({ a }: { a: AnalysisRecord }) {
   return (
     <Box sx={{ my: 1 }}>
       <strong>
-        A only · {estimate.coverage}/{estimate.rows.length} estimated · {exact.coverage}/
-        {exact.rows.length} exact
+        {t('A only · {a}/{b} estimated · {c}/{d} exact', {
+          a: estimate.coverage,
+          b: estimate.rows.length,
+          c: exact.coverage,
+          d: exact.rows.length,
+        })}
       </strong>
       <details>
-        <summary style={{ cursor: 'pointer' }}>Model limits before editing</summary>
-        {estimateContract}
+        <summary style={{ cursor: 'pointer' }}>{t('Model limits before editing')}</summary>
+        {tm(estimateContract)}{' '}
         {[...new Set([...estimate.rows, ...exact.rows].map((r) => r.A.reason).filter(Boolean))].map(
           (reason) => (
-            <p key={reason}>{reason}</p>
+            <p key={reason}>{tm(reason)}</p>
           )
         )}
       </details>
@@ -58,6 +65,13 @@ function renderCard(lines: string[]) {
   download(canvas.toDataURL(), 'png')
 }
 
+const sectionName = (section: string) =>
+  section === 'main'
+    ? msg('library')
+    : section === 'sideboard'
+      ? msg('sideboard')
+      : msg('commander')
+
 export function DecisionPanel({
   a,
   b,
@@ -67,6 +81,8 @@ export function DecisionPanel({
   b: AnalysisRecord
   controls?: CompareControls
 }) {
+  const i18n = useI18n()
+  const { t, tn, tm } = i18n
   const [local, update] = useState(initialCompare)
   const current: CompareControls = controls ?? {
     ...local,
@@ -81,7 +97,14 @@ export function DecisionPanel({
     lands: r.analysis.totalLands,
   }))
   const scope = populations
-    .map((p, i) => (i ? 'B ' : 'A ') + p.scope + ' (' + p.cards + ' cards, ' + p.lands + ' lands)')
+    .map(
+      (p, i) =>
+        `${i ? 'B' : 'A'} ` +
+        t('{scope} ({cards} cards, {lands} lands)', {
+          ...p,
+          scope: t(p.scope === 'main' ? 'board::main' : 'board::postboard'),
+        })
+    )
     .join(' → ')
   const [status, setStatus] = useState('')
   const exact = useMemo(() => decision(a, b, 'physical-v1'), [a, b])
@@ -99,7 +122,7 @@ export function DecisionPanel({
   const changes = snapshotChanges(a, b)
   const change =
     changes.length > 3
-      ? changes.length + ' list changes'
+      ? tn('{n} list change', '{n} list changes', changes.length)
       : changes
           .map(
             (c) =>
@@ -107,30 +130,33 @@ export function DecisionPanel({
               c.quantity +
               ' ' +
               c.name +
-              (c.section === 'main' ? '' : ' (' + c.section + ')')
+              (c.section === 'main' ? '' : ` (${t(sectionName(c.section))})`)
           )
-          .join(' · ') || 'Same list'
-  const label = estimated ? 'Estimated · lands only' : 'Exact · potential'
-  const delta = (d: number) => (d === 0 ? '0 points' : formatComparisonDelta(d, ' points'))
+          .join(' · ') || t('Same list')
+  const label = estimated ? t('Estimated · lands only') : t('Exact · potential')
+  const delta = (d: number) =>
+    d === 0 ? t('0 points') : formatComparisonDelta(d, ' ' + t('points'), i18n)
+  const pct = (value?: number) => formatComparisonPercentage(value, i18n)
+  const reasons = (r: (typeof report.rows)[number]) =>
+    [...new Set([r.A.reason, r.B.reason])].map(tm).filter(Boolean).join(' ')
+  const noteOf = (r: (typeof report.rows)[number]) => r.note?.split(' · ').map(tm).join(' · ')
   const lines = row
     ? [
         'ManaTuner   /   ' +
           label +
           '   /   ' +
-          available.length +
-          ' of ' +
-          report.rows.length +
-          ' compared',
+          t('{n} of {total} compared', { n: available.length, total: report.rows.length }),
         change,
         row.name + '   ·   ' + row.cost + '   ·   T' + row.turn,
         pct(row.A.percentage) + ' → ' + pct(row.B.percentage) + '    ' + delta(row.delta!),
-        scope + ' · duel · play · no ramp or mulligan · X=2',
+        scope + ' · ' + t('duel · play · no ramp or mulligan · X=2'),
         estimated
-          ? 'Same calculation as the Castability list. Tapped lands count as tapped.'
-          : 'Legal sequence with foresight. Printed payment only.',
-        'No target draw requirement · mana availability only · ' +
+          ? t('Same calculation as the Castability list. Tapped lands count as tapped.')
+          : t('Legal sequence with foresight. Printed payment only.'),
+        t('No target draw requirement · mana availability only') +
+          ' · ' +
           model +
-          (row.note ? ' · ' + row.note : ''),
+          (row.note ? ' · ' + noteOf(row) : ''),
       ]
     : []
   function save(payload: object, selected?: string) {
@@ -180,27 +206,30 @@ export function DecisionPanel({
         overflowWrap: 'anywhere',
       }}
     >
-      <Typography variant="overline">{scope} · change in percentage points</Typography>
+      <Typography variant="overline">
+        {scope} · {t('change in percentage points')}
+      </Typography>
       <Typography variant="h6" component="h3" color="text.primary">
         {change}
       </Typography>
       {changes.length > 3 && (
         <details open={!!plans?.some((p) => p.swaps.length)}>
-          <summary>Check all differences before interpreting the result</summary>
+          <summary>{t('Check all differences before interpreting the result')}</summary>
           {plans?.map((plan, i) =>
             plan.swaps.map((swap, n) => (
               <Typography variant="body2" key={i + '-' + n}>
-                {i ? 'B' : 'A'} · {swap.quantity}× IN {swap.cardIn} / OUT {swap.cardOut}
+                {i ? 'B' : 'A'} · {t('{quantity}× IN {cardIn} / OUT {cardOut}', { ...swap })}
               </Typography>
             ))
           )}
           <Typography variant="body2">
-            Active library B − A ·{' '}
-            {changes
-              .filter((c) => c.section === 'main')
-              .map((c) => (c.quantity > 0 ? '+' : '') + c.quantity + ' ' + c.name)
-              .join(' · ') || 'No change'}
-            . The delta includes all active changes.
+            {t('Active library B − A · {changes}. The delta includes all active changes.', {
+              changes:
+                changes
+                  .filter((c) => c.section === 'main')
+                  .map((c) => (c.quantity > 0 ? '+' : '') + c.quantity + ' ' + c.name)
+                  .join(' · ') || t('No change'),
+            })}
           </Typography>
         </details>
       )}
@@ -208,7 +237,7 @@ export function DecisionPanel({
         size="small"
         exclusive
         value={model}
-        aria-label="Comparison model"
+        aria-label={t('Comparison model')}
         onChange={(_, m) => {
           if (m) {
             setModel(m)
@@ -227,12 +256,12 @@ export function DecisionPanel({
         }}
       >
         <ToggleButton value={ESTIMATE_MODEL}>
-          Estimated {estimate.coverage}/{estimate.rows.length}
+          {t('Estimated')} {estimate.coverage}/{estimate.rows.length}
         </ToggleButton>
         <ToggleButton value="physical-v1">
-          Exact {exact.coverage}/{exact.rows.length}
+          {t('Exact')} {exact.coverage}/{exact.rows.length}
         </ToggleButton>
-        <ToggleButton value="tempo-v1">Tempo · simulation</ToggleButton>
+        <ToggleButton value="tempo-v1">{t('Tempo · simulation')}</ToggleButton>
       </ToggleButtonGroup>
       {model === 'tempo-v1' ? (
         <>
@@ -247,41 +276,42 @@ export function DecisionPanel({
             share={(lines) => {
               try {
                 renderCard(lines)
-                setStatus('PNG prepared.')
+                setStatus(msg('PNG prepared.'))
               } catch {
-                setStatus('PNG unavailable. Use private JSON.')
+                setStatus(msg('PNG unavailable. Use private JSON.'))
               }
             }}
           />
-          <span role="status">{status}</span>
+          <span role="status">{tm(status)}</span>
         </>
       ) : (
         <>
-          {!report.rows.length && <p>No common library spells to compare.</p>}
+          {!report.rows.length && <p>{t('No common library spells to compare.')}</p>}
           {estimated ? (
             <>
               <Typography variant="body2">
-                Same calculation as the Castability list: lands only, on the play, no ramp or
-                mulligan, X=2. If ramp is counted there, compare with its “lands only” number.
+                {t(
+                  'Same calculation as the Castability list: lands only, on the play, no ramp or mulligan, X=2. If ramp is counted there, compare with its “lands only” number.'
+                )}
               </Typography>
               <details>
-                <summary style={{ cursor: 'pointer' }}>How this estimate works</summary>
-                <Typography variant="body2">{report.assumptions}</Typography>
+                <summary style={{ cursor: 'pointer' }}>{t('How this estimate works')}</summary>
+                <Typography variant="body2">{tm(report.assumptions)}</Typography>
               </details>
             </>
           ) : (
-            <Typography variant="body2">{report.assumptions}</Typography>
+            <Typography variant="body2">{tm(report.assumptions)}</Typography>
           )}
-          {report.blocked && <p>{report.blocked}</p>}
+          {report.blocked && <p>{tm(report.blocked)}</p>}
           {row && (
             <>
               <Box sx={{ mt: 2, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
                 <Typography variant="subtitle2">
                   {label} · T{row.turn}
-                  {row.note && ` · ${row.note}`}
+                  {row.note && ` · ${noteOf(row)}`}
                 </Typography>
                 <select
-                  aria-label="Spell to share"
+                  aria-label={t('Spell to share')}
                   style={{ width: '100%', font: 'inherit', padding: 6, margin: '8px 0' }}
                   value={row.name}
                   onChange={(e) => {
@@ -299,54 +329,59 @@ export function DecisionPanel({
                   {lines[3]}
                 </Typography>
                 <Typography variant="caption">
-                  Text and PNG show this spell and up to three changes. Private JSON includes both
-                  full decks.
+                  {t(
+                    'Text and PNG show this spell and up to three changes. Private JSON includes both full decks.'
+                  )}
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                   <Button
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(lines.join(' · '))
-                        setStatus('Result copied.')
+                        setStatus(msg('Result copied.'))
                       } catch {
                         setStatus(lines.join(' · '))
                       }
                     }}
                   >
-                    Copy result
+                    {t('Copy result')}
                   </Button>
                   <Button
                     onClick={() => {
                       try {
                         renderCard(lines)
-                        setStatus('PNG prepared.')
+                        setStatus(msg('PNG prepared.'))
                       } catch {
-                        setStatus('PNG unavailable. Copy result instead.')
+                        setStatus(msg('PNG unavailable. Copy result instead.'))
                       }
                     }}
                   >
-                    Save PNG
+                    {t('Save PNG')}
                   </Button>
                 </Box>
-                <span role="status">{status}</span>
+                <span role="status">{tm(status)}</span>
               </Box>
             </>
           )}
-          <Button onClick={() => save(report, row?.name)}>Private JSON · both decks</Button>
+          <Button onClick={() => save(report, row?.name)}>{t('Private JSON · both decks')}</Button>
           {report.coverage < report.rows.length && (
             <details>
-              <summary>Unavailable spells ({report.rows.length - report.coverage})</summary>
+              <summary>
+                {t('Unavailable spells ({n})', { n: report.rows.length - report.coverage })}
+              </summary>
               {report.rows
                 .filter((r) => r.delta === undefined)
                 .map((r) => (
                   <p key={r.name}>
-                    {r.name} · {report.blocked || [...new Set([r.A.reason, r.B.reason])].join(' ')}
+                    {r.name} · {report.blocked ? tm(report.blocked) : reasons(r)}
                   </p>
                 ))}
             </details>
           )}
           <details open={estimated}>
-            <summary style={{ cursor: 'pointer' }}>All {label.toLowerCase()} results</summary>
+            <summary style={{ cursor: 'pointer' }}>
+              {t('All {label} results', { label: label.toLowerCase() })}
+            </summary>
             {[...report.rows]
               .sort((l, r) => Number(!!l.lowPriority) - Number(!!r.lowPriority))
               .map((r) => (
@@ -357,19 +392,17 @@ export function DecisionPanel({
                 >
                   <strong>
                     {r.name} · T{r.turn ?? '?'}
-                    {r.note && ` · ${r.note}`}
+                    {r.note && ` · ${noteOf(r)}`}
                   </strong>
                   <br />
                   {pct(r.A.percentage)} → {pct(r.B.percentage)}{' '}
-                  {r.delta !== undefined
-                    ? delta(r.delta)
-                    : [...new Set([r.A.reason, r.B.reason])].join(' ')}
+                  {r.delta !== undefined ? delta(r.delta) : reasons(r)}
                 </Box>
               ))}
           </details>
         </>
       )}
-      <Typography variant="caption">Below · Health Score and deck statistics</Typography>
+      <Typography variant="caption">{t('Below · Health Score and deck statistics')}</Typography>
     </Box>
   )
 }

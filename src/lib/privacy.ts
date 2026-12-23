@@ -8,6 +8,7 @@ import { markBrowserStorageUnavailable } from './browserStorage'
 import { nanoid } from 'nanoid'
 import { z } from 'zod'
 import { normalizeDeckName } from './deckName'
+import { msg, msgf } from '../i18n/message'
 
 /**
  * Analysis record interface
@@ -132,10 +133,12 @@ export class PrivacyStorage {
         error.name === 'QuotaExceededError'
       ) {
         throw new Error(
-          'Browser storage full. No history was changed. Export a backup and delete selected analyses before retrying.'
+          msg(
+            'Browser storage full. No history was changed. Export a backup and delete selected analyses before retrying.'
+          )
         )
       }
-      throw new Error('Browser storage unavailable. No history was changed.')
+      throw new Error(msg('Browser storage unavailable. No history was changed.'))
     }
   }
 
@@ -153,12 +156,14 @@ export class PrivacyStorage {
         }
         if (!text) return []
         const value: unknown = JSON.parse(text)
-        if (!Array.isArray(value)) throw new Error('Expected array')
+        if (!Array.isArray(value)) throw new Error(msg('Expected array'))
         return value
       } catch {
         blocked = true
         warnings.push(
-          `History source ${key} could not be read. Its original data has not been changed.`
+          msgf('History source {key} could not be read. Its original data has not been changed.', {
+            key,
+          })
         )
         return []
       }
@@ -190,7 +195,10 @@ export class PrivacyStorage {
       const envelope = analysisRecordSchema.safeParse(value)
       if (!envelope.success) {
         warnings.push(
-          `History entry ${index + 1} is invalid and hidden. Its original data is retained in storage and JSON export.`
+          msgf(
+            'History entry {v} is invalid and hidden. Its original data is retained in storage and JSON export.',
+            { v: index + 1 }
+          )
         )
         continue
       }
@@ -202,7 +210,10 @@ export class PrivacyStorage {
       const recoveryOnly = !summaryValid || !knownResult
       if (recoveryOnly)
         warnings.push(
-          `“${envelope.data.deckName || 'Unnamed Deck'}”: saved result unavailable. The original deck can be loaded and analyzed again.`
+          msgf(
+            '“{v}”: saved result unavailable. The original deck can be loaded and analyzed again.',
+            { v: envelope.data.deckName || msg('Unnamed Deck') }
+          )
         )
       records.push({
         ...envelope.data,
@@ -223,11 +234,15 @@ export class PrivacyStorage {
     const { raw, blocked } = this.readSources()
     if (blocked)
       throw new Error(
-        'History could not be read. Existing data was preserved; the new analysis was not saved.'
+        msg(
+          'History could not be read. Existing data was preserved; the new analysis was not saved.'
+        )
       )
     if (raw.length >= this.MAX_RECORDS)
       throw new Error(
-        'History limit of 50 reached. Export a backup and delete selected analyses before saving another.'
+        msg(
+          'History limit of 50 reached. Export a backup and delete selected analyses before saving another.'
+        )
       )
     const record: AnalysisRecord = {
       ...analysis,
@@ -277,7 +292,7 @@ export class PrivacyStorage {
     if (typeof window === 'undefined') return
 
     const { raw, blocked } = this.readSources()
-    if (blocked) throw new Error('History could not be read. No analyses were deleted.')
+    if (blocked) throw new Error(msg('History could not be read. No analyses were deleted.'))
     const filtered = raw.filter((value) => {
       const parsed = analysisRecordSchema.safeParse(value)
       return !parsed.success || parsed.data.id !== id
@@ -289,7 +304,9 @@ export class PrivacyStorage {
       localStorage.removeItem(this.LEGACY_KEY)
     } catch {
       throw new Error(
-        'The canonical history was updated, but the legacy source could not be removed. A legacy copy may still appear; its data is preserved.'
+        msg(
+          'The canonical history was updated, but the legacy source could not be removed. A legacy copy may still appear; its data is preserved.'
+        )
       )
     }
   }
@@ -382,7 +399,9 @@ export class PrivacyStorage {
     const { raw, blocked } = this.readSources()
     if (blocked)
       throw new Error(
-        'History source could not be read. Export cannot include that source; original storage is unchanged.'
+        msg(
+          'History source could not be read. Export cannot include that source; original storage is unchanged.'
+        )
       )
     return JSON.stringify(raw, null, 2)
   }
@@ -398,27 +417,32 @@ export class PrivacyStorage {
    * Imports analyses
    */
   static importAnalyses(data: string): HistoryImportResult {
-    if (data.length > 10_000_000) throw new Error('Import exceeds 10 MB. No history was changed.')
+    if (data.length > 10_000_000)
+      throw new Error(msg('Import exceeds 10 MB. No history was changed.'))
     let parsed: unknown
     try {
       parsed = JSON.parse(data)
     } catch {
-      throw new Error('Invalid JSON data. No history was changed.')
+      throw new Error(msg('Invalid JSON data. No history was changed.'))
     }
     if (!Array.isArray(parsed) || parsed.length > this.MAX_RECORDS) {
       throw new Error(
-        'Import must contain an array of at most 50 analyses. No history was changed.'
+        msg('Import must contain an array of at most 50 analyses. No history was changed.')
       )
     }
     const records = parsed.map((value, index) => {
       const envelope = analysisRecordSchema.safeParse(value)
       if (!envelope.success)
-        throw new Error(`Invalid history entry ${index + 1}. No history was changed.`)
+        throw new Error(
+          msgf('Invalid history entry {v}. No history was changed.', { v: index + 1 })
+        )
       if (
         envelope.data.consistency !== undefined &&
         !finite.min(0).max(1).safeParse(envelope.data.consistency).success
       ) {
-        throw new Error(`Invalid score in history entry ${index + 1}. No history was changed.`)
+        throw new Error(
+          msgf('Invalid score in history entry {v}. No history was changed.', { v: index + 1 })
+        )
       }
       const analysis = envelope.data.analysis
       if (
@@ -426,14 +450,16 @@ export class PrivacyStorage {
         analysis !== null &&
         !savedResultSchema.safeParse(analysis).success
       ) {
-        throw new Error(`Invalid result in history entry ${index + 1}. No history was changed.`)
+        throw new Error(
+          msgf('Invalid result in history entry {v}. No history was changed.', { v: index + 1 })
+        )
       }
       return envelope.data
     })
     const { raw, blocked } = this.readSources()
     if (blocked)
       throw new Error(
-        'Existing history could not be read. Import cancelled; original data is unchanged.'
+        msg('Existing history could not be read. Import cancelled; original data is unchanged.')
       )
     const ids = new Set(
       raw
@@ -452,7 +478,9 @@ export class PrivacyStorage {
     })
     if (raw.length + added.length > this.MAX_RECORDS) {
       throw new Error(
-        'Merged history would exceed 50 entries. Export a backup and delete selected analyses before importing. No history was changed.'
+        msg(
+          'Merged history would exceed 50 entries. Export a backup and delete selected analyses before importing. No history was changed.'
+        )
       )
     }
     this.persist([...raw, ...added])
@@ -508,7 +536,7 @@ export const importAnalyses = (file: File): Promise<void> => {
         reject(error)
       }
     }
-    reader.onerror = () => reject(new Error('Failed to read file'))
+    reader.onerror = () => reject(new Error(msg('Failed to read file')))
     reader.readAsText(file)
   })
 }

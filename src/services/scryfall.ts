@@ -75,6 +75,7 @@ const scryfallRequest = async <T>(endpoint: string, signal?: AbortSignal): Promi
     if (!response.ok) {
       throw new HttpError(
         response.status,
+        // i18n-ignore: network query or console log
         `Scryfall API error: ${response.status} ${response.statusText}`
       )
     }
@@ -158,6 +159,7 @@ export const searchCardsByCollection = async (
     )
 
     if (!response.ok) {
+      // i18n-ignore: network query or console log
       throw new Error(`Scryfall collection API error: ${response.status}`)
     }
 
@@ -238,6 +240,7 @@ export const getLandSuggestions = async (colors: string[]): Promise<Card[]> => {
     // Recherche de terrains basiques et non-basiques
     const queries = [
       `t:land (${colors.map((c) => `c:${c}`).join(' OR ')})`,
+      // i18n-ignore: network query or console log
       `t:land produces:${colors.join('')}`,
       `t:land ${colors.map((c) => `produces:${c}`).join(' ')} -t:basic`,
     ]
@@ -258,6 +261,7 @@ export const getLandSuggestions = async (colors: string[]): Promise<Card[]> => {
           allLands.push(...lands)
         }
       } catch (error) {
+        // i18n-ignore: network query or console log
         console.warn(`Land search failed for query: ${query}`, error)
       }
     }

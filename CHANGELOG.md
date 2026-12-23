@@ -77,6 +77,22 @@ Hygiene-only (no product feature, no package version bump). Full journal: `AUDIT
 - Prod live remains **v2.7.9** @ `fdef163` until explicit deploy of `332501d`
 - Do not start T06+ without owner order
 
+## [2.12.0] - 2026-12-23 — ManaTuner in French
+
+### Added
+
+- The whole site exists in French: pages, analyzer, charts, tooltips, errors, text reports, accessibility labels and search metadata. Library article titles keep their original language.
+- An EN/FR switch in the header, on desktop and mobile. It keeps the page, the deck, the results and the open tab, and the choice is remembered on the device.
+- French pages have their own addresses under `/fr`, linked to the English ones for search engines.
+- Numbers and dates follow the chosen language. Calculations, share links, saved analyses, JSON exports and CSV columns are the same in both.
+
+### Changed
+
+- The navigation moves to a drawer below 1,200 px, and the mana symbols leave the header on phones.
+- The prerender retries a page that missed its deadline once, on its own.
+
+_En français : tout le site se lit maintenant en français. Le bouton EN/FR de l'en-tête garde la page, le deck et l'analyse en cours._
+
 ## [2.11.2] - 2026-12-23 — French Arena decklists
 
 ### Fixed

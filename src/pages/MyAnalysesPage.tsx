@@ -44,11 +44,12 @@ import {
 } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useI18n, useLocalizedNavigate, msg } from '../i18n'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { AnalysisRecord, clearAllLocalData, exportAnalyses, PrivacyStorage } from '../lib/privacy'
 import { AppDispatch, persistor } from '../store'
 import { clearAnalyzer, setDeckList, setDeckName } from '../store/slices/analyzerSlice'
+import { deckNameText } from '../utils/deckNameText'
 
 const MANA_COLORS_MAP: Record<string, string> = {
   W: '#F9FAF4',
@@ -66,8 +67,10 @@ const HealthBadge: React.FC<{
   outdated?: boolean
   size?: 'small' | 'large'
 }> = ({ consistency, unavailable, outdated, size = 'large' }) => {
-  if (unavailable) return <Typography color="text.secondary">Health Score unavailable</Typography>
-  if (outdated) return <Typography color="text.secondary">{OLDER_HEALTH}</Typography>
+  const { t, pct } = useI18n()
+  if (unavailable)
+    return <Typography color="text.secondary">{t('Health Score unavailable')}</Typography>
+  if (outdated) return <Typography color="text.secondary">{t(OLDER_HEALTH)}</Typography>
   const percent = Math.round(consistency * 100)
   const { label, severity } = healthScoreBand(percent)
   const color = severity === 'info' ? 'primary' : severity
@@ -79,10 +82,10 @@ const HealthBadge: React.FC<{
         fontWeight="bold"
         color={`${color}.main`}
       >
-        {percent}%
+        {pct(percent)}
       </Typography>
       <Chip
-        label={label}
+        label={t(label)}
         color={color as 'success' | 'primary' | 'warning' | 'error'}
         size="small"
       />
@@ -100,20 +103,22 @@ const AnalysisCard: React.FC<{
   selected: boolean
   onToggleSelect: () => void
 }> = ({ analysis, onLoad, onDelete, compareMode, selected, onToggleSelect }) => {
+  const i18n = useI18n()
+  const { t, tm, num, date: formatDate } = i18n
   const colors: string[] = deckColors(analysis.analysis)
   const totalCards = analysis.analysis?.totalCards || 0
   const totalLands = analysis.analysis?.totalLands || 0
   const incomplete = hasIncompleteLibrary(analysis.analysis)
   const notApplicable = getManaAssessmentNotApplicable(analysis.analysis)
   const avgCMC = incomplete
-    ? 'Unavailable'
+    ? t('Unavailable')
     : notApplicable === 'no-spells'
-      ? 'Not applicable'
-      : (analysis.analysis?.averageCMC?.toFixed(2) ?? '—')
+      ? t('Not applicable')
+      : analysis.analysis?.averageCMC == null
+        ? '—'
+        : num(analysis.analysis.averageCMC, 2)
   const consistency = analysis.consistency ?? analysis.analysis?.consistency ?? 0
-  const date = analysis.date
-    ? new Date(analysis.date).toLocaleDateString()
-    : new Date(analysis.timestamp).toLocaleDateString()
+  const date = formatDate(analysis.date || analysis.timestamp)
 
   return (
     <Card
@@ -152,7 +157,7 @@ const AnalysisCard: React.FC<{
         >
           <Box sx={{ flex: 1, mr: 1 }}>
             <Typography variant="h6" fontWeight="bold" noWrap>
-              {analysis.deckName || 'Unnamed Deck'}
+              {analysis.deckName ? deckNameText(analysis.deckName, i18n) : t('Unnamed Deck')}
             </Typography>
             <Typography variant="caption" color="text.secondary">
               {date}
@@ -177,10 +182,10 @@ const AnalysisCard: React.FC<{
         {/* Health Score */}
         {analysis.recoveryOnly ? (
           <Alert severity="info">
-            Saved result unavailable. Load the original deck to analyze it again.
+            {t('Saved result unavailable. Load the original deck to analyze it again.')}
           </Alert>
         ) : notApplicable ? (
-          <Typography color="text.secondary">Health Score not applicable</Typography>
+          <Typography color="text.secondary">{t('Health Score not applicable')}</Typography>
         ) : (
           <HealthBadge
             consistency={consistency}
@@ -192,7 +197,7 @@ const AnalysisCard: React.FC<{
         {analysis.analysis?.consistencyUnavailable &&
           analysis.analysis?.colorAccessNotes?.map((note: string) => (
             <Typography key={note} variant="caption">
-              {note}
+              {tm(note)}
             </Typography>
           ))}
 
@@ -203,7 +208,7 @@ const AnalysisCard: React.FC<{
               {analysis.recoveryOnly ? '—' : totalCards}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Cards
+              {t('Cards')}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'center' }}>
@@ -211,7 +216,7 @@ const AnalysisCard: React.FC<{
               {analysis.recoveryOnly ? '—' : totalLands}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {incomplete ? 'Confirmed lands' : 'Lands'}
+              {incomplete ? t('Confirmed lands') : t('Lands')}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'center' }}>
@@ -219,7 +224,7 @@ const AnalysisCard: React.FC<{
               {avgCMC}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Avg CMC
+              {t('Avg CMC')}
             </Typography>
           </Box>
         </Box>
@@ -228,7 +233,7 @@ const AnalysisCard: React.FC<{
         {totalCards > 0 && !incomplete && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="caption" color="text.secondary">
-              Land ratio: {((totalLands / totalCards) * 100).toFixed(1)}%
+              {t('Land ratio: {n}%', { n: num((totalLands / totalCards) * 100, 1) })}
             </Typography>
             <LinearProgress
               variant="determinate"
@@ -248,9 +253,9 @@ const AnalysisCard: React.FC<{
               onClick={onLoad}
               sx={{ flex: 1 }}
             >
-              Load in Analyzer
+              {t('Load in Analyzer')}
             </Button>
-            <Tooltip title="Delete this analysis">
+            <Tooltip title={t('Delete this analysis')}>
               <IconButton size="small" color="error" onClick={onDelete}>
                 <DeleteIcon />
               </IconButton>
@@ -265,7 +270,10 @@ const AnalysisCard: React.FC<{
 // ─── Main Page ──────────────────────────────────────────────────────────────
 
 const MyAnalysesPage: React.FC = () => {
-  const navigate = useNavigate()
+  const i18n = useI18n()
+  const { t, tn, tm, href } = i18n
+
+  const navigate = useLocalizedNavigate()
   const dispatch = useDispatch<AppDispatch>()
   const [analyses, setAnalyses] = useState<AnalysisRecord[]>([])
   const [historyWarnings, setHistoryWarnings] = useState<string[]>([])
@@ -290,7 +298,7 @@ const MyAnalysesPage: React.FC = () => {
     try {
       data = exportAnalyses()
     } catch (error) {
-      setHistoryWarnings([error instanceof Error ? error.message : 'Export failed.'])
+      setHistoryWarnings([error instanceof Error ? error.message : msg('Export failed.')])
       return
     }
     const blob = new Blob([data], { type: 'application/json' })
@@ -320,7 +328,7 @@ const MyAnalysesPage: React.FC = () => {
       setDeleteDialog({ open: false })
     } catch (error) {
       setHistoryWarnings([
-        error instanceof Error ? error.message : 'Delete failed. No history was changed.',
+        error instanceof Error ? error.message : msg('Delete failed. No history was changed.'),
       ])
     }
   }
@@ -357,7 +365,12 @@ const MyAnalysesPage: React.FC = () => {
       // Search filter
       if (searchQuery) {
         const q = searchQuery.toLowerCase()
-        if (!(a.deckName || '').toLowerCase().includes(q)) return false
+        if (
+          !deckNameText(a.deckName || '', i18n)
+            .toLowerCase()
+            .includes(q)
+        )
+          return false
       }
       // Color filter
       if (colorFilter.length > 0) {
@@ -404,14 +417,16 @@ const MyAnalysesPage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title="My Saved Deck Analyses | ManaTuner"
-        description="View and manage your saved MTG deck analyses. Compare mana base results, reload past analyses, and track your deck building progress."
+        title={t('My Saved Deck Analyses | ManaTuner')}
+        description={t(
+          'View and manage your saved MTG deck analyses. Compare mana base results, reload past analyses, and track your deck building progress.'
+        )}
         path="/my-analyses"
         noindex
       />
       {historyWarnings.map((message, index) => (
         <Alert severity="warning" key={index} sx={{ mb: 1 }}>
-          {message}
+          {tm(message)}
         </Alert>
       ))}
 
@@ -434,10 +449,10 @@ const MyAnalysesPage: React.FC = () => {
             }}
           >
             <HistoryIcon sx={{ fontSize: { xs: 40, md: 56 }, color: '#1976d2' }} />
-            My Analyses
+            {t('My Analyses')}
           </Typography>
           <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
-            Your saved deck analyses, stored locally in your browser
+            {t('Your saved deck analyses, stored locally in your browser')}
           </Typography>
         </Box>
       </AnimatedContainer>
@@ -464,7 +479,7 @@ const MyAnalysesPage: React.FC = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <StorageIcon sx={{ fontSize: 28 }} />
             <Typography variant="h6" fontWeight={700}>
-              {analyses.length} {analyses.length === 1 ? 'analysis' : 'analyses'} saved
+              {tn('{n} analysis saved', '{n} analyses saved', analyses.length)}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, minWidth: 0 }}>
@@ -487,7 +502,7 @@ const MyAnalysesPage: React.FC = () => {
                     },
                   }}
                 >
-                  Compare
+                  {t('Compare')}
                 </Button>
                 <Button
                   variant="contained"
@@ -501,7 +516,7 @@ const MyAnalysesPage: React.FC = () => {
                     '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' },
                   }}
                 >
-                  Export
+                  {t('Export')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -511,7 +526,7 @@ const MyAnalysesPage: React.FC = () => {
                   disabled={analyses.length === 0}
                   sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}
                 >
-                  Clear All
+                  {t('Clear All')}
                 </Button>
               </>
             ) : (
@@ -529,7 +544,7 @@ const MyAnalysesPage: React.FC = () => {
                     '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' },
                   }}
                 >
-                  Compare Selected ({selectedIds.length}/2)
+                  {t('Compare Selected ({n}/2)', { n: selectedIds.length })}
                 </Button>
                 <Button
                   variant="outlined"
@@ -538,7 +553,7 @@ const MyAnalysesPage: React.FC = () => {
                   onClick={handleCancelCompare}
                   sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </Button>
               </>
             )}
@@ -546,7 +561,7 @@ const MyAnalysesPage: React.FC = () => {
         </Box>
         {compareMode && (
           <Typography variant="body2" sx={{ mt: 1, opacity: 0.9 }}>
-            Select 2 analyses to compare side by side
+            {t('Select 2 analyses to compare side by side')}
           </Typography>
         )}
       </Paper>
@@ -568,12 +583,12 @@ const MyAnalysesPage: React.FC = () => {
             color="text.secondary"
             sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}
           >
-            What you can do here:
+            {t('What you can do here:')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Chip
               icon={<LoadIcon sx={{ fontSize: 16 }} />}
-              label="Load a deck back into Analyzer"
+              label={t('Load a deck back into Analyzer')}
               size="small"
               variant="outlined"
               onClick={() => {}}
@@ -581,7 +596,7 @@ const MyAnalysesPage: React.FC = () => {
             />
             <Chip
               icon={<CompareIcon sx={{ fontSize: 16 }} />}
-              label="Compare 2 builds side by side"
+              label={t('Compare 2 builds side by side')}
               size="small"
               variant="outlined"
               color="secondary"
@@ -590,7 +605,7 @@ const MyAnalysesPage: React.FC = () => {
             />
             <Chip
               icon={<DownloadIcon sx={{ fontSize: 16 }} />}
-              label="Export all as JSON backup"
+              label={t('Export all as JSON backup')}
               size="small"
               variant="outlined"
               onClick={handleExport}
@@ -598,7 +613,7 @@ const MyAnalysesPage: React.FC = () => {
             />
             <Chip
               icon={<DeleteIcon sx={{ fontSize: 16 }} />}
-              label="Delete individually"
+              label={t('Delete individually')}
               size="small"
               variant="outlined"
               sx={{ cursor: 'default' }}
@@ -612,7 +627,7 @@ const MyAnalysesPage: React.FC = () => {
         <Box sx={{ mb: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
           <TextField
             size="small"
-            placeholder="Search by name..."
+            placeholder={t('Search by name...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             InputProps={{
@@ -631,13 +646,13 @@ const MyAnalysesPage: React.FC = () => {
             startAdornment={<SortIcon sx={{ mr: 0.5, fontSize: 20, color: 'text.secondary' }} />}
             sx={{ minWidth: 140 }}
           >
-            <MenuItem value="date">Newest first</MenuItem>
-            <MenuItem value="score">Best score</MenuItem>
-            <MenuItem value="name">Name A-Z</MenuItem>
+            <MenuItem value="date">{t('Newest first')}</MenuItem>
+            <MenuItem value="score">{t('Best score')}</MenuItem>
+            <MenuItem value="name">{t('Name A-Z')}</MenuItem>
           </Select>
           <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
             <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
-              Colors:
+              {t('Colors:')}
             </Typography>
             {WUBRG.map((c) => (
               <Box
@@ -660,7 +675,7 @@ const MyAnalysesPage: React.FC = () => {
             ))}
             {colorFilter.length > 0 && (
               <Chip
-                label="Clear"
+                label={t('Clear')}
                 size="small"
                 onDelete={() => setColorFilter([])}
                 sx={{ ml: 0.5 }}
@@ -684,15 +699,16 @@ const MyAnalysesPage: React.FC = () => {
           <CardContent sx={{ textAlign: 'center', py: 6 }}>
             <AnalyticsIcon sx={{ fontSize: 48, color: '#1976d2', mb: 2 }} />
             <Typography variant="h6" gutterBottom>
-              No saved analyses yet
+              {t('No saved analyses yet')}
             </Typography>
             <Typography
               variant="body2"
               color="text.secondary"
               sx={{ mb: 2, maxWidth: 420, mx: 'auto' }}
             >
-              Analyze a deck and it will be saved in this browser automatically. Card lookups use
-              Scryfall; external requests are described in Privacy. Or open a sample in one click:
+              {t(
+                'Analyze a deck and it will be saved in this browser automatically. Card lookups use Scryfall; external requests are described in Privacy. Or open a sample in one click:'
+              )}
             </Typography>
             <Box
               sx={{
@@ -708,21 +724,21 @@ const MyAnalysesPage: React.FC = () => {
                 variant="outlined"
                 onClick={() => navigate('/analyzer?sample=midrange')}
               >
-                Constructed midrange
+                {t('Constructed midrange')}
               </Button>
               <Button
                 size="small"
                 variant="outlined"
                 onClick={() => navigate('/analyzer?sample=aggro')}
               >
-                Aggro ramp sample
+                {t('Aggro ramp sample')}
               </Button>
               <Button
                 size="small"
                 variant="outlined"
                 onClick={() => navigate('/analyzer?sample=edh')}
               >
-                Commander (100c)
+                {t('Commander (100c)')}
               </Button>
             </Box>
             <Button
@@ -730,17 +746,17 @@ const MyAnalysesPage: React.FC = () => {
               onClick={() => navigate('/analyzer')}
               startIcon={<AnalyticsIcon />}
             >
-              Analyze a Deck
+              {t('Analyze a Deck')}
             </Button>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-              Tip: use Export / Import JSON here once you have at least one saved analysis.
+              {t('Tip: use Export / Import JSON here once you have at least one saved analysis.')}
             </Typography>
           </CardContent>
         </Card>
       ) : filteredAnalyses.length === 0 ? (
         <Paper sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
           <Typography variant="body1" color="text.secondary">
-            No analyses match your filters
+            {t('No analyses match your filters')}
           </Typography>
           <Button
             size="small"
@@ -751,7 +767,7 @@ const MyAnalysesPage: React.FC = () => {
             }}
             sx={{ mt: 1 }}
           >
-            Clear filters
+            {t('Clear filters')}
           </Button>
         </Paper>
       ) : (
@@ -773,27 +789,27 @@ const MyAnalysesPage: React.FC = () => {
 
       {/* Privacy footer */}
       <Box sx={{ mt: 4, display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <Chip label="Analyses stored in this browser" size="small" variant="outlined" />
-        <Button href="/privacy" size="small">
-          External requests & privacy
+        <Chip label={t('Analyses stored in this browser')} size="small" variant="outlined" />
+        <Button href={href('/privacy')} size="small">
+          {t('External requests & privacy')}
         </Button>
-        <Chip label="Full control of your data" size="small" variant="outlined" />
+        <Chip label={t('Full control of your data')} size="small" variant="outlined" />
       </Box>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false })}>
         <DialogTitle>
-          {deleteDialog.all ? 'Clear all analyses?' : 'Delete this analysis?'}
+          {deleteDialog.all ? t('Clear all analyses?') : t('Delete this analysis?')}
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
             {deleteDialog.all
-              ? 'This will permanently delete all your saved analyses. This cannot be undone.'
-              : 'This analysis will be permanently deleted.'}
+              ? t('This will permanently delete all your saved analyses. This cannot be undone.')
+              : t('This analysis will be permanently deleted.')}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog({ open: false })}>Cancel</Button>
+          <Button onClick={() => setDeleteDialog({ open: false })}>{t('Cancel')}</Button>
           <Button
             color="error"
             variant="contained"
@@ -801,7 +817,7 @@ const MyAnalysesPage: React.FC = () => {
               deleteDialog.all ? handleClearAll() : deleteDialog.id && handleDelete(deleteDialog.id)
             }
           >
-            Delete
+            {t('Delete')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -819,7 +835,7 @@ const MyAnalysesPage: React.FC = () => {
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <CompareIcon />
-            <Typography variant="h6">Manabase Comparison</Typography>
+            <Typography variant="h6">{t('Manabase Comparison')}</Typography>
           </Box>
           <IconButton onClick={() => setCompareDialog(false)}>
             <CloseIcon />

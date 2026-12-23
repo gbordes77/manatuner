@@ -25,6 +25,7 @@ import { throwIfAborted } from './http'
 import { LAND_SEED } from '../data/landSeed'
 import { landCacheService } from './landCacheService'
 import { fetchLandData, fetchLandDataBatch, type ScryfallLandData } from './scryfall'
+import { msg } from '../i18n/message'
 
 // =============================================================================
 // CATEGORY DETECTION PATTERNS
@@ -156,8 +157,8 @@ class LandService implements ILandService {
    */
   getCategoryLabelSync(cardName: string): string {
     const meta = this.getLandSync(cardName)
-    if (!meta) return 'Other Land'
-    return LAND_CATEGORY_NAMES[meta.category] || 'Other Land'
+    if (!meta) return msg('Other Land')
+    return LAND_CATEGORY_NAMES[meta.category] || msg('Other Land')
   }
 
   /**
@@ -324,7 +325,7 @@ class LandService implements ILandService {
         (LAND_MANA_COLORS as string[]).includes(symbol)
       )
       reading.producesAny = reading.produces.length >= 5
-      reading.limits = ['Its rules text was not found, so its limits are not checked.']
+      reading.limits = [msg('Its rules text was not found, so its limits are not checked.')]
     }
 
     return {

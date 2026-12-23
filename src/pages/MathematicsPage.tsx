@@ -37,25 +37,30 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { T, useI18n, useLocalizedNavigate, V } from '../i18n'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { SEO } from '../components/common/SEO'
 
 const MathematicsPage: React.FC = () => {
-  const navigate = useNavigate()
+  const { t, href } = useI18n()
+
+  const navigate = useLocalizedNavigate()
 
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title="MTG Manabase Math — Hypergeometric, Karsten, Bellman | ManaTuner"
-        description="Understand default mana estimates, supported exact goldfish potential, saved comparisons and opening-hand simulation, with formulas and research references."
+        title={t('MTG Manabase Math — Hypergeometric, Karsten, Bellman | ManaTuner')}
+        description={t(
+          'Understand default mana estimates, supported exact goldfish potential, saved comparisons and opening-hand simulation, with formulas and research references.'
+        )}
         path="/mathematics"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Article',
-          headline: 'The Mathematics Behind MTG Mana Base Optimization',
-          description:
-            "Hypergeometric distribution, Monte Carlo simulation, and the Bellman equation applied to Magic: The Gathering mana base analysis — based on Frank Karsten's research.",
+          headline: t('The Mathematics Behind MTG Mana Base Optimization'),
+          description: t(
+            "Hypergeometric distribution, Monte Carlo simulation, and the Bellman equation applied to Magic: The Gathering mana base analysis — based on Frank Karsten's research."
+          ),
           image: 'https://www.manatuner.app/og-manatuner.jpg',
           datePublished: '2025-10-01',
           dateModified: '2026-04-13',
@@ -74,10 +79,11 @@ const MathematicsPage: React.FC = () => {
               url: 'https://www.manatuner.app/favicon.svg',
             },
           },
-          mainEntityOfPage: 'https://www.manatuner.app/mathematics',
+          mainEntityOfPage: 'https://www.manatuner.app' + href('/mathematics'),
           citation: [
             {
               '@type': 'ScholarlyArticle',
+              // i18n-ignore: original title of the article
               name: 'How Many Sources Do You Need to Consistently Cast Your Spells?',
               author: 'Frank Karsten',
               datePublished: '2022',
@@ -86,13 +92,14 @@ const MathematicsPage: React.FC = () => {
             },
           ],
           about: [
-            { '@type': 'Thing', name: 'Hypergeometric distribution' },
-            { '@type': 'Thing', name: 'Monte Carlo simulation' },
-            { '@type': 'Thing', name: 'Bellman equation' },
-            { '@type': 'Thing', name: 'Magic: The Gathering manabase' },
+            { '@type': 'Thing', name: t('Hypergeometric distribution') },
+            { '@type': 'Thing', name: t('Monte Carlo simulation') },
+            { '@type': 'Thing', name: t('Bellman equation') },
+            { '@type': 'Thing', name: t('Magic: The Gathering manabase') },
           ],
-          keywords:
-            'mtg mana calculator, hypergeometric distribution, Frank Karsten, Monte Carlo simulation, Bellman equation, mana base probability',
+          keywords: t(
+            'mtg mana calculator, hypergeometric distribution, Frank Karsten, Monte Carlo simulation, Bellman equation, mana base probability'
+          ),
         }}
       />
 
@@ -100,10 +107,9 @@ const MathematicsPage: React.FC = () => {
           SECTION 1 — Hero: Start with the PROBLEM, not the math
           ================================================================ */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Castability opens in Mana estimates by default. Exact goldfish potential is a separate mode
-        with a restricted model. Both exclude mulligans and the chance of drawing the target spell;
-        neither is conditioned on a hand you entered. Saved comparisons use their own fixed
-        lands-only snapshot, described below.
+        {t(
+          'Castability opens in Mana estimates by default. Exact goldfish potential is a separate mode with a restricted model. Both exclude mulligans and the chance of drawing the target spell; neither is conditioned on a hand you entered. Saved comparisons use their own fixed lands-only snapshot, described below.'
+        )}
       </Alert>
       <AnimatedContainer animation="fadeInUp">
         <Box sx={{ textAlign: 'center', mb: 5 }}>
@@ -118,17 +124,18 @@ const MathematicsPage: React.FC = () => {
               fontSize: { xs: '2rem', md: '3rem' },
             }}
           >
-            The Mathematics Behind ManaTuner
+            {t('The Mathematics Behind ManaTuner')}
           </Typography>
           <Typography variant="h5" color="text.secondary" sx={{ maxWidth: 700, mx: 'auto', mb: 3 }}>
-            Casting your spells on curve isn't luck — it's probability. ManaTuner uses rigorous math
-            to estimate what your mana base can deliver.
+            {t(
+              "Casting your spells on curve isn't luck — it's probability. ManaTuner uses rigorous math to estimate what your mana base can deliver."
+            )}
           </Typography>
 
           <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Chip
               icon={<FunctionsIcon />}
-              label="Exact Draw Probabilities"
+              label={t('Exact Draw Probabilities')}
               sx={{
                 bgcolor: '#e3f2fd',
                 '& .MuiTypography-root': { color: 'inherit' },
@@ -138,7 +145,7 @@ const MathematicsPage: React.FC = () => {
             />
             <Chip
               icon={<CasinoIcon />}
-              label="10,000 Simulations"
+              label={t('10,000 Simulations')}
               sx={{
                 bgcolor: '#f3e5f5',
                 '& .MuiTypography-root': { color: 'inherit' },
@@ -148,7 +155,7 @@ const MathematicsPage: React.FC = () => {
             />
             <Chip
               icon={<TrendingUpIcon />}
-              label="Pro-Level Research"
+              label={t('Pro-Level Research')}
               sx={{
                 bgcolor: '#fff3e0',
                 '& .MuiTypography-root': { color: 'inherit' },
@@ -185,16 +192,19 @@ const MathematicsPage: React.FC = () => {
                       color: (theme) => (theme.palette.mode === 'dark' ? '#90caf9' : '#0d47a1'),
                     }}
                   >
-                    How Many Lands?
+                    {t('How Many Lands?')}
                   </Typography>
                 </Box>
                 <Typography variant="body1" paragraph>
-                  Land count changes your chance of hitting land drops on curve. No land count
-                  guarantees the right draws every game.
+                  {t(
+                    'Land count changes your chance of hitting land drops on curve. No land count guarantees the right draws every game.'
+                  )}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  <strong>ManaTuner calculates</strong> an estimate of having enough mana each turn,
-                  based on your curve.
+                  <T>
+                    <strong>ManaTuner calculates</strong> an estimate of having enough mana each
+                    turn, based on your curve.
+                  </T>
                 </Typography>
               </Paper>
             </AnimatedContainer>
@@ -219,16 +229,20 @@ const MathematicsPage: React.FC = () => {
                       color: (theme) => (theme.palette.mode === 'dark' ? '#a5d6a7' : '#1b5e20'),
                     }}
                   >
-                    How Many Sources per Color?
+                    {t('How Many Sources per Color?')}
                   </Typography>
                 </Box>
                 <Typography variant="body1" paragraph>
-                  Having enough lands is only half the puzzle. You need the <em>right colors</em> at
-                  the right time. {KARSTEN_UU_REFERENCE}
+                  <T>
+                    Having enough lands is only half the puzzle. You need the <em>right colors</em>{' '}
+                    at the right time. <V>{t(KARSTEN_UU_REFERENCE)}</V>
+                  </T>
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  <strong>ManaTuner tells you</strong> source-count guidelines for each color your
-                  deck needs under the published assumptions.
+                  <T>
+                    <strong>ManaTuner tells you</strong> source-count guidelines for each color your
+                    deck needs under the published assumptions.
+                  </T>
                 </Typography>
               </Paper>
             </AnimatedContainer>
@@ -237,10 +251,9 @@ const MathematicsPage: React.FC = () => {
       </Box>
 
       <Alert severity="warning" sx={{ mb: 4 }}>
-        Exact hypergeometric draws do not make every casting estimate exact. Mana estimates pay
-        every colored symbol with a different land and approximate conditional lands and ramp; exact
-        mode refuses unsupported cases or those exceeding its calculation budget. Hand scores
-        describe opening hands, not win rate.
+        {t(
+          'Exact hypergeometric draws do not make every casting estimate exact. Mana estimates pay every colored symbol with a different land and approximate conditional lands and ramp; exact mode refuses unsupported cases or those exceeding its calculation budget. Hand scores describe opening hands, not win rate.'
+        )}
       </Alert>
       {/* ================================================================
           SECTION 3 — Three Engines, Three Questions
@@ -252,58 +265,64 @@ const MathematicsPage: React.FC = () => {
             variant="overline"
             sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: 2 }}
           >
-            How It Works
+            {t('How It Works')}
           </Typography>
           <Typography variant="h4" component="h2" fontWeight={700} color="text.primary">
             <CompareArrowsIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-            Three Engines, Three Questions
+            {t('Three Engines, Three Questions')}
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{ maxWidth: 700, mx: 'auto', mt: 1 }}
           >
-            ManaTuner uses three mathematical models. Each answers a different question about your
-            deck.
+            {t(
+              'ManaTuner uses three mathematical models. Each answers a different question about your deck.'
+            )}
           </Typography>
         </Box>
 
         <Grid container spacing={3}>
           {[
             {
-              tab: 'Castability Tab',
-              engine: 'Estimates or supported exact goldfish',
+              tab: t('Castability Tab'),
+              engine: t('Estimates or supported exact goldfish'),
               icon: <FunctionsIcon sx={{ fontSize: 32 }} />,
-              question: 'Can I cast this spell on curve?',
-              detail:
-                'Mana estimates approximate mana availability. Exact goldfish potential checks whether at least one legal sequence exists within its supported model, with foresight of the drawn history. Both assume the target spell is available.',
+              question: t('Can I cast this spell on curve?'),
+              detail: t(
+                'Mana estimates approximate mana availability. Exact goldfish potential checks whether at least one legal sequence exists within its supported model, with foresight of the drawn history. Both assume the target spell is available.'
+              ),
               color: '#0d47a1',
               bgColor: '#e3f2fd',
-              example:
-                'Compare the same spell, target turn and settings before interpreting a change.',
+              example: t(
+                'Compare the same spell, target turn and settings before interpreting a change.'
+              ),
             },
             {
-              tab: 'Recommendations',
-              engine: "Frank Karsten's Research",
+              tab: t('Recommendations'),
+              engine: t("Frank Karsten's Research"),
               icon: <TrendingUpIcon sx={{ fontSize: 32 }} />,
-              question: 'How many sources do I need?',
-              detail:
-                "Based on Frank Karsten's published simulations: targets are conditional on enough lands after London mulligans, at 89 + mana value percent (90–96% for published turns). These are deckbuilding guidelines.",
+              question: t('How many sources do I need?'),
+              detail: t(
+                "Based on Frank Karsten's published simulations: targets are conditional on enough lands after London mulligans, at 89 + mana value percent (90–96% for published turns). These are deckbuilding guidelines."
+              ),
               color: '#1b5e20',
               bgColor: '#e8f5e9',
-              example: 'For a two-mana spell, the published conditional target is 91%.',
+              example: t('For a two-mana spell, the published conditional target is 91%.'),
             },
             {
-              tab: 'Mulligan Tab',
-              engine: 'Monte Carlo simulation',
+              tab: t('Mulligan Tab'),
+              engine: t('Monte Carlo simulation'),
               icon: <CasinoIcon sx={{ fontSize: 32 }} />,
-              question: 'What do my opening hands look like?',
-              detail:
-                '10,000 random seven-card hands from your main deck by default, sorted by land count and by a first-turns score for the selected archetype. The score is not a win probability.',
+              question: t('What do my opening hands look like?'),
+              detail: t(
+                '10,000 random seven-card hands from your main deck by default, sorted by land count and by a first-turns score for the selected archetype. The score is not a win probability.'
+              ),
               color: '#9c27b0',
               bgColor: '#f3e5f5',
-              example:
-                'A 60-card deck with 24 lands draws two to four lands in about 77% of its opening hands.',
+              example: t(
+                'A 60-card deck with 24 lands draws two to four lands in about 77% of its opening hands.'
+              ),
             },
           ].map((item, index) => (
             <Grid item xs={12} md={4} key={index}>
@@ -346,7 +365,7 @@ const MathematicsPage: React.FC = () => {
                       </Box>
                     </Box>
                     <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-                      "{item.question}"
+                      {t('"{question}"', { question: item.question })}
                     </Typography>
                     <Typography
                       variant="body2"
@@ -384,10 +403,10 @@ const MathematicsPage: React.FC = () => {
         }}
       >
         <Typography variant="h5" fontWeight={700} color="#a83b00" gutterBottom>
-          Why do castability estimates differ from Karsten targets?
+          {t('Why do castability estimates differ from Karsten targets?')}
         </Typography>
         <Typography variant="body1" paragraph>
-          The calculation and the reference table measure different events:
+          {t('The calculation and the reference table measure different events:')}
         </Typography>
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>
@@ -406,13 +425,12 @@ const MathematicsPage: React.FC = () => {
                 sx={{ color: (theme) => (theme.palette.mode === 'dark' ? '#90caf9' : '#0d47a1') }}
                 gutterBottom
               >
-                Mana estimates: mana available without mulligans
+                {t('Mana estimates: mana available without mulligans')}
               </Typography>
               <Typography variant="body2">
-                This estimates mana availability from the opening hand and draws through the target
-                turn. It assumes the spell is available and applies no mulligan policy. All colored
-                symbols are paid at once, each by a different land. Conditional lands and
-                acceleration are approximated.
+                {t(
+                  'This estimates mana availability from the opening hand and draws through the target turn. It assumes the spell is available and applies no mulligan policy. All colored symbols are paid at once, each by a different land. Conditional lands and acceleration are approximated.'
+                )}
               </Typography>
             </Paper>
           </Grid>
@@ -432,12 +450,12 @@ const MathematicsPage: React.FC = () => {
                 sx={{ color: (theme) => (theme.palette.mode === 'dark' ? '#a5d6a7' : '#1b5e20') }}
                 gutterBottom
               >
-                Karsten: conditional color consistency
+                {t('Karsten: conditional color consistency')}
               </Typography>
               <Typography variant="body2">
-                The published model applies a specified London mulligan policy and conditions on
-                drawing enough lands. Its target is 89% plus the mana value in percentage points
-                (91% for a two-mana spell). This is a different probability.
+                {t(
+                  'The published model applies a specified London mulligan policy and conditions on drawing enough lands. Its target is 89% plus the mana value in percentage points (91% for a two-mana spell). This is a different probability.'
+                )}
               </Typography>
             </Paper>
           </Grid>
@@ -446,7 +464,9 @@ const MathematicsPage: React.FC = () => {
           variant="body2"
           sx={{ mt: 2, fontWeight: 600, color: '#a83b00', textAlign: 'center' }}
         >
-          A conditional source target cannot be compared directly with unconditional castability.
+          {t(
+            'A conditional source target cannot be compared directly with unconditional castability.'
+          )}
         </Typography>
       </Paper>
 
@@ -459,10 +479,10 @@ const MathematicsPage: React.FC = () => {
             variant="overline"
             sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: 2 }}
           >
-            Castability Tab
+            {t('Castability Tab')}
           </Typography>
           <Typography variant="h4" component="h2" fontWeight={700} color="text.primary">
-            Two Ways to Read Your Odds
+            {t('Two Ways to Read Your Odds')}
           </Typography>
         </Box>
 
@@ -475,23 +495,23 @@ const MathematicsPage: React.FC = () => {
                 gutterBottom
                 sx={{ color: (theme) => (theme.palette.mode === 'dark' ? '#a5d6a7' : '#1b5e20') }}
               >
-                Mana estimates (default)
+                {t('Mana estimates (default)')}
               </Typography>
               <Typography variant="body2" paragraph>
-                <strong>Event:</strong> estimated mana availability from random opening hands and
-                draws through the target turn, assuming the spell is already available.
+                <T>
+                  <strong>Event:</strong> estimated mana availability from random opening hands and
+                  draws through the target turn, assuming the spell is already available.
+                </T>
               </Typography>
               <Typography variant="body2" paragraph>
-                Realistic includes land-draw uncertainty. Best case conditions on having enough
-                lands. Colored and hybrid symbols are paid together by distinct lands. Conditional
-                lands and ramp are approximated using the selected ramp and removal settings. Each
-                land is read from its own rules text, and a search land makes any color of the lands
-                it can find in your deck. Lands whose mana depends on the rest of the game are named
-                under “How this is calculated”.
+                {t(
+                  'Realistic includes land-draw uncertainty. Best case conditions on having enough lands. Colored and hybrid symbols are paid together by distinct lands. Conditional lands and ramp are approximated using the selected ramp and removal settings. Each land is read from its own rules text, and a search land makes any color of the lands it can find in your deck. Lands whose mana depends on the rest of the game are named under “How this is calculated”.'
+                )}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                These are two views within Estimate mode, not the choice between Estimate and Exact.
-                Neither evaluates your specific observed hand or includes mulligans.
+                {t(
+                  'These are two views within Estimate mode, not the choice between Estimate and Exact. Neither evaluates your specific observed hand or includes mulligans.'
+                )}
               </Typography>
             </Paper>
           </Grid>
@@ -504,22 +524,28 @@ const MathematicsPage: React.FC = () => {
                 gutterBottom
                 sx={{ color: (theme) => (theme.palette.mode === 'dark' ? '#90caf9' : '#0d47a1') }}
               >
-                Exact goldfish potential (supported cases)
+                {t('Exact goldfish potential (supported cases)')}
               </Typography>
               <Typography variant="body2" paragraph>
-                <strong>Event:</strong> at least one legal mana sequence can pay the cost by the
-                target turn under the represented resource model. Choices can use the full drawn
-                history, so this is an upper bound for play without foresight.
+                <T>
+                  <strong>Event:</strong> at least one legal mana sequence can pay the cost by the
+                  target turn under the represented resource model. Choices can use the full drawn
+                  history, so this is an upper bound for play without foresight.
+                </T>
               </Typography>
               <Typography variant="body2" paragraph>
-                This mode uses 0% removal and 100% ramp survival, regardless of Estimate settings.
-                It excludes mulligans and drawing the target spell. Unsupported mechanics or a
-                calculation exceeding the budget produce no percentage, not 0%.
+                {t(
+                  'This mode uses 0% removal and 100% ramp survival, regardless of Estimate settings. It excludes mulligans and drawing the target spell. Unsupported mechanics or a calculation exceeding the budget produce no percentage, not 0%.'
+                )}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                <Link href="/analyzer?sample=exact">Try the basic-land exact example</Link>: 24
-                Plains and 36 Savannah Lions. This is a synthetic test fixture, not a legal
-                tournament decklist.
+                <T>
+                  <Link href={href('/analyzer?sample=exact')}>
+                    Try the basic-land exact example
+                  </Link>
+                  : 24 Plains and 36 Savannah Lions. This is a synthetic test fixture, not a legal
+                  tournament decklist.
+                </T>
               </Typography>
             </Paper>
           </Grid>
@@ -535,54 +561,38 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="subtitle2" fontWeight={700} gutterBottom>
-                Saved results and three ways to compare
+                {t('Saved results and three ways to compare')}
               </Typography>
               <Typography variant="body2">
-                Saved per-spell probabilities use physical-v1 lands-only potential, on the play,
-                with no mulligans or ramp and X=2. They exclude drawing the target spell and refuse
-                unsupported mechanics. They do not reproduce the interactive Castability settings.
-                Compare only calculated rows under this shared contract; unavailable values are not
-                zero. The Health Score is the average chance that lands pay for a spell on its turn,
-                before ramp. Mulligan describes opening hands instead.
+                {t(
+                  'Saved per-spell probabilities use physical-v1 lands-only potential, on the play, with no mulligans or ramp and X=2. They exclude drawing the target spell and refuse unsupported mechanics. They do not reproduce the interactive Castability settings. Compare only calculated rows under this shared contract; unavailable values are not zero. The Health Score is the average chance that lands pay for a spell on its turn, before ramp. Mulligan describes opening hands instead.'
+                )}
               </Typography>
               <Typography variant="body2" sx={{ mt: 1 }}>
-                Estimated (joint-lands-v1) is the calculation of the Castability list, lands only:
-                among 6 + T cards, every colored symbol is paid at once by a different land, and
-                lands that enter tapped count as tapped. It opens first. Exact asks whether some
-                land sequence can pay with foresight and refuses more decks. Tempo (tempo-v1)
-                samples ordered draws and checks whether any legal sequence pays on T. Only a
-                separate event requiring the spell in hand could describe drawing and paying for it.
-                None predicts wins.
+                {t(
+                  'Estimated (joint-lands-v1) is the calculation of the Castability list, lands only: among 6 + T cards, every colored symbol is paid at once by a different land, and lands that enter tapped count as tapped. It opens first. Exact asks whether some land sequence can pay with foresight and refuses more decks. Tempo (tempo-v1) samples ordered draws and checks whether any legal sequence pays on T. Only a separate event requiring the spell in hand could describe drawing and paying for it. None predicts wins.'
+                )}
               </Typography>
               <details style={{ marginTop: 12 }}>
-                <summary>Check the calculation and its limits</summary>
+                <summary>{t('Check the calculation and its limits')}</summary>
                 <p>
-                  Burn with 20 Mountains in 60 cards has 1 − [C(40,8) + 20 C(40,7)] / C(60,8) =
-                  82.421159% for RR on turn two. In Dimir a fourth land drawn on turn four may be a
-                  tapped Reef. In Rakdos, Haunted Ridge cannot pay for Thoughtseize on turn one.
-                  With two partners in Commander, draw from 98, excluding both partners. Compare
-                  evaluates common library spells only, without multiplayer interactions.
+                  {t(
+                    'Burn with 20 Mountains in 60 cards has 1 − [C(40,8) + 20 C(40,7)] / C(60,8) = 82.421159% for RR on turn two. In Dimir a fourth land drawn on turn four may be a tapped Reef. In Rakdos, Haunted Ridge cannot pay for Thoughtseize on turn one. With two partners in Commander, draw from 98, excluding both partners. Compare evaluates common library spells only, without multiplayer interactions.'
+                  )}
                 </p>
                 <p>
-                  Use the same payment and turn on each side. T is the printed payment value,
-                  minimum one. The estimate and Tempo allow different verified sizes up to 250.
-                  Tempo stops at turn eight. Exact requires equal sizes. All exclude ramp and
-                  mulligans. Tempo can also draw on turn one. Shock and pain costs assume sufficient
-                  life.
+                  {t(
+                    'Use the same payment and turn on each side. T is the printed payment value, minimum one. The estimate and Tempo allow different verified sizes up to 250. Tempo stops at turn eight. Exact requires equal sizes. All exclude ramp and mulligans. Tempo can also draw on turn one. Shock and pain costs assume sufficient life.'
+                  )}
                 </p>
                 <p>
-                  Tempo pairs partial shuffles using Mulberry32 and the same random ranks. Each land
-                  pays once. Land drops respect draw order, entry and permanent face choices with
-                  knowledge through T. For 2,000 or 10,000 pairs, subtract the A-only success rate
-                  from the B-only rate. Each discordant tail uses n · KL(observed ∥ candidate) ≤
-                  ln(80) for its binomial interval. Combine opposite endpoints and show the larger
-                  distance from the estimate. The 95% bound concerns one comparison, excluding model
-                  errors and multiple testing. Marginal bounds use ln(40). Reuse the same seed, data
-                  and version for replay.
+                  {t(
+                    'Tempo pairs partial shuffles using Mulberry32 and the same random ranks. Each land pays once. Land drops respect draw order, entry and permanent face choices with knowledge through T. For 2,000 or 10,000 pairs, subtract the A-only success rate from the B-only rate. Each discordant tail uses n · KL(observed ∥ candidate) ≤ ln(80) for its binomial interval. Combine opposite endpoints and show the larger distance from the estimate. The 95% bound concerns one comparison, excluding model errors and multiple testing. Marginal bounds use ln(40). Reuse the same seed, data and version for replay.'
+                  )}
                 </p>
               </details>
               <Typography variant="body2">
-                Check the Land Glossary for entry conditions and exclusions.
+                {t('Check the Land Glossary for entry conditions and exclusions.')}
               </Typography>
             </Paper>
           </Grid>
@@ -599,19 +609,20 @@ const MathematicsPage: React.FC = () => {
             variant="overline"
             sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: 2 }}
           >
-            For the Curious
+            {t('For the Curious')}
           </Typography>
           <Typography variant="h4" component="h2" fontWeight={700} color="text.primary">
             <ScienceIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-            The Math Under the Hood
+            {t('The Math Under the Hood')}
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{ maxWidth: 600, mx: 'auto', mt: 1 }}
           >
-            You don't need to understand any of this to use ManaTuner — but if you're curious,
-            here's exactly how it works.
+            {t(
+              "You don't need to understand any of this to use ManaTuner — but if you're curious, here's exactly how it works."
+            )}
           </Typography>
         </Box>
 
@@ -644,20 +655,19 @@ const MathematicsPage: React.FC = () => {
               </Box>
               <Box>
                 <Typography variant="h6" fontWeight={700}>
-                  Hypergeometric Distribution
+                  {t('Hypergeometric Distribution')}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  The core formula behind castability
+                  {t('The core formula behind castability')}
                 </Typography>
               </Box>
             </Box>
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body1" paragraph>
-              Imagine a bag with 60 marbles: 14 red and 46 other colors. You grab 7 at random. What
-              are the odds you got at least one red? That's what the hypergeometric distribution
-              calculates — except the "marbles" are your cards and the "red" ones are your mana
-              sources.
+              {t(
+                'Imagine a bag with 60 marbles: 14 red and 46 other colors. You grab 7 at random. What are the odds you got at least one red? That\'s what the hypergeometric distribution calculates — except the "marbles" are your cards and the "red" ones are your mana sources.'
+              )}
             </Typography>
 
             <Paper
@@ -672,7 +682,7 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="overline" color="#1565c0" fontWeight={700}>
-                The Formula
+                {t('The Formula')}
               </Typography>
               <Typography
                 variant="h5"
@@ -684,10 +694,10 @@ const MathematicsPage: React.FC = () => {
 
             <Grid container spacing={2} sx={{ mb: 2 }}>
               {[
-                { var: 'N', desc: 'Cards in deck (60)', example: '60' },
-                { var: 'K', desc: 'Mana sources you have', example: '14 red sources' },
-                { var: 'n', desc: "Cards you've seen", example: '7 (opening hand)' },
-                { var: 'k', desc: 'Sources you need', example: '1 red source' },
+                { var: 'N', desc: t('Cards in deck (60)'), example: '60' },
+                { var: 'K', desc: t('Mana sources you have'), example: t('14 red sources') },
+                { var: 'n', desc: t("Cards you've seen"), example: t('7 (opening hand)') },
+                { var: 'k', desc: t('Sources you need'), example: t('1 red source') },
               ].map((item, i) => (
                 <Grid item xs={6} md={3} key={i}>
                   <Paper sx={{ p: 2, textAlign: 'center', borderRadius: 2 }}>
@@ -720,10 +730,12 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="body2" fontWeight={600} color="#2e7d32">
-                <strong>Concrete example:</strong> 14 red sources in a 60-card deck, opening hand of
-                7 cards. Probability of at least 1 red source = <strong>86.1%</strong>. That means
-                roughly 1 in 7 opening hands contain no red source. This draw event differs from
-                Karsten’s conditional casting target with its stated mulligan policy.
+                <T>
+                  <strong>Concrete example:</strong> 14 red sources in a 60-card deck, opening hand
+                  of 7 cards. Probability of at least 1 red source = <strong>86.1%</strong>. That
+                  means roughly 1 in 7 opening hands contain no red source. This draw event differs
+                  from Karsten’s conditional casting target with its stated mulligan policy.
+                </T>
               </Typography>
             </Paper>
           </AccordionDetails>
@@ -758,37 +770,41 @@ const MathematicsPage: React.FC = () => {
               </Box>
               <Box>
                 <Typography variant="h6" fontWeight={700}>
-                  Monte Carlo Simulation
+                  {t('Monte Carlo Simulation')}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  10,000 samples per kept-hand size
+                  {t('10,000 samples per kept-hand size')}
                 </Typography>
               </Box>
             </Box>
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body1" paragraph>
-              The simulator shuffles the main deck and draws 10,000 opening hands by default. It
-              counts their lands and scores their first turns. This is not a simulation of complete
-              games or win rate.
+              {t(
+                'The simulator shuffles the main deck and draws 10,000 opening hands by default. It counts their lands and scores their first turns. This is not a simulation of complete games or win rate.'
+              )}
             </Typography>
 
             <Grid container spacing={2} sx={{ my: 2 }}>
               {[
                 {
                   step: '1',
-                  title: 'Shuffle',
-                  text: 'Your main-deck cards are randomly shuffled using an unbiased algorithm (Fisher-Yates)',
+                  title: t('Shuffle'),
+                  text: t(
+                    'Your main-deck cards are randomly shuffled using an unbiased algorithm (Fisher-Yates)'
+                  ),
                 },
                 {
                   step: '2',
-                  title: 'Draw',
-                  text: 'Seven cards are drawn, as at the start of a game.',
+                  title: t('Draw'),
+                  text: t('Seven cards are drawn, as at the start of a game.'),
                 },
                 {
                   step: '3',
-                  title: 'Describe',
-                  text: 'Count the lands, then score mana use, curve, colors and early plays for your archetype.',
+                  title: t('Describe'),
+                  text: t(
+                    'Count the lands, then score mana use, curve, colors and early plays for your archetype.'
+                  ),
                 },
               ].map((item, i) => (
                 <Grid item xs={12} md={4} key={i}>
@@ -829,10 +845,13 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="body2" fontWeight={600} color="#7b1fa2">
-                <strong>Why both?</strong> The hypergeometric formula gives exact draw probabilities
-                under sampling without replacement. Monte Carlo can check simple draw events against
-                those answers. Hand scores additionally depend on the scoring model and sampling
-                uncertainty; this does not establish the accuracy of every castability estimate.
+                <T>
+                  <strong>Why both?</strong> The hypergeometric formula gives exact draw
+                  probabilities under sampling without replacement. Monte Carlo can check simple
+                  draw events against those answers. Hand scores additionally depend on the scoring
+                  model and sampling uncertainty; this does not establish the accuracy of every
+                  castability estimate.
+                </T>
               </Typography>
             </Paper>
           </AccordionDetails>
@@ -867,27 +886,30 @@ const MathematicsPage: React.FC = () => {
               </Box>
               <Box>
                 <Typography variant="h6" fontWeight={700}>
-                  Frank Karsten's Research
+                  {t("Frank Karsten's Research")}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  The gold standard for mana base construction
+                  {t('The gold standard for mana base construction')}
                 </Typography>
               </Box>
             </Box>
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body1" paragraph>
-              Frank Karsten is a <strong>Magic Pro Tour Hall of Famer</strong> and PhD
-              mathematician. His{' '}
-              <Link
-                href={KARSTEN_REFERENCE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                sx={{ fontWeight: 600 }}
-              >
-                2022 research
-              </Link>{' '}
-              provides this reference for 60 cards with 25 lands. {KARSTEN_REFERENCE_SCOPE}
+              <T>
+                Frank Karsten is a <strong>Magic Pro Tour Hall of Famer</strong> and PhD
+                mathematician. His{' '}
+                <Link
+                  href={KARSTEN_REFERENCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ fontWeight: 600 }}
+                >
+                  2022 research
+                </Link>{' '}
+                provides this reference for 60 cards with 25 lands.{' '}
+                <V>{t(KARSTEN_REFERENCE_SCOPE)}</V>
+              </T>
             </Typography>
 
             <TableContainer component={Paper} sx={{ my: 3, borderRadius: 2 }}>
@@ -901,26 +923,26 @@ const MathematicsPage: React.FC = () => {
                     }}
                   >
                     <TableCell>
-                      <Typography fontWeight={700}>Mana Cost</Typography>
+                      <Typography fontWeight={700}>{t('Mana Cost')}</Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography fontWeight={700}>Turn 1</Typography>
+                      <Typography fontWeight={700}>{t('Turn 1')}</Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography fontWeight={700}>Turn 2</Typography>
+                      <Typography fontWeight={700}>{t('Turn 2')}</Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography fontWeight={700}>Turn 3</Typography>
+                      <Typography fontWeight={700}>{t('Turn 3')}</Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <Typography fontWeight={700}>Turn 4</Typography>
+                      <Typography fontWeight={700}>{t('Turn 4')}</Typography>
                     </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {KARSTEN_REFERENCE_TABLE.map((row, i) => (
                     <TableRow key={i} sx={{ '&:hover': { bgcolor: '#f5f5f5' } }}>
-                      <TableCell>{row.cost}</TableCell>
+                      <TableCell>{t(row.cost)}</TableCell>
                       <TableCell align="center">
                         <Chip label={row.t1} size="small" sx={{ fontWeight: 700 }} />
                       </TableCell>
@@ -940,15 +962,15 @@ const MathematicsPage: React.FC = () => {
             </TableContainer>
 
             <Typography variant="body2" color="text.secondary">
-              <strong>How to read this:</strong> {KARSTEN_UU_REFERENCE}
+              <strong>{t('How to read this:')}</strong> {t(KARSTEN_UU_REFERENCE)}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              {KARSTEN_MULLIGAN_POLICY}
+              {t(KARSTEN_MULLIGAN_POLICY)}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              The table is a color-consistency reference, not a guarantee of land drops or a
-              recommendation to remove a particular spell. ManaTuner’s default no-mulligan estimate
-              answers a different question.
+              {t(
+                'The table is a color-consistency reference, not a guarantee of land drops or a recommendation to remove a particular spell. ManaTuner’s default no-mulligan estimate answers a different question.'
+              )}
             </Typography>
           </AccordionDetails>
         </Accordion>
@@ -982,25 +1004,24 @@ const MathematicsPage: React.FC = () => {
               </Box>
               <Box>
                 <Typography variant="h6" fontWeight={700}>
-                  Bellman Equation (Mulligan Math)
+                  {t('Bellman Equation (Mulligan Math)')}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  Why ManaTuner withdrew its keep thresholds
+                  {t('Why ManaTuner withdrew its keep thresholds')}
                 </Typography>
               </Box>
             </Box>
           </AccordionSummary>
           <AccordionDetails>
             <Typography variant="body1" paragraph>
-              The hardest question in a game of Magic: "Is this hand good enough, or should I
-              mulligan and risk getting a worse 6-card hand?" Bellman recursion answers it by
-              comparing the value of keeping with the value of drawing again. The method is sound.
-              The answer is only as good as the values it compares.
+              {t(
+                'The hardest question in a game of Magic: "Is this hand good enough, or should I mulligan and risk getting a worse 6-card hand?" Bellman recursion answers it by comparing the value of keeping with the value of drawing again. The method is sound. The answer is only as good as the values it compares.'
+              )}
             </Typography>
             <Typography variant="body1" paragraph>
-              ManaTuner used a score of the first turns as that value. A six-card hand is the best
-              six out of seven, so it often scored higher than seven random cards, and the lost card
-              cost nothing. The resulting threshold rejected about half of all seven-card hands.
+              {t(
+                'ManaTuner used a score of the first turns as that value. A six-card hand is the best six out of seven, so it often scored higher than seven random cards, and the lost card cost nothing. The resulting threshold rejected about half of all seven-card hands.'
+              )}
             </Typography>
 
             <Paper
@@ -1015,17 +1036,18 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="overline" color="#a83b00" fontWeight={700}>
-                The Logic
+                {t('The Logic')}
               </Typography>
               <Typography
                 variant="h6"
                 sx={{ fontFamily: 'monospace', color: '#a83b00', fontWeight: 700 }}
               >
-                Keep if value of this hand {'>'} value of drawing again
+                {t('Keep if value of this hand > value of drawing again')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                London mulligan: draw seven again, then put one card on the bottom for each mulligan
-                taken. A free multiplayer mulligan costs no card.
+                {t(
+                  'London mulligan: draw seven again, then put one card on the bottom for each mulligan taken. A free multiplayer mulligan costs no card.'
+                )}
               </Typography>
             </Paper>
 
@@ -1039,9 +1061,11 @@ const MathematicsPage: React.FC = () => {
               }}
             >
               <Typography variant="body2" fontWeight={600} color="#a83b00">
-                <strong>In practice:</strong> the thresholds were withdrawn on 23 December 2026.
-                They will return only with a cost for the lost card measured on real games. Until
-                then the Mulligan tab describes hands and leaves the decision to you.
+                <T>
+                  <strong>In practice:</strong> the thresholds were withdrawn on 23 December 2026.
+                  They will return only with a cost for the lost card measured on real games. Until
+                  then the Mulligan tab describes hands and leaves the decision to you.
+                </T>
               </Typography>
             </Paper>
           </AccordionDetails>
@@ -1057,10 +1081,10 @@ const MathematicsPage: React.FC = () => {
             variant="overline"
             sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: 2 }}
           >
-            Quick Reference
+            {t('Quick Reference')}
           </Typography>
           <Typography variant="h4" component="h2" fontWeight={700} color="text.primary">
-            Rules of Thumb
+            {t('Rules of Thumb')}
           </Typography>
         </Box>
 
@@ -1075,19 +1099,19 @@ const MathematicsPage: React.FC = () => {
                   gutterBottom
                 >
                   <TimelineIcon sx={{ mr: 1, verticalAlign: 'middle', fontSize: 20 }} />
-                  Land Count by Archetype
+                  {t('Land Count by Archetype')}
                 </Typography>
                 <Typography variant="body2" paragraph>
-                  How many lands you need depends on your average mana cost and game plan:
+                  {t('How many lands you need depends on your average mana cost and game plan:')}
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                   <Chip
-                    label="Aggro: 18-22"
+                    label={t('Aggro: 18-22')}
                     size="small"
                     sx={{ bgcolor: '#ffebee', color: '#c62828', fontWeight: 600 }}
                   />
                   <Chip
-                    label="Midrange: 22-26"
+                    label={t('Midrange: 22-26')}
                     size="small"
                     sx={{
                       bgcolor: '#fff3e0',
@@ -1097,7 +1121,7 @@ const MathematicsPage: React.FC = () => {
                     }}
                   />
                   <Chip
-                    label="Control: 26-28"
+                    label={t('Control: 26-28')}
                     size="small"
                     sx={{
                       bgcolor: '#e3f2fd',
@@ -1120,14 +1144,14 @@ const MathematicsPage: React.FC = () => {
                   gutterBottom
                 >
                   <FunctionsIcon sx={{ mr: 1, verticalAlign: 'middle', fontSize: 20 }} />
-                  Color Sources Needed
+                  {t('Color Sources Needed')}
                 </Typography>
                 <Typography variant="body2" paragraph>
-                  Published 60-card targets under Karsten's conditional model:
+                  {t("Published 60-card targets under Karsten's conditional model:")}
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                   <Chip
-                    label="1 pip on T1: 14"
+                    label={t('1 pip on T1: 14')}
                     size="small"
                     sx={{
                       bgcolor: '#f3e5f5',
@@ -1137,7 +1161,7 @@ const MathematicsPage: React.FC = () => {
                     }}
                   />
                   <Chip
-                    label="2 pips on T2: 21"
+                    label={t('2 pips on T2: 21')}
                     size="small"
                     sx={{
                       bgcolor: '#f3e5f5',
@@ -1147,7 +1171,7 @@ const MathematicsPage: React.FC = () => {
                     }}
                   />
                   <Chip
-                    label="3 pips on T3: 23"
+                    label={t('3 pips on T3: 23')}
                     size="small"
                     sx={{
                       bgcolor: '#f3e5f5',
@@ -1168,14 +1192,14 @@ const MathematicsPage: React.FC = () => {
           ================================================================ */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mb: 4, flexWrap: 'wrap' }}>
         <Button variant="outlined" onClick={() => navigate('/guide')} sx={{ borderRadius: 3 }}>
-          Read the User Guide
+          {t('Read the User Guide')}
         </Button>
         <Button
           variant="outlined"
           onClick={() => navigate('/land-glossary')}
           sx={{ borderRadius: 3 }}
         >
-          Land Type Glossary
+          {t('Land Type Glossary')}
         </Button>
       </Box>
 
@@ -1195,10 +1219,10 @@ const MathematicsPage: React.FC = () => {
       >
         <Box>
           <Typography variant="h4" component="h2" fontWeight={700} color="inherit">
-            Ready to Fix Your Mana?
+            {t('Ready to Fix Your Mana?')}
           </Typography>
           <Typography variant="body1" sx={{ opacity: 0.9, mt: 0.5 }}>
-            Paste your decklist and get instant analysis backed by real math.
+            {t('Paste your decklist and get instant analysis backed by real math.')}
           </Typography>
         </Box>
         <Button
@@ -1221,7 +1245,7 @@ const MathematicsPage: React.FC = () => {
             transition: 'all 0.3s ease',
           }}
         >
-          Analyze Your Deck
+          {t('Analyze Your Deck')}
         </Button>
       </Paper>
     </Container>

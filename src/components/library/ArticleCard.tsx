@@ -31,10 +31,10 @@ import {
   Typography,
 } from '@mui/material'
 import React, { memo, useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, msg, useI18n, type Translator } from '../../i18n'
 import type { ArticleMedium, LinkStatus, ReferenceArticle } from '../../types/referenceArticle'
 import { CATEGORY_LABELS } from '../../types/referenceArticle'
-import { slugifyAuthor, toBibTeX } from '../../utils/libraryHelpers'
+import { contentLanguage, slugifyAuthor, toBibTeX } from '../../utils/libraryHelpers'
 import { useTheme } from '../common/notificationContext'
 
 const LINK_STATUS_META: Record<
@@ -49,50 +49,52 @@ const LINK_STATUS_META: Record<
 > = {
   live: {
     icon: CheckCircleIcon,
-    label: 'Live',
+    label: msg('Live'),
     color: 'success',
-    tooltip: 'Original link works — last checked 2026-04',
-    buttonLabel: 'Read article',
+    tooltip: msg('Original link works — last checked 2026-04'),
+    buttonLabel: msg('Read article'),
   },
   archived: {
     icon: ArchiveIcon,
-    label: 'Archived',
+    label: msg('Archived'),
     color: 'warning',
-    tooltip: 'Original page is offline — this loads the archive.org snapshot that preserves it.',
-    buttonLabel: 'Read on Wayback',
+    tooltip: msg(
+      'Original page is offline — this loads the archive.org snapshot that preserves it.'
+    ),
+    buttonLabel: msg('Read on Wayback'),
   },
   mirror: {
     icon: MirrorIcon,
-    label: 'Mirrored',
+    label: msg('Mirrored'),
     color: 'info',
-    tooltip: 'Original host is gone — this is a trusted community-hosted mirror.',
-    buttonLabel: 'Read mirror',
+    tooltip: msg('Original host is gone — this is a trusted community-hosted mirror.'),
+    buttonLabel: msg('Read mirror'),
   },
   paywall: {
     icon: LockOutlineIcon,
-    label: 'Paywall',
+    label: msg('Paywall'),
     color: 'info',
-    tooltip: 'Live article but requires a paid subscription to read in full.',
-    buttonLabel: 'Read article',
+    tooltip: msg('Live article but requires a paid subscription to read in full.'),
+    buttonLabel: msg('Read article'),
   },
   lost: {
     icon: HelpOutlineIcon,
-    label: 'Lost',
+    label: msg('Lost'),
     color: 'error',
-    tooltip: 'No working link has been found. Help us restore it.',
-    buttonLabel: 'No link available',
+    tooltip: msg('No working link has been found. Help us restore it.'),
+    buttonLabel: msg('No link available'),
   },
 }
 
 const MEDIUM_META: Record<ArticleMedium, { icon: React.ElementType; label: string }> = {
-  article: { icon: DescriptionIcon, label: 'Article' },
-  'article-series': { icon: DescriptionIcon, label: 'Series' },
-  video: { icon: PlayCircleIcon, label: 'Video' },
-  'video-series': { icon: PlaylistPlayIcon, label: 'Playlist' },
+  article: { icon: DescriptionIcon, label: msg('Article') },
+  'article-series': { icon: DescriptionIcon, label: msg('Series') },
+  video: { icon: PlayCircleIcon, label: msg('Video') },
+  'video-series': { icon: PlaylistPlayIcon, label: msg('Playlist') },
   pdf: { icon: PictureAsPdfIcon, label: 'PDF' },
-  spreadsheet: { icon: TableChartIcon, label: 'Spreadsheet' },
-  reference: { icon: PublicIcon, label: 'Reference' },
-  podcast: { icon: PodcastsIcon, label: 'Podcast' },
+  spreadsheet: { icon: TableChartIcon, label: msg('Spreadsheet') },
+  reference: { icon: PublicIcon, label: msg('Reference') },
+  podcast: { icon: PodcastsIcon, label: msg('Podcast') },
 }
 
 const LANGUAGE_FLAG: Record<string, string> = {
@@ -125,15 +127,13 @@ interface ArticleCardProps {
  * when the value is past 60 min so "90 min" → "1h 30". Short values
  * stay in plain minutes.
  */
-function formatReadingTime(minutes: number, medium: ArticleMedium): string {
-  const label =
-    medium === 'podcast' || medium === 'video' || medium === 'video-series' ? 'listen' : 'read'
-  if (minutes >= 60) {
-    const h = Math.floor(minutes / 60)
-    const m = minutes % 60
-    return m === 0 ? `${h}h ${label}` : `${h}h ${m}m ${label}`
-  }
-  return `${minutes} min ${label}`
+function formatReadingTime(minutes: number, medium: ArticleMedium, { t }: Translator): string {
+  const audio = medium === 'podcast' || medium === 'video' || medium === 'video-series'
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h && m) return audio ? t('{h}h {m}m listen', { h, m }) : t('{h}h {m}m read', { h, m })
+  if (h) return audio ? t('{h}h listen', { h }) : t('{h}h read', { h })
+  return audio ? t('{minutes} min listen', { minutes }) : t('{minutes} min read', { minutes })
 }
 
 const ArticleCardComponent: React.FC<ArticleCardProps> = ({
@@ -145,6 +145,9 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
   onToggleRead,
   onToggleBookmark,
 }) => {
+  const i18n = useI18n()
+  const { t, href } = i18n
+
   const { isDark } = useTheme()
   const [copied, setCopied] = useState(false)
   const [bibCopied, setBibCopied] = useState(false)
@@ -163,7 +166,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
     try {
       // Canonical per-article URL — crawler-indexable, Discord-rich-preview,
       // and re-shareable. Falls back to fragment anchor for older bookmarks.
-      const url = `${window.location.origin}${detailPath}`
+      const url = `${window.location.origin}${href(detailPath)}`
       await navigator.clipboard.writeText(url)
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
@@ -234,7 +237,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
           spacing={1}
           sx={{ mb: 1, flexWrap: 'wrap', gap: 0.5 }}
         >
-          <Tooltip title={statusMeta.tooltip} arrow>
+          <Tooltip title={t(statusMeta.tooltip)} arrow>
             <StatusIcon
               fontSize="small"
               color={statusMeta.color === 'default' ? 'action' : statusMeta.color}
@@ -245,7 +248,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
           <Chip
             size="small"
             icon={<MediumIcon sx={{ fontSize: 14 }} />}
-            label={mediumMeta.label}
+            label={t(mediumMeta.label)}
             variant="outlined"
             sx={{
               height: 22,
@@ -255,7 +258,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
           />
 
           {flag && (
-            <Tooltip title={`Language: ${article.language.toUpperCase()}`} arrow>
+            <Tooltip title={t('Language: {v}', { v: article.language.toUpperCase() })} arrow>
               <Typography
                 component="span"
                 aria-hidden="true"
@@ -266,7 +269,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
             </Tooltip>
           )}
           <Box component="span" sx={{ position: 'absolute', left: -9999 }}>
-            Language: {article.language.toUpperCase()}
+            {t('Language: {v}', { v: article.language.toUpperCase() })}
           </Box>
 
           {typeof article.readingTimeMin === 'number' && article.readingTimeMin > 0 && (
@@ -275,15 +278,15 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
                 article.medium === 'podcast' ||
                 article.medium === 'video' ||
                 article.medium === 'video-series'
-                  ? 'Approximate runtime'
-                  : 'Estimated reading time'
+                  ? t('Approximate runtime')
+                  : t('Estimated reading time')
               }
               arrow
             >
               <Chip
                 size="small"
                 icon={<AccessTimeIcon sx={{ fontSize: 12 }} />}
-                label={formatReadingTime(article.readingTimeMin, article.medium)}
+                label={formatReadingTime(article.readingTimeMin, article.medium, i18n)}
                 variant="outlined"
                 sx={{
                   height: 22,
@@ -299,7 +302,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
           {article.linkStatus !== 'live' && (
             <Chip
               size="small"
-              label={statusMeta.label}
+              label={t(statusMeta.label)}
               color={statusMeta.color === 'default' ? undefined : statusMeta.color}
               variant="outlined"
               sx={{
@@ -327,6 +330,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
         >
           <Link
             component={RouterLink}
+            lang={contentLanguage(article)}
             to={detailPath}
             underline="hover"
             sx={{
@@ -349,7 +353,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
               mb: 0.5,
             }}
           >
-            {article.subtitle}
+            <span lang={contentLanguage(article)}>{article.subtitle}</span>
           </Typography>
         )}
 
@@ -388,7 +392,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
             fontSize: compact ? '0.82rem' : '0.88rem',
           }}
         >
-          {article.description}
+          {t(article.description)}
         </Typography>
 
         {/* Curator note (only in track mode) */}
@@ -422,7 +426,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
                 color: isDark ? 'rgba(255,255,255,0.85)' : 'text.primary',
               }}
             >
-              {article.curatorNote}
+              {t(article.curatorNote)}
             </Typography>
           </Box>
         )}
@@ -431,7 +435,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
         <Box sx={{ mt: 2, display: 'flex', gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
           <Chip
             size="small"
-            label={CATEGORY_LABELS[article.category]}
+            label={t(CATEGORY_LABELS[article.category])}
             variant="filled"
             sx={{
               height: 22,
@@ -446,11 +450,11 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
 
           {/* Personal actions: bookmark + copy-link + opened toggle */}
           {onToggleBookmark && (
-            <Tooltip title={isBookmarked ? 'Remove bookmark' : 'Bookmark this article'} arrow>
+            <Tooltip title={isBookmarked ? t('Remove bookmark') : t('Bookmark this article')} arrow>
               <IconButton
                 size="small"
                 onClick={() => onToggleBookmark(article.id)}
-                aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark article'}
+                aria-label={isBookmarked ? t('Remove bookmark') : t('Bookmark article')}
                 aria-pressed={isBookmarked}
                 sx={{ p: 0.25, color: isBookmarked ? 'warning.main' : 'text.secondary' }}
               >
@@ -463,22 +467,22 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
             </Tooltip>
           )}
 
-          <Tooltip title={copied ? 'Link copied!' : 'Copy shareable link'} arrow>
+          <Tooltip title={copied ? t('Link copied!') : t('Copy shareable link')} arrow>
             <IconButton
               size="small"
               onClick={handleCopyLink}
-              aria-label="Copy link to this article"
+              aria-label={t('Copy link to this article')}
               sx={{ p: 0.25, color: copied ? 'success.main' : 'text.secondary' }}
             >
               <LinkIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
 
-          <Tooltip title={bibCopied ? 'BibTeX copied!' : 'Copy BibTeX citation'} arrow>
+          <Tooltip title={bibCopied ? t('BibTeX copied!') : t('Copy BibTeX citation')} arrow>
             <IconButton
               size="small"
               onClick={handleCopyBibTeX}
-              aria-label="Copy BibTeX citation for this article"
+              aria-label={t('Copy BibTeX citation for this article')}
               sx={{ p: 0.25, color: bibCopied ? 'success.main' : 'text.secondary' }}
             >
               <MenuBookIcon sx={{ fontSize: 16 }} />
@@ -486,11 +490,11 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
           </Tooltip>
 
           {onToggleRead && (
-            <Tooltip title={isRead ? 'Mark as not opened' : 'Mark as opened'} arrow>
+            <Tooltip title={isRead ? t('Mark as not opened') : t('Mark as opened')} arrow>
               <IconButton
                 size="small"
                 onClick={() => onToggleRead(article.id)}
-                aria-label={isRead ? 'Mark article as not opened' : 'Mark article as opened'}
+                aria-label={isRead ? t('Mark article as not opened') : t('Mark article as opened')}
                 aria-pressed={isRead}
                 sx={{ p: 0.25, color: isRead ? 'success.main' : 'text.secondary' }}
               >
@@ -515,7 +519,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
             size="small"
             startIcon={<HelpOutlineIcon />}
           >
-            Help us restore this article
+            {t('Help us restore this article')}
           </Button>
         ) : (
           <Button
@@ -547,7 +551,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
               fontWeight: 600,
             }}
           >
-            {statusMeta.buttonLabel}
+            {t(statusMeta.buttonLabel)}
           </Button>
         )}
 
@@ -565,7 +569,7 @@ const ArticleCardComponent: React.FC<ArticleCardProps> = ({
                 '&:hover': { color: 'primary.main' },
               }}
             >
-              Try original link ↗
+              {t('Try original link ↗')}
             </Link>
           </Box>
         )}

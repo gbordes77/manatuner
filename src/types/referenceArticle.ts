@@ -1,3 +1,5 @@
+import { msg } from '../i18n/message'
+
 /**
  * Reference Article type — powers the /library page (Competitive MTG
  * Reading List). A curated archive of essential articles on manabase
@@ -128,15 +130,15 @@ export interface ReferenceArticle {
 }
 
 export const CATEGORY_LABELS: Record<ArticleCategory, string> = {
-  fundamentals: 'Fundamentals',
-  manabase: 'Manabase & Mana Math',
-  deckbuilding: 'Deckbuilding & Archetypes',
-  mulligan: 'Mulligans & Sequencing',
-  sideboard: 'Sideboarding',
-  metagame: 'Metagame & Data',
-  mindset: 'Tournament Mindset',
-  advanced: 'Advanced Theory',
-  podcasts: 'Podcasts',
+  fundamentals: msg('Fundamentals'),
+  manabase: msg('Manabase & Mana Math'),
+  deckbuilding: msg('Deckbuilding & Archetypes'),
+  mulligan: msg('Mulligans & Sequencing'),
+  sideboard: msg('Sideboarding'),
+  metagame: msg('Metagame & Data'),
+  mindset: msg('Tournament Mindset'),
+  advanced: msg('Advanced Theory'),
+  podcasts: msg('Podcasts'),
 }
 
 export const CATEGORY_ORDER: ArticleCategory[] = [
@@ -172,39 +174,43 @@ export const TRACK_METADATA: Record<
   'first-fnm': {
     id: 'first-fnm',
     emoji: '🎴',
-    title: 'Your First FNM',
-    tagline: 'Starting out — give yourself a fighting chance',
-    description:
-      'For players preparing for their first Friday Night Magic. The foundations that help you play your deck, not fight it.',
+    title: msg('Your First FNM'),
+    tagline: msg('Starting out — give yourself a fighting chance'),
+    description: msg(
+      'For players preparing for their first Friday Night Magic. The foundations that help you play your deck, not fight it.'
+    ),
     accentColor: 'u',
   },
   rcq: {
     id: 'rcq',
     emoji: '🏆',
-    title: 'Preparing for an RCQ',
-    tagline: 'Leveling up — the competitive curriculum',
-    description:
-      'For players moving from FNM to Regional Championship Qualifiers. The articles that separate regulars from competitors.',
+    title: msg('Preparing for an RCQ'),
+    tagline: msg('Leveling up — the competitive curriculum'),
+    description: msg(
+      'For players moving from FNM to Regional Championship Qualifiers. The articles that separate regulars from competitors.'
+    ),
     accentColor: 'g',
   },
   'pro-tour': {
     id: 'pro-tour',
     emoji: '🎯',
-    title: 'Pro Tour Preparation',
-    tagline: 'Mastering — the hidden canon',
-    description:
-      'For grinders who have read the classics. International pros, rescued archives, and deep game theory you will not find on other reading lists.',
+    title: msg('Pro Tour Preparation'),
+    tagline: msg('Mastering — the hidden canon'),
+    description: msg(
+      'For grinders who have read the classics. International pros, rescued archives, and deep game theory you will not find on other reading lists.'
+    ),
     accentColor: 'r',
   },
   commander: {
     id: 'commander',
     emoji: '👑',
-    title: 'Commander Pod',
-    tagline: 'Piloting 100 cards — singleton, multiplayer, political',
-    description:
-      "You're past 60-card. Your deck is 100 cards, singleton, built around a commander. Turns go long, tables have four seats, and the math is different. The Commander canon — manabase theory for 100-card, bracket system, pod politics, and the authors the rest of the internet ignores.",
+    title: msg('Commander Pod'),
+    tagline: msg('Piloting 100 cards — singleton, multiplayer, political'),
+    description: msg(
+      "You're past 60-card. Your deck is 100 cards, singleton, built around a commander. Turns go long, tables have four seats, and the math is different. The Commander canon — manabase theory for 100-card, bracket system, pod politics, and the authors the rest of the internet ignores."
+    ),
     accentColor: 'b',
-    analyzerCtaLabel: 'Analyze my Commander deck →',
+    analyzerCtaLabel: msg('Analyze my Commander deck →'),
     // /analyzer?format=commander → AnalyzerPage: Atraxa sample + Commander banner.
     // P1-9 (2026-08-01): horizon T5–T8 sort, Karsten N/60 scaling, singleton
     // heads-up, command-zone / Rule-0 caveats. Command zone still not in odds.
@@ -213,10 +219,11 @@ export const TRACK_METADATA: Record<
   limited: {
     id: 'limited',
     emoji: '📦',
-    title: 'Limited (Draft & Sealed)',
-    tagline: 'Cracking packs — from signals to curves',
-    description:
-      'For the pre-release hero, the cube captain, and the draft grinder. Reading the signals, building the curve from 40-card chaos, and the data-driven Limited coverage that changed how the format is played.',
+    title: msg('Limited (Draft & Sealed)'),
+    tagline: msg('Cracking packs — from signals to curves'),
+    description: msg(
+      'For the pre-release hero, the cube captain, and the draft grinder. Reading the signals, building the curve from 40-card chaos, and the data-driven Limited coverage that changed how the format is played.'
+    ),
     accentColor: 'w',
   },
 }

@@ -1,6 +1,7 @@
 import type { compareTempoImpact } from '../manaCalculator'
 import { throwIfAborted } from '../http'
 import type { physicalManaProbability } from './physicalManaEngine'
+import { msg } from '../../i18n/message'
 
 export type PhysicalArgs = Parameters<typeof physicalManaProbability>
 export type PhysicalResult = ReturnType<typeof physicalManaProbability>
@@ -71,7 +72,7 @@ export async function calculatePhysical(
   const reply = await enqueue({ kind: 'physical', args }, visible, signal)
   return reply?.kind === 'physical'
     ? reply.result
-    : { status: 'unsupported', reason: 'Exact calculation worker is unavailable' }
+    : { status: 'unsupported', reason: msg('Exact calculation worker is unavailable') }
 }
 
 export async function calculateTempo(

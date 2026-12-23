@@ -1,3 +1,5 @@
+import { msg } from '../i18n/message'
+
 /**
  * Centralized MTG Mana Color Constants
  *
@@ -31,20 +33,20 @@ export interface ManaColorStyle {
  * Includes background, text, border colors and full name.
  */
 export const MANA_COLOR_STYLES: Record<WUBRGColor, ManaColorStyle> = {
-  W: { bg: '#FFF8DC', text: '#2C3E50', border: '#D4AF37', name: 'White' },
-  U: { bg: '#4A90E2', text: '#FFFFFF', border: '#2E5090', name: 'Blue' },
-  B: { bg: '#2C2C2C', text: '#FFFFFF', border: '#1a1a1a', name: 'Black' },
-  R: { bg: '#E74C3C', text: '#FFFFFF', border: '#C0392B', name: 'Red' },
-  G: { bg: '#27AE60', text: '#FFFFFF', border: '#1E8449', name: 'Green' },
+  W: { bg: '#FFF8DC', text: '#2C3E50', border: '#D4AF37', name: msg('White') },
+  U: { bg: '#4A90E2', text: '#FFFFFF', border: '#2E5090', name: msg('Blue') },
+  B: { bg: '#2C2C2C', text: '#FFFFFF', border: '#1a1a1a', name: msg('Black') },
+  R: { bg: '#E74C3C', text: '#FFFFFF', border: '#C0392B', name: msg('Red') },
+  G: { bg: '#27AE60', text: '#FFFFFF', border: '#1E8449', name: msg('Green') },
 }
 
 /** Mapping of WUBRG mana color codes to their full names */
 export const COLOR_NAMES: Record<WUBRGColor, string> = {
-  W: 'White',
-  U: 'Blue',
-  B: 'Black',
-  R: 'Red',
-  G: 'Green',
+  W: msg('White'),
+  U: msg('Blue'),
+  B: msg('Black'),
+  R: msg('Red'),
+  G: msg('Green'),
 }
 
 /**
@@ -63,5 +65,5 @@ export const DEFAULT_MANA_STYLE: ManaColorStyle = {
   bg: '#95A5A6',
   text: '#2C3E50',
   border: '#7F8C8D',
-  name: 'Colorless',
+  name: msg('Colorless'),
 }

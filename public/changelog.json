@@ -6,8 +6,17 @@
   "format": "keepachangelog-1.0.0",
   "semver": "2.0.0",
   "note": "Machine-readable version history. Generated from CHANGELOG.md. Each entry is summary-level; full changelog at https://github.com/gbordes77/manatuner/blob/main/CHANGELOG.md",
-  "current": "2.11.2",
+  "current": "2.12.0",
   "versions": [
+    {
+      "version": "2.12.0",
+      "date": "2026-12-23",
+      "title": "ManaTuner in French",
+      "highlights": [
+        "The whole site is available in French, with an EN/FR switch in the header that keeps your deck and results.",
+        "Calculations, share links and saved analyses are the same in both languages."
+      ]
+    },
     {
       "version": "2.11.2",
       "date": "2026-12-23",

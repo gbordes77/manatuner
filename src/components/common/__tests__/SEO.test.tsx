@@ -1,6 +1,8 @@
 import { render, waitFor } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { I18nContext } from '../../../i18n/context'
+import { createTranslator } from '../../../i18n/core'
 import { SEO } from '../SEO'
 import { buildBreadcrumbs, PAGE_TITLES } from '../seoMetadata'
 
@@ -110,13 +112,19 @@ describe('SEO component', () => {
   })
 
   test('keeps canonical and localized alternates distinct even when x-default uses English', async () => {
-    renderSEO({
-      title: 'Terrains',
-      description: 'd',
-      path: '/fr/test',
-      lang: 'fr',
-      alternates: { en: '/test', fr: '/fr/test' },
-    })
+    render(
+      <HelmetProvider>
+        <I18nContext.Provider
+          value={{
+            ...createTranslator('fr'),
+            href: (to) => to,
+            setLanguage: () => Promise.resolve(),
+          }}
+        >
+          <SEO title="Terrains" description="d" path="/test" />
+        </I18nContext.Provider>
+      </HelmetProvider>
+    )
     await waitFor(() => {
       expect(document.documentElement.lang).toBe('fr')
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(

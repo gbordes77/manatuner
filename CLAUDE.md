@@ -18,7 +18,8 @@
 - **Personas :** `docs/personas/mtg-player-personas.md`
 - **Sentry :** `@sentry/react` + `@sentry/vite-plugin` installés ; **init off** sans `VITE_SENTRY_DSN` ; scrubber `beforeSend` prêt ; **CSP sans** `*.ingest.sentry.io` tant que DSN unset — voir `SECURITY.md`
 - **Invariants :** `etbTapped` boolean ; `toCloneableDeckCards` ; Karsten N/60 ; EDH T4–T8 ; P1≥P2 ; privacy client-side ; multi-color = WUBRG spells ; share hash ; wipe complet ; **land SSOT** `landService`+`landSeed` ; **Scryfall** via `src/services/http.ts` ; **SW killer** `public/sw.js` **conservé**
-- **Ne pas rouvrir sans owner :** Moxfield URL, i18n FR, backend, **Sentry DSN**, analytics decklist
+- **Ne pas rouvrir sans owner :** Moxfield URL, backend, **Sentry DSN**, analytics decklist
+- **Site bilingue EN/FR (interdiction levée par le propriétaire le 2026-12-23) :** l'anglais reste la langue par défaut et la phrase anglaise du code sert de clé. Tout texte affiché passe par `t`, `tn`, `<T>`, ou `msg`/`msgf` + `tm` hors de React (`src/i18n`). Ajouter le français dans `src/i18n/fr/*.json` en suivant `docs/i18n/GLOSSAIRE.md`, puis lancer `npm run i18n:check`. Le test `completeness.test.js` bloque un oubli. Adresses françaises : `src/i18n/routes.ts`.
 - **Ne pas démarrer T06+** sans ordre explicite (`AUDIT_EVOLUTIONS.md`)
 - **Prerender :** soft-fail Vercel → SPA ; HTML crawler **pas** garanti en prod
 
@@ -65,6 +66,7 @@ echo "Rafraîchis http://localhost:3000/[page-modifiée]"
 - `/land-glossary` - Glossaire des terrains
 - `/guide` - Guide utilisateur
 - `/mathematics` - Explications mathématiques
+- Chaque page existe aussi en français sous `/fr/…` (voir `src/i18n/routes.ts`)
 
 ## Personas Utilisateurs
 

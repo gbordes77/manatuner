@@ -13,6 +13,7 @@
 // =============================================================================
 
 import type { ManaColor } from './index'
+import { msg } from '../i18n/message'
 
 /**
  * Alias for ManaColor in the land subsystem.
@@ -53,24 +54,24 @@ export type LandCategory =
 
 /** Human-readable names for land categories */
 export const LAND_CATEGORY_NAMES: Record<LandCategory, string> = {
-  basic: 'Basic Land',
-  fetch: 'Fetchland',
-  shock: 'Shockland',
-  fast: 'Fastland',
-  slow: 'Slowland',
-  check: 'Checkland',
-  battle: 'Battle Land',
-  pain: 'Painland',
-  filter: 'Filter Land',
-  horizon: 'Horizon Land',
-  triome: 'Triome',
-  pathway: 'Pathway (MDFC)',
-  channel: 'Channel Land',
-  creature: 'Creature Land',
-  bounce: 'Bounce Land',
-  utility: 'Utility Land',
-  dual: 'Dual Land',
-  unknown: 'Unknown Land',
+  basic: msg('Basic Land'),
+  fetch: msg('Fetchland'),
+  shock: msg('Shockland'),
+  fast: msg('Fastland'),
+  slow: msg('Slowland'),
+  check: msg('Checkland'),
+  battle: msg('Battle Land'),
+  pain: msg('Painland'),
+  filter: msg('Filter Land'),
+  horizon: msg('Horizon Land'),
+  triome: msg('Triome'),
+  pathway: msg('Pathway (MDFC)'),
+  channel: msg('Channel Land'),
+  creature: msg('Creature Land'),
+  bounce: msg('Bounce Land'),
+  utility: msg('Utility Land'),
+  dual: msg('Dual Land'),
+  unknown: msg('Unknown Land'),
 }
 
 // =============================================================================

@@ -35,7 +35,9 @@ describe('prerenderLib', () => {
       expect(staticCount).toBe(STATIC_ROUTES.length)
       expect(articleCount).toBe(3)
       expect(authorCount).toBe(2)
-      expect(total).toBe(staticCount + 3 + 2)
+      // One page per language for each article and each author.
+      expect(total).toBe(staticCount + 2 * (3 + 2))
+      expect(routes).toContain('/fr/bibliotheque/karsten-manabase')
       expect(routes).toContain('/')
       expect(routes).toContain('/library')
       expect(routes).toContain('/library/karsten-manabase')

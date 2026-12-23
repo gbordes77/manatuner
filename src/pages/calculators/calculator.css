@@ -206,7 +206,7 @@
   border-radius: 7px;
 }
 .mt-calc button:first-child,
-.mt-calc .mt-links a:first-child[href='/analyzer'] {
+.mt-calc .mt-links a:is([href='/analyzer'], [href='/fr/analyseur']) {
   background: var(--accent);
   color: var(--canvas);
   padding: 10px 16px;

@@ -239,6 +239,7 @@ async function resolveNamed(cardName: string, signal: AbortSignal): Promise<Card
       // A local endpoint timeout is transient. A consumer deadline cancels
       // the shared request once its last consumer leaves.
       if (isCancellation(error) && !(error instanceof HttpTimeoutError)) throw error
+      // i18n-ignore: console log
       console.warn(`Scryfall fetch failed for "${cardName}":`, error)
       return { kind: 'error' }
     }

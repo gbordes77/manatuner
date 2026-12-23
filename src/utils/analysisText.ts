@@ -8,7 +8,9 @@ import {
 import { COMPARISON_MODEL } from './comparison'
 import { SCORE_DEFINITIONS } from '../data/scoreDefinitions'
 import { version } from '../../package.json'
+import { ENGLISH, type Translator } from '../i18n/core'
 
+/** Zone names stay English: the parser and the saved recipes read them back. */
 export function analysisDeckText(result: AnalysisResult): string {
   return (['main', 'commander', 'sideboard'] as const)
     .map((zone) => {
@@ -23,93 +25,165 @@ export function analysisDeckText(result: AnalysisResult): string {
     .join('\n\n')
 }
 
-export function analysisContextText(result: AnalysisResult, name?: string): string {
+export function analysisContextText(
+  result: AnalysisResult,
+  name?: string,
+  i18n: Translator = ENGLISH
+): string {
+  const { t, tm } = i18n
   const count = (zone: 'commander' | 'sideboard') =>
     result.cards
       .filter((c) => (zone === 'sideboard' ? c.isSideboard : c.isCommander && !c.isSideboard))
       .reduce((n, c) => n + c.quantity, 0)
   const incomplete = hasIncompleteLibrary(result)
   return [
-    'ManaTuner analysis context',
-    'Original deck snapshot · no post-board swaps.',
-    name ? `Deck: ${name}` : '',
-    `Library: ${result.totalCards} cards; ${result.totalLands} ${incomplete ? 'confirmed lands' : 'lands'}. Commander: ${count('commander')}; sideboard: ${count('sideboard')}.`,
+    t('ManaTuner analysis context'),
+    t('Original deck snapshot · no post-board swaps.'),
+    name ? t('Deck: {name}', { name }) : '',
+    t(
+      incomplete
+        ? 'Library: {cards} cards; {lands} confirmed lands. Commander: {commanders}; sideboard: {side}.'
+        : 'Library: {cards} cards; {lands} lands. Commander: {commanders}; sideboard: {side}.',
+      {
+        cards: result.totalCards,
+        lands: result.totalLands,
+        commanders: count('commander'),
+        side: count('sideboard'),
+      }
+    ),
     ...(incomplete
-      ? ['Library card metadata is incomplete. Land and spell counts include confirmed cards only.']
+      ? [
+          t(
+            'Library card metadata is incomplete. Land and spell counts include confirmed cards only.'
+          ),
+        ]
       : []),
-    ...(result.inputWarnings ?? []),
-    `Question: potential to cast a listed spell by its mana-value turn, excluding the chance of drawing that spell.`,
-    `Model: ${result.spellAnalysisModel || 'Unavailable'}; report engine ${version}. ${result.spellAnalysisModel === 'physical-v1' ? COMPARISON_MODEL : 'Saved comparison contract unavailable. Reanalyze this deck under the current snapshot model.'}`,
-    'Limits: supported payment mechanics only; unavailable results are not zero. These results do not measure win rate or overall deck quality.',
-    'Share links contain deck, name and tab only. Interactive model settings are not transported. This text provides context, not a complete interactive scenario.',
+    ...(result.inputWarnings ?? []).map(tm),
+    t(
+      'Question: potential to cast a listed spell by its mana-value turn, excluding the chance of drawing that spell.'
+    ),
+    t('Model: {model}; report engine {version}.', {
+      model: result.spellAnalysisModel || t('Unavailable'),
+      version,
+    }) +
+      ' ' +
+      (result.spellAnalysisModel === 'physical-v1'
+        ? t(COMPARISON_MODEL)
+        : t(
+            'Saved comparison contract unavailable. Reanalyze this deck under the current snapshot model.'
+          )),
+    t(
+      'Limits: supported payment mechanics only; unavailable results are not zero. These results do not measure win rate or overall deck quality.'
+    ),
+    t(
+      'Share links contain deck, name and tab only. Interactive model settings are not transported. This text provides context, not a complete interactive scenario.'
+    ),
   ]
     .filter(Boolean)
     .join('\n')
 }
 
-export function analysisTextReport(result: AnalysisResult, name: string): string {
+export function analysisTextReport(
+  result: AnalysisResult,
+  name: string,
+  i18n: Translator = ENGLISH
+): string {
+  const { t, tn, tm, num } = i18n
   const incomplete = hasIncompleteLibrary(result)
   const notApplicable = incomplete ? undefined : result.manaAssessmentNotApplicable
-  const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
+  const scoreStatus = notApplicable ? t('Not applicable') : t('Unavailable')
   const averageManaValue = incomplete
-    ? 'Unavailable'
+    ? t('Unavailable')
     : notApplicable === 'no-spells'
-      ? 'Not applicable'
-      : result.averageCMC.toFixed(2)
+      ? t('Not applicable')
+      : num(result.averageCMC, 2)
   const percent = (n: number | undefined) =>
-    typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(2)}%` : 'Unavailable'
-  const pct = (n: number | undefined) => (typeof n === 'number' ? percent(n * 100) : 'Unavailable')
+    typeof n === 'number' && Number.isFinite(n) ? i18n.pct(n, 2) : t('Unavailable')
+  const pct = (n: number | undefined) =>
+    typeof n === 'number' ? percent(n * 100) : t('Unavailable')
   const lines = [
-    analysisContextText(result, name),
+    analysisContextText(result, name, i18n),
     '',
-    'HEALTH SCORE',
-    ...Object.values(SCORE_DEFINITIONS),
-    `Health: ${incomplete || result.consistencyUnavailable ? scoreStatus : pct(result.consistency)}`,
-    `Average mana value: ${averageManaValue}; land ratio: ${pct(incomplete ? undefined : result.landRatio)}`,
+    t('HEALTH SCORE'),
+    ...Object.values(SCORE_DEFINITIONS).map((text) => t(text)),
+    t('Health: {v}', {
+      v: incomplete || result.consistencyUnavailable ? scoreStatus : pct(result.consistency),
+    }),
+    t('Average mana value: {averageManaValue}; land ratio: {v}', {
+      averageManaValue,
+      v: pct(incomplete ? undefined : result.landRatio),
+    }),
     '',
-    'OPENING HAND ANALYSIS — classification heuristic, not a keep recommendation',
-    `Perfect (2–4 lands + early play): ${percent(incomplete ? undefined : result.mulliganAnalysis.perfectHand)}`,
-    `Good (2–4 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.goodHand)}`,
-    `Borderline (1 or 5 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.averageHand)}`,
-    `Poor (0 or 6 lands): ${percent(incomplete ? undefined : result.mulliganAnalysis.poorHand)}`,
-    `Terrible (7 lands, or 0 lands without an early play): ${percent(incomplete ? undefined : result.mulliganAnalysis.terribleHand)}`,
-    'These categories overlap; they do not sum to 100%. Seven-card starting hand, no mulligans.',
+    t('OPENING HAND ANALYSIS — classification heuristic, not a keep recommendation'),
+    t('Perfect (2–4 lands + early play): {v}', {
+      v: percent(incomplete ? undefined : result.mulliganAnalysis.perfectHand),
+    }),
+    t('Good (2–4 lands): {v}', {
+      v: percent(incomplete ? undefined : result.mulliganAnalysis.goodHand),
+    }),
+    t('Borderline (1 or 5 lands): {v}', {
+      v: percent(incomplete ? undefined : result.mulliganAnalysis.averageHand),
+    }),
+    t('Poor (0 or 6 lands): {v}', {
+      v: percent(incomplete ? undefined : result.mulliganAnalysis.poorHand),
+    }),
+    t('Terrible (7 lands, or 0 lands without an early play): {v}', {
+      v: percent(incomplete ? undefined : result.mulliganAnalysis.terribleHand),
+    }),
+    t('These categories overlap; they do not sum to 100%. Seven-card starting hand, no mulligans.'),
     '',
-    'COLOR SOURCE PROBABILITIES',
-    BLUEPRINT_SOURCE_ACCESS_MODEL,
+    t('COLOR SOURCE PROBABILITIES'),
+    t(BLUEPRINT_SOURCE_ACCESS_MODEL),
   ]
   const access = getBlueprintSourceAccess(result)
-  if (!access) lines.push('Unavailable — incomplete library card metadata')
+  if (!access) lines.push(t('Unavailable — incomplete library card metadata'))
   else {
-    if (access.unsupportedPayments) lines.push('Some payments use symbols outside this matrix.')
-    if (!access.rows.length) lines.push('No color source rows.')
+    if (access.unsupportedPayments) lines.push(t('Some payments use symbols outside this matrix.'))
+    if (!access.rows.length) lines.push(t('No color source rows.'))
     for (const row of access.rows) {
       const turns = [0, 1, 2, 3].map(
         (i) => `T${i + 1} ${row.probabilities ? pct(row.probabilities[i]) : '—'}`
       )
       lines.push(
-        `${row.colors.join('/')} (${SOURCE_ROW_LABEL[row.status]}, ${row.sources} source${row.sources === 1 ? '' : 's'}): ${turns.join('; ')}`
+        tn(
+          '{colors} ({status}, {n} source): {turns}',
+          '{colors} ({status}, {n} sources): {turns}',
+          row.sources,
+          {
+            colors: row.colors.join('/'),
+            status: t(SOURCE_ROW_LABEL[row.status]),
+            turns: turns.join(i18n.lang === 'fr' ? ' ; ' : '; '),
+          }
+        )
       )
     }
   }
-  lines.push('', 'SAVED SPELL POTENTIAL — percentage, under the model above')
+  lines.push('', t('SAVED SPELL POTENTIAL — percentage, under the model above'))
   for (const card of result.cards.filter((c) => !c.isLand && !c.isCommander && !c.isSideboard)) {
     const n =
       result.spellAnalysisModel === 'physical-v1' && (!incomplete || hasVerifiedZeroPayment(card))
         ? result.spellAnalysis?.[card.name]?.percentage
         : undefined
     lines.push(
-      `${card.name}: ${typeof n === 'number' && Number.isFinite(n) ? `${n.toFixed(2)}%` : `Unavailable — ${result.unsupportedSpellAnalysis?.[card.name] || 'No saved result'}`}`
+      t('{label}: {value}', {
+        label: card.name,
+        value:
+          typeof n === 'number' && Number.isFinite(n)
+            ? i18n.pct(n, 2)
+            : t('Unavailable') +
+              ' — ' +
+              (tm(result.unsupportedSpellAnalysis?.[card.name]) || t('No saved result')),
+      })
     )
   }
   lines.push(
     '',
-    'SUGGESTIONS — heuristics only, not mathematical certainties',
+    t('SUGGESTIONS — heuristics only, not mathematical certainties'),
     ...(incomplete
-      ? ['Unavailable until all library cards are identified.']
-      : result.recommendations)
+      ? [t('Unavailable until all library cards are identified.')]
+      : result.recommendations.map(tm))
   )
-  lines.push('', 'DECK BY ZONE', analysisDeckText(result))
+  lines.push('', t('DECK BY ZONE'), analysisDeckText(result))
   return lines.join('\n')
 }
 
@@ -121,7 +195,7 @@ export function csvText(value: unknown): string {
 }
 
 /** Keep metadata a single physical comment line, with its value in a real CSV cell. */
-export function csvDeckComment(name: string): string {
+export function csvDeckComment(name: string, label = '# Deck:'): string {
   const singleLine = name.replace(/\r/g, '\\r').replace(/\n/g, '\\n')
-  return `# Deck:,${csvText(singleLine)}`
+  return `${label},${csvText(singleLine)}`
 }

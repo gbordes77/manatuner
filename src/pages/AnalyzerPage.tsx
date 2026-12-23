@@ -61,6 +61,9 @@ import {
 import { deckColors } from '../utils/deckColors'
 import { detectDeckFormatFamily } from '../utils/deckFormat'
 import { buildShareUrl, parseShareParams } from '../utils/urlCodec'
+import { T, useI18n, msg, msgf } from '../i18n'
+import { COLOR_NAMES, type WUBRGColor } from '../constants/manaColors'
+import { deckNameText } from '../utils/deckNameText'
 
 // Audit fix perf (2026-04-13): lazy-load PrivacySettings to drop ~14 KB gzip
 // from the first AnalyzerPage paint (DOMPurify ships inside this component).
@@ -90,6 +93,12 @@ const Onboarding = React.lazy(() => import('../components/Onboarding'))
 const SAMPLE_DECK = SAMPLE_DECKS.midrange.list
 
 const AnalyzerPage: React.FC = () => {
+  const i18n = useI18n()
+  const { t, tn, tm, href } = i18n
+  // Read when an analysis ends. A dependency would restart the work when the language changes.
+  const i18nRef = useRef(i18n)
+  i18nRef.current = i18n
+
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isSmallMobile = useMediaQuery('(max-width:375px)')
@@ -197,7 +206,7 @@ const AnalyzerPage: React.FC = () => {
         dispatch(setDeckName(''))
         setPendingExample(sample.list)
       }
-      window.history.replaceState({}, '', '/analyzer')
+      window.history.replaceState({}, '', window.location.pathname)
       return
     }
 
@@ -225,7 +234,7 @@ const AnalyzerPage: React.FC = () => {
           setCommanderPreset(false)
           suggestFromDeckSize(60)
         }
-        window.history.replaceState({}, '', '/analyzer')
+        window.history.replaceState({}, '', window.location.pathname)
         return
       }
     }
@@ -239,7 +248,7 @@ const AnalyzerPage: React.FC = () => {
       dispatch(setDeckList(shared.deckList))
       dispatch(setDeckName(shared.deckName))
       if (shared.tab > 0) dispatch(setActiveTab(shared.tab))
-      window.history.replaceState({}, '', '/analyzer')
+      window.history.replaceState({}, '', window.location.pathname)
     }
   }, [
     dispatch,
@@ -251,7 +260,7 @@ const AnalyzerPage: React.FC = () => {
 
   const handleShare = async (tab = activeTab) => {
     if (!analyzedDeck?.deckList) return
-    const url = buildShareUrl({ ...analyzedDeck, tab })
+    const url = buildShareUrl({ ...analyzedDeck, tab, path: href('/analyzer') })
     if (!url) return
     const isCurrent = () => analyzerStore.getState().analyzer.analyzedDeck === analyzedDeck
     try {
@@ -260,7 +269,7 @@ const AnalyzerPage: React.FC = () => {
         setShareFallback(null)
         dispatch(
           showSnackbar({
-            message: 'Share link copied — paste in Discord (link includes your deck)',
+            message: msg('Share link copied — paste in Discord (link includes your deck)'),
             severity: 'success',
           })
         )
@@ -360,21 +369,18 @@ const AnalyzerPage: React.FC = () => {
           }
         }
         // Generate a descriptive name from colors if user didn't set one
-        const colorNames: Record<string, string> = {
-          W: 'White',
-          U: 'Blue',
-          B: 'Black',
-          R: 'Red',
-          G: 'Green',
-        }
-        const activeColors = deckColors(result).map((color) => colorNames[color])
+        const { t: translate, date } = i18nRef.current
+        const activeColors = deckColors(result).map((color) =>
+          translate(COLOR_NAMES[color as WUBRGColor])
+        )
         const colorLabel =
+          // i18n-ignore: « Deck » is the same word in both languages
           activeColors.length > 0 ? `${activeColors.length}C ${activeColors.join('/')}` : 'Deck'
         const resultName = submittedDeck.deckName.trim()
           ? submittedDeck.deckName
           : (Object.values(SAMPLE_DECKS).find(
               (sample) => sample.list.trim() === submittedDeck.deckList
-            )?.name ?? `${colorLabel} - ${new Date().toLocaleDateString()}`)
+            )?.name ?? `${colorLabel} - ${date(new Date())}`)
         const resultDeck = { ...submittedDeck, deckName: resultName }
         dispatch(setAnalysisResult(result, resultDeck))
         setHasAnalyzed(true)
@@ -409,13 +415,15 @@ const AnalyzerPage: React.FC = () => {
         } catch (saveErr) {
           // Auto-save failed (most likely quota exceeded). Warn the user
           // — silently losing history is worse than a polite message.
-          const msg =
+          const warning =
             saveErr instanceof Error && saveErr.name === 'QuotaExceededError'
-              ? 'Browser storage full. Analysis shown but not saved to history. Clear old analyses in Privacy Settings.'
+              ? msg(
+                  'Browser storage full. Analysis shown but not saved to history. Clear old analyses in Privacy Settings.'
+                )
               : saveErr instanceof Error
                 ? saveErr.message
-                : 'Could not save analysis to local history.'
-          dispatch(showSnackbar({ message: msg, severity: 'warning' }))
+                : msg('Could not save analysis to local history.')
+          dispatch(showSnackbar({ message: warning, severity: 'warning' }))
         }
       } catch (error) {
         // Superseded by a newer Analyze click — leave UI as-is (T06)
@@ -426,8 +434,11 @@ const AnalyzerPage: React.FC = () => {
         // Surface a more helpful error message when possible.
         const rawMessage = error instanceof Error ? error.message : ''
         const userMessage = rawMessage
-          ? `Failed to analyze deck: ${rawMessage}. Use one quantity and card name per line, then retry.`
-          : 'Failed to analyze deck. Please check the format and try again.'
+          ? msgf(
+              'Failed to analyze deck: {rawMessage}. Use one quantity and card name per line, then retry.',
+              { rawMessage }
+            )
+          : msg('Failed to analyze deck. Please check the format and try again.')
         dispatch(
           showSnackbar({
             message: userMessage,
@@ -465,7 +476,7 @@ const AnalyzerPage: React.FC = () => {
     dispatch(clearAnalyzer())
     dispatch(
       showSnackbar({
-        message: 'Interface cleared. Ready for a new deck analysis.',
+        message: msg('Interface cleared. Ready for a new deck analysis.'),
         severity: 'info',
       })
     )
@@ -489,6 +500,7 @@ const AnalyzerPage: React.FC = () => {
         setCommanderPreset(false)
         clearCommanderPresetFlag()
       }}
+      closeText={t('Close')}
       sx={{
         mb: 2,
         borderWidth: 1.5,
@@ -499,50 +511,73 @@ const AnalyzerPage: React.FC = () => {
     >
       <Typography variant="body2" sx={{ fontWeight: 600 }}>
         {analysisResult
-          ? `Commander · ${analysisResult.totalCards} library cards · ${commanderCount ? `${commanderCount} commander${commanderCount === 1 ? '' : 's'}` : 'no command zone marked'}`
-          : 'Commander · Mark each commander with *CMDR* or use a Commander section followed by Deck.'}
+          ? commanderCount
+            ? tn(
+                'Commander · {totalCards} library cards · {n} commander',
+                'Commander · {totalCards} library cards · {n} commanders',
+                commanderCount,
+                { totalCards: analysisResult.totalCards }
+              )
+            : t('Commander · {totalCards} library cards · no command zone marked', {
+                totalCards: analysisResult.totalCards,
+              })
+          : t(
+              'Commander · Mark each commander with *CMDR* or use a Commander section followed by Deck.'
+            )}
       </Typography>
       <Box component="details">
         <Typography component="summary" variant="caption" sx={{ cursor: 'pointer' }}>
-          Commander settings and limits
+          {t('Commander settings and limits')}
         </Typography>
         <Typography variant="caption" display="block">
-          Commanders leave the library only when explicitly marked. Check turns 4–8 first. Playing
-          in a pod? Select the turn-one draw in Castability and enable Multiplayer in Mulligan. Duel
-          settings remain available. Color identity limits which cards may go in the deck. A zone
-          count cannot establish legality.{' '}
-          <Box component="a" href="/guide#commander" sx={{ color: 'inherit', fontWeight: 600 }}>
-            Guide: Commander
-          </Box>
+          <T>
+            Commanders leave the library only when explicitly marked. Check turns 4–8 first. Playing
+            in a pod? Select the turn-one draw in Castability and enable Multiplayer in Mulligan.
+            Duel settings remain available. Color identity limits which cards may go in the deck. A
+            zone count cannot establish legality.{' '}
+            <Box
+              component="a"
+              href={href('/guide#commander')}
+              sx={{ color: 'inherit', fontWeight: 600 }}
+            >
+              Guide: Commander
+            </Box>
+          </T>
         </Typography>
       </Box>
     </Alert>
   )
 
+  // Our own names follow the language. A name typed by the player is shown as it is.
+  const shownName = deckNameText(analyzedDeck?.deckName ?? '', i18n)
+
   return (
     <>
       <SEO
-        title="MTG Deck Analyzer & Mana Curve Calculator | ManaTuner"
-        description="Paste an MTG decklist to see your mana curve and estimate mana for each spell by turn. Test land swaps, ramp and mulligans. Free, no account needed."
+        title={t('MTG Deck Analyzer & Mana Curve Calculator | ManaTuner')}
+        description={t(
+          'Paste an MTG decklist to see your mana curve and estimate mana for each spell by turn. Test land swaps, ramp and mulligans. Free, no account needed.'
+        )}
         path="/analyzer"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           '@id': 'https://www.manatuner.app/analyzer#software',
-          name: 'ManaTuner Deck Analyzer',
-          url: 'https://www.manatuner.app/analyzer',
+          name: t('ManaTuner Deck Analyzer'),
+          url: 'https://www.manatuner.app' + href('/analyzer'),
           applicationCategory: 'UtilityApplication',
-          applicationSubCategory: 'Mana Base Analyzer',
-          operatingSystem: 'Any (browser-based)',
-          browserRequirements: 'Requires a modern browser with JavaScript enabled',
-          description:
-            'Interactive MTG deck analyzer. Paste any decklist (MTGO, MTGA, Moxfield) and get default castability estimates per spell, turn by turn. Exact modes cover only their stated supported model.',
+          applicationSubCategory: t('Mana Base Analyzer'),
+          operatingSystem: t('Any (browser-based)'),
+          browserRequirements: t('Requires a modern browser with JavaScript enabled'),
+          description: t(
+            'Interactive MTG deck analyzer. Paste any decklist (MTGO, MTGA, Moxfield) and get default castability estimates per spell, turn by turn. Exact modes cover only their stated supported model.'
+          ),
           featureList: [
-            'Castability analysis with P1/P2 probabilities',
-            'Post-board sideboard swap editor',
-            'Monte Carlo mulligan simulation (10,000 hands)',
-            'Turn-by-turn color requirement probabilities',
-            'Export blueprint as PNG, PDF, JSON or CSV',
+            t('Castability analysis with P1/P2 probabilities'),
+            t('Post-board sideboard swap editor'),
+            t('Monte Carlo mulligan simulation (10,000 hands)'),
+            t('Turn-by-turn color requirement probabilities'),
+            t('Export blueprint as PNG, PDF, JSON or CSV'),
           ],
           isPartOf: { '@id': 'https://www.manatuner.app/#software' },
           offers: {
@@ -577,8 +612,9 @@ const AnalyzerPage: React.FC = () => {
       >
         {exactExample && (
           <Alert severity="info" sx={{ mb: 2 }}>
-            Synthetic model fixture: 24 Plains / 36 Savannah Lions demonstrates a supported exact
-            calculation. This is not a tournament-legal decklist.
+            {t(
+              'Synthetic model fixture: 24 Plains / 36 Savannah Lions demonstrates a supported exact calculation. This is not a tournament-legal decklist.'
+            )}
           </Alert>
         )}
 
@@ -614,7 +650,7 @@ const AnalyzerPage: React.FC = () => {
                   color: '#1976d2',
                 }}
               />
-              MTG Deck Analyzer
+              {t('MTG Deck Analyzer')}
             </Typography>
             <Typography
               variant={isMobile ? 'body1' : 'h6'}
@@ -627,23 +663,25 @@ const AnalyzerPage: React.FC = () => {
                 mb: 2,
               }}
             >
-              Paste your list, or open an example to see a result right away.{' '}
-              <Box
-                component="button"
-                type="button"
-                onClick={() => setTourOpen(true)}
-                sx={{
-                  border: 0,
-                  p: 0,
-                  font: 'inherit',
-                  background: 'none',
-                  color: 'primary.main',
-                  textDecoration: 'underline',
-                  cursor: 'pointer',
-                }}
-              >
-                Show me how
-              </Box>
+              <T>
+                Paste your list, or open an example to see a result right away.{' '}
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => setTourOpen(true)}
+                  sx={{
+                    border: 0,
+                    p: 0,
+                    font: 'inherit',
+                    background: 'none',
+                    color: 'primary.main',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Show me how
+                </Box>
+              </T>
             </Typography>
 
             {/* Feature Tags */}
@@ -657,7 +695,7 @@ const AnalyzerPage: React.FC = () => {
             >
               <Chip
                 icon={<ShowChartIcon />}
-                label={ANALYZER_TABS[0]}
+                label={t(ANALYZER_TABS[0])}
                 size="small"
                 sx={{
                   bgcolor: '#e3f2fd',
@@ -668,7 +706,7 @@ const AnalyzerPage: React.FC = () => {
               />
               <Chip
                 icon={<CasinoIcon />}
-                label="Mulligan Sim"
+                label={t('Mulligan Sim')}
                 size="small"
                 sx={{
                   bgcolor: '#f3e5f5',
@@ -679,7 +717,7 @@ const AnalyzerPage: React.FC = () => {
               />
               <Chip
                 icon={<FunctionsIcon />}
-                label="Karsten Math"
+                label={t('Karsten Math')}
                 size="small"
                 sx={{
                   bgcolor: '#fff3e0',
@@ -705,8 +743,11 @@ const AnalyzerPage: React.FC = () => {
             }}
           >
             <Typography variant="body2" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-              <strong>{analyzedDeck?.deckName || 'Your deck'}</strong> · {analysisResult.totalCards}{' '}
-              library cards, {analysisResult.totalLands} lands
+              <strong>{shownName || t('Your deck')}</strong> ·{' '}
+              {t('{cards} library cards, {lands} lands', {
+                cards: analysisResult.totalCards,
+                lands: analysisResult.totalLands,
+              })}
             </Typography>
             <Button
               type="button"
@@ -723,7 +764,7 @@ const AnalyzerPage: React.FC = () => {
                 '&:focus-visible': { outline: '3px solid #1565c0', outlineOffset: '3px' },
               }}
             >
-              Edit Deck
+              {t('Edit Deck')}
             </Button>
           </Box>
         )}
@@ -759,9 +800,11 @@ const AnalyzerPage: React.FC = () => {
                 autoFocusDeckList={focusDeckEditor}
                 deckList={deckList}
                 deckName={deckName}
-                exampleName={
-                  Object.values(SAMPLE_DECKS).find((sample) => sample.list === deckList)?.name
-                }
+                exampleName={deckNameText(
+                  Object.values(SAMPLE_DECKS).find((sample) => sample.list === deckList)?.name ??
+                    '',
+                  i18n
+                )}
                 setDeckList={handleDeckListChange}
                 onDeckListEdit={() => {
                   setExactExample(false)
@@ -803,7 +846,7 @@ const AnalyzerPage: React.FC = () => {
                 <Alert severity="warning" sx={{ mb: 2 }}>
                   <Box component="ul" sx={{ m: 0, pl: 2 }}>
                     {analysisResult?.inputWarnings?.map((warning: string, index: number) => (
-                      <li key={index}>{warning}</li>
+                      <li key={index}>{tm(warning)}</li>
                     ))}
                   </Box>
                 </Alert>
@@ -811,7 +854,7 @@ const AnalyzerPage: React.FC = () => {
               {isAnalyzing ? (
                 <Box role="status" aria-live="polite">
                   <Typography variant="body2">
-                    Checking cards and calculating mana access. Edit the list to cancel.
+                    {t('Checking cards and calculating mana access. Edit the list to cancel.')}
                   </Typography>
                   <AnalyzerSkeleton variant="results" />
                 </Box>
@@ -850,7 +893,9 @@ const AnalyzerPage: React.FC = () => {
                     color="text.secondary"
                     sx={{ maxWidth: 360 }}
                   >
-                    Paste a decklist and hit <strong>Analyze</strong>.
+                    <T>
+                      Paste a decklist and hit <strong>Analyze</strong>.
+                    </T>
                   </Typography>
                   <Box
                     sx={{
@@ -862,17 +907,17 @@ const AnalyzerPage: React.FC = () => {
                     }}
                   >
                     <Chip
-                      label={ANALYZER_TABS[0]}
+                      label={t(ANALYZER_TABS[0])}
                       size="small"
                       sx={{ bgcolor: '#e3f2fd', color: '#1565c0' }}
                     />
                     <Chip
-                      label={ANALYZER_TABS[2]}
+                      label={t(ANALYZER_TABS[2])}
                       size="small"
                       sx={{ bgcolor: '#f3e5f5', color: '#7b1fa2' }}
                     />
                     <Chip
-                      label={ANALYZER_TABS[3]}
+                      label={t(ANALYZER_TABS[3])}
                       size="small"
                       sx={{ bgcolor: '#e8f5e9', color: '#1b5e20' }}
                     />
@@ -881,10 +926,10 @@ const AnalyzerPage: React.FC = () => {
               ) : (
                 <div data-testid="analysis-results">
                   {compareOpen && (
-                    <Suspense fallback={<Typography>Loading comparison…</Typography>}>
+                    <Suspense fallback={<Typography>{t('Loading comparison…')}</Typography>}>
                       <CompareChange
                         result={analysisResult}
-                        name={analyzedDeck?.deckName ?? ''}
+                        name={shownName}
                         deckList={analyzedDeck?.deckList}
                         onClose={() => setCompareOpen(false)}
                       />
@@ -915,7 +960,7 @@ const AnalyzerPage: React.FC = () => {
                   />
                   {!isDeckMinimized && !isMobile && (
                     <Chip
-                      label="Expand full width"
+                      label={t('Expand full width')}
                       size="small"
                       clickable
                       sx={{ mb: 1 }}
@@ -929,7 +974,7 @@ const AnalyzerPage: React.FC = () => {
                     variant="scrollable"
                     scrollButtons="auto"
                     allowScrollButtonsMobile
-                    aria-label="Analysis results tabs"
+                    aria-label={t('Analysis results tabs')}
                     sx={{
                       mb: isMobile ? 0.5 : 1,
                       // P2-5: scroll-snap tabs on narrow screens
@@ -962,8 +1007,8 @@ const AnalyzerPage: React.FC = () => {
                     <Tab
                       icon={<ShowChartIcon sx={{ fontSize: 18 }} />}
                       iconPosition="start"
-                      label={ANALYZER_TABS[0]}
-                      aria-label="Castability - Spell casting probabilities"
+                      label={t(ANALYZER_TABS[0])}
+                      aria-label={t('Castability - Spell casting probabilities')}
                       id="analyzer-tab-0"
                       aria-controls="analyzer-tabpanel-0"
                       data-testid="tab-castability"
@@ -971,8 +1016,8 @@ const AnalyzerPage: React.FC = () => {
                     <Tab
                       icon={<AnalyticsIcon sx={{ fontSize: 18 }} />}
                       iconPosition="start"
-                      label={ANALYZER_TABS[1]}
-                      aria-label="Analysis - Detailed spell analysis"
+                      label={t(ANALYZER_TABS[1])}
+                      aria-label={t('Analysis - Detailed spell analysis')}
                       id="analyzer-tab-1"
                       aria-controls="analyzer-tabpanel-1"
                       data-testid="tab-analysis"
@@ -980,8 +1025,8 @@ const AnalyzerPage: React.FC = () => {
                     <Tab
                       icon={<CasinoIcon sx={{ fontSize: 18 }} />}
                       iconPosition="start"
-                      label={ANALYZER_TABS[2]}
-                      aria-label="Mulligan - Hand simulation and strategy"
+                      label={t(ANALYZER_TABS[2])}
+                      aria-label={t('Mulligan - Hand simulation and strategy')}
                       id="analyzer-tab-2"
                       aria-controls="analyzer-tabpanel-2"
                       data-testid="tab-mulligan"
@@ -997,7 +1042,7 @@ const AnalyzerPage: React.FC = () => {
                             gap: 0.75,
                           }}
                         >
-                          <span>{ANALYZER_TABS[3]}</span>
+                          <span>{t(ANALYZER_TABS[3])}</span>
                           {manabaseVerdict && manabaseVerdict.verdict !== 'ok' && (
                             <Box
                               component="span"
@@ -1018,13 +1063,21 @@ const AnalyzerPage: React.FC = () => {
                               }}
                               title={
                                 manabaseVerdict.verdict === 'short'
-                                  ? `${manabaseVerdict.shortCount} color(s) short of Karsten targets`
-                                  : `${manabaseVerdict.warnCount} color(s) close to Karsten targets`
+                                  ? t('{shortCount} color(s) short of Karsten targets', {
+                                      shortCount: manabaseVerdict.shortCount,
+                                    })
+                                  : t('{warnCount} color(s) close to Karsten targets', {
+                                      warnCount: manabaseVerdict.warnCount,
+                                    })
                               }
                               aria-label={
                                 manabaseVerdict.verdict === 'short'
-                                  ? `${manabaseVerdict.shortCount} colors short`
-                                  : `${manabaseVerdict.warnCount} colors close to limit`
+                                  ? t('{shortCount} colors short', {
+                                      shortCount: manabaseVerdict.shortCount,
+                                    })
+                                  : t('{warnCount} colors close to limit', {
+                                      warnCount: manabaseVerdict.warnCount,
+                                    })
                               }
                             >
                               {manabaseVerdict.verdict === 'short'
@@ -1048,7 +1101,7 @@ const AnalyzerPage: React.FC = () => {
                                 color: 'white',
                                 bgcolor: '#2e7d32',
                               }}
-                              aria-label="All colors meet Karsten targets"
+                              aria-label={t('All colors meet Karsten targets')}
                             >
                               ✓
                             </Box>
@@ -1057,10 +1110,14 @@ const AnalyzerPage: React.FC = () => {
                       }
                       aria-label={
                         manabaseVerdict?.verdict === 'short'
-                          ? `Manabase — ${manabaseVerdict.shortCount} colors short of Karsten targets`
+                          ? t('Manabase — {shortCount} colors short of Karsten targets', {
+                              shortCount: manabaseVerdict.shortCount,
+                            })
                           : manabaseVerdict?.verdict === 'warn'
-                            ? `Manabase — ${manabaseVerdict.warnCount} colors close to target`
-                            : 'Manabase - Land breakdown'
+                            ? t('Manabase — {warnCount} colors close to target', {
+                                warnCount: manabaseVerdict.warnCount,
+                              })
+                            : t('Manabase - Land breakdown')
                       }
                       id="analyzer-tab-3"
                       aria-controls="analyzer-tabpanel-3"
@@ -1069,8 +1126,8 @@ const AnalyzerPage: React.FC = () => {
                     <Tab
                       icon={<DownloadIcon sx={{ fontSize: 18 }} />}
                       iconPosition="start"
-                      label={ANALYZER_TABS[4]}
-                      aria-label="Blueprint - Export analysis as PNG, PDF, JSON or CSV"
+                      label={t(ANALYZER_TABS[4])}
+                      aria-label={t('Blueprint - Export analysis as PNG, PDF, JSON or CSV')}
                       id="analyzer-tab-4"
                       aria-controls="analyzer-tabpanel-4"
                       data-testid="tab-blueprint"
@@ -1127,14 +1184,14 @@ const AnalyzerPage: React.FC = () => {
                       <ErrorBoundary label="AnalyzerTab.Blueprint">
                         <ManaBlueprint
                           analysisResult={analysisResult}
-                          deckName={analyzedDeck?.deckName || 'Unnamed Deck'}
+                          deckName={shownName || t('Unnamed Deck')}
                         />
                       </ErrorBoundary>
                     </TabPanel>
                   </>
                   <Box sx={{ mt: 3 }}>
                     {commanderBanner}
-                    <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
+                    <ShareContext result={analysisResult} name={shownName} />
                     {/* P3-7: engine provenance for screenshots / Discord debates */}
                     <Typography
                       variant="caption"
@@ -1142,7 +1199,7 @@ const AnalyzerPage: React.FC = () => {
                       display="block"
                       data-testid="engine-stamp"
                     >
-                      ManaTuner v{version} · joint land payment · Karsten tables · ramp K=3
+                      ManaTuner v{version} · {t('joint land payment · Karsten tables · ramp K=3')}
                     </Typography>
                   </Box>
                   {import.meta.env.VITE_FEEDBACK_ENABLED && hasAnalyzed && <DecisionFeedback />}
@@ -1180,21 +1237,23 @@ const AnalyzerPage: React.FC = () => {
                 WebkitTextFillColor: 'currentColor',
               }}
             >
-              Share deck
+              {t('Share deck')}
             </DialogTitle>
             <DialogContent>
               <TextField
                 inputRef={shareLinkInput}
                 fullWidth
                 margin="dense"
-                label="Share link"
+                label={t('Share link')}
                 value={shareFallback.url}
-                helperText="Automatic copying is unavailable. Select and copy this link to share your deck."
+                helperText={t(
+                  'Automatic copying is unavailable. Select and copy this link to share your deck.'
+                )}
                 InputProps={{ readOnly: true }}
               />
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setShareFallback(null)}>Close</Button>
+              <Button onClick={() => setShareFallback(null)}>{t('Close')}</Button>
             </DialogActions>
           </Dialog>
         )}
@@ -1208,6 +1267,7 @@ const AnalyzerPage: React.FC = () => {
         >
           <Alert
             onClose={() => dispatch(hideSnackbar())}
+            closeText={t('Close')}
             severity={snackbar.severity}
             sx={{
               width: '100%',
@@ -1215,7 +1275,7 @@ const AnalyzerPage: React.FC = () => {
               boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             }}
           >
-            {snackbar.message}
+            {tm(snackbar.message)}
           </Alert>
         </Snackbar>
       </Container>

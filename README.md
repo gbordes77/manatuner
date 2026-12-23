@@ -5,13 +5,13 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-CI-green)](https://github.com/gbordes77/manatuner)
-[![Version](https://img.shields.io/badge/Version-2.11.2-blue)](https://github.com/gbordes77/manatuner/releases)
+[![Version](https://img.shields.io/badge/Version-2.12.0-blue)](https://github.com/gbordes77/manatuner/releases)
 
 **MTG mana base and deck analyzer** — Check your mana curve, test a land swap and estimate when you can cast a spell. Exact calculations state their assumptions. Opening-hand simulations describe your deck and give no keep or mulligan rule. Free to use, no account required.
 
 [Live Demo](https://manatuner.app) | [Docs index](./docs/README.md) | [Product status](./docs/product/STATUS.md) | [Guide](https://manatuner.app/guide)
 
-**New in 2.9.0** · [Draw calculators](./src/pages/calculators) in English and French compare one extra land or colored source at a fixed library size, including 99 or 98 drawable cards in Commander. They use natural draws before mulligans. Their optional `#odds=` links contain only numeric settings. The full deck analyzer remains in English and can look up card names through Scryfall.
+**New in 2.9.0** · [Draw calculators](./src/pages/calculators) in English and French compare one extra land or colored source at a fixed library size, including 99 or 98 drawable cards in Commander. They use natural draws before mulligans. Their optional `#odds=` links contain only numeric settings. The full deck analyzer can look up card names through Scryfall.
 
 **Engineering handoff:** see [session handoff](./HANDOFF.md) for the current candidate and production status. The [final ASTRA remediation report](./docs/audits/REMEDIATION_FINALE.md) records the qualification and publication decision. Release and test figures below are historical; consult the [September correction register](./docs/engineering/SUIVI-CORRECTIONS-MANATUNER-2026-09-06.md) for correction evidence.
 
@@ -43,7 +43,7 @@ Built on Frank Karsten's mathematical research, it provides:
 
 **Client-side deck analysis** runs in your browser. Scryfall resolves card names and share links use a URL hash (`#d=`).
 
-**Current release:** **v2.11.2** (2026-12-23)
+**Current release:** **v2.12.0** (2026-12-23)
 
 **Previous release:** **v2.11.1** (2026-12-23)
 

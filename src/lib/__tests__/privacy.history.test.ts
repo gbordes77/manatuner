@@ -24,7 +24,7 @@ describe('F05 history deck names', () => {
     const deckName = length === null ? null : 'a'.repeat(length)
     const saved = { ...record(), deckName }
     const backup = JSON.stringify([saved])
-    const expected = { deckList: saved.deckList, deckName: length === 1001 ? '' : deckName ?? '' }
+    const expected = { deckList: saved.deckList, deckName: length === 1001 ? '' : (deckName ?? '') }
     memory.set(key, backup)
     expect(PrivacyStorage.getMyAnalyses()[0]).toMatchObject(expected)
     expect(memory.get(key)).toBe(backup)

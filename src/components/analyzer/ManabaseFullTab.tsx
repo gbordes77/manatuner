@@ -7,6 +7,7 @@ import { AnalysisResult } from '../../services/deckAnalyzer'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { DeckListTab } from './DeckListTab'
 import { ManabaseTab } from './ManabaseTab'
+import { useI18n } from '../../i18n'
 
 interface ManabaseFullTabProps {
   deckList: string
@@ -18,6 +19,8 @@ interface ManabaseFullTabProps {
 
 export const ManabaseFullTab: React.FC<ManabaseFullTabProps> = memo(
   ({ deckList, analysisResult, isMobile, isSmallMobile, onCopyLink }) => {
+    const { t } = useI18n()
+
     const [subTab, setSubTab] = useState(0)
 
     return (
@@ -50,8 +53,8 @@ export const ManabaseFullTab: React.FC<ManabaseFullTabProps> = memo(
               },
             }}
           >
-            <Tab icon={<TerrainIcon />} iconPosition="start" label="Lands Analysis" />
-            <Tab icon={<ViewListIcon />} iconPosition="start" label="Full Deck List" />
+            <Tab icon={<TerrainIcon />} iconPosition="start" label={t('Lands Analysis')} />
+            <Tab icon={<ViewListIcon />} iconPosition="start" label={t('Full Deck List')} />
           </Tabs>
           <Button
             variant="outlined"
@@ -66,16 +69,16 @@ export const ManabaseFullTab: React.FC<ManabaseFullTabProps> = memo(
               fontWeight: 600,
               whiteSpace: 'nowrap',
             }}
-            aria-label="Copy shareable link to this manabase analysis"
+            aria-label={t('Copy shareable link to this manabase analysis')}
           >
-            {isSmallMobile ? 'Copy' : 'Copy link'}
+            {isSmallMobile ? t('Copy') : t('Copy link')}
           </Button>
         </Box>
 
         {/* Manabase Analysis */}
         {subTab === 0 && hasIncompleteLibrary(analysisResult) && (
           <Alert severity="info">
-            Land analysis is unavailable until all library cards are identified.
+            {t('Land analysis is unavailable until all library cards are identified.')}
           </Alert>
         )}
         {subTab === 0 && !hasIncompleteLibrary(analysisResult) && (

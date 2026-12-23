@@ -1,4 +1,8 @@
-import analyzerReducer, { setDeckList, setDeckName, setAnalysisResult } from '../slices/analyzerSlice'
+import analyzerReducer, {
+  setDeckList,
+  setDeckName,
+  setAnalysisResult,
+} from '../slices/analyzerSlice'
 /**
  * T01 — redux-persist transform + migration v2 non-regression tests.
  * analysisResult must never land in the serialized blob; rehydrate forces null.
@@ -117,10 +121,13 @@ it.each([200, 201, 1000, 1001])('rehydrates a draft with a %i-character name', (
   expect(analyzerReducer(draft, setDeckName(deckName)).deckName).toBe(restored.deckName)
 })
 
-it.each([null, 42, { name: 'old' }])('restores legacy deck text with invalid name %j', (deckName) => {
-  const saved = { deckList: '60 Forest', deckName }
-  expect(analyzerPersistTransform.out(saved, 'analyzer', saved)).toMatchObject({
-    deckList: saved.deckList,
-    deckName: '',
-  })
-})
+it.each([null, 42, { name: 'old' }])(
+  'restores legacy deck text with invalid name %j',
+  (deckName) => {
+    const saved = { deckList: '60 Forest', deckName }
+    expect(analyzerPersistTransform.out(saved, 'analyzer', saved)).toMatchObject({
+      deckList: saved.deckList,
+      deckName: '',
+    })
+  }
+)

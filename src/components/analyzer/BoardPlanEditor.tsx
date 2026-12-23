@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import type { buildBoard } from '../../utils/compareControls'
 import type { SideboardSwap } from './SideboardSwapEditor'
+import { useI18n } from '../../i18n'
 
 type Props = {
   side: 'A' | 'B'
@@ -11,6 +12,8 @@ type Props = {
 }
 
 export function BoardPlanEditor({ side, board, swaps, change }: Props) {
+  const { t } = useI18n()
+
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [count, setCount] = useState(1)
@@ -43,17 +46,17 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
       <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
         {side} ·{' '}
         {swaps.length
-          ? 'Post-board · ' + swaps.reduce((n, s) => n + s.quantity, 0) + ' in / out'
-          : 'Main · plan sideboard swaps'}
+          ? t('Post-board · {n} in / out', { n: swaps.reduce((n, s) => n + s.quantity, 0) })
+          : t('Main · plan sideboard swaps')}
       </Box>
       <Typography variant="body2" sx={{ my: 1 }}>
-        Only added exchanges count. Analyze the variant to compare both active lists.
+        {t('Only added exchanges count. Analyze the variant to compare both active lists.')}
       </Typography>
       {swaps.map((s, i) => (
         <Box key={i}>
-          {s.quantity} × IN {s.cardIn} · OUT {s.cardOut}
+          {t('{quantity} × IN {cardIn} · OUT {cardOut}', { ...s })}{' '}
           <Button size="small" onClick={() => change(swaps.filter((_, k) => k !== i))}>
-            Remove
+            {t('Remove')}
           </Button>
         </Box>
       ))}
@@ -68,7 +71,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
             }}
           >
             <label>
-              {side} · IN
+              {t('{side} · IN', { side })}
               <select
                 value={fromCard?.name ?? ''}
                 onChange={(e) => {
@@ -76,7 +79,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
                   setCount(1)
                 }}
               >
-                <option value="">From sideboard</option>
+                <option value="">{t('From sideboard')}</option>
                 {board.incoming.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.quantity} × {c.name}
@@ -85,7 +88,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
               </select>
             </label>
             <label>
-              {side} · OUT
+              {t('{side} · OUT', { side })}
               <select
                 value={toCard?.name ?? ''}
                 onChange={(e) => {
@@ -93,7 +96,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
                   setCount(1)
                 }}
               >
-                <option value="">From library</option>
+                <option value="">{t('From library')}</option>
                 {board.outgoing.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.quantity} × {c.name}
@@ -102,7 +105,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
               </select>
             </label>
             <label>
-              {side} · Copies
+              {t('{side} · Copies', { side })}
               <select
                 disabled={!max}
                 value={qty}
@@ -125,7 +128,7 @@ export function BoardPlanEditor({ side, board, swaps, change }: Props) {
               setCount(1)
             }}
           >
-            Add exchange to {side}
+            {t('Add exchange to {side}', { side })}
           </Button>
         </>
       )}

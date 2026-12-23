@@ -13,6 +13,7 @@ import { analysisContextText, analysisDeckText } from '../../utils/analysisText'
 import { formatComparisonDelta, formatComparisonPercentage } from '../../utils/comparison'
 import { decision, ESTIMATE_MODEL } from '../../utils/decision'
 import type { AnalysisRecord } from '../../lib/privacy'
+import { useI18n, msg } from '../../i18n'
 
 export function ShareContext({
   result,
@@ -23,6 +24,9 @@ export function ShareContext({
   name: string
   comparison?: AnalysisRecord
 }) {
+  const i18n = useI18n()
+  const { t, tm } = i18n
+
   const [includeName, setIncludeName] = useState(false)
   const [includeDeck, setIncludeDeck] = useState(false)
   const [status, setStatus] = useState('')
@@ -34,44 +38,65 @@ export function ShareContext({
       deckList: '',
       analysis: result,
     }
-    const lines = [analysisContextText(result, includeName ? name : undefined)]
+    const lines = [analysisContextText(result, includeName ? name : undefined, i18n)]
     if (comparison) {
       lines.push(
         '',
-        'COMPARISON A → B',
-        analysisContextText(comparison.analysis, includeName ? comparison.deckName : undefined)
+        t('COMPARISON A → B'),
+        analysisContextText(
+          comparison.analysis,
+          includeName ? comparison.deckName : undefined,
+          i18n
+        )
       )
       const report = decision(a, comparison, ESTIMATE_MODEL)
-      lines.push('', `Spell odds: ${ESTIMATE_MODEL}. ${report.assumptions}`)
-      if (report.blocked) lines.push(report.blocked, 'Deltas unavailable.')
+      lines.push(
+        '',
+        t('Spell odds: {model}. {assumptions}', {
+          model: ESTIMATE_MODEL,
+          assumptions: tm(report.assumptions),
+        })
+      )
+      if (report.blocked) lines.push(tm(report.blocked), t('Deltas unavailable.'))
       for (const { name: spell, A, B, delta } of report.rows)
         lines.push(
-          `${spell}: A ${formatComparisonPercentage(A.percentage)}; B ${formatComparisonPercentage(B.percentage)}; ${delta === undefined ? 'delta unavailable' : formatComparisonDelta(delta, ' points')}. ${[...new Set([A.reason, B.reason])].filter(Boolean).join(' ')}`.trim()
+          t('{spell}: A {a}; B {b}; {delta}. {reasons}', {
+            spell,
+            a: formatComparisonPercentage(A.percentage, i18n),
+            b: formatComparisonPercentage(B.percentage, i18n),
+            delta:
+              delta === undefined
+                ? t('delta unavailable')
+                : formatComparisonDelta(delta, ' ' + t('points'), i18n),
+            reasons: [...new Set([A.reason, B.reason])].filter(Boolean).map(tm).join(' '),
+          }).trim()
         )
-      if (!report.rows.length) lines.push('No common library spells to compare.')
+      if (!report.rows.length) lines.push(t('No common library spells to compare.'))
     }
     if (includeDeck)
       lines.push(
         '',
-        'A — deck by zone',
+        t('A — deck by zone'),
         analysisDeckText(result),
-        ...(comparison ? ['', 'B — deck by zone', analysisDeckText(comparison.analysis)] : [])
+        ...(comparison ? ['', t('B — deck by zone'), analysisDeckText(comparison.analysis)] : [])
       )
     return lines.join('\n')
-  }, [result, name, comparison, includeName, includeDeck])
+  }, [result, name, comparison, includeName, includeDeck, i18n, t, tm])
   return (
     <Box>
       <Typography variant="body2">
-        The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the
-        list, name and tab to anyone with it. Recipients must reapply settings and analyze again.
+        {t(
+          'The address bar alone won’t share this deck. Share copies a link (#d=) that reveals the list, name and tab to anyone with it. Recipients must reapply settings and analyze again.'
+        )}
       </Typography>
       <Box component="details" sx={{ my: 2 }} onToggle={() => setStatus('')}>
         <Box component="summary" sx={{ cursor: 'pointer' }}>
-          Preview context to share (optional)
+          {t('Preview context to share (optional)')}
         </Box>
         <Typography variant="body2">
-          The link contains deck, name and tab, not model settings. This optional text is separate
-          from the link.
+          {t(
+            'The link contains deck, name and tab, not model settings. This optional text is separate from the link.'
+          )}
         </Typography>
         <FormControlLabel
           control={
@@ -83,7 +108,7 @@ export function ShareContext({
               }}
             />
           }
-          label="Include deck name"
+          label={t('Include deck name')}
         />
         <FormControlLabel
           control={
@@ -95,10 +120,10 @@ export function ShareContext({
               }}
             />
           }
-          label="Include deck list"
+          label={t('Include deck list')}
         />
         <TextField
-          label="Context preview"
+          label={t('Context preview')}
           multiline
           minRows={5}
           maxRows={12}
@@ -111,15 +136,15 @@ export function ShareContext({
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(text)
-              setStatus('Context copied.')
+              setStatus(msg('Context copied.'))
             } catch {
-              setStatus('Copy unavailable. Select and copy the preview text manually.')
+              setStatus(msg('Copy unavailable. Select and copy the preview text manually.'))
             }
           }}
         >
-          Copy context text
+          {t('Copy context text')}
         </Button>
-        {status && <Alert severity="info">{status}</Alert>}
+        {status && <Alert severity="info">{tm(status)}</Alert>}
       </Box>
     </Box>
   )

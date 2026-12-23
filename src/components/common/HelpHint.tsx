@@ -2,12 +2,15 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import { Box, ClickAwayListener, IconButton, Tooltip, Typography } from '@mui/material'
 import React, { useState } from 'react'
 import { GLOSSARY } from '../../data/glossary'
+import { useI18n } from '../../i18n'
 
 /**
  * A "?" next to a term. Hover or keyboard focus shows the text for a moment. A click or
  * a tap keeps it open, since a phone has no hover: tap again, tap elsewhere or Escape closes it.
  */
 export const HelpHint: React.FC<{ id: keyof typeof GLOSSARY; label: string }> = ({ id, label }) => {
+  const { t } = useI18n()
+
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
   const { short, long } = GLOSSARY[id]
@@ -31,10 +34,10 @@ export const HelpHint: React.FC<{ id: keyof typeof GLOSSARY; label: string }> = 
           }}
           title={
             <>
-              <Typography variant="body2">{short}</Typography>
+              <Typography variant="body2">{t(short)}</Typography>
               {long && (
                 <Typography variant="body2" sx={{ mt: 0.75 }}>
-                  {long}
+                  {t(long)}
                 </Typography>
               )}
             </>

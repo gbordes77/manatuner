@@ -62,6 +62,7 @@ export class ManaCalculator {
       handSize > 7
     ) {
       throw new RangeError(
+        // i18n-ignore: developer error
         'A positive integer turn and opening sample size from 0 to 7 are required'
       )
     }
@@ -125,14 +126,19 @@ export class ManaCalculator {
     sourcesNeeded: number
   ): string {
     if (probability >= 0.95) {
+      // i18n-ignore: legacy field, never displayed
       return 'Excellent - Probabilité très élevée'
     } else if (probability >= 0.9) {
+      // i18n-ignore: legacy field, never displayed
       return 'Bon - Atteint le seuil recommandé de 90%'
     } else if (probability >= 0.85) {
+      // i18n-ignore: legacy field, never displayed
       return `Acceptable - Écart à la table conditionnelle : ${Math.max(0, sourcesNeeded - sourcesAvailable)} sources`
     } else if (probability >= 0.8) {
+      // i18n-ignore: legacy field, never displayed
       return `Risqué - Écart à la table conditionnelle : ${Math.max(0, sourcesNeeded - sourcesAvailable)} sources (ne garantit pas 90% sans mulligan)`
     } else {
+      // i18n-ignore: legacy field, never displayed
       return `Accès aux sources faible — écart à la table conditionnelle : ${Math.max(0, sourcesNeeded - sourcesAvailable)} (modèles distincts)`
     }
   }
@@ -184,12 +190,16 @@ export class ManaCalculator {
 
     let overallHealth: string
     if (avgProbability >= 0.9) {
+      // i18n-ignore: legacy field, never displayed
       overallHealth = 'Excellente - Manabase très stable'
     } else if (avgProbability >= 0.85) {
+      // i18n-ignore: legacy field, never displayed
       overallHealth = 'Bonne - Quelques ajustements mineurs recommandés'
     } else if (avgProbability >= 0.8) {
+      // i18n-ignore: legacy field, never displayed
       overallHealth = 'Moyenne - Des améliorations significatives sont nécessaires'
     } else {
+      // i18n-ignore: legacy field, never displayed
       overallHealth = 'Faible - Reconstruction majeure de la manabase requise'
     }
 
@@ -257,6 +267,7 @@ import type {
   TempoCalculationParams,
 } from '@/types/lands'
 import { createDeckContext, landService } from './landService'
+import { msgf } from '../i18n/message'
 
 /**
  * Calculate tempo-aware probability for casting a spell.
@@ -483,7 +494,7 @@ export function analyzeSpellCastability(
   }
   const physical = physicalManaProbability(profile, cost, targetTurn)
   if (physical.status !== 'exact')
-    throw new RangeError(`Castability unavailable: ${physical.reason}`)
+    throw new RangeError(msgf('Castability unavailable: {reason}', { reason: physical.reason }))
   const results = parseManaCostColors(spell.manaCost).map(
     ({ color, count, isHybrid, altColor }) => {
       const options = isHybrid && altColor ? [color, altColor] : [color]
@@ -500,7 +511,7 @@ export function analyzeSpellCastability(
           : { mv: count, generic: 0, pips: { [color]: count } }
       const marginal = physicalManaProbability(profile, marginalCost, targetTurn)
       if (marginal.status !== 'exact')
-        throw new RangeError(`Marginal unavailable: ${marginal.reason}`)
+        throw new RangeError(msgf('Marginal unavailable: {reason}', { reason: marginal.reason }))
       const sourceCount = lands.filter((l) =>
         options.some((c) => landProducesColorForSpell(l, c, false))
       ).length

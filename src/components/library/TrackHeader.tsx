@@ -1,7 +1,7 @@
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { Box, Button, LinearProgress, Typography } from '@mui/material'
 import React from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useI18n } from '../../i18n'
 import type { CuratorTrack } from '../../types/referenceArticle'
 import { TRACK_METADATA } from '../../types/referenceArticle'
 import { useTheme } from '../common/notificationContext'
@@ -24,6 +24,8 @@ interface TrackHeaderProps {
 }
 
 export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, readCount = 0 }) => {
+  const { t, tn } = useI18n()
+
   const { isDark } = useTheme()
   const meta = TRACK_METADATA[track]
   const accentHex = MANA_COLOR_HEX[meta.accentColor]
@@ -71,7 +73,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             <Box component="span" aria-hidden="true" sx={{ fontSize: '1.2em', mr: 1 }}>
               {meta.emoji}
             </Box>
-            {meta.title}
+            {t(meta.title)}
           </Typography>
 
           <Typography
@@ -85,8 +87,8 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             }}
           >
             {hasProgress
-              ? `${readCount}/${articleCount} opened`
-              : `${articleCount} ${articleCount === 1 ? 'article' : 'articles'}`}
+              ? t('{readCount}/{articleCount} opened', { readCount, articleCount })
+              : tn('{n} article', '{n} articles', articleCount)}
           </Typography>
         </Box>
 
@@ -100,7 +102,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             fontSize: { xs: '0.9rem', md: '1rem' },
           }}
         >
-          {meta.tagline}
+          {t(meta.tagline)}
         </Typography>
 
         <Typography
@@ -112,7 +114,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             lineHeight: 1.55,
           }}
         >
-          {meta.description}
+          {t(meta.description)}
         </Typography>
 
         {/* Progress bar — shown only when the user has opened at least one */}
@@ -121,7 +123,10 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
             <LinearProgress
               variant="determinate"
               value={progressPct}
-              aria-label={`${progressPct}% of ${meta.title} track opened`}
+              aria-label={t('{progressPct}% of {title} track opened', {
+                progressPct,
+                title: t(meta.title),
+              })}
               sx={{
                 height: 6,
                 borderRadius: 3,
@@ -156,7 +161,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = ({ track, articleCount, r
                 },
               }}
             >
-              {meta.analyzerCtaLabel}
+              {t(meta.analyzerCtaLabel)}
             </Button>
           </Box>
         )}

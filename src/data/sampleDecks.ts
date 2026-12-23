@@ -1,3 +1,4 @@
+import { msg } from '../i18n/message'
 /**
  * Sample decks for Analyzer (?sample=key).
  * Example sizes: limited=40, constructed=60, edh=100.
@@ -6,11 +7,11 @@
 
 export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
   exact: {
-    name: 'Basic Plains — exact model demonstration',
+    name: msg('Basic Plains — exact model demonstration'),
     list: '24 Plains\n36 Savannah Lions',
   },
   midrange: {
-    name: "Nature's Rhythm (Midrange Combo)",
+    name: msg("Nature's Rhythm (Midrange Combo)"),
     list: `4 Llanowar Elves (FDN) 227
 4 Gene Pollinator (EOE) 186
 4 Spider Manifestation (SPM) 148
@@ -33,7 +34,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
 8 Forest (FDN) 291`,
   },
   aggro: {
-    name: 'Mono-Red Aggro',
+    name: msg('Mono-Red Aggro'),
     list: `4 Heartfire Hero
 4 Monstrous Rage
 4 Emberheart Challenger
@@ -49,7 +50,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
 4 Mishra's Foundry`,
   },
   control: {
-    name: 'Azorius Control',
+    name: msg('Azorius Control'),
     list: `4 Get Lost
 4 Spell Pierce
 3 Wedding Announcement
@@ -78,7 +79,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
   // 17 lands (≈42 % land ratio, higher than Constructed), 2-color fixing
   // via guild-gates, curve peaking T3-T4, lean removal + tricks.
   limited: {
-    name: 'Selesnya Limited — 40-card Draft',
+    name: msg('Selesnya Limited — 40-card Draft'),
     list: `1 Llanowar Elves
 1 Elvish Mystic
 2 Scavenging Ooze
@@ -103,7 +104,7 @@ export const SAMPLE_DECKS: Record<string, { name: string; list: string }> = {
   // 100-card Atraxa Superfriends / Proliferate — EDH: 38 lands-ish,
   // ramp + fixers, singleton constraint. Commander marked *CMDR*.
   edh: {
-    name: "Atraxa, Praetors' Voice — Superfriends (Commander)",
+    name: msg("Atraxa, Praetors' Voice — Superfriends (Commander)"),
     list: `1 Atraxa, Praetors' Voice *CMDR*
 1 Sol Ring
 1 Arcane Signet

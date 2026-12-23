@@ -19,12 +19,13 @@ import {
   useTheme,
 } from '@mui/material'
 import React from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, T, useI18n, useLocalizedNavigate, V } from '../i18n'
 import { articlesReferenceSeed } from '../data/articlesReferenceSeed'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { SEO } from '../components/common/SEO'
 import { Term } from '../components/common/Term'
 import { prefetchAnalyzerChunk, scheduleIdlePrefetch } from '../utils/prefetchRoute'
+import { saveLanguageChoice } from '../i18n/preference'
 
 // Mana symbol component using Keyrune font
 const ManaSymbol: React.FC<{
@@ -97,7 +98,9 @@ const FloatingManaSymbols: React.FC = () => {
 }
 
 export const HomePage: React.FC = () => {
-  const navigate = useNavigate()
+  const { t, href, int, lang } = useI18n()
+
+  const navigate = useLocalizedNavigate()
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
 
@@ -110,11 +113,13 @@ export const HomePage: React.FC = () => {
   const features = [
     {
       icon: <ShowChartIcon sx={{ fontSize: 40 }} />,
-      title: 'Castability',
+      title: t('Castability'),
       description: (
         <>
-          Model-based <Term id="castability">cast probability</Term>. The default estimate includes
-          mana rocks and dorks; exact modes cover only their stated supported model.
+          <T>
+            Model-based <Term id="castability">cast probability</Term>. The default estimate
+            includes mana rocks and dorks; exact modes cover only their stated supported model.
+          </T>
         </>
       ),
       color: theme.palette.mana.blue,
@@ -122,19 +127,22 @@ export const HomePage: React.FC = () => {
     },
     {
       icon: <AnalyticsIcon sx={{ fontSize: 40 }} />,
-      title: 'Analysis Dashboard',
-      description:
-        'Count spells by mana value in the mana curve chart. Check color sources and land drops by turn.',
+      title: t('Analysis Dashboard'),
+      description: t(
+        'Count spells by mana value in the mana curve chart. Check color sources and land drops by turn.'
+      ),
       color: theme.palette.mana.green,
       manaColor: 'g' as const,
     },
     {
       icon: <CasinoIcon sx={{ fontSize: 40 }} />,
-      title: 'Opening Hand Simulator',
+      title: t('Opening Hand Simulator'),
       description: (
         <>
-          <Term id="monte-carlo">10,000 simulated hands</Term> show how often you start with enough
-          lands.
+          <T>
+            <Term id="monte-carlo">10,000 simulated hands</Term> show how often you start with
+            enough lands.
+          </T>
         </>
       ),
       color: '#9c27b0',
@@ -142,8 +150,10 @@ export const HomePage: React.FC = () => {
     },
     {
       icon: <PsychologyIcon sx={{ fontSize: 40 }} />,
-      title: 'Export Blueprint',
-      description: 'Download your analysis as PNG, PDF, JSON or CSV. Share on Discord or archive.',
+      title: t('Export Blueprint'),
+      description: t(
+        'Download your analysis as PNG, PDF, JSON or CSV. Share on Discord or archive.'
+      ),
       color: theme.palette.mana.multicolor,
       manaColor: 'w' as const,
       isNew: true,
@@ -153,28 +163,28 @@ export const HomePage: React.FC = () => {
   // Les fondations mathématiques avec mana colors
   const mathFoundations = [
     {
-      title: 'Castability Models',
-      desc: 'Default estimates and explicit exact-model limits',
-      formula: 'Per spell',
-      techTerm: 'Hypergeometric distribution',
+      title: t('Castability Models'),
+      desc: t('Default estimates and explicit exact-model limits'),
+      formula: t('Per spell'),
+      techTerm: t('Hypergeometric distribution'),
       manaColor: 'u' as const,
       color: isDark ? 'rgba(14, 104, 171, 0.15)' : '#e3f2fd',
       borderColor: theme.palette.mana.blue,
     },
     {
-      title: 'Colored Source Targets',
-      desc: 'Compare your sources with published benchmarks for specific costs and turns',
-      formula: 'By cost',
-      techTerm: 'Frank Karsten tables',
+      title: t('Colored Source Targets'),
+      desc: t('Compare your sources with published benchmarks for specific costs and turns'),
+      formula: t('By cost'),
+      techTerm: t('Frank Karsten tables'),
       manaColor: 'g' as const,
       color: isDark ? 'rgba(0, 115, 62, 0.15)' : '#e8f5e9',
       borderColor: theme.palette.mana.green,
     },
     {
-      title: 'Opening Hands',
-      desc: '10,000 random hands sorted by land count and first-turns quality',
-      formula: '7 cards',
-      techTerm: 'Monte Carlo simulation',
+      title: t('Opening Hands'),
+      desc: t('10,000 random hands sorted by land count and first-turns quality'),
+      formula: t('7 cards'),
+      techTerm: t('Monte Carlo simulation'),
       manaColor: 'r' as const,
       color: isDark ? 'rgba(211, 32, 42, 0.15)' : '#fff3e0',
       borderColor: theme.palette.mana.red,
@@ -184,8 +194,10 @@ export const HomePage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ position: 'relative' }}>
       <SEO
-        title="MTG Mana Base Calculator & Strategy Library | ManaTuner"
-        description="Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed."
+        title={t('MTG Mana Base Calculator & Strategy Library | ManaTuner')}
+        description={t(
+          'Can you cast your spells on time? Check your MTG mana curve, test a land swap and explore a curated strategy library. Free, no account needed.'
+        )}
         path="/"
       />
       {/* Floating mana symbols background */}
@@ -234,17 +246,18 @@ export const HomePage: React.FC = () => {
               lineHeight: 1.14,
             }}
           >
-            Can your lands pay for your spells?
+            {t('Can your lands pay for your spells?')}
           </Typography>
           <Typography
             color="text.secondary"
             sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, maxWidth: 580, mx: 'auto', mb: 1 }}
           >
-            Check your mana curve and test a land swap. See which spells get easier or harder to
-            cast each turn.
+            {t(
+              'Check your mana curve and test a land swap. See which spells get easier or harder to cast each turn.'
+            )}
           </Typography>
           <Typography variant="body2" sx={{ mb: 2.5, fontWeight: 700 }}>
-            Free · No account required · Calculated in your browser
+            {t('Free · No account required · Calculated in your browser')}
           </Typography>
 
           {/* CTA Buttons — P1-1: primary path to paste/analyze above the fold;
@@ -284,7 +297,7 @@ export const HomePage: React.FC = () => {
                   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 }}
               >
-                Paste a deck & analyze
+                {t('Paste a deck & analyze')}
               </Button>
             </AnimatedContainer>
             <AnimatedContainer animation="scaleIn" delay={0.28}>
@@ -311,15 +324,15 @@ export const HomePage: React.FC = () => {
                   },
                 }}
               >
-                Try an example deck · Constructed
+                {t('Try an example deck · Constructed')}
               </Button>
             </AnimatedContainer>
           </Box>
-          <Button href="/analyzer?sample=edh" sx={{ mt: 2 }}>
-            Try Commander · Atraxa
+          <Button href={href('/analyzer?sample=edh')} sx={{ mt: 2 }}>
+            {t('Try Commander · Atraxa')}
           </Button>
-          <Button href="/analyzer?sample=exact" sx={{ mt: 2 }}>
-            Try a basic-land exact example
+          <Button href={href('/analyzer?sample=exact')} sx={{ mt: 2 }}>
+            {t('Try a basic-land exact example')}
           </Button>
 
           {/* P2-2: product output preview above the fold — not only bullets.
@@ -344,22 +357,25 @@ export const HomePage: React.FC = () => {
               variant="caption"
               sx={{ fontWeight: 700, letterSpacing: 0.4, opacity: 0.85, display: 'block', mb: 0.5 }}
             >
-              What if my Health Score is excellent?
+              {t('What if my Health Score is excellent?')}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: 1.45, mb: 1 }}>
-              On average, your lands pay for a spell on its turn at least 80% of the time. One key
-              spell can still be far below: check it before cutting a land.
+              {t(
+                'On average, your lands pay for a spell on its turn at least 80% of the time. One key spell can still be far below: check it before cutting a land.'
+              )}
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-              <Chip size="small" label="Check spells by turn" variant="outlined" />
-              <Chip size="small" label="Compare two builds" variant="outlined" />
+              <Chip size="small" label={t('Check spells by turn')} variant="outlined" />
+              <Chip size="small" label={t('Compare two builds')} variant="outlined" />
             </Box>
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ display: 'block', mt: 1, fontStyle: 'italic' }}
             >
-              Castability can also model supported mana artifacts (rocks) and creatures (dorks).
+              {t(
+                'Castability can also model supported mana artifacts (rocks) and creatures (dorks).'
+              )}
             </Typography>
           </Paper>
 
@@ -379,17 +395,19 @@ export const HomePage: React.FC = () => {
               mx: 'auto',
             }}
           >
-            Free. No signup.{' '}
-            <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-              Calculations and saved analyses stay in this browser.
-            </Box>{' '}
-            Card lookups and images use Scryfall; fonts use external providers.{' '}
-            <a href="/privacy">See our privacy policy.</a>
+            <T>
+              Free. No signup.{' '}
+              <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                Calculations and saved analyses stay in this browser.
+              </Box>{' '}
+              Card lookups and images use Scryfall; fonts use external providers.{' '}
+              <a href={href('/privacy')}>See our privacy policy.</a>
+            </T>
           </Typography>
 
           <Box
             component="nav"
-            aria-label="Quick mana calculators"
+            aria-label={t('Quick mana calculators')}
             sx={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -400,13 +418,16 @@ export const HomePage: React.FC = () => {
               '& a': { color: 'inherit', textUnderlineOffset: '4px', fontWeight: 600, py: 0.75 },
             }}
           >
-            <a href="/analyzer">Mana curve calculator</a>
-            <RouterLink to="/land-calculator">How many lands?</RouterLink>
-            <RouterLink to="/mana-sources">Colored sources</RouterLink>
-            <RouterLink to="/commander-lands">Commander lands</RouterLink>
-            <RouterLink to="/fr/calculateur-terrains" lang="fr">
-              Calculateurs en français
-            </RouterLink>
+            <a href={href('/analyzer')}>{t('Mana curve calculator')}</a>
+            <RouterLink to="/land-calculator">{t('How many lands?')}</RouterLink>
+            <RouterLink to="/mana-sources">{t('Colored sources')}</RouterLink>
+            <RouterLink to="/commander-lands">{t('Commander lands')}</RouterLink>
+            {lang === 'en' && (
+              <a href="/fr/calculateur-terrains" lang="fr" onClick={() => saveLanguageChoice('fr')}>
+                {/* i18n-ignore: French link of the English page */}
+                Calculateurs en français
+              </a>
+            )}
           </Box>
         </Box>
       </AnimatedContainer>
@@ -452,10 +473,12 @@ export const HomePage: React.FC = () => {
               whiteSpace: { xs: 'normal', md: 'nowrap' },
             }}
           >
-            The math tells you what to play.
-            <Box component="span" sx={{ display: { xs: 'block', md: 'inline' }, ml: { md: 1 } }}>
-              The canon tells you why.
-            </Box>
+            <T>
+              The math tells you what to play.
+              <Box component="span" sx={{ display: { xs: 'block', md: 'inline' }, ml: { md: 1 } }}>
+                The canon tells you why.
+              </Box>
+            </T>
           </Typography>
           <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider', opacity: 0.4 }} />
         </Box>
@@ -494,7 +517,7 @@ export const HomePage: React.FC = () => {
                 mb: 1,
               }}
             >
-              The Canon
+              {t('The Canon')}
             </Typography>
             <Typography
               variant="h4"
@@ -507,7 +530,7 @@ export const HomePage: React.FC = () => {
                 lineHeight: 1.25,
               }}
             >
-              Competitive MTG, curated.
+              {t('Competitive MTG, curated.')}
             </Typography>
             <Typography
               variant="body1"
@@ -520,16 +543,18 @@ export const HomePage: React.FC = () => {
                 fontSize: { xs: '0.95rem', md: '1rem' },
               }}
             >
-              From{' '}
-              <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                Karsten&apos;s
-              </Box>{' '}
-              manabase math to{' '}
-              <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                Saito&apos;s
-              </Box>{' '}
-              tournament mindset — {articlesReferenceSeed.length} curated references organized by
-              skill level. Archive links included where available.
+              <T>
+                From{' '}
+                <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                  Karsten&apos;s
+                </Box>{' '}
+                manabase math to{' '}
+                <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                  Saito&apos;s
+                </Box>{' '}
+                tournament mindset — <V>{articlesReferenceSeed.length}</V> curated references
+                organized by skill level. Archive links included where available.
+              </T>
             </Typography>
 
             <Button
@@ -557,7 +582,7 @@ export const HomePage: React.FC = () => {
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
-              Browse the Library
+              {t('Browse the Library')}
             </Button>
 
             <Typography
@@ -570,8 +595,9 @@ export const HomePage: React.FC = () => {
                 letterSpacing: '0.03em',
               }}
             >
-              {articlesReferenceSeed.length} references · 5 curated tracks · Karsten · PVDDR · Saito
-              · Chapin · Budde
+              {t('{n} references · 5 curated tracks · Karsten · PVDDR · Saito · Chapin · Budde', {
+                n: articlesReferenceSeed.length,
+              })}
             </Typography>
           </Box>
         </Box>
@@ -589,7 +615,7 @@ export const HomePage: React.FC = () => {
               fontSize: '0.85rem',
             }}
           >
-            Powered By
+            {t('Powered By')}
           </Typography>
           <Typography
             variant="h4"
@@ -597,14 +623,14 @@ export const HomePage: React.FC = () => {
             fontWeight={700}
             sx={{ mt: 0.5, fontFamily: '"Cinzel", serif' }}
           >
-            Rigorous Mathematics
+            {t('Rigorous Mathematics')}
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{ mt: 1, maxWidth: 500, mx: 'auto' }}
           >
-            Not guesswork. Real math behind every number — so you can trust the advice.
+            {t('Not guesswork. Real math behind every number — so you can trust the advice.')}
           </Typography>
         </Box>
 
@@ -708,7 +734,7 @@ export const HomePage: React.FC = () => {
               fontSize: '0.85rem',
             }}
           >
-            The Intellectual Canon
+            {t('The Intellectual Canon')}
           </Typography>
           <Typography
             variant="h4"
@@ -720,19 +746,21 @@ export const HomePage: React.FC = () => {
               fontSize: { xs: '1.6rem', md: '2.1rem' },
             }}
           >
-            The Competitive Reading Library
+            {t('The Competitive Reading Library')}
           </Typography>
           <Typography
             variant="body1"
             color="text.secondary"
             sx={{ mt: 1.5, maxWidth: 680, mx: 'auto', lineHeight: 1.6 }}
           >
-            Every essential article a Magic player should read, in one place. From Karsten's
-            manabase math to Saito's tournament mindset —{' '}
-            <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-              five curated tracks across every format
-            </Box>
-            , with available archives and unavailable sources clearly labeled.
+            <T>
+              Every essential article a Magic player should read, in one place. From Karsten's
+              manabase math to Saito's tournament mindset —{' '}
+              <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                five curated tracks across every format
+              </Box>
+              , with available archives and unavailable sources clearly labeled.
+            </T>
           </Typography>
         </Box>
 
@@ -741,61 +769,66 @@ export const HomePage: React.FC = () => {
             {
               id: 'first-fnm',
               emoji: '🎴',
-              title: 'Your First FNM',
+              title: t('Your First FNM'),
               count: articlesReferenceSeed.filter((article) => article.curatorTrack === 'first-fnm')
                 .length,
-              tagline: 'Starting out',
+              tagline: t('Starting out'),
               accent: theme.palette.mana.blue,
-              description:
-                'Reid Duke · Karsten · Chapin · Kuisma · Saito — the foundations that win your first round.',
+              description: t(
+                'Reid Duke · Karsten · Chapin · Kuisma · Saito — the foundations that win your first round.'
+              ),
               href: '/library#track-first-fnm',
             },
             {
               id: 'rcq',
               emoji: '🏆',
-              title: 'Preparing for an RCQ',
+              title: t('Preparing for an RCQ'),
               count: articlesReferenceSeed.filter((article) => article.curatorTrack === 'rcq')
                 .length,
-              tagline: 'Leveling up',
+              tagline: t('Leveling up'),
               accent: theme.palette.mana.green,
-              description:
-                "PVDDR's 6 Heuristics · Manfield's prep routine · ladder strategy essentials — the curriculum from FNM regular to RCQ competitor.",
+              description: t(
+                "PVDDR's 6 Heuristics · Manfield's prep routine · ladder strategy essentials — the curriculum from FNM regular to RCQ competitor."
+              ),
               href: '/library#track-rcq',
             },
             {
               id: 'pro-tour',
               emoji: '🎯',
-              title: 'Pro Tour Preparation',
+              title: t('Pro Tour Preparation'),
               count: articlesReferenceSeed.filter((article) => article.curatorTrack === 'pro-tour')
                 .length,
-              tagline: 'Mastering',
+              tagline: t('Mastering'),
               accent: theme.palette.mana.red,
-              description:
-                "Saito's 6-part mindset series · Dagen · Moudou game theory — the international canon rescued from link rot.",
+              description: t(
+                "Saito's 6-part mindset series · Dagen · Moudou game theory — the international canon rescued from link rot."
+              ),
               href: '/library#track-pro-tour',
             },
             {
               id: 'commander',
               emoji: '👑',
-              title: 'Commander Pod',
+              title: t('Commander Pod'),
               count: articlesReferenceSeed.filter((article) => article.curatorTrack === 'commander')
                 .length,
-              tagline: 'Piloting 100 cards',
+              tagline: t('Piloting 100 cards'),
               accent: '#6B3FA0',
-              description:
-                'Karsten adapted for singleton · Bracket System · Command Zone · Game Knights · EDHREC — the EDH canon 60-card sites ignore.',
+              description: t(
+                'Karsten adapted for singleton · Bracket System · Command Zone · Game Knights · EDHREC — the EDH canon 60-card sites ignore.'
+              ),
               href: '/library#track-commander',
             },
             {
               id: 'limited',
               emoji: '📦',
-              title: 'Limited (Draft & Sealed)',
+              title: t('Limited (Draft & Sealed)'),
               count: articlesReferenceSeed.filter((article) => article.curatorTrack === 'limited')
                 .length,
-              tagline: 'Cracking packs',
+              tagline: t('Cracking packs'),
               accent: '#D4B85A',
-              description:
-                'Limited Resources · 17Lands · LSV — the signals, the curves, and the data-driven coverage that changed how Limited is played.',
+              description: t(
+                'Limited Resources · 17Lands · LSV — the signals, the curves, and the data-driven coverage that changed how Limited is played.'
+              ),
               href: '/library#track-limited',
             },
           ].map((track, idx) => (
@@ -857,7 +890,7 @@ export const HomePage: React.FC = () => {
                           textTransform: 'uppercase',
                         }}
                       >
-                        {track.count} articles
+                        {t('{count} articles', { count: track.count })}
                       </Typography>
                     </Box>
                     <Typography
@@ -925,7 +958,7 @@ export const HomePage: React.FC = () => {
               transition: 'all 0.3s ease',
             }}
           >
-            Browse the Full Library
+            {t('Browse the Full Library')}
           </Button>
         </Box>
       </Box>
@@ -938,7 +971,7 @@ export const HomePage: React.FC = () => {
           fontWeight={700}
           sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", serif' }}
         >
-          What You Get
+          {t('What You Get')}
         </Typography>
         <Grid container spacing={3}>
           {features.map((feature, index) => (
@@ -1021,7 +1054,7 @@ export const HomePage: React.FC = () => {
                             letterSpacing: 0.5,
                           }}
                         >
-                          NEW
+                          {t('NEW')}
                         </Box>
                       )}
                     </Box>
@@ -1057,26 +1090,26 @@ export const HomePage: React.FC = () => {
             fontWeight={700}
             sx={{ mb: 2.5, textAlign: 'center', fontFamily: '"Cinzel", serif' }}
           >
-            How It Works
+            {t('How It Works')}
           </Typography>
           <Grid container spacing={3} alignItems="center">
             {[
               {
                 num: '1',
-                title: 'Paste Your Deck',
-                desc: 'MTGO, MTGA, Moxfield & more',
+                title: t('Paste Your Deck'),
+                desc: t('MTGO, MTGA, Moxfield & more'),
                 mana: 'w',
               },
               {
                 num: '2',
-                title: 'Get Probabilities',
-                desc: 'Mana estimates for supported spells and turns',
+                title: t('Get Probabilities'),
+                desc: t('Mana estimates for supported spells and turns'),
                 mana: 'u',
               },
               {
                 num: '3',
-                title: 'Know Your Opening Hands',
-                desc: 'See how often you start with two to four lands',
+                title: t('Know Your Opening Hands'),
+                desc: t('See how often you start with two to four lands'),
                 mana: 'g',
               },
             ].map((step, index) => (
@@ -1141,8 +1174,10 @@ export const HomePage: React.FC = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <BookIcon sx={{ color: '#9c27b0', fontSize: 28 }} />
           <Typography variant="body1">
-            <strong>New to manabase theory?</strong> Explore the models and assumptions behind mana
-            analysis
+            <T>
+              <strong>New to manabase theory?</strong> Explore the models and assumptions behind
+              mana analysis
+            </T>
           </Typography>
         </Box>
         <Button
@@ -1154,7 +1189,7 @@ export const HomePage: React.FC = () => {
             color: '#9c27b0',
           }}
         >
-          Learn the Math
+          {t('Learn the Math')}
         </Button>
       </Paper>
 
@@ -1173,15 +1208,15 @@ export const HomePage: React.FC = () => {
         {[
           {
             icon: <i className="ms ms-w ms-cost" aria-hidden="true" style={{ fontSize: 16 }} />,
-            text: 'Local calculations',
+            text: t('Local calculations'),
           },
           {
             icon: <i className="ms ms-u ms-cost" aria-hidden="true" style={{ fontSize: 16 }} />,
-            text: 'No account required',
+            text: t('No account required'),
           },
           {
             icon: <i className="ms ms-g ms-cost" aria-hidden="true" style={{ fontSize: 16 }} />,
-            text: 'Auto-saved',
+            text: t('Auto-saved'),
           },
         ].map((item, index) => (
           <Typography
@@ -1208,10 +1243,10 @@ export const HomePage: React.FC = () => {
         }}
       >
         {[
-          { value: 'Free & Open Source', sub: 'MIT License' },
-          { value: '10,000', sub: 'Samples per kept-hand size' },
-          { value: String(ANALYZER_TABS.length), sub: 'Analysis tabs' },
-          { value: 'No account', sub: 'Required to analyze' },
+          { value: t('Free & Open Source'), sub: t('MIT License') },
+          { value: int(10000), sub: t('Samples per kept-hand size') },
+          { value: String(ANALYZER_TABS.length), sub: t('Analysis tabs') },
+          { value: t('No account'), sub: t('Required to analyze') },
         ].map((stat, index) => (
           <Box key={index} sx={{ textAlign: 'center', minWidth: 100 }}>
             <Typography variant="h6" fontWeight={700} color="primary" sx={{ lineHeight: 1.2 }}>
@@ -1256,11 +1291,17 @@ export const HomePage: React.FC = () => {
         </Box>
 
         <Box sx={{ position: 'relative', zIndex: 1 }}>
-          <Typography variant="h4" component="h2" fontWeight={700} fontFamily='"Cinzel", serif'>
-            Ready to Optimize?
+          <Typography
+            variant="h4"
+            component="h2"
+            color="inherit"
+            fontWeight={700}
+            fontFamily='"Cinzel", serif'
+          >
+            {t('Ready to Optimize?')}
           </Typography>
           <Typography variant="body1" sx={{ opacity: 0.9, mt: 0.5 }}>
-            Find out if your manabase can support your game plan
+            {t('Find out if your manabase can support your game plan')}
           </Typography>
         </Box>
         <Button
@@ -1289,7 +1330,7 @@ export const HomePage: React.FC = () => {
             transition: 'all 0.3s ease',
           }}
         >
-          Start Now — Free
+          {t('Start Now — Free')}
         </Button>
       </Paper>
     </Container>

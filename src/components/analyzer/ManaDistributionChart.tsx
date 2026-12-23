@@ -1,9 +1,11 @@
 import { Box, Paper, Typography } from '@mui/material'
 import React from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { COLOR_NAMES, MANA_COLORS } from '../../types'
+
+import { useI18n } from '../../i18n'
 
 interface ColorDataItem {
+  symbol: string
   name: string
   value: number
   color: string
@@ -23,6 +25,8 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
   isMobile,
   isSmallMobile,
 }) => {
+  const { t, pct } = useI18n()
+
   return (
     <Paper sx={{ p: isMobile ? 2 : 3 }}>
       <Typography
@@ -33,7 +37,7 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
           fontWeight: 'bold',
         }}
       >
-        Mana Production Distribution
+        {t('Mana Production Distribution')}
       </Typography>
 
       {colorData.length > 0 ? (
@@ -67,7 +71,10 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
                     isMobile
                       ? false
                       : ({ name, value, percent }) =>
-                          `${name}: ${value} (${(percent * 100).toFixed(1)}%)`
+                          t('{label}: {value}', {
+                            label: name,
+                            value: `${value} (${pct(percent * 100, 1)})`,
+                          })
                   }
                   outerRadius={isSmallMobile ? 45 : isMobile ? 60 : 80}
                   innerRadius={isSmallMobile ? 15 : isMobile ? 20 : 25}
@@ -86,7 +93,7 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value, name) => [`${value} sources`, name]}
+                  formatter={(value, name) => [t('{n} sources', { n: Number(value) }), name]}
                   labelStyle={{ fontSize: isMobile ? '12px' : '14px' }}
                   contentStyle={{
                     fontSize: isMobile ? '12px' : '14px',
@@ -106,7 +113,7 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
                 fontWeight: 'bold',
               }}
             >
-              Color Requirements Summary:
+              {t('Color Requirements Summary:')}
             </Typography>
             {colorData.map((item, index) => (
               <Box
@@ -135,13 +142,17 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
                     flexShrink: 0,
                   }}
                 >
-                  {MANA_COLORS.find((c) => COLOR_NAMES[c] === item.name)}
+                  {item.symbol}
                 </Box>
                 <Typography
                   variant={isMobile ? 'caption' : 'body2'}
                   sx={{ fontSize: isMobile ? '0.75rem' : undefined }}
                 >
-                  {item.name}: {item.value} sources ({((item.value / totalMana) * 100).toFixed(1)}%)
+                  {t('{color}: {n} sources ({share})', {
+                    color: item.name,
+                    n: item.value,
+                    share: pct((item.value / totalMana) * 100, 1),
+                  })}
                 </Typography>
               </Box>
             ))}
@@ -150,8 +161,9 @@ export const ManaDistributionChart: React.FC<ManaDistributionChartProps> = ({
       ) : (
         <Box sx={{ textAlign: 'center', py: 4 }}>
           <Typography variant="body2" color="text.secondary">
-            No mana requirements detected. This might be a colorless deck or the analysis needs more
-            data.
+            {t(
+              'No mana requirements detected. This might be a colorless deck or the analysis needs more data.'
+            )}
           </Typography>
         </Box>
       )}

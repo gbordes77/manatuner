@@ -13,6 +13,7 @@
 // =============================================================================
 
 import type { LandManaColor, LandMetadata } from './lands'
+import { msg } from '../i18n/message'
 
 export { LandManaColor }
 
@@ -54,19 +55,19 @@ export type ManaProducerType =
  * Human-readable names for producer types
  */
 export const PRODUCER_TYPE_NAMES: Record<ManaProducerType, string> = {
-  DORK: 'Mana Dork',
-  ROCK: 'Mana Rock',
-  RITUAL: 'Ritual',
-  ONE_SHOT: 'One-Shot',
-  TREASURE: 'Treasure Producer',
-  CONDITIONAL: 'Conditional',
-  ENHANCER: 'Mana Enhancer',
-  LAND_RAMP: 'Land Ramp',
-  LAND_AURA: 'Land Aura',
-  LAND_FROM_HAND: 'Land from Hand',
-  SPAWN_SCION: 'Eldrazi Spawn/Scion',
-  LANDFALL_MANA: 'Landfall Mana',
-  MANA_DOUBLER: 'Mana Doubler',
+  DORK: msg('Mana Dork'),
+  ROCK: msg('Mana Rock'),
+  RITUAL: msg('Ritual'),
+  ONE_SHOT: msg('One-Shot'),
+  TREASURE: msg('Treasure Producer'),
+  CONDITIONAL: msg('Conditional'),
+  ENHANCER: msg('Mana Enhancer'),
+  LAND_RAMP: msg('Land Ramp'),
+  LAND_AURA: msg('Land Aura'),
+  LAND_FROM_HAND: msg('Land from Hand'),
+  SPAWN_SCION: msg('Eldrazi Spawn/Scion'),
+  LANDFALL_MANA: msg('Landfall Mana'),
+  MANA_DOUBLER: msg('Mana Doubler'),
 }
 
 // =============================================================================

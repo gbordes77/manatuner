@@ -1,3 +1,5 @@
+import { msg, msgf } from '../i18n/message'
+
 /**
  * Pure decklist parsing utilities (T08).
  * No network, no Scryfall — text in → structured fields out.
@@ -14,10 +16,15 @@ const FRENCH_BASICS: Record<string, string> = {
   montagne: 'Mountain',
   foret: 'Forest',
   lande: 'Wastes',
+  // i18n-ignore: card name
   'plaine enneigee': 'Snow-Covered Plains',
+  // i18n-ignore: card name
   'ile enneigee': 'Snow-Covered Island',
+  // i18n-ignore: card name
   'marais enneige': 'Snow-Covered Swamp',
+  // i18n-ignore: card name
   'montagne enneigee': 'Snow-Covered Mountain',
+  // i18n-ignore: card name
   'foret enneigee': 'Snow-Covered Forest',
 }
 
@@ -240,7 +247,9 @@ const CATEGORY_HEADER =
 /** Canonical input boundary. Never resolve or allocate copies before this returns. */
 export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warnings: string[] } {
   if (text.length > DECKLIST_MAX_CHARACTERS) {
-    throw new Error(`Decklist exceeds ${DECKLIST_MAX_CHARACTERS} characters.`)
+    throw new Error(
+      msgf('Decklist exceeds {DECKLIST_MAX_CHARACTERS} characters.', { DECKLIST_MAX_CHARACTERS })
+    )
   }
   const lines = text.split(/\r?\n/)
   // Explicit exports define their own populations. Inline prefixes never change state.
@@ -259,7 +268,10 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
       if (index === split) {
         section = 'sideboard'
         warnings.push(
-          `Line ${index + 1}: blank separator interpreted as Sideboard; use explicit Deck/Sideboard headers to remove ambiguity.`
+          msgf(
+            'Line {v}: blank separator interpreted as Sideboard; use explicit Deck/Sideboard headers to remove ambiguity.',
+            { v: index + 1 }
+          )
         )
       }
       return
@@ -274,25 +286,35 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
     const inline = /^sb:\s*/i.test(line)
     const parsed = parseDecklistLine(line.replace(/^sb:\s*/i, ''))
     const fail = (reason: string): never => {
-      throw new Error(`Line ${index + 1}: ${reason}`)
+      throw new Error(msgf('Line {line}: {problem}', { line: index + 1, problem: reason }))
     }
     if (!parsed)
       return fail(
-        'expected a quantity and card name (for example, 4 Forest). No analysis was started.'
+        msg('expected a quantity and card name (for example, 4 Forest). No analysis was started.')
       )
     if (
       !Number.isSafeInteger(parsed.quantity) ||
       parsed.quantity < 1 ||
       parsed.quantity > DECKLIST_MAX_CARDS
     ) {
-      return fail(`quantity must be a safe whole number from 1 to ${DECKLIST_MAX_CARDS}.`)
+      return fail(
+        msgf('quantity must be a safe whole number from 1 to {DECKLIST_MAX_CARDS}.', {
+          DECKLIST_MAX_CARDS,
+        })
+      )
     }
     const name = cleanCardName(parsed.name)
     if (!name || name.length > DECKLIST_NAME_MAX)
-      return fail(`card name must contain 1–${DECKLIST_NAME_MAX} characters.`)
+      return fail(
+        msgf('card name must contain 1–{DECKLIST_NAME_MAX} characters.', { DECKLIST_NAME_MAX })
+      )
     total += parsed.quantity
     if (total > DECKLIST_MAX_CARDS)
-      return fail(`import exceeds ${DECKLIST_MAX_CARDS} total cards across all sections.`)
+      return fail(
+        msgf('import exceeds {DECKLIST_MAX_CARDS} total cards across all sections.', {
+          DECKLIST_MAX_CARDS,
+        })
+      )
     const entrySection = inline
       ? 'sideboard'
       : /\*(?:CMP|COMPANION)\*/i.test(parsed.name)
@@ -310,13 +332,20 @@ export function parseDecklist(text: string): { entries: ParsedDeckEntry[]; warni
     })
     if (entrySection === 'maybeboard' || entrySection === 'companion') {
       warnings.push(
-        `Line ${index + 1}: ${entrySection} excluded from analysis (${parsed.quantity} ${name}).`
+        msgf('Line {v}: {entrySection} excluded from analysis ({quantity} {name}).', {
+          v: index + 1,
+          entrySection,
+          quantity: parsed.quantity,
+          name,
+        })
       )
     }
   })
   if (!entries.some((entry) => entry.section === 'main')) {
     throw new Error(
-      'No main-deck cards found. Enter a quantity and card name, and use Deck to start the main section.'
+      msg(
+        'No main-deck cards found. Enter a quantity and card name, and use Deck to start the main section.'
+      )
     )
   }
   return { entries, warnings }

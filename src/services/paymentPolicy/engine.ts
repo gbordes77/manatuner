@@ -11,6 +11,7 @@ import type {
   ResourceSpell,
   SearchRule,
 } from './types'
+import { msg } from '../../i18n/message'
 type Permanent = { land?: LandFace; spell?: ResourceSpell; outputs: LandFace['outputs'] }
 type State = {
   hand: number[]
@@ -56,36 +57,38 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
     !['PLAY', 'DRAW'].includes(input.playDraw) ||
     !['creature', 'other', 'ability'].includes(input.targetKind)
   )
-    return fail('invalid-input', 'Invalid horizon, life, target type or draw rules')
+    return fail('invalid-input', msg('Invalid horizon, life, target type or draw rules'))
   const target = parsePolicyCost(input.cost, input.x)
-  if (!target) return fail('mechanic', 'Unsupported or malformed target mana cost')
+  if (!target) return fail('mechanic', msg('Unsupported or malformed target mana cost'))
   const maxWork = input.maxWork ?? 250_000
-  if (!integer(maxWork, 10_000_000) || !maxWork) return fail('invalid-input', 'Invalid work budget')
+  if (!integer(maxWork, 10_000_000) || !maxWork)
+    return fail('invalid-input', msg('Invalid work budget'))
   if (
     input.cards.some(
       (c) => !c || !integer(c.count) || (c.lands !== undefined && !Array.isArray(c.lands))
     )
   )
-    return fail('invalid-input', 'Malformed card contract')
+    return fail('invalid-input', msg('Malformed card contract'))
   const n = input.cards.reduce((sum, c) => sum + c.count, 0)
   if (!integer(n) || n < 7 || input.cards.some((c) => !integer(c.count)))
     return fail(
       'invalid-input',
-      'Library must contain 7–1000 physical cards with integer quantities'
+      msg('Library must contain 7–1000 physical cards with integer quantities')
     )
   // Programmatic contracts are strict: malformed outputs never become free mana.
   for (const c of input.cards) {
     for (const face of c.lands ?? []) {
-      if (!face || !Array.isArray(face.outputs)) return fail('invalid-input', 'Invalid land face')
+      if (!face || !Array.isArray(face.outputs))
+        return fail('invalid-input', msg('Invalid land face'))
       if (face.search && (face.outputs.length || face.tapLife))
-        return fail('mechanic', 'Mixed land activation contracts are not represented')
+        return fail('mechanic', msg('Mixed land activation contracts are not represented'))
       if (
         face.entry &&
         !['control_lands_max', 'control_lands_min', 'control_basics_min', 'control_basic'].includes(
           face.entry.type
         )
       )
-        return fail('mechanic', 'Unsupported conditional entry')
+        return fail('mechanic', msg('Unsupported conditional entry'))
       if (
         face.entry &&
         (face.entry.type === 'control_basic'
@@ -96,9 +99,9 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
             )
           : !integer(face.entry.threshold!))
       )
-        return fail('invalid-input', 'Invalid entry condition')
+        return fail('invalid-input', msg('Invalid entry condition'))
       if ([face.entryLife ?? 0, face.tapLife ?? 0, face.search?.life ?? 0].some((x) => !integer(x)))
-        return fail('invalid-input', 'Invalid land life payment')
+        return fail('invalid-input', msg('Invalid land life payment'))
     }
     if (
       c.spell &&
@@ -108,7 +111,7 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
         (c.spell.flashbackCost && !parsePolicyCost(c.spell.flashbackCost, input.x)) ||
         (c.spell.kind === 'ramp' && (!c.spell.search || c.spell.search.life)))
     )
-      return fail('mechanic', 'Unsupported resource spell contract')
+      return fail('mechanic', msg('Unsupported resource spell contract'))
     const all = [...(c.lands ?? []), ...(c.spell ? [c.spell] : [])]
     for (const resource of all) {
       const rule = resource.search
@@ -125,9 +128,9 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
           (rule.untapAt !== undefined && (!integer(rule.untapAt) || !rule.tapped)) ||
           !integer(rule.life ?? 0))
       )
-        return fail('invalid-input', 'Invalid restricted search contract')
+        return fail('invalid-input', msg('Invalid restricted search contract'))
       if (resource.outputs !== undefined && !Array.isArray(resource.outputs))
-        return fail('invalid-input', 'Invalid mana outputs')
+        return fail('invalid-input', msg('Invalid mana outputs'))
     }
     if (
       all.some((f) =>
@@ -142,7 +145,7 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
         )
       )
     )
-      return fail('invalid-input', 'Invalid mana output')
+      return fail('invalid-input', msg('Invalid mana output'))
   }
   const grouped = new Map<string, PolicyCard>()
   for (const c of input.cards) {
@@ -410,7 +413,7 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
     if (e instanceof Error && e.message === 'budget')
       return fail(
         'budget',
-        'Exact policy work budget exceeded; no partial probability is returned',
+        msg('Exact policy work budget exceeded; no partial probability is returned'),
         work
       )
     throw e
@@ -421,7 +424,8 @@ export function paymentPolicy(input: PolicyInput): PolicyResult {
     probability: Math.min(1, Math.max(0, probability)),
     work,
     memoHits,
-    assumptions:
-      'Optimal non-clairvoyant mana-resource policy at the target main phase. Uniform draws/shuffles; external target; no mulligan or opponent; explicit life reserve; non-mana spell effects excluded. Exact enumeration with floating-point arithmetic.',
+    assumptions: msg(
+      'Optimal non-clairvoyant mana-resource policy at the target main phase. Uniform draws/shuffles; external target; no mulligan or opponent; explicit life reserve; non-mana spell effects excluded. Exact enumeration with floating-point arithmetic.'
+    ),
   }
 }

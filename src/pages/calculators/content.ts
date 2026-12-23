@@ -73,7 +73,7 @@ export const content: Record<Language, Record<Topic, Page>> = {
       question: 'Puis-je garder deux bleus pour Contresort au tour 2 ?',
       answer:
         'Comptez chaque terrain qui produit du bleu une fois, même s’il peut aussi produire du noir. Remplacez un terrain qui ne produit pas de bleu par une Île, à nombre de terrains constant. Même avec deux sources bleues parmi les cartes vues, une arrivée engagée au tour 2 peut empêcher de lancer Contresort.',
-      next: 'Vérifiez le paiement du sort dans l’onglet Castability. Regardez ensuite ce que cet échange coûte à vos autres couleurs.',
+      next: 'Vérifiez le paiement du sort dans l’onglet Chances de lancer. Regardez ensuite ce que cet échange coûte à vos autres couleurs.',
       imageAlt: 'Calculateur ManaTuner. Piocher deux sources bleues au tour 2.',
     },
     commander: {
@@ -85,7 +85,7 @@ export const content: Record<Language, Record<Topic, Page>> = {
       question: 'Un caillou peut-il remplacer un terrain ?',
       answer:
         'Avec un seul terrain de base et aucun autre mana, un artefact à deux manas ne vous aide pas à démarrer. Testez la quatrième pose, puis le coût du commandant avec les accélérateurs jouables. Un commandant laisse 99 cartes en bibliothèque, deux en laissent 98. À une table multijoueur classique, comptez la pioche du premier tour.',
-      next: 'Indiquez chaque commandant dans une section Commander. À plusieurs, activez la pioche au premier tour dans Castability et le mode Multiplayer dans Mulligan. Vérifiez les couleurs requises en plus du coût total.',
+      next: 'Indiquez chaque commandant dans une section « Commandant ». À plusieurs, activez la pioche au premier tour dans Chances de lancer et le mode Multijoueur dans Mulligan. Vérifiez les couleurs requises en plus du coût total.',
       imageAlt:
         'Calculateur Commander ManaTuner. Comparer 36 et 37 terrains sur 99 cartes à piocher.',
     },

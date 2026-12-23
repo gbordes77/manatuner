@@ -1,5 +1,6 @@
 import type { DeckCard } from './deckAnalyzer'
 import type { ScryfallCard } from '../types/scryfall'
+import { msg } from '../i18n/message'
 
 type Entry = Pick<DeckCard, 'name' | 'quantity' | 'isCommander' | 'isSideboard' | 'resolved'>
 export type IdentityReport = {
@@ -48,6 +49,7 @@ function authorizedPair(a: ScryfallCard, b: ScryfallCard) {
   const bLines = lines(b)
   return (
     aLines.some((l) => /^Partner(?:—.+)?$/.test(l) && bLines.includes(l)) ||
+    // i18n-ignore: Oracle text of the card
     (aLines.includes('Partner with ' + b.name) && bLines.includes('Partner with ' + a.name)) ||
     (aLines.includes('Choose a Background') && /\bBackground\b/.test(b.type_line)) ||
     (bLines.includes('Choose a Background') && /\bBackground\b/.test(a.type_line))
@@ -61,17 +63,17 @@ export function checkCommanderIdentity(
   const active = cards.filter((c) => !c.isSideboard)
   const commanders = active.filter((c) => c.isCommander)
   const unavailable = (reason: string): IdentityReport => ({
-    status: 'Unknown',
+    status: msg('Unknown'),
     unknown: [reason],
     conflicts: [],
   })
   if (!commanders.length || commanders.length > 2 || commanders.some((c) => c.quantity !== 1))
-    return unavailable('Mark one commander or a supported pair.')
+    return unavailable(msg('Mark one commander or a supported pair.'))
   const [a, b] = commanders.map((c) => identify(c, resolve(c.name)))
   if (!a || (commanders.length === 2 && !b))
-    return unavailable('Missing commander identity or a pregame color choice.')
+    return unavailable(msg('Missing commander identity or a pregame color choice.'))
   if (b && !authorizedPair(a.card, b.card))
-    return unavailable('Pairing cannot be verified. Check partner text or house rules.')
+    return unavailable(msg('Pairing cannot be verified. Check partner text or house rules.'))
   const allowed = [...palette].filter((c) => a.colors.includes(c) || b?.colors.includes(c))
   const conflicts: string[] = []
   const unknown: string[] = []
@@ -87,10 +89,10 @@ export function checkCommanderIdentity(
   }
   return {
     status: conflicts.length
-      ? 'Incompatible'
+      ? msg('Incompatible')
       : unknown.length || active.length === commanders.length
-        ? 'Unknown'
-        : 'Compatible',
+        ? msg('Unknown')
+        : msg('Compatible'),
     allowed,
     conflicts,
     unknown,

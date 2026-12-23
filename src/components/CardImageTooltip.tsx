@@ -1,6 +1,7 @@
 import React from 'react'
 import { Tooltip, Box, CircularProgress, Typography } from '@mui/material'
 import { useCardImage } from '../hooks/useCardImage'
+import { useI18n } from '../i18n'
 
 interface CardImageTooltipProps {
   cardName: string
@@ -8,6 +9,8 @@ interface CardImageTooltipProps {
 }
 
 export const CardImageTooltip: React.FC<CardImageTooltipProps> = ({ cardName, children }) => {
+  const { t } = useI18n()
+
   const { imageUrl, loading, error, startFetch, cancelFetch } = useCardImage(cardName)
 
   const handleMouseEnter = () => {
@@ -21,31 +24,35 @@ export const CardImageTooltip: React.FC<CardImageTooltipProps> = ({ cardName, ch
   const tooltipContent = () => {
     if (loading) {
       return (
-        <Box sx={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          alignItems: 'center', 
-          p: 2,
-          minWidth: 200,
-          minHeight: 100
-        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            p: 2,
+            minWidth: 200,
+            minHeight: 100,
+          }}
+        >
           <CircularProgress size={24} sx={{ mb: 1 }} />
-          <Typography variant="caption">Loading card image...</Typography>
+          <Typography variant="caption">{t('Loading card image...')}</Typography>
         </Box>
       )
     }
 
     if (error || !imageUrl) {
       return (
-        <Box sx={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          alignItems: 'center', 
-          p: 2,
-          minWidth: 200
-        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            p: 2,
+            minWidth: 200,
+          }}
+        >
           <Typography variant="caption" color="text.secondary">
-            🃏 Image not available
+            {t('🃏 Image not available')}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
             {cardName}
@@ -55,21 +62,18 @@ export const CardImageTooltip: React.FC<CardImageTooltipProps> = ({ cardName, ch
     }
 
     return (
-      <Box sx={{ 
-        maxWidth: 300,
-        '& img': {
-          width: '100%',
-          height: 'auto',
-          borderRadius: 2,
-          boxShadow: 2
-        }
-      }}>
-        <img 
-          src={imageUrl} 
-          alt={cardName}
-          loading="lazy"
-          style={{ display: 'block' }}
-        />
+      <Box
+        sx={{
+          maxWidth: 300,
+          '& img': {
+            width: '100%',
+            height: 'auto',
+            borderRadius: 2,
+            boxShadow: 2,
+          },
+        }}
+      >
+        <img src={imageUrl} alt={cardName} loading="lazy" style={{ display: 'block' }} />
       </Box>
     )
   }
@@ -90,26 +94,23 @@ export const CardImageTooltip: React.FC<CardImageTooltipProps> = ({ cardName, ch
             border: '1px solid',
             borderColor: 'divider',
             maxWidth: 320,
-            p: 0
-          }
+            p: 0,
+          },
         },
         arrow: {
           sx: {
             color: 'background.paper',
             '&::before': {
               border: '1px solid',
-              borderColor: 'divider'
-            }
-          }
-        }
+              borderColor: 'divider',
+            },
+          },
+        },
       }}
     >
-      <span
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
+      <span onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
         {children}
       </span>
     </Tooltip>
   )
-} 
+}

@@ -3,11 +3,14 @@ import FeedbackIcon from '@mui/icons-material/Feedback'
 import { Alert, Box, Button, Container, IconButton, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { FEEDBACK_URL } from '../layout/Footer'
+import { useI18n } from '../../i18n'
 
 /** Bump this when a major release should re-show the banner after dismiss. */
 const BANNER_KEY = 'manatuner-feedback-banner-dismissed-v1'
 
 export const BetaBanner: React.FC = () => {
+  const { t } = useI18n()
+
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -35,9 +38,8 @@ export const BetaBanner: React.FC = () => {
   return (
     <Box
       component="aside"
-      lang="en"
       role="region"
-      aria-label="Feedback banner"
+      aria-label={t('Feedback banner')}
       sx={{
         bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'grey.900' : 'grey.100'),
         borderBottom: '1px solid',
@@ -93,7 +95,9 @@ export const BetaBanner: React.FC = () => {
                   fontSize: '0.8rem',
                 }}
               >
-                Help us improve ManaTuner! (dismiss = hide banner; feedback stays in the footer)
+                {t(
+                  'Help us improve ManaTuner! (dismiss = hide banner; feedback stays in the footer)'
+                )}
               </Typography>
 
               {/* Real <a> Button — Chip+Link was not reliably navigable */}
@@ -106,7 +110,7 @@ export const BetaBanner: React.FC = () => {
                 variant="outlined"
                 color="primary"
                 startIcon={<FeedbackIcon sx={{ fontSize: '1rem !important' }} />}
-                aria-label="Give feedback — opens Tally form in a new tab"
+                aria-label={t('Give feedback — opens Tally form in a new tab')}
                 sx={{
                   textTransform: 'none',
                   fontWeight: 700,
@@ -128,13 +132,13 @@ export const BetaBanner: React.FC = () => {
                   },
                 }}
               >
-                Give Feedback
+                {t('Give Feedback')}
               </Button>
             </Box>
           </Alert>
 
           <IconButton
-            aria-label="Dismiss feedback banner"
+            aria-label={t('Dismiss feedback banner')}
             size="small"
             onClick={dismiss}
             sx={{

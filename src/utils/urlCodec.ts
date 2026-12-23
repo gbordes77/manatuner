@@ -11,6 +11,7 @@
 
 import { normalizeDeckName } from '../lib/deckName'
 import { DECKLIST_MAX_CHARACTERS } from '../services/deckParser'
+import { msg } from '../i18n/message'
 
 // UTF-8 needs at most three bytes per UTF-16 code unit; base64 adds 4/3.
 export const SHARE_MAX_ENCODED_LENGTH = DECKLIST_MAX_CHARACTERS * 4
@@ -69,9 +70,11 @@ export function buildShareUrl(params: {
   deckList: string
   deckName?: string
   tab?: number
+  /** Page that opens the deck. The fragment is the same in every language. */
+  path?: string
 }): string {
   try {
-    const url = new URL('/analyzer', window.location.origin)
+    const url = new URL(params.path ?? '/analyzer', window.location.origin)
     const encoded = encodeDeck(params.deckList)
     if (!encoded) return ''
 
@@ -102,7 +105,9 @@ export function parseShareParams(onError?: (message: string) => void): {
 
   if (window.location.hash.length + window.location.search.length > SHARE_MAX_URL_LENGTH) {
     onError?.(
-      'This share link is too large. Paste a decklist of at most 20,000 characters instead. Your current deck has been kept.'
+      msg(
+        'This share link is too large. Paste a decklist of at most 20,000 characters instead. Your current deck has been kept.'
+      )
     )
     return null
   }
@@ -117,7 +122,9 @@ export function parseShareParams(onError?: (message: string) => void): {
   if (!fromQuery) {
     if (new URLSearchParams(hashRaw).has('d') || searchParams.has('d')) {
       onError?.(
-        'This share link is invalid or exceeds the supported size (20,000 deck characters). Paste the decklist instead. Your current deck has been kept.'
+        msg(
+          'This share link is invalid or exceeds the supported size (20,000 deck characters). Paste the decklist instead. Your current deck has been kept.'
+        )
       )
     }
     return null

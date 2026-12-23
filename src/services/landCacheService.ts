@@ -141,6 +141,7 @@ class LandCacheService implements ILandCacheService {
     this.flushSync()
 
     if (removedCount > 0) {
+      // i18n-ignore: console log
       console.debug(`[LandCacheService] Cleaned up ${removedCount} expired entries`)
     }
   }
@@ -231,6 +232,7 @@ class LandCacheService implements ILandCacheService {
     if (loadedCount > 0) {
       this.markDirty()
       this.flushSync()
+      // i18n-ignore: console log
       console.debug(`[LandCacheService] Preloaded ${loadedCount} lands from seed`)
     }
   }
@@ -401,6 +403,7 @@ class LandCacheService implements ILandCacheService {
         localStorage.setItem(CACHE_KEY, JSON.stringify(this.buildStoragePayload()))
         this.dirty = false
         console.debug(
+          // i18n-ignore: console log
           `[LandCacheService] Saved after quota eviction (${this.entries.size} entries)`
         )
       } catch {

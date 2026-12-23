@@ -6,6 +6,7 @@
  * misread in silence. An entry sentence it does not know means "tapped", never "untapped".
  */
 import type { ETBBehavior, LandManaColor, LandMetadata } from '../types/lands'
+import { msg, msgf } from '../i18n/message'
 
 export interface LandFace {
   name: string
@@ -36,19 +37,19 @@ export type LandReading = Pick<
 >
 
 export const LAND_LIMITS = {
-  entry: 'Its entry condition was not understood, so it counts as tapped.',
-  paid: 'Colors that cost mana to make are not counted.',
-  variable: 'Mana that depends on the rest of the game is not counted.',
-  second: 'Only one mana is counted: it cannot make two with every color.',
-  others: 'Its effect on your other lands is not counted.',
-  opponentColor: "Assumes that an opponent's land makes the color you need.",
-  opponents: 'Counts as untapped: assumes at least two opponents.',
-  opponentLands: 'Counts as untapped from turn 4: assumes three opponents.',
-  arrival: 'Assumes that you play it on the turn you need its colors.',
-  own: 'Assumes that your other lands already make the color you need.',
-  copy: 'Counts as a tapped land that makes the colors of your other lands.',
-  search: 'Searching with it costs mana and is not counted.',
-  mana: 'Its mana ability was not understood and is not counted.',
+  entry: msg('Its entry condition was not understood, so it counts as tapped.'),
+  paid: msg('Colors that cost mana to make are not counted.'),
+  variable: msg('Mana that depends on the rest of the game is not counted.'),
+  second: msg('Only one mana is counted: it cannot make two with every color.'),
+  others: msg('Its effect on your other lands is not counted.'),
+  opponentColor: msg("Assumes that an opponent's land makes the color you need."),
+  opponents: msg('Counts as untapped: assumes at least two opponents.'),
+  opponentLands: msg('Counts as untapped from turn 4: assumes three opponents.'),
+  arrival: msg('Assumes that you play it on the turn you need its colors.'),
+  own: msg('Assumes that your other lands already make the color you need.'),
+  copy: msg('Counts as a tapped land that makes the colors of your other lands.'),
+  search: msg('Searching with it costs mana and is not counted.'),
+  mana: msg('Its mana ability was not understood and is not counted.'),
 } as const
 
 const ANY: LandManaColor[] = ['W', 'U', 'B', 'R', 'G']
@@ -116,9 +117,9 @@ function condition(text: string): { entry: ETBBehavior; limit?: string } {
   if (/^your opponents control eight or more lands$/.test(text))
     return { ...when({ type: 'turn_min', threshold: 4 }), limit: LAND_LIMITS.opponentLands }
   if (/^a player has \d+ or less life$/.test(text))
-    return { entry: TAPPED, limit: 'Counts as tapped: it depends on life totals.' }
+    return { entry: TAPPED, limit: msg('Counts as tapped: it depends on life totals.') }
   if ((m = text.match(/^you control (an? .+)$/)))
-    return { entry: TAPPED, limit: `Counts as tapped: it needs ${m[1]} in play.` }
+    return { entry: TAPPED, limit: msgf('Counts as tapped: it needs {v} in play.', { v: m[1] }) }
   return { entry: TAPPED, limit: LAND_LIMITS.entry }
 }
 
@@ -138,7 +139,10 @@ function readEntry(line: string): { entry: ETBBehavior; limit?: string; copy?: b
             condition: { type: 'reveal_card', cardType: m[1], basicTypes },
           },
         }
-      : { entry: TAPPED, limit: `Counts as tapped: it needs a ${m[1]} card to reveal.` }
+      : {
+          entry: TAPPED,
+          limit: msgf('Counts as tapped: it needs a {v} card to reveal.', { v: m[1] }),
+        }
   }
   if ((m = line.match(/^If you control (\w+) or more other lands, this land enters tapped\./i)))
     return {
@@ -325,7 +329,7 @@ export function readLand(face: LandFace): LandReading {
             condition: { type: 'control_lands_min', threshold: NUMBERS[lands[1]] - 1 },
           }
         else if (/untap that land/.test(then))
-          limits.push('Counts as tapped: untapping what it finds needs another card.')
+          limits.push(msg('Counts as tapped: untapping what it finds needs another card.'))
         understood = true
       }
       continue

@@ -1,19 +1,22 @@
 import { Box, Card, CardContent, Chip, Grid, Typography } from '@mui/material'
 import React from 'react'
 import { CardImageTooltip } from '../CardImageTooltip'
+import { useI18n } from '../../i18n'
 
 interface DeckListTabProps {
   deckList: string
 }
 
 export const DeckListTab: React.FC<DeckListTabProps> = ({ deckList }) => {
+  const { t } = useI18n()
+
   return (
     <>
       <Typography variant="h6" gutterBottom>
-        📜 Deck List
+        {t('📜 Deck List')}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Click on any card name to view it on Scryfall
+        {t('Click on any card name to view it on Scryfall')}
       </Typography>
 
       {deckList.trim() ? (
@@ -81,14 +84,14 @@ export const DeckListTab: React.FC<DeckListTabProps> = ({ deckList }) => {
       ) : (
         <Box sx={{ textAlign: 'center', py: 4 }}>
           <Typography variant="body1" color="text.secondary">
-            No deck list available. Please enter a deck list and analyze it first.
+            {t('No deck list available. Please enter a deck list and analyze it first.')}
           </Typography>
         </Box>
       )}
 
       <Box sx={{ mt: 3 }}>
         <Typography variant="body2" color="text.secondary">
-          🔍 Cards are automatically linked to Scryfall for detailed information and pricing.
+          {t('🔍 Cards are automatically linked to Scryfall for detailed information and pricing.')}
         </Typography>
       </Box>
     </>

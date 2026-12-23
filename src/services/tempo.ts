@@ -2,6 +2,7 @@ import { auditedPathwayColors } from '../data/auditedPathways'
 import { parsePhysicalCost } from './castability/parsePhysicalCost'
 import type { DeckCard } from './deckAnalyzer'
 import { contracts } from './tempoContracts'
+import { msg, msgf } from '../i18n/message'
 
 type Rule = keyof typeof contracts | 'pathway'
 type Land = { rule: Rule; mana: number; types: number; primary: number }
@@ -111,7 +112,7 @@ export function prepareTempo(cards: DeckCard[], manaCost: string, turn: number):
     !Number.isSafeInteger(cost.mv) ||
     cost.mv > 8
   )
-    return { reason: 'Tempo requires a known printed payment and turn within T1–8.' }
+    return { reason: msg('Tempo requires a known printed payment and turn within T1–8.') }
   const pips = [...(cost.hybrid ?? [])]
   for (const [color, n] of Object.entries(cost.pips))
     for (let i = 0; i < n; i++) pips.push(mask(color))
@@ -126,13 +127,17 @@ export function prepareTempo(cards: DeckCard[], manaCost: string, turn: number):
       card.quantity < 1 ||
       library.length + card.quantity > 250
     )
-      return { reason: 'Unresolved card or invalid library size (up to 250 cards).' }
+      return { reason: msg('Unresolved card or invalid library size (up to 250 cards).') }
     const land = card.isLand ? resolve(card) : undefined
     if (card.isLand && !land)
-      return { reason: 'Tempo cannot verify this land or its activation: ' + card.name }
+      return {
+        reason: msgf('Tempo cannot verify this land or its activation: {name}', {
+          name: card.name,
+        }),
+      }
     for (let i = 0; i < card.quantity; i++) library.push(land)
   }
-  if (!library.length) return { reason: 'Empty library.' }
+  if (!library.length) return { reason: msg('Empty library.') }
 
   function canPay(indices: number[], opening: number) {
     if (
@@ -143,7 +148,7 @@ export function prepareTempo(cards: DeckCard[], manaCost: string, turn: number):
       new Set(indices).size !== indices.length ||
       indices.some((i) => !Number.isInteger(i) || i < 0 || i >= library.length)
     )
-      throw new Error('Invalid tempo draw without replacement.')
+      throw new Error(msg('Invalid tempo draw without replacement.'))
     if (!cost.mv) return true
     if (cost.mv > turn) return false
     const drawn: Land[] = []
@@ -165,7 +170,7 @@ export function prepareTempo(cards: DeckCard[], manaCost: string, turn: number):
 
     let states = 0
     const spend = () => {
-      if (++states > TEMPO_STATE_LIMIT) throw new Error('Tempo state budget exceeded.')
+      if (++states > TEMPO_STATE_LIMIT) throw new Error(msg('Tempo state budget exceeded.'))
     }
     const prior: Land[] = []
     function pay(final: Land | undefined, types: number) {

@@ -19,6 +19,7 @@ import {
 import React from 'react'
 import { healthScoreBand } from '../utils/healthScore'
 import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
+import { msg, useI18n } from '../i18n'
 
 interface EnhancedRecommendationsProps {
   recommendations: string[]
@@ -33,10 +34,20 @@ interface EnhancedRecommendationsProps {
   }
 }
 
+// Displayed capitalized by CSS, which keeps the English title unchanged.
+const PRIORITY_TITLE = {
+  critical: msg('critical Priority'),
+  high: msg('high Priority'),
+  medium: msg('medium Priority'),
+  low: msg('low Priority'),
+}
+
 const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
   recommendations,
   analysis,
 }) => {
+  const { t, pct, num, tm, lang } = useI18n()
+
   // Categorize recommendations by priority and type
   const categorizeRecommendations = () => {
     const categories = {
@@ -108,7 +119,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
     ? null
     : Math.round(analysis.consistency * 100)
   const notApplicable = analysis.manaAssessmentNotApplicable
-  const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
+  const scoreStatus = notApplicable ? t('Not applicable') : t('Unavailable')
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'var(--mtg-green)'
@@ -133,12 +144,14 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                 {healthScore === null ? scoreStatus : healthScore}
               </Typography>
               <Typography variant="h6" color="text.secondary">
-                Health Score
+                {t('Health Score')}
               </Typography>
               {!notApplicable && (
                 <Chip
                   label={
-                    healthScore === null ? 'Incomplete data' : healthScoreBand(healthScore).label
+                    healthScore === null
+                      ? t('Incomplete data')
+                      : t(healthScoreBand(healthScore).label)
                   }
                   className={`mtg-chip ${healthScore === null ? '' : healthScoreBand(healthScore).label.toLowerCase()}`}
                   sx={{ mt: 1 }}
@@ -155,12 +168,12 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                   <Typography variant="h6" fontWeight="600">
                     {analysis.atRiskSpells === null
                       ? notApplicable === 'no-spells'
-                        ? 'Not applicable'
-                        : 'Unavailable'
-                      : `${Math.round(analysis.atRiskSpells * 100)}%`}
+                        ? t('Not applicable')
+                        : t('Unavailable')
+                      : pct(Math.round(analysis.atRiskSpells * 100))}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    At-Risk Spells
+                    {t('At-Risk Spells')}
                   </Typography>
                 </Box>
               </Grid>
@@ -169,10 +182,10 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                 <Box textAlign="center">
                   <BalanceIcon sx={{ fontSize: 32, color: 'var(--mtg-green)', mb: 1 }} />
                   <Typography variant="h6" fontWeight="600">
-                    {Math.round(analysis.landRatio * 100)}%
+                    {pct(Math.round(analysis.landRatio * 100))}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Land Ratio
+                    {t('Land Ratio')}
                   </Typography>
                 </Box>
               </Grid>
@@ -181,10 +194,10 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                 <Box textAlign="center">
                   <SpeedIcon sx={{ fontSize: 32, color: 'var(--mtg-gold)', mb: 1 }} />
                   <Typography variant="h6" fontWeight="600">
-                    {notApplicable === 'no-spells' ? 'Not applicable' : analysis.avgCMC.toFixed(1)}
+                    {notApplicable === 'no-spells' ? t('Not applicable') : num(analysis.avgCMC, 1)}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Avg CMC
+                    {t('Avg CMC')}
                   </Typography>
                 </Box>
               </Grid>
@@ -195,8 +208,9 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
 
       {analysis.atRiskSpells == null && !notApplicable && (
         <Alert severity="info" sx={{ mb: 3 }}>
-          The share of fragile spells is unavailable, because some costs or lands are outside the
-          exact model.
+          {t(
+            'The share of fragile spells is unavailable, because some costs or lands are outside the exact model.'
+          )}
         </Alert>
       )}
 
@@ -210,8 +224,12 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
               <Paper className="mtg-card" sx={{ p: 3, height: '100%' }}>
                 <Box display="flex" alignItems="center" gap={2} mb={2}>
                   {getPriorityIcon(priority)}
-                  <Typography variant="h6" fontWeight="600" textTransform="capitalize">
-                    {priority} Priority
+                  <Typography
+                    variant="h6"
+                    fontWeight="600"
+                    textTransform={lang === 'en' ? 'capitalize' : undefined}
+                  >
+                    {t(PRIORITY_TITLE[priority as keyof typeof PRIORITY_TITLE])}
                   </Typography>
                   <Chip label={recs.length} size="small" color={getPriorityColor(priority)} />
                 </Box>
@@ -238,7 +256,7 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                         />
                       </ListItemIcon>
                       <ListItemText
-                        primary={rec}
+                        primary={tm(rec)}
                         primaryTypographyProps={{
                           variant: 'body2',
                           sx: { lineHeight: 1.4 },

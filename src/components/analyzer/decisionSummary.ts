@@ -2,6 +2,7 @@ import type { AnalysisResult } from '../../services/deckAnalyzer'
 import { aggregateDeckCards, isLibraryCard } from '../../services/deckCardAggregation'
 import { parsePhysicalCost } from '../../services/castability/parsePhysicalCost'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
+import { msg } from '../../i18n/message'
 
 /** One payment per distinct library spell, under the initial physical-v1 contract. */
 export function decisionSummary(result: AnalysisResult) {
@@ -20,7 +21,7 @@ export function decisionSummary(result: AnalysisResult) {
         name,
         turn,
         pips: Object.values(cost.pips).reduce((sum, count) => sum + (count ?? 0), 0),
-        reason: result.unsupportedSpellAnalysis?.[name] || 'No supported snapshot result',
+        reason: result.unsupportedSpellAnalysis?.[name] || msg('No supported snapshot result'),
       })
     }
   }

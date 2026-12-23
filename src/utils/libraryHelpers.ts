@@ -1,4 +1,5 @@
 import type { ReferenceArticle } from '../types/referenceArticle'
+import { ENGLISH, type Translator } from '../i18n/core'
 
 /**
  * Deterministic, URL-safe author slug for `/library/author/:slug`.
@@ -14,6 +15,15 @@ export function slugifyAuthor(author: string): string {
     .replace(/&/g, ' ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-+|-+$)/g, '')
+}
+
+/** Original titles are never translated: tell assistive technology which language to read. */
+export function contentLanguage(article: Pick<ReferenceArticle, 'language'>): string | undefined {
+  return article.language === 'multi'
+    ? undefined
+    : article.language === 'jp'
+      ? 'ja'
+      : article.language
 }
 
 /** Reverse lookup — find the canonical author name(s) for a slug. */
@@ -67,10 +77,13 @@ export function toBibTeX(article: ReferenceArticle): string {
   lines.push(`  year      = {${article.year}},`)
   lines.push(`  url       = {${article.primaryUrl}},`)
   if (article.originalUrl && article.originalUrl !== article.primaryUrl) {
+    // i18n-ignore: BibTeX entry, always in English like the article data
     lines.push(`  note      = {Original URL: ${article.originalUrl}},`)
   } else if (article.linkStatus === 'archived') {
+    // i18n-ignore: BibTeX entry, always in English like the article data
     lines.push(`  note      = {Archived via archive.org},`)
   } else if (article.linkStatus === 'mirror') {
+    // i18n-ignore: BibTeX entry, always in English like the article data
     lines.push(`  note      = {Community-hosted mirror},`)
   }
   lines.push(`  urldate   = {${today}},`)
@@ -83,8 +96,11 @@ export function toBibTeX(article: ReferenceArticle): string {
  * Format a single article as a Markdown bullet for Discord/Slack paste.
  * Short and scannable — title + author link, not a full blurb.
  */
-export function articleAsMarkdown(article: ReferenceArticle): string {
-  const link = article.linkStatus === 'lost' ? '(no working link)' : `<${article.primaryUrl}>`
+export function articleAsMarkdown(
+  article: ReferenceArticle,
+  { t }: Pick<Translator, 't'> = ENGLISH
+): string {
+  const link = article.linkStatus === 'lost' ? t('(no working link)') : `<${article.primaryUrl}>`
   const medium =
     article.medium === 'video' || article.medium === 'video-series'
       ? ' 📺'
@@ -105,9 +121,10 @@ export function articlesAsMarkdown(
     heading?: string
     groupBy?: 'category' | 'none'
     categoryLabels?: Record<string, string>
-  }
+  },
+  i18n: Translator = ENGLISH
 ): string {
-  const heading = options?.heading ?? 'MTG Competitive Reading List'
+  const heading = options?.heading ?? i18n.t('MTG Competitive Reading List')
   const out: string[] = [`## ${heading}`, '']
 
   if (options?.groupBy === 'category' && options.categoryLabels) {
@@ -118,17 +135,25 @@ export function articlesAsMarkdown(
       byCat.set(a.category, list)
     }
     for (const [cat, list] of byCat) {
-      out.push(`### ${options.categoryLabels[cat] ?? cat}`, '')
-      for (const a of list) out.push(articleAsMarkdown(a))
+      out.push(`### ${i18n.t(options.categoryLabels[cat] ?? cat)}`, '')
+      for (const a of list) out.push(articleAsMarkdown(a, i18n))
       out.push('')
     }
   } else {
-    for (const a of articles) out.push(articleAsMarkdown(a))
+    for (const a of articles) out.push(articleAsMarkdown(a, i18n))
   }
 
   out.push('')
   out.push(
-    `_Curated at https://www.manatuner.app/library — ${articles.length} article${articles.length === 1 ? '' : 's'}._`
+    i18n.lang === 'fr'
+      ? i18n.tn(
+          '_Curated at {url} — {n} article._',
+          '_Curated at {url} — {n} articles._',
+          articles.length,
+          { url: 'https://www.manatuner.app/fr/bibliotheque' }
+        )
+      : // i18n-ignore: English branch, French is just above
+        `_Curated at https://www.manatuner.app/library — ${articles.length} article${articles.length === 1 ? '' : 's'}._`
   )
   return out.join('\n')
 }

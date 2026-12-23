@@ -1,7 +1,9 @@
+import { msg, msgf } from '../i18n/message'
+
 /** Shared deadlines for Scryfall requests, including retries and response bodies. */
 export class HttpTimeoutError extends Error {
   readonly name = 'HttpTimeoutError'
-  constructor(message = 'Request timed out') {
+  constructor(message: string = msg('Request timed out')) {
     super(message)
     Object.setPrototypeOf(this, HttpTimeoutError.prototype)
   }
@@ -30,7 +32,7 @@ export function throwIfAborted(signal?: AbortSignal | null): void {
   if (signal?.aborted) {
     // Our global deadline must remain distinguishable from a user cancellation.
     if (signal.reason instanceof HttpTimeoutError) throw signal.reason
-    throw new DOMException('The operation was aborted.', 'AbortError')
+    throw new DOMException(msg('The operation was aborted.'), 'AbortError')
   }
 }
 
@@ -81,7 +83,10 @@ export async function withTimeout<T>(
   const onAbort = () => controller.abort(externalSignal?.reason)
   externalSignal?.addEventListener('abort', onAbort, { once: true })
   const timer = setTimeout(
-    () => controller.abort(new HttpTimeoutError(`Request timed out after ${timeoutMs}ms`)),
+    () =>
+      controller.abort(
+        new HttpTimeoutError(msgf('Request timed out after {timeoutMs}ms', { timeoutMs }))
+      ),
     timeoutMs
   )
   try {

@@ -27,7 +27,8 @@ import {
   useTheme as useMuiTheme,
 } from '@mui/material'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, msg, T, useI18n, V } from '../i18n'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
 import { SEO } from '../components/common/SEO'
 import { useTheme } from '../components/common/notificationContext'
@@ -49,7 +50,8 @@ import {
   TRACK_METADATA,
   TRACK_ORDER,
 } from '../types/referenceArticle'
-import { articlesAsMarkdown } from '../utils/libraryHelpers'
+import { articlesAsMarkdown, contentLanguage } from '../utils/libraryHelpers'
+import { toEnglishPath } from '../i18n/routes'
 
 type CategoryFilter = ArticleCategory | 'all'
 type LevelFilter = ArticleLevel | 'all'
@@ -57,27 +59,28 @@ type LanguageFilter = ArticleLanguage | 'all'
 type MediumFilter = ArticleMedium | 'all'
 
 const LEVEL_LABEL: Record<ArticleLevel, string> = {
-  beginner: 'Beginner',
-  intermediate: 'Intermediate',
-  advanced: 'Advanced',
+  beginner: msg('Beginner'),
+  intermediate: msg('Intermediate'),
+  advanced: msg('Advanced'),
 }
 
 const MEDIUM_LABEL: Record<ArticleMedium, string> = {
-  article: 'Articles',
-  'article-series': 'Series',
-  video: 'Videos',
-  'video-series': 'Video series',
-  pdf: 'PDFs',
-  spreadsheet: 'Spreadsheets',
-  reference: 'References',
-  podcast: 'Podcasts',
+  article: msg('Articles'),
+  'article-series': msg('Series'),
+  video: msg('Videos'),
+  'video-series': msg('Video series'),
+  pdf: msg('PDFs'),
+  spreadsheet: msg('Spreadsheets'),
+  reference: msg('References'),
+  podcast: msg('Podcasts'),
 }
 
 const LANGUAGE_LABEL: Record<ArticleLanguage, string> = {
-  en: '🇬🇧 English',
+  en: msg('🇬🇧 English'),
+  // i18n-ignore: French names itself
   fr: '🇫🇷 Français',
   jp: '🇯🇵 日本語',
-  multi: '🌐 Multi',
+  multi: msg('🌐 Multi'),
 }
 
 /**
@@ -95,6 +98,9 @@ function normalize(s: string): string {
 }
 
 export const ReferenceArticlesPage: React.FC = () => {
+  const i18n = useI18n()
+  const { t, tn, href, lang } = i18n
+
   const muiTheme = useMuiTheme()
   const { isDark } = useTheme()
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('sm'))
@@ -131,7 +137,7 @@ export const ReferenceArticlesPage: React.FC = () => {
     // and could undo navigation to another lazy route while it is loading.
     if (searchInput.trim() === queryFromUrl) return
     const id = setTimeout(() => {
-      if (window.location.pathname.replace(/\/$/, '') !== '/library') return
+      if (toEnglishPath(window.location.pathname) !== '/library') return
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
@@ -184,10 +190,11 @@ export const ReferenceArticlesPage: React.FC = () => {
         normalize(a.author).includes(query) ||
         normalize(a.publisher).includes(query) ||
         normalize(a.description).includes(query) ||
-        (a.subtitle ? normalize(a.subtitle).includes(query) : false)
+        (a.subtitle ? normalize(a.subtitle).includes(query) : false) ||
+        normalize(t(a.description)).includes(query)
       )
     },
-    [query]
+    [query, t]
   )
 
   const matchesSecondary = useCallback(
@@ -290,21 +297,40 @@ export const ReferenceArticlesPage: React.FC = () => {
     const all = Array.from(byId.values())
 
     const descriptors: string[] = []
-    if (query) descriptors.push(`matching "${queryFromUrl}"`)
-    if (filter !== 'all') descriptors.push(`in ${CATEGORY_LABELS[filter]}`)
-    if (levelFilter !== 'all') descriptors.push(`at ${levelFilter}`)
+    if (query) descriptors.push(t('matching "{query}"', { query: queryFromUrl }))
+    if (filter !== 'all')
+      descriptors.push(t('in {category}', { category: t(CATEGORY_LABELS[filter]) }))
+    if (levelFilter !== 'all')
+      descriptors.push(
+        t(
+          levelFilter === 'beginner'
+            ? 'at beginner'
+            : levelFilter === 'intermediate'
+              ? 'at intermediate'
+              : 'at advanced'
+        )
+      )
     if (langFilter !== 'all') descriptors.push(`(${langFilter.toUpperCase()})`)
-    if (mediumFilter !== 'all') descriptors.push(`as ${mediumFilter}`)
+    if (mediumFilter !== 'all')
+      descriptors.push(
+        t('as {medium}', {
+          medium: lang === 'fr' ? t(MEDIUM_LABEL[mediumFilter]).toLowerCase() : mediumFilter,
+        })
+      )
 
     const heading = anyFilterActive
-      ? `ManaTuner Library — ${descriptors.join(' · ')}`
-      : 'ManaTuner Library — Competitive MTG Reading List'
+      ? t('ManaTuner Library — {v}', { v: descriptors.join(' · ') })
+      : t('ManaTuner Library — Competitive MTG Reading List')
 
-    const markdown = articlesAsMarkdown(all, {
-      heading,
-      groupBy: all.length > 8 ? 'category' : 'none',
-      categoryLabels: CATEGORY_LABELS as unknown as Record<string, string>,
-    })
+    const markdown = articlesAsMarkdown(
+      all,
+      {
+        heading,
+        groupBy: all.length > 8 ? 'category' : 'none',
+        categoryLabels: CATEGORY_LABELS as unknown as Record<string, string>,
+      },
+      i18n
+    )
 
     try {
       await navigator.clipboard.writeText(markdown)
@@ -322,6 +348,9 @@ export const ReferenceArticlesPage: React.FC = () => {
     query,
     queryFromUrl,
     anyFilterActive,
+    i18n,
+    lang,
+    t,
   ])
 
   // -------- "What's new" + "Random pick" quick actions --------
@@ -348,16 +377,21 @@ export const ReferenceArticlesPage: React.FC = () => {
   return (
     <Container maxWidth="lg" sx={{ py: 4, position: 'relative' }}>
       <SEO
-        title={`Competitive MTG Library · ${articlesReferenceSeed.length} Resources | ManaTuner`}
-        description="Find MTG strategy articles, podcasts and videos by format and skill level. Read Karsten on mana, PVDDR on mulligans, or follow a Commander or Draft track."
+        title={t('Competitive MTG Library · {length} Resources | ManaTuner', {
+          length: articlesReferenceSeed.length,
+        })}
+        description={t(
+          'Find MTG strategy articles, podcasts and videos by format and skill level. Read Karsten on mana, PVDDR on mulligans, or follow a Commander or Draft track.'
+        )}
         path="/library"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: 'MTG Competitive Reading Library',
-          description:
-            'Curated collection of 40+ essential competitive Magic: The Gathering articles on manabase math, mulligan theory, tournament mindset, deckbuilding, Commander, and Limited.',
-          url: 'https://www.manatuner.app/library',
+          name: t('MTG Competitive Reading Library'),
+          description: t(
+            'Curated collection of 40+ essential competitive Magic: The Gathering articles on manabase math, mulligan theory, tournament mindset, deckbuilding, Commander, and Limited.'
+          ),
+          url: 'https://www.manatuner.app' + href('/library'),
           publisher: {
             '@type': 'Organization',
             name: 'ManaTuner',
@@ -393,7 +427,10 @@ export const ReferenceArticlesPage: React.FC = () => {
           `readCount` / `isRead` to avoid a storage migration. */}
       {progress.readCount > 0 && (
         <Box
-          aria-label={`You have opened ${progress.readCount} of ${totalCount} articles in the Library`}
+          aria-label={t('You have opened {readCount} of {totalCount} articles in the Library', {
+            readCount: progress.readCount,
+            totalCount,
+          })}
           sx={{
             position: 'sticky',
             top: 72, // clears the site header
@@ -406,9 +443,12 @@ export const ReferenceArticlesPage: React.FC = () => {
         >
           <Chip
             icon={<AutoStoriesIcon sx={{ fontSize: 16 }} />}
-            label={`${progress.readCount}/${totalCount} opened${
-              progress.bookmarkCount > 0 ? ` · 🔖 ${progress.bookmarkCount} saved` : ''
-            }`}
+            label={
+              t('{readCount}/{totalCount} opened', { readCount: progress.readCount, totalCount }) +
+              (progress.bookmarkCount > 0
+                ? ' · 🔖 ' + t('{n} saved', { n: progress.bookmarkCount })
+                : '')
+            }
             color="primary"
             variant="filled"
             sx={{
@@ -444,7 +484,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               mb: 1.5,
             }}
           >
-            The Competitive MTG Library
+            {t('The Competitive MTG Library')}
           </Typography>
           <Typography
             variant="h6"
@@ -457,9 +497,9 @@ export const ReferenceArticlesPage: React.FC = () => {
               mb: 2,
             }}
           >
-            Every essential article a serious Magic player should read — from Karsten's manabase
-            math to Saito's tournament mindset. Curated across 15+ years of pro-level writing. Dead
-            links restored via archive.org.
+            {t(
+              "Every essential article a serious Magic player should read — from Karsten's manabase math to Saito's tournament mindset. Curated across 15+ years of pro-level writing. Dead links restored via archive.org."
+            )}
           </Typography>
 
           {/* Beginner on-ramp — the Karsten → Saito positioning stays, but Leo
@@ -476,7 +516,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               fontSize: '0.92rem',
             }}
           >
-            New to MTG? Start with the Your First FNM track — zero jargon.
+            {t('New to MTG? Start with the Your First FNM track — zero jargon.')}
           </Typography>
 
           {/* Search bar — primary surface */}
@@ -486,8 +526,8 @@ export const ReferenceArticlesPage: React.FC = () => {
               size="medium"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by title, author, topic…"
-              inputProps={{ 'aria-label': 'Search articles' }}
+              placeholder={t('Search by title, author, topic…')}
+              inputProps={{ 'aria-label': t('Search articles') }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -500,7 +540,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                       size="small"
                       onClick={() => setSearchInput('')}
                       sx={{ minWidth: 'auto', color: 'text.secondary' }}
-                      aria-label="Clear search"
+                      aria-label={t('Clear search')}
                     >
                       <ClearIcon fontSize="small" />
                     </Button>
@@ -531,7 +571,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               onClick={randomPick}
               sx={{ textTransform: 'none', borderRadius: 3 }}
             >
-              Surprise me
+              {t('Surprise me')}
             </Button>
             <Button
               size="small"
@@ -540,7 +580,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               onClick={scrollToRecent}
               sx={{ textTransform: 'none', borderRadius: 3 }}
             >
-              What's new
+              {t("What's new")}
             </Button>
           </Stack>
 
@@ -553,15 +593,23 @@ export const ReferenceArticlesPage: React.FC = () => {
             sx={{ gap: 1 }}
           >
             <Chip
-              label={`${totalCount} articles`}
+              label={t('{totalCount} articles', { totalCount })}
               color="primary"
               variant="filled"
               sx={{ fontWeight: 600 }}
             />
-            <Chip label={`${liveCount} live`} color="success" variant="outlined" />
-            <Chip label={`${archivedCount} archived`} color="warning" variant="outlined" />
+            <Chip label={t('{liveCount} live', { liveCount })} color="success" variant="outlined" />
+            <Chip
+              label={t('{archivedCount} archived', { archivedCount })}
+              color="warning"
+              variant="outlined"
+            />
             {lostCount > 0 && (
-              <Chip label={`${lostCount} lost — help us find`} color="error" variant="outlined" />
+              <Chip
+                label={t('{lostCount} lost — help us find', { lostCount })}
+                color="error"
+                variant="outlined"
+              />
             )}
           </Stack>
         </Box>
@@ -577,7 +625,7 @@ export const ReferenceArticlesPage: React.FC = () => {
       {!query && !anyFilterActive && (
         <Box
           role="navigation"
-          aria-label="Library page sections"
+          aria-label={t('Library page sections')}
           sx={{
             mb: 4,
             display: 'flex',
@@ -616,15 +664,15 @@ export const ReferenceArticlesPage: React.FC = () => {
             }}
           >
             {[
-              { id: 'track-first-fnm', emoji: '🎓', label: 'Start Here' },
-              { id: 'reading-tracks', emoji: '📚', label: 'Reading Paths' },
-              { id: 'browse-by-topic', emoji: '🔍', label: 'Browse by Topic' },
+              { id: 'track-first-fnm', emoji: '🎓', label: t('Start Here') },
+              { id: 'reading-tracks', emoji: '📚', label: t('Reading Paths') },
+              { id: 'browse-by-topic', emoji: '🔍', label: t('Browse by Topic') },
             ].map((section) => (
               <Box
                 key={section.id}
                 component="a"
                 href={`#${section.id}`}
-                aria-label={`Jump to ${section.label}`}
+                aria-label={t('Jump to {label}', { label: section.label })}
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -701,18 +749,23 @@ export const ReferenceArticlesPage: React.FC = () => {
         >
           <SearchIcon sx={{ color: 'primary.main' }} aria-hidden="true" />
           <Typography variant="body2" sx={{ fontWeight: 600, flex: 1 }}>
-            {totalVisible} {totalVisible === 1 ? 'article matches' : 'articles match'}
-            {query && (
-              <>
-                {' '}
-                "
+            {query ? (
+              <T>
+                <V>{tn('{n} article matches', '{n} articles match', totalVisible)}</V> "
                 <Box component="span" sx={{ color: 'primary.main' }}>
-                  {queryFromUrl}
+                  <V>{queryFromUrl}</V>
                 </Box>
                 "
-              </>
+              </T>
+            ) : anyFilterActive ? (
+              tn(
+                '{n} article matches your filters',
+                '{n} articles match your filters',
+                totalVisible
+              )
+            ) : (
+              tn('{n} article matches', '{n} articles match', totalVisible)
             )}
-            {anyFilterActive && !query && ' your filters'}
           </Typography>
           <Button
             size="small"
@@ -720,7 +773,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             startIcon={<RestartAltIcon sx={{ fontSize: 16 }} />}
             sx={{ textTransform: 'none', fontSize: '0.78rem' }}
           >
-            Clear
+            {t('Clear')}
           </Button>
         </Box>
       )}
@@ -738,7 +791,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                 fontSize: '0.8rem',
               }}
             >
-              Recently Added
+              {t('Recently Added')}
             </Typography>
             <Typography
               variant="h4"
@@ -751,7 +804,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                 fontSize: { xs: '1.4rem', md: '1.75rem' },
               }}
             >
-              What's new in the Library
+              {t("What's new in the Library")}
             </Typography>
           </Box>
 
@@ -808,7 +861,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   <SchoolIcon sx={{ fontSize: 28, color: '#0E68AB' }} />
                   <Chip
                     size="small"
-                    label="New to competitive MTG?"
+                    label={t('New to competitive MTG?')}
                     color="primary"
                     sx={{ fontWeight: 700, fontSize: '0.7rem' }}
                   />
@@ -824,17 +877,19 @@ export const ReferenceArticlesPage: React.FC = () => {
                     mb: 1,
                   }}
                 >
-                  Start Here — Your First FNM
+                  {t('Start Here — Your First FNM')}
                 </Typography>
                 <Typography
                   variant="body1"
                   color="text.secondary"
                   sx={{ mb: 2, lineHeight: 1.55, maxWidth: 560 }}
                 >
-                  {trackedByTrack['first-fnm'].length} welcoming reads to help you prepare for your
-                  first Friday Night Magic — mana bases, mulligans, and how to play your deck
-                  instead of fighting it. Skip ahead to RCQ, Pro Tour, Commander, or Limited once
-                  these feel natural.
+                  <T>
+                    <V>{trackedByTrack['first-fnm'].length}</V> welcoming reads to help you prepare
+                    for your first Friday Night Magic — mana bases, mulligans, and how to play your
+                    deck instead of fighting it. Skip ahead to RCQ, Pro Tour, Commander, or Limited
+                    once these feel natural.
+                  </T>
                 </Typography>
                 <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 1 }}>
                   <Button
@@ -849,19 +904,20 @@ export const ReferenceArticlesPage: React.FC = () => {
                       '&:hover': { backgroundColor: '#08527F' },
                     }}
                   >
-                    Start the path →
+                    {t('Start the path →')}
                   </Button>
                   <Typography
                     variant="body2"
                     color="text.secondary"
                     sx={{ alignSelf: 'center', fontStyle: 'italic' }}
                   >
-                    {trackedByTrack['first-fnm'].length} reads ·{' '}
-                    {trackedByTrack['first-fnm'].reduce(
-                      (acc, a) => acc + (a.readingTimeMin ?? 0),
-                      0
-                    )}{' '}
-                    min total
+                    {t('{n} reads · {minutes} min total', {
+                      n: trackedByTrack['first-fnm'].length,
+                      minutes: trackedByTrack['first-fnm'].reduce(
+                        (acc, a) => acc + (a.readingTimeMin ?? 0),
+                        0
+                      ),
+                    })}
                   </Typography>
                 </Stack>
               </Box>
@@ -919,7 +975,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                         fontSize: '0.88rem',
                       }}
                     >
-                      {article.title}
+                      <span lang={contentLanguage(article)}>{article.title}</span>
                     </Typography>
                     {typeof article.readingTimeMin === 'number' && (
                       <Typography
@@ -927,8 +983,8 @@ export const ReferenceArticlesPage: React.FC = () => {
                         color="text.secondary"
                         sx={{ fontSize: '0.7rem' }}
                       >
-                        {article.readingTimeMin} min read
-                        {progress.isRead(article.id) ? ' · ✅ opened' : ''}
+                        {t('{minutes} min read', { minutes: article.readingTimeMin })}
+                        {progress.isRead(article.id) ? ' · ' + t('✅ opened') : ''}
                       </Typography>
                     )}
                   </Box>
@@ -947,7 +1003,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               fontStyle: 'italic',
             }}
           >
-            Or jump straight to one of the four peer tracks below.
+            {t('Or jump straight to one of the four peer tracks below.')}
           </Typography>
         </Box>
       )}
@@ -973,7 +1029,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               fontSize: '0.8rem',
             }}
           >
-            Your Reading Path
+            {t('Your Reading Path')}
           </Typography>
           <Typography
             variant="h4"
@@ -986,8 +1042,8 @@ export const ReferenceArticlesPage: React.FC = () => {
             }}
           >
             {query || anyFilterActive
-              ? 'Matches in Reading Tracks'
-              : 'All Reading Tracks — Pick Your Level'}
+              ? t('Matches in Reading Tracks')
+              : t('All Reading Tracks — Pick Your Level')}
           </Typography>
         </Box>
 
@@ -998,7 +1054,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             spacing={1}
             justifyContent="center"
             role="navigation"
-            aria-label="Reading tracks"
+            aria-label={t('Reading tracks')}
             sx={{
               mb: 4,
               flexWrap: 'wrap',
@@ -1025,7 +1081,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                       <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
                         {meta.emoji}
                       </Box>
-                      {meta.title}
+                      {t(meta.title)}
                       {readInTrack > 0 && (
                         <Box
                           component="span"
@@ -1123,7 +1179,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               fontSize: '0.8rem',
             }}
           >
-            The Full Library
+            {t('The Full Library')}
           </Typography>
           <Typography
             variant="h4"
@@ -1135,7 +1191,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               fontSize: { xs: '1.4rem', md: '1.75rem' },
             }}
           >
-            Browse By Topic
+            {t('Browse By Topic')}
           </Typography>
         </Box>
 
@@ -1176,7 +1232,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               unselected chips still read as controls. */}
           <Box
             role="toolbar"
-            aria-label="Filter articles by category"
+            aria-label={t('Filter articles by category')}
             sx={{
               display: 'flex',
               gap: 1,
@@ -1198,10 +1254,10 @@ export const ReferenceArticlesPage: React.FC = () => {
                 mr: 0.75,
               }}
             >
-              Category
+              {t('Category')}
             </Typography>
             <Chip
-              label="All"
+              label={t('All')}
               onClick={() => updateParam('cat', null)}
               color={filter === 'all' ? 'primary' : 'default'}
               variant={filter === 'all' ? 'filled' : 'outlined'}
@@ -1217,7 +1273,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             {CATEGORY_ORDER.map((cat) => (
               <Chip
                 key={cat}
-                label={CATEGORY_LABELS[cat]}
+                label={t(CATEGORY_LABELS[cat])}
                 onClick={() => updateParam('cat', cat)}
                 color={filter === cat ? 'primary' : 'default'}
                 variant={filter === cat ? 'filled' : 'outlined'}
@@ -1240,7 +1296,7 @@ export const ReferenceArticlesPage: React.FC = () => {
               article-card meta badges. */}
           <Box
             role="toolbar"
-            aria-label="Advanced filters"
+            aria-label={t('Advanced filters')}
             sx={{
               display: 'flex',
               flexDirection: 'column',
@@ -1269,7 +1325,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   minWidth: 72,
                 }}
               >
-                Level
+                {t('Level')}
               </Typography>
               <ToggleButtonGroup
                 value={levelFilter}
@@ -1279,7 +1335,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   updateParam('level', v === 'all' ? null : v)
                 }}
                 size="small"
-                aria-label="Filter by level"
+                aria-label={t('Filter by level')}
                 sx={{
                   flexWrap: { xs: 'wrap', sm: 'nowrap' },
                   '& .MuiToggleButton-root': {
@@ -1300,16 +1356,16 @@ export const ReferenceArticlesPage: React.FC = () => {
                 }}
               >
                 <ToggleButton value="all" aria-pressed={levelFilter === 'all'}>
-                  Any
+                  {t('Any')}
                 </ToggleButton>
                 <ToggleButton value="beginner" aria-pressed={levelFilter === 'beginner'}>
-                  {LEVEL_LABEL.beginner}
+                  {t(LEVEL_LABEL.beginner)}
                 </ToggleButton>
                 <ToggleButton value="intermediate" aria-pressed={levelFilter === 'intermediate'}>
-                  {LEVEL_LABEL.intermediate}
+                  {t(LEVEL_LABEL.intermediate)}
                 </ToggleButton>
                 <ToggleButton value="advanced" aria-pressed={levelFilter === 'advanced'}>
-                  {LEVEL_LABEL.advanced}
+                  {t(LEVEL_LABEL.advanced)}
                 </ToggleButton>
               </ToggleButtonGroup>
             </Box>
@@ -1335,7 +1391,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   minWidth: 72,
                 }}
               >
-                Language
+                {t('Language')}
               </Typography>
               <ToggleButtonGroup
                 value={langFilter}
@@ -1345,7 +1401,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   updateParam('lang', v === 'all' ? null : v)
                 }}
                 size="small"
-                aria-label="Filter by language"
+                aria-label={t('Filter by language')}
                 sx={{
                   flexWrap: { xs: 'wrap', sm: 'nowrap' },
                   '& .MuiToggleButton-root': {
@@ -1366,19 +1422,19 @@ export const ReferenceArticlesPage: React.FC = () => {
                 }}
               >
                 <ToggleButton value="all" aria-pressed={langFilter === 'all'}>
-                  Any
+                  {t('Any')}
                 </ToggleButton>
                 <ToggleButton value="en" aria-pressed={langFilter === 'en'}>
-                  {LANGUAGE_LABEL.en}
+                  {t(LANGUAGE_LABEL.en)}
                 </ToggleButton>
                 <ToggleButton value="fr" aria-pressed={langFilter === 'fr'}>
-                  {LANGUAGE_LABEL.fr}
+                  {t(LANGUAGE_LABEL.fr)}
                 </ToggleButton>
                 <ToggleButton value="jp" aria-pressed={langFilter === 'jp'}>
-                  {LANGUAGE_LABEL.jp}
+                  {t(LANGUAGE_LABEL.jp)}
                 </ToggleButton>
                 <ToggleButton value="multi" aria-pressed={langFilter === 'multi'}>
-                  {LANGUAGE_LABEL.multi}
+                  {t(LANGUAGE_LABEL.multi)}
                 </ToggleButton>
               </ToggleButtonGroup>
             </Box>
@@ -1404,7 +1460,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   minWidth: 72,
                 }}
               >
-                Format
+                {t('Format')}
               </Typography>
               <ToggleButtonGroup
                 value={mediumFilter}
@@ -1414,7 +1470,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   updateParam('medium', v === 'all' ? null : v)
                 }}
                 size="small"
-                aria-label="Filter by format"
+                aria-label={t('Filter by format')}
                 sx={{
                   flexWrap: { xs: 'wrap', sm: 'nowrap' },
                   '& .MuiToggleButton-root': {
@@ -1435,25 +1491,25 @@ export const ReferenceArticlesPage: React.FC = () => {
                 }}
               >
                 <ToggleButton value="all" aria-pressed={mediumFilter === 'all'}>
-                  Any
+                  {t('Any')}
                 </ToggleButton>
                 <ToggleButton value="article" aria-pressed={mediumFilter === 'article'}>
-                  {MEDIUM_LABEL.article}
+                  {t(MEDIUM_LABEL.article)}
                 </ToggleButton>
                 <ToggleButton
                   value="article-series"
                   aria-pressed={mediumFilter === 'article-series'}
                 >
-                  {MEDIUM_LABEL['article-series']}
+                  {t(MEDIUM_LABEL['article-series'])}
                 </ToggleButton>
                 <ToggleButton value="video" aria-pressed={mediumFilter === 'video'}>
-                  {MEDIUM_LABEL.video}
+                  {t(MEDIUM_LABEL.video)}
                 </ToggleButton>
                 <ToggleButton value="podcast" aria-pressed={mediumFilter === 'podcast'}>
-                  {MEDIUM_LABEL.podcast}
+                  {t(MEDIUM_LABEL.podcast)}
                 </ToggleButton>
                 <ToggleButton value="pdf" aria-pressed={mediumFilter === 'pdf'}>
-                  {MEDIUM_LABEL.pdf}
+                  {t(MEDIUM_LABEL.pdf)}
                 </ToggleButton>
               </ToggleButtonGroup>
             </Box>
@@ -1486,7 +1542,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                     '&:hover': { color: 'primary.main' },
                   }}
                 >
-                  Clear filters
+                  {t('Clear filters')}
                 </Button>
               )}
               <Button
@@ -1496,8 +1552,8 @@ export const ReferenceArticlesPage: React.FC = () => {
                 startIcon={<ContentCopyIcon sx={{ fontSize: 16 }} />}
                 aria-label={
                   anyFilterActive
-                    ? 'Copy filtered articles as Markdown'
-                    : 'Copy full library as Markdown'
+                    ? t('Copy filtered articles as Markdown')
+                    : t('Copy full library as Markdown')
                 }
                 sx={{
                   textTransform: 'none',
@@ -1510,7 +1566,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   },
                 }}
               >
-                Copy as Markdown
+                {t('Copy as Markdown')}
               </Button>
             </Box>
           </Box>
@@ -1523,18 +1579,22 @@ export const ReferenceArticlesPage: React.FC = () => {
           sx={{ textAlign: 'center', mb: 3, fontStyle: 'italic' }}
         >
           {query || anyFilterActive
-            ? `Showing ${totalVisible} of ${totalCount} articles`
-            : `Showing ${filteredNonTracked.length} of ${nonTrackedArticles.length} articles outside the reading tracks above`}
-          {filter !== 'all' && ` · ${CATEGORY_LABELS[filter]}`}
-          {query && ` · matching "${query}"`}
+            ? t('Showing {totalVisible} of {totalCount} articles', { totalVisible, totalCount })
+            : t('Showing {length} of {length2} articles outside the reading tracks above', {
+                length: filteredNonTracked.length,
+                length2: nonTrackedArticles.length,
+              })}
+          {filter !== 'all' && ` · ${t(CATEGORY_LABELS[filter])}`}
+          {query && ' · ' + t('matching "{query}"', { query })}
         </Typography>
 
         {/* Grouped by category */}
         {nonTrackedByCategory.size === 0 ? (
           <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
             <Typography variant="body1">
-              No articles match these filters. Try clearing one, or check the tracked articles above
-              — your search may match those.
+              {t(
+                'No articles match these filters. Try clearing one, or check the tracked articles above — your search may match those.'
+              )}
             </Typography>
             {anyFilterActive && (
               <Button
@@ -1543,7 +1603,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                 startIcon={<RestartAltIcon />}
                 sx={{ mt: 2, textTransform: 'none' }}
               >
-                Clear all filters
+                {t('Clear all filters')}
               </Button>
             )}
           </Box>
@@ -1563,7 +1623,7 @@ export const ReferenceArticlesPage: React.FC = () => {
                   fontSize: { xs: '1.15rem', md: '1.35rem' },
                 }}
               >
-                {CATEGORY_LABELS[category]}{' '}
+                {t(CATEGORY_LABELS[category])}{' '}
                 <Typography
                   component="span"
                   variant="caption"
@@ -1605,16 +1665,18 @@ export const ReferenceArticlesPage: React.FC = () => {
           }}
         >
           <Typography variant="h6" sx={{ fontFamily: '"Cinzel", serif', mb: 1 }}>
-            Your Library Progress
+            {t('Your Library Progress')}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {progress.readCount} article{progress.readCount === 1 ? '' : 's'} opened ·{' '}
-            {progress.bookmarkCount} bookmarked. Article and bookmark progress uses this device’s
-            storage —{' '}
-            <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
-              progress is saved locally
-            </Box>
-            .
+            {tn('{n} article opened', '{n} articles opened', progress.readCount)} ·{' '}
+            {t('{n} bookmarked.', { n: progress.bookmarkCount })}{' '}
+            <T>
+              Article and bookmark progress uses this device’s storage —{' '}
+              <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                progress is saved locally
+              </Box>
+              .
+            </T>
           </Typography>
           <Button
             size="small"
@@ -1622,7 +1684,9 @@ export const ReferenceArticlesPage: React.FC = () => {
             onClick={() => {
               if (
                 window.confirm(
-                  'Reset your Library progress? This clears your opened + bookmarked state on this device.'
+                  t(
+                    'Reset your Library progress? This clears your opened + bookmarked state on this device.'
+                  )
                 )
               ) {
                 progress.reset()
@@ -1631,7 +1695,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             startIcon={<RestartAltIcon />}
             sx={{ textTransform: 'none' }}
           >
-            Reset progress
+            {t('Reset progress')}
           </Button>
         </Box>
       )}
@@ -1650,15 +1714,16 @@ export const ReferenceArticlesPage: React.FC = () => {
         }}
       >
         <Typography variant="h6" gutterBottom sx={{ fontFamily: '"Cinzel", serif' }}>
-          Missing an article?
+          {t('Missing an article?')}
         </Typography>
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{ maxWidth: 560, mx: 'auto', mb: 2 }}
         >
-          Know a canonical piece we should add? Have a dead link we could restore? Use the feedback
-          form — this library grows with the community.
+          {t(
+            'Know a canonical piece we should add? Have a dead link we could restore? Use the feedback form — this library grows with the community.'
+          )}
         </Typography>
         <Button
           component="a"
@@ -1679,7 +1744,7 @@ export const ReferenceArticlesPage: React.FC = () => {
             },
           }}
         >
-          Give Feedback
+          {t('Give Feedback')}
         </Button>
       </Box>
 
@@ -1692,13 +1757,16 @@ export const ReferenceArticlesPage: React.FC = () => {
         <Alert
           severity={markdownCopied?.error ? 'error' : 'success'}
           onClose={() => setMarkdownCopied(null)}
+          closeText={t('Close')}
           variant="filled"
         >
           {markdownCopied?.error
-            ? 'Clipboard blocked by your browser. Try again with the page focused.'
-            : `Copied ${markdownCopied?.count ?? 0} article${
-                markdownCopied?.count === 1 ? '' : 's'
-              } as Markdown — paste into Discord or Slack.`}
+            ? t('Clipboard blocked by your browser. Try again with the page focused.')
+            : tn(
+                'Copied {n} article as Markdown — paste into Discord or Slack.',
+                'Copied {n} articles as Markdown — paste into Discord or Slack.',
+                markdownCopied?.count ?? 0
+              )}
         </Alert>
       </Snackbar>
     </Container>

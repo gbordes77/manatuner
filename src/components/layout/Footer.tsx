@@ -2,13 +2,18 @@ import FeedbackIcon from '@mui/icons-material/Feedback'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import { Box, Chip, Container, Divider, Grid, Link, Typography, useTheme } from '@mui/material'
 import React from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as UnlocalizedLink } from 'react-router-dom'
+import { Link as RouterLink, T, useI18n } from '../../i18n'
+import { saveLanguageChoice } from '../../i18n/preference'
+import type { Language } from '../../i18n/routes'
 
 /** Same Tally form as BetaBanner / Library — permanent feedback entry point. */
 export const FEEDBACK_URL = 'https://tally.so/r/A7KRkN'
 
 // WUBRG signature row
 const WUBRGSignature: React.FC = () => {
+  const { t } = useI18n()
+
   return (
     <Box
       sx={{
@@ -26,31 +31,44 @@ const WUBRGSignature: React.FC = () => {
     >
       <Typography
         variant="body2"
-        sx={{ mr: 0.5, color: (t) => (t.palette.mode === 'dark' ? 'grey.400' : 'grey.800') }}
+        sx={{
+          mr: 0.5,
+          color: (theme) => (theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
+        }}
       >
-        Crafted with
+        {t('Crafted with')}
       </Typography>
       <Typography component="span" sx={{ color: '#e91e63', mx: 0.5, fontSize: '1rem' }}>
         ❤️
       </Typography>
       <Typography
         variant="body2"
-        sx={{ ml: 0.5, color: (t) => (t.palette.mode === 'dark' ? 'grey.400' : 'grey.800') }}
+        sx={{
+          ml: 0.5,
+          color: (theme) => (theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
+        }}
       >
-        for the MTG community
+        {t('for the MTG community')}
       </Typography>
     </Box>
   )
 }
 
 export const Footer: React.FC = () => {
+  const { t, href, lang } = useI18n()
+  const other: { label: string; path: string; lang: Language } =
+    lang === 'fr'
+      ? // i18n-ignore: each language names itself
+        { label: 'English', path: '/', lang: 'en' }
+      : // i18n-ignore: each language names itself
+        { label: 'Français', path: '/fr/calculateur-terrains', lang: 'fr' }
+
   const theme = useTheme()
   const isDark = theme.palette.mode === 'dark'
 
   return (
     <Box
       component="footer"
-      lang="en"
       sx={{
         bgcolor: isDark ? 'rgba(13, 13, 15, 0.95)' : 'background.paper',
         py: 3,
@@ -71,10 +89,10 @@ export const Footer: React.FC = () => {
               variant="body2"
               sx={{
                 mt: 1,
-                color: (t) => (t.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
+                color: (theme) => (theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
               }}
             >
-              © 2025-2026 ManaTuner. Open source under MIT License.
+              {t('© 2025-2026 ManaTuner. Open source under MIT License.')}
             </Typography>
 
             {/* Fan Content Policy attribution — grey.800 ≈ 12.6:1 on white (WCAG AA) */}
@@ -84,21 +102,23 @@ export const Footer: React.FC = () => {
                 mt: 1,
                 display: 'block',
                 lineHeight: 1.4,
-                color: (t) => (t.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
+                color: (theme) => (theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
               }}
             >
-              ManaTuner is unofficial Fan Content permitted under the{' '}
-              <Link
-                href="https://company.wizards.com/en/legal/fancontentpolicy"
-                target="_blank"
-                rel="noopener noreferrer"
-                color="inherit"
-                sx={{ textDecoration: 'underline' }}
-              >
-                Fan Content Policy
-              </Link>
-              . Not approved/endorsed by Wizards. Portions of the materials used are property of
-              Wizards of the Coast. ©Wizards of the Coast LLC.
+              <T>
+                ManaTuner is unofficial Fan Content permitted under the{' '}
+                <Link
+                  href="https://company.wizards.com/en/legal/fancontentpolicy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  color="inherit"
+                  sx={{ textDecoration: 'underline' }}
+                >
+                  Fan Content Policy
+                </Link>
+                . Not approved/endorsed by Wizards. Portions of the materials used are property of
+                Wizards of the Coast. ©Wizards of the Coast LLC.
+              </T>
             </Typography>
           </Grid>
 
@@ -114,20 +134,25 @@ export const Footer: React.FC = () => {
               }}
             >
               {[
-                { label: 'Analyzer', path: '/analyzer' },
-                { label: 'Guide', path: '/guide' },
-                { label: 'Land calculator', path: '/land-calculator' },
-                { label: 'Français', path: '/fr/calculateur-terrains' },
-                { label: 'Mathematics', path: '/mathematics' },
-                { label: 'Land Glossary', path: '/land-glossary' },
-                { label: 'About', path: '/about' },
-                { label: 'Privacy', path: '/privacy' },
+                { label: t('Analyzer'), path: '/analyzer' },
+                { label: t('Guide'), path: '/guide' },
+                { label: t('Land calculator'), path: '/land-calculator' },
+                other,
+                { label: t('Mathematics'), path: '/mathematics' },
+                { label: t('Land Glossary'), path: '/land-glossary' },
+                { label: t('About'), path: '/about' },
+                { label: t('Privacy'), path: '/privacy' },
               ].map((item) => (
                 <Link
                   key={item.path}
-                  component={RouterLink}
+                  {...(item === other
+                    ? {
+                        component: UnlocalizedLink,
+                        lang: other.lang,
+                        onClick: () => saveLanguageChoice(other.lang),
+                      }
+                    : { component: RouterLink })}
                   to={item.path}
-                  lang={item.path.startsWith('/fr/') ? 'fr' : 'en'}
                   color="inherit"
                   sx={{
                     transition: 'color 0.2s ease',
@@ -156,7 +181,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 clickable
                 icon={<FeedbackIcon />}
-                label="Give Feedback"
+                label={t('Give Feedback')}
                 color="primary"
                 variant="outlined"
                 size="small"
@@ -205,7 +230,7 @@ export const Footer: React.FC = () => {
                   '&:hover': { color: theme.palette.mana.blue },
                 }}
               >
-                Scryfall API
+                {t('Scryfall API')}
               </Link>
 
               <Divider orientation="vertical" flexItem />
@@ -220,7 +245,7 @@ export const Footer: React.FC = () => {
                   '&:hover': { color: theme.palette.mana.multicolor },
                 }}
               >
-                Keyrune Icons
+                {t('Keyrune Icons')}
               </Link>
             </Box>
 
@@ -231,17 +256,19 @@ export const Footer: React.FC = () => {
                 mt: 1.5,
                 display: 'block',
                 textAlign: { xs: 'left', md: 'right' },
-                color: (t) => (t.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
+                color: (theme) => (theme.palette.mode === 'dark' ? 'grey.400' : 'grey.800'),
               }}
             >
-              Probability mathematics based on{' '}
-              <Link
-                href="/library/author/frank-karsten"
-                color="inherit"
-                sx={{ textDecoration: 'underline' }}
-              >
-                Frank Karsten's research
-              </Link>
+              <T>
+                Probability mathematics based on{' '}
+                <Link
+                  href={href('/library/author/frank-karsten')}
+                  color="inherit"
+                  sx={{ textDecoration: 'underline' }}
+                >
+                  Frank Karsten's research
+                </Link>
+              </T>
             </Typography>
           </Grid>
         </Grid>

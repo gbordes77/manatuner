@@ -30,6 +30,7 @@ import {
 import type { DeckCard } from '../services/deckAnalyzer'
 import { DeckAnalysis } from '../types'
 import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
+import { msg, useI18n } from '../i18n'
 
 interface EnhancedChartsProps {
   curveRef?: React.RefCallback<HTMLElement>
@@ -45,8 +46,10 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
   consistencyUnavailable,
   manaAssessmentNotApplicable,
 }) => {
+  const { t, num, pct } = useI18n()
+
   const hasSpells = manaAssessmentNotApplicable !== 'no-spells'
-  const scoreLabel = manaAssessmentNotApplicable ? 'Not applicable' : 'Unavailable'
+  const scoreLabel = manaAssessmentNotApplicable ? t('Not applicable') : t('Unavailable')
   const theme = useTheme()
 
   // MTG Color Palette
@@ -83,10 +86,10 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
   const prepareConsistencyData = () => {
     return [
       ...(!consistencyUnavailable
-        ? [{ metric: 'Health Score', value: analysis.consistency ?? 0 }]
+        ? [{ metric: t('Health Score'), value: analysis.consistency ?? 0 }]
         : []),
       {
-        metric: 'Land Ratio',
+        metric: t('Land Ratio'),
         value: analysis.totalCards > 0 ? (analysis.totalLands / analysis.totalCards) * 100 : 0,
       },
     ]
@@ -125,8 +128,10 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                 }}
               />
               <Typography variant="body2">
-                {entry.name}: {entry.value}
-                {entry.name.includes('probability') || entry.name.includes('percentage') ? '%' : ''}
+                {t('{label}: {value}', {
+                  label: t(entry.name),
+                  value: entry.name === 'percentage' ? pct(Math.round(entry.value)) : entry.value,
+                })}
               </Typography>
             </Box>
           ))}
@@ -155,10 +160,10 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
       return (
         <Paper className="mtg-card" sx={{ p: 2 }}>
           <Typography variant="subtitle2" fontWeight="600">
-            {data.color} Mana
+            {t('{color} Mana', { color: data.color })}
           </Typography>
-          <Typography variant="body2">Count: {data.count}</Typography>
-          <Typography variant="body2">Percentage: {data.percentage}%</Typography>
+          <Typography variant="body2">{t('Count: {n}', { n: data.count })}</Typography>
+          <Typography variant="body2">{t('Percentage: {n}%', { n: data.percentage })}</Typography>
         </Paper>
       )
     }
@@ -167,13 +172,13 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
 
   const colorData = prepareColorDistribution()
   const colorNames: Record<string, string> = {
-    W: 'White',
-    U: 'Blue',
-    B: 'Black',
-    R: 'Red',
-    G: 'Green',
-    C: 'Colorless',
-    Generic: 'Generic',
+    W: msg('White'),
+    U: msg('Blue'),
+    B: msg('Black'),
+    R: msg('Red'),
+    G: msg('Green'),
+    C: msg('Colorless'),
+    Generic: msg('Generic'),
   }
   const colorOrder = Object.keys(colorNames)
   colorData.sort((a, b) => colorOrder.indexOf(a.color) - colorOrder.indexOf(b.color))
@@ -203,16 +208,19 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <DonutLargeIcon fontSize="small" aria-hidden />
-              Color Distribution
+              {t('Color Distribution')}
             </Typography>
             {colorData.length === 0 ? (
-              <Typography color="text.secondary">No land mana sources.</Typography>
+              <Typography color="text.secondary">{t('No land mana sources.')}</Typography>
             ) : (
               <>
-                <Box component="ul" aria-label="Land sources by color" sx={screenReaderOnly}>
+                <Box component="ul" aria-label={t('Land sources by color')} sx={screenReaderOnly}>
                   {colorData.map(({ color, count, percentage }) => (
                     <li key={color}>
-                      {colorNames[color] ?? color}: {count} ({percentage}%)
+                      {t('{label}: {value}', {
+                        label: t(colorNames[color] ?? color),
+                        value: `${count} (${pct(percentage)})`,
+                      })}
                     </li>
                   ))}
                 </Box>
@@ -247,7 +255,8 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                         height={36}
                         formatter={(value, entry) => (
                           <span style={{ fontWeight: 600, color: theme.palette.text.primary }}>
-                            {value} ({(entry.payload as { percentage?: number })?.percentage ?? 0}%)
+                            {value} (
+                            {pct((entry.payload as { percentage?: number })?.percentage ?? 0)})
                           </span>
                         )}
                       />
@@ -272,17 +281,21 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               sx={{ display: 'flex', alignItems: 'center', gap: 1, scrollMarginTop: 92 }}
             >
               <BarChartIcon fontSize="small" aria-hidden />
-              Mana Curve Analysis
+              {t('Mana Curve Analysis')}
             </Typography>
             {!hasSpells ? (
-              <Typography color="text.secondary">The main deck contains no spells.</Typography>
+              <Typography color="text.secondary">
+                {t('The main deck contains no spells.')}
+              </Typography>
             ) : (
               <>
-                <Box component="ul" aria-label="Spell counts by mana value" sx={screenReaderOnly}>
+                <Box
+                  component="ul"
+                  aria-label={t('Spell counts by mana value')}
+                  sx={screenReaderOnly}
+                >
                   {curveData.map(({ cmc, count }) => (
-                    <li key={cmc}>
-                      Mana value {cmc}: {count}
-                    </li>
+                    <li key={cmc}>{t('Mana value {cmc}: {count}', { cmc, count })}</li>
                   ))}
                 </Box>
                 <Box aria-hidden="true" sx={{ height: '85%' }}>
@@ -299,6 +312,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                       <YAxis stroke={theme.palette.text.secondary} fontSize={12} />
                       <Tooltip content={<CustomTooltip />} />
                       <Bar
+                        name={msg('count')}
                         dataKey="count"
                         fill="url(#curveGradient)"
                         radius={[4, 4, 0, 0]}
@@ -324,16 +338,16 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
               sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
             >
               <TrackChangesIcon fontSize="small" aria-hidden />
-              {consistencyUnavailable ? 'Land Ratio' : 'Health Score and Land Ratio'}
+              {consistencyUnavailable ? t('Land Ratio') : t('Health Score and Land Ratio')}
             </Typography>
             <Box
               component="ul"
-              aria-label="Health score and land ratio values"
+              aria-label={t('Health score and land ratio values')}
               sx={screenReaderOnly}
             >
               {consistencyData.map(({ metric, value }) => (
                 <li key={metric}>
-                  {metric}: {Math.round(value)}%
+                  {t('{label}: {value}', { label: metric, value: pct(Math.round(value)) })}
                 </li>
               ))}
             </Box>
@@ -344,7 +358,7 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                   <XAxis dataKey="metric" stroke={theme.palette.text.secondary} />
                   <YAxis domain={[0, 100]} stroke={theme.palette.text.secondary} />
                   <Bar
-                    name="percentage"
+                    name={msg('percentage')}
                     dataKey="value"
                     maxBarSize={80}
                     fill={theme.palette.primary.main}
@@ -370,15 +384,15 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                   fontWeight="700"
                   color={consistencyUnavailable ? 'text.secondary' : 'text.primary'}
                 >
-                  {consistencyUnavailable ? scoreLabel : `${analysis.consistency ?? 0}%`}
+                  {consistencyUnavailable ? scoreLabel : pct(analysis.consistency ?? 0)}
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  Health Score
-                  <MuiTooltip title={SCORE_DEFINITIONS.health} arrow>
+                  {t('Health Score')}
+                  <MuiTooltip title={t(SCORE_DEFINITIONS.health)} arrow>
                     <IconButton size="small" sx={{ ml: 0.5, p: 0 }}>
                       <HelpOutlineIcon fontSize="small" sx={{ fontSize: 14, opacity: 0.7 }} />
                     </IconButton>
@@ -391,18 +405,20 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                 <Typography variant="h4" fontWeight="700" color="text.primary">
                   {hasSpells
                     ? analysis.atRiskSpells == null
-                      ? 'Unavailable'
-                      : `${analysis.atRiskSpells}%`
-                    : 'Not applicable'}
+                      ? t('Unavailable')
+                      : pct(analysis.atRiskSpells)
+                    : t('Not applicable')}
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  At-Risk Spells
+                  {t('At-Risk Spells')}
                   <MuiTooltip
-                    title="Fraction of spell copies below 80% potential castability in the lands-only model. Unavailable when any spell cannot be calculated. This excludes the probability of drawing the spell."
+                    title={t(
+                      'Fraction of spell copies below 80% potential castability in the lands-only model. Unavailable when any spell cannot be calculated. This excludes the probability of drawing the spell.'
+                    )}
                     arrow
                   >
                     <IconButton size="small" sx={{ ml: 0.5, p: 0 }}>
@@ -414,12 +430,12 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                   <Chip
                     label={
                       analysis.atRiskSpells == null
-                        ? 'Unavailable'
+                        ? t('Unavailable')
                         : analysis.atRiskSpells <= 10
-                          ? 'Low'
+                          ? t('Low')
                           : (analysis.atRiskSpells || 0) <= 25
-                            ? 'Moderate'
-                            : 'High'
+                            ? t('Moderate')
+                            : t('High')
                     }
                     size="small"
                     className={`mtg-chip ${analysis.atRiskSpells == null ? '' : analysis.atRiskSpells <= 10 ? 'excellent' : (analysis.atRiskSpells || 0) <= 25 ? 'average' : 'poor'}`}
@@ -435,16 +451,22 @@ const EnhancedCharts: React.FC<EnhancedChartsProps> = ({
                 data-testid="chart-average-mana-value"
               >
                 <Typography variant="h4" fontWeight="700" color="text.primary">
-                  {hasSpells ? (analysis.avgCMC?.toFixed(2) ?? 'Unavailable') : 'Not applicable'}
+                  {hasSpells
+                    ? analysis.avgCMC == null
+                      ? t('Unavailable')
+                      : num(analysis.avgCMC, 2)
+                    : t('Not applicable')}
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
                   sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  Average CMC
+                  {t('Average CMC')}
                   <MuiTooltip
-                    title="Average mana value of nonland cards in the main deck, weighted by number of copies."
+                    title={t(
+                      'Average mana value of nonland cards in the main deck, weighted by number of copies.'
+                    )}
                     arrow
                   >
                     <IconButton size="small" sx={{ ml: 0.5, p: 0 }}>

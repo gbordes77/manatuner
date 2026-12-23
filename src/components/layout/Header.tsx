@@ -35,9 +35,12 @@ import {
   useTheme as useMuiTheme,
 } from '@mui/material'
 import React, { useState } from 'react'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { Link as RouterLink, useI18n, useLocalizedNavigate } from '../../i18n'
+import { toEnglishPath } from '../../i18n/routes'
 import { useTheme } from '../common/notificationContext'
 import { FEEDBACK_URL } from './Footer'
+import { LanguageSwitch } from './LanguageSwitch'
 
 // Mana symbol component using Keyrune font
 const ManaSymbol: React.FC<{ color: 'w' | 'u' | 'b' | 'r' | 'g'; size?: number }> = ({
@@ -82,14 +85,19 @@ const ManaBar: React.FC = () => (
 
 // QW2: shared hover/idle prefetch (deduped)
 import { prefetchAnalyzerChunk } from '../../utils/prefetchRoute'
+
 const prefetchAnalyzer = () => prefetchAnalyzerChunk()
 
 export const Header: React.FC = () => {
+  const { t } = useI18n()
+
   const muiTheme = useMuiTheme()
   const { isDark } = useTheme()
-  const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'))
-  const location = useLocation()
-  const navigate = useNavigate()
+  // Logo, five entries, the language switch and two links need 1200 px. Below, the menu holds them.
+  const isMobile = useMediaQuery(muiTheme.breakpoints.down('lg'))
+  // The English path identifies the page in both languages.
+  const pathname = toEnglishPath(useLocation().pathname)
+  const navigate = useLocalizedNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [learnAnchor, setLearnAnchor] = useState<null | HTMLElement>(null)
 
@@ -106,32 +114,29 @@ export const Header: React.FC = () => {
   // P1-2: Primary conversion paths stay top-level; docs grouped under Learn.
   // Home is logo-only. Target: ≤5 desktop top-level items.
   const primaryNav = [
-    { label: 'Analyzer', path: '/analyzer', icon: AnalyticsIcon },
-    { label: 'My Analyses', path: '/my-analyses', icon: HistoryIcon },
-    { label: 'Library', path: '/library', icon: AutoStoriesIcon },
+    { label: t('Analyzer'), path: '/analyzer', icon: AnalyticsIcon },
+    { label: t('My Analyses'), path: '/my-analyses', icon: HistoryIcon },
+    { label: t('Library'), path: '/library', icon: AutoStoriesIcon },
   ] as const
 
   const learnNav = [
-    { label: 'Guide', path: '/guide', icon: GuideIcon },
-    { label: 'Land calculator', path: '/land-calculator', icon: LandscapeIcon },
-    { label: 'Mana sources', path: '/mana-sources', icon: FunctionsIcon },
-    { label: 'Commander lands', path: '/commander-lands', icon: AnalyticsIcon },
-    { label: 'Mathematics', path: '/mathematics', icon: FunctionsIcon },
-    { label: 'Land Glossary', path: '/land-glossary', icon: LandscapeIcon },
-    { label: 'About', path: '/about', icon: InfoIcon },
+    { label: t('Guide'), path: '/guide', icon: GuideIcon },
+    { label: t('Land calculator'), path: '/land-calculator', icon: LandscapeIcon },
+    { label: t('Mana sources'), path: '/mana-sources', icon: FunctionsIcon },
+    { label: t('Commander lands'), path: '/commander-lands', icon: AnalyticsIcon },
+    { label: t('Mathematics'), path: '/mathematics', icon: FunctionsIcon },
+    { label: t('Land Glossary'), path: '/land-glossary', icon: LandscapeIcon },
+    { label: t('About'), path: '/about', icon: InfoIcon },
   ] as const
 
   const learnPaths = learnNav.map((i) => i.path)
-  const isLearnActive = learnPaths.some(
-    (p) => location.pathname === p || location.pathname.startsWith(p + '/')
-  )
+  const isLearnActive = learnPaths.some((p) => pathname === p || pathname.startsWith(p + '/'))
 
   // Mobile drawer: Home + primary + Learn group
-  const mobilePrimary = [{ label: 'Home', path: '/', icon: HomeIcon }, ...primaryNav]
+  const mobilePrimary = [{ label: t('Home'), path: '/', icon: HomeIcon }, ...primaryNav]
 
   return (
     <AppBar
-      lang="en"
       position="sticky"
       elevation={0}
       sx={{
@@ -143,23 +148,27 @@ export const Header: React.FC = () => {
       }}
     >
       <Toolbar sx={{ position: 'relative' }}>
-        {/* Logo with WUBRG — positioned absolute so nav stays truly centered */}
+        {/* Logo with WUBRG — out of the flow on wide screens, so that the nav stays truly centered */}
         <Box
           component={RouterLink}
           to="/"
-          aria-label="ManaTuner - Back to home"
+          aria-label={t('ManaTuner - Back to home')}
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: 1,
             textDecoration: 'none',
             color: 'inherit',
-            position: { xs: 'static', md: 'absolute' },
-            left: { md: 24 },
+            flexShrink: 0,
+            position: { xs: 'static', xl: 'absolute' },
+            left: { xl: 24 },
+            mr: { xs: 'auto', lg: 0 },
           }}
         >
-          {/* Mana symbols as logo accent */}
-          <ManaBar />
+          {/* Mana symbols as logo accent. A phone keeps the room for the menu and the languages. */}
+          <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
+            <ManaBar />
+          </Box>
 
           <Typography
             variant="h6"
@@ -187,7 +196,7 @@ export const Header: React.FC = () => {
           >
             {primaryNav.map((item) => {
               const isAnalyzer = item.path === '/analyzer'
-              const isActive = location.pathname === item.path
+              const isActive = pathname === item.path
 
               return (
                 <Button
@@ -279,20 +288,20 @@ export const Header: React.FC = () => {
                 },
               }}
             >
-              Learn
+              {t('Learn')}
             </Button>
             <Menu
               id="learn-menu"
               anchorEl={learnAnchor}
               open={Boolean(learnAnchor)}
               onClose={() => setLearnAnchor(null)}
-              MenuListProps={{ 'aria-label': 'Learn pages' }}
+              MenuListProps={{ 'aria-label': t('Learn pages') }}
               anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
               transformOrigin={{ vertical: 'top', horizontal: 'center' }}
             >
               {learnNav.map((item) => {
                 const Icon = item.icon
-                const isActive = location.pathname === item.path
+                const isActive = pathname === item.path
                 return (
                   <MenuItem
                     key={item.path}
@@ -311,6 +320,8 @@ export const Header: React.FC = () => {
           </Box>
         )}
 
+        <LanguageSwitch />
+
         {/* Feedback — permanent entry (survives banner dismiss). Desktop: chip; mobile: icon. */}
         {!isMobile ? (
           <Chip
@@ -320,7 +331,7 @@ export const Header: React.FC = () => {
             rel="noopener noreferrer"
             clickable
             icon={<FeedbackIcon sx={{ fontSize: '1rem !important' }} />}
-            label="Feedback"
+            label={t('Feedback')}
             size="small"
             sx={{
               ml: 1,
@@ -337,14 +348,14 @@ export const Header: React.FC = () => {
             }}
           />
         ) : (
-          <Tooltip title="Give feedback">
+          <Tooltip title={t('Give feedback')}>
             <IconButton
               color="inherit"
               component="a"
               href={FEEDBACK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Give feedback"
+              aria-label={t('Give feedback')}
               sx={{ ml: 0.5 }}
             >
               <FeedbackIcon />
@@ -353,15 +364,15 @@ export const Header: React.FC = () => {
         )}
 
         {/* GitHub link */}
-        <Tooltip title="View source code on GitHub">
+        <Tooltip title={t('View source code on GitHub')}>
           <IconButton
             color="inherit"
             component="a"
             href="https://github.com/gbordes77/manatuner"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View source code on GitHub"
-            sx={{ ml: 0.5 }}
+            aria-label={t('View source code on GitHub')}
+            sx={{ ml: 0.5, display: { xs: 'none', sm: 'inline-flex' } }}
           >
             <GitHubIcon />
           </IconButton>
@@ -374,7 +385,7 @@ export const Header: React.FC = () => {
             edge="end"
             sx={{ ml: 1 }}
             onClick={handleMobileMenuToggle}
-            aria-label="Open navigation menu"
+            aria-label={t('Open navigation menu')}
           >
             <MenuIcon />
           </IconButton>
@@ -417,7 +428,7 @@ export const Header: React.FC = () => {
             <IconButton
               color="inherit"
               onClick={handleMobileMenuToggle}
-              aria-label="Close navigation menu"
+              aria-label={t('Close navigation menu')}
             >
               <CloseIcon />
             </IconButton>
@@ -430,7 +441,7 @@ export const Header: React.FC = () => {
         <List sx={{ pt: 1 }}>
           {mobilePrimary.map((item) => {
             const Icon = item.icon
-            const isActive = location.pathname === item.path
+            const isActive = pathname === item.path
             const isAnalyzer = item.path === '/analyzer'
 
             return (
@@ -494,13 +505,13 @@ export const Header: React.FC = () => {
         <List
           subheader={
             <ListSubheader component="div" sx={{ bgcolor: 'transparent', lineHeight: '36px' }}>
-              Learn
+              {t('Learn')}
             </ListSubheader>
           }
         >
           {learnNav.map((item) => {
             const Icon = item.icon
-            const isActive = location.pathname === item.path
+            const isActive = pathname === item.path
             return (
               <ListItem key={item.path} disablePadding>
                 <ListItemButton onClick={() => handleNavigation(item.path)} selected={isActive}>
@@ -540,7 +551,7 @@ export const Header: React.FC = () => {
                 <FeedbackIcon />
               </ListItemIcon>
               <ListItemText
-                primary="Give Feedback"
+                primary={t('Give Feedback')}
                 primaryTypographyProps={{ fontWeight: 700, color: 'primary.main' }}
               />
             </ListItemButton>

@@ -43,6 +43,8 @@ import {
 import { costNotes } from '../../utils/spellCost'
 import { analysisDeckText } from '../../utils/analysisText'
 import { version } from '../../../package.json'
+import { T, V, useI18n, msg } from '../../i18n'
+import { FileInput } from '../common/FileInput'
 
 interface CastabilityTabProps {
   multiplayer: boolean
@@ -57,6 +59,8 @@ type BoardScope = 'main' | 'postboard'
 
 export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
   ({ multiplayer, setMultiplayer, analysisResult, initialModel = 'estimate' }) => {
+    const { t, tn, tm, href } = useI18n()
+
     // Get acceleration context
     const {
       settings,
@@ -289,9 +293,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
     const landLimits = useMemo(
       () =>
         libraryCards.flatMap(({ isLand, name, landMetadata }) =>
-          isLand && landMetadata?.limits?.length
-            ? [{ name, text: landMetadata.limits.join(' ') }]
-            : []
+          isLand && landMetadata?.limits?.length ? [{ name, limits: landMetadata.limits }] : []
         ),
       [libraryCards]
     )
@@ -425,7 +427,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       let cancelled = false
       const restore = async () => {
         try {
-          if (file.size > 5_000_000) throw new Error('Recipe exceeds 5 MB.')
+          if (file.size > 5_000_000) throw new Error(msg('Recipe exceeds 5 MB.'))
           const raw = await file.text()
           if (cancelled) return
           const restored = readControls(raw, groupedCards)
@@ -438,15 +440,15 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           setCustomRemovalRate(restored.settings.customRemovalRate)
           setPlayDraw(restored.settings.playDraw)
           setShowAcceleration(restored.settings.showAcceleration)
-          setRecipeStatus('Settings and applied swaps loaded. Results are recomputed locally.')
+          setRecipeStatus(msg('Settings and applied swaps loaded. Results are recomputed locally.'))
         } catch (e) {
           if (!cancelled)
             setRecipeStatus(
               e instanceof SyntaxError
-                ? 'Invalid recipe JSON.'
+                ? msg('Invalid recipe JSON.')
                 : e instanceof Error
                   ? e.message
-                  : 'Could not load this recipe.'
+                  : msg('Could not load this recipe.')
             )
         } finally {
           if (!cancelled) setFile(undefined)
@@ -463,7 +465,8 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         const row: RecipeRow = incomplete
           ? freeSpells.includes(card)
             ? { status: 'exact', turn: 1, probability: 1 }
-            : { status: 'unavailable', reason: 'Incomplete library metadata' }
+            : // i18n-ignore: the JSON recipe is identical in both languages
+              { status: 'unavailable', reason: 'Incomplete library metadata' }
           : (rows.get(index) ?? { status: 'pending' })
         return {
           name: card.name,
@@ -473,7 +476,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         }
       })
       if (resolvedFor !== libraryCards || results.some((r) => r.status === 'pending')) {
-        setRecipeStatus('Download deferred. Try again once all rows finish.')
+        setRecipeStatus(msg('Download deferred. Try again once all rows finish.'))
         return
       }
       const recipe = {
@@ -489,11 +492,13 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         settings,
         effectiveContext: probabilityContext,
         modelVersion: recipeModels[probabilityModel],
+        // i18n-ignore: the JSON recipe is identical in both languages
         event: 'Mana available on target turn, excluding target draw and mulligans',
         mulligans: false,
         targetSpellDrawIncluded: false,
         xValue: 2,
         priorityHorizon: horizon,
+        // i18n-ignore: the JSON recipe is identical in both languages
         multiplayer: 'No table simulation. DRAW includes a turn-one draw.',
         budget: probabilityModel === 'exact' ? { states: 1_000_000 } : { maxOnlineProducers: 3 },
         producers: producersInDeck,
@@ -512,31 +517,31 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
       link.download = `manatuner-${boardScope}-${probabilityModel}.json`
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setRecipeStatus('Castability recipe prepared with the complete original deck.')
+      setRecipeStatus(msg('Castability recipe prepared with the complete original deck.'))
     }
 
     const modelToggle = (
       <ToggleButtonGroup
         exclusive
         value={probabilityModel}
-        aria-label="Probability model"
+        aria-label={t('Probability model')}
         onChange={(_, value: 'estimate' | 'exact' | null) => {
           if (value) setProbabilityModel(value)
         }}
         size="small"
         sx={{ '& button': { textTransform: 'none' } }}
       >
-        <ToggleButton value="estimate">Mana estimates</ToggleButton>
-        <ToggleButton value="exact">Exact goldfish potential</ToggleButton>
+        <ToggleButton value="estimate">{t('Mana estimates')}</ToggleButton>
+        <ToggleButton value="exact">{t('Exact goldfish potential')}</ToggleButton>
       </ToggleButtonGroup>
     )
     const podSettings = (detectedFamily === 'edh' || commanderCards.length > 0) && (
       <Box>
         <Paper variant="outlined" sx={{ px: 1.5, py: 0.5, mb: 1.5 }}>
           <strong>
-            Pod settings · {settings.playDraw === 'DRAW' ? 'Draw on turn one' : 'Skip first draw'}
-            {' · Mulligan '}
-            {multiplayer ? 'with free redraw' : 'duel rules'}
+            {t('Pod settings')} ·{' '}
+            {settings.playDraw === 'DRAW' ? t('Draw on turn one') : t('Skip first draw')} ·{' '}
+            {multiplayer ? t('Mulligan with free redraw') : t('Mulligan duel rules')}
           </strong>
           <Button
             onClick={() => {
@@ -544,7 +549,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               setMultiplayer(true)
             }}
           >
-            Use pod rules · draw on turn one + free mulligan
+            {t('Use pod rules · draw on turn one + free mulligan')}
           </Button>
           <Button
             onClick={() => {
@@ -552,7 +557,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               setMultiplayer(false)
             }}
           >
-            Reset both to duel on the play
+            {t('Reset both to duel on the play')}
           </Button>
         </Paper>
       </Box>
@@ -590,10 +595,13 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             >
               <Box>
                 <Typography variant="subtitle2" fontWeight={700}>
-                  Board analyzed
+                  {t('Board analyzed')}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  Sideboard auto-detected: {mainCount} main · {sbCount} side
+                  {t('Sideboard auto-detected: {mainCount} main · {sbCount} side', {
+                    mainCount,
+                    sbCount,
+                  })}
                 </Typography>
               </Box>
               <ToggleButtonGroup
@@ -606,25 +614,26 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                     if (v === 'main') setActiveSwaps([])
                   }
                 }}
-                aria-label="Main deck or post-board analysis"
+                aria-label={t('Main deck or post-board analysis')}
               >
                 <ToggleButton value="main" sx={{ textTransform: 'none' }}>
-                  Main only
+                  {t('Main only')}
                 </ToggleButton>
                 <ToggleButton value="postboard" sx={{ textTransform: 'none' }}>
-                  Post-board
+                  {t('Post-board')}
                 </ToggleButton>
               </ToggleButtonGroup>
             </Box>
             {boardScope === 'postboard' && (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                Apply equal IN/OUT quantities below. Only Castability changes. Blueprint, saved
-                analysis and deck links keep the original list.
+                {t(
+                  'Apply equal IN/OUT quantities below. Only Castability changes. Blueprint, saved analysis and deck links keep the original list.'
+                )}
               </Typography>
             )}
             {boardScope === 'main' && (
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                Showing maindeck only — sideboard cards are ignored for odds.
+                {t('Showing maindeck only — sideboard cards are ignored for odds.')}
               </Typography>
             )}
           </Paper>
@@ -643,8 +652,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         {boardScope === 'postboard' && activeSwaps.length > 0 && (
           <Box sx={{ mt: 1, p: 1.5, bgcolor: 'info.main', borderRadius: 1, opacity: 0.9 }}>
             <Typography variant="caption" color="info.contrastText" fontWeight={600}>
-              Post-board castability — {activeSwaps.reduce((s, sw) => s + sw.quantity, 0)} card(s)
-              swapped in from sideboard
+              {t('Post-board castability — {n} card(s) swapped in from sideboard', {
+                n: activeSwaps.reduce((s, sw) => s + sw.quantity, 0),
+              })}
             </Typography>
           </Box>
         )}
@@ -652,24 +662,26 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <Chip
             size="small"
             sx={{ mt: 1 }}
-            label="No applied swaps · main deck odds"
+            label={t('No applied swaps · main deck odds')}
             variant="outlined"
           />
         )}
         {boardScope === 'postboard' &&
           activeSwaps.map((swap, i) => (
             <Typography key={i} variant="body2">
-              IN {swap.quantity} × {swap.cardIn} · OUT {swap.quantity} × {swap.cardOut}
+              {t('IN {quantity} × {cardIn} · OUT {quantity} × {cardOut}', { ...swap })}
             </Typography>
           ))}
         {incomplete && (
           <Alert severity="info" sx={{ my: 2 }}>
-            Mana-dependent castability is unavailable until all cards in this library are
-            identified.
+            {t(
+              'Mana-dependent castability is unavailable until all cards in this library are identified.'
+            )}{' '}
             {freeSpells.length > 0 && (
               <Typography variant="body2">
-                Verified zero-cost payment: {freeSpells.map(({ name }) => name).join(', ')} (100%
-                mana-only potential).
+                {t('Verified zero-cost payment: {names} (100% mana-only potential).', {
+                  names: freeSpells.map(({ name }) => name).join(', '),
+                })}
               </Typography>
             )}
           </Alert>
@@ -697,11 +709,15 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
               <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                 {probabilityModel === 'estimate' ? (
                   <>
-                    <strong>Best case:</strong> no missed land drop. Low best case: add colors. Wide
-                    gap: add lands.
+                    <T>
+                      <strong>Best case:</strong> no missed land drop. Low best case: add colors.
+                      Wide gap: add lands.
+                    </T>
                   </>
                 ) : (
-                  'Exact: one legal sequence must pay the whole cost with distinct lands. No mulligan.'
+                  t(
+                    'Exact: one legal sequence must pay the whole cost with distinct lands. No mulligan.'
+                  )
                 )}
               </Typography>
               <Typography
@@ -709,18 +725,22 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 variant="caption"
                 sx={{ ...oddsColumns, mt: 0.5, fontWeight: 700 }}
               >
-                <span>Chance on its turn</span>
+                <span>{t('Chance on its turn')}</span>
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'block' } }} />
                 <Box component="span" textAlign="right">
-                  {probabilityModel === 'exact' ? 'Exact' : 'Realistic'}
+                  {probabilityModel === 'exact' ? t('Exact') : t('Realistic')}
                 </Box>
                 <Box component="span" textAlign="right">
-                  Best case
+                  {t('Best case')}
                 </Box>
               </Typography>
             </Box>
 
-            <Box role="list" aria-label="Spells, costliest misses first" data-testid="spell-odds">
+            <Box
+              role="list"
+              aria-label={t('Spells, costliest misses first')}
+              data-testid="spell-odds"
+            >
               {!incomplete &&
                 listed.map(({ card, index, result }) => (
                   <ManaCostRow
@@ -750,7 +770,9 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                       !!card.isCommander ||
                       (!!detectedFamily && isInCastabilityHorizon(card.cmc ?? 0, detectedFamily))
                     }
-                    horizonLabel={card.isCommander ? 'Commander' : horizon?.label}
+                    horizonLabel={
+                      card.isCommander ? t('commander-card::Commander') : horizon?.label
+                    }
                   />
                 ))}
             </Box>
@@ -758,7 +780,7 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         ) : (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <Typography variant="body1" color="text.secondary">
-              No nonland spells on this board.
+              {t('No nonland spells on this board.')}
             </Typography>
           </Box>
         )}
@@ -767,79 +789,97 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <Typography variant="body2" sx={{ mt: 2 }} data-testid="format-family-banner">
             <strong>
               {detectedFamily === 'edh'
-                ? 'Commander'
+                ? t('Commander')
                 : detectedFamily === 'limited'
-                  ? 'Limited'
-                  : 'Constructed'}
+                  ? t('Limited')
+                  : t('Constructed')}
             </strong>{' '}
-            · {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
-            {horizon ? ` · ${horizon.label} spells highlighted` : ''}
+            · {tm(landCountGuidance(detectedFamily, effectiveLands, librarySize))}
+            {horizon ? ' · ' + t('{label} spells highlighted', { label: horizon.label }) : ''}
             {singletonViolations.length > 0 && (
               <Box
                 component="span"
                 sx={{ color: 'warning.dark' }}
                 data-testid="singleton-violations"
               >
-                {' '}
-                · More than one copy: {singletonViolations.slice(0, 5).join(', ')}
-                {singletonViolations.length > 5 ? ` (+${singletonViolations.length - 5} more)` : ''}
+                ·{' '}
+                {t('More than one copy: {names}', {
+                  names: singletonViolations.slice(0, 5).join(', '),
+                })}
+                {singletonViolations.length > 5
+                  ? ' ' + t('(+{v} more)', { v: singletonViolations.length - 5 })
+                  : ''}
               </Box>
             )}
           </Typography>
         )}
         {!incomplete && detectedFamily === 'edh' && edhCaveat && (
           <Typography variant="body2" sx={{ mt: 2 }} data-testid="edh-command-zone-note">
-            {edhCaveat.commandZone} Use Draw for a first-turn draw in multiplayer. Table
-            interactions are excluded.{' '}
-            <Link href="/guide#commander" color="inherit">
-              Details in the Guide
-            </Link>
-            .
+            {edhCaveat.commandZoneSentences.map(tm).join(' ')}{' '}
+            <T>
+              Use Draw for a first-turn draw in multiplayer. Table interactions are excluded.{' '}
+              <Link href={href('/guide#commander')} color="inherit">
+                Details in the Guide
+              </Link>
+              .
+            </T>
           </Typography>
         )}
         <Box component="details" sx={{ mt: 2 }} data-testid="castability-method">
           <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
-            How this is calculated
+            {t('How this is calculated')}
           </Typography>
           <Box sx={{ '& > *': { mt: 1 } }}>
             <Typography variant="body2">
               {probabilityModel === 'estimate'
-                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. A search land makes any color of the lands it can find. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.'
-                : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}{' '}
-              No number includes mulligans or drawing the target spell.
+                ? t(
+                    'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. A search land makes any color of the lands it can find. Conditional lands and ramp are approximated with the selected settings. Best case conditions on having enough lands, with the same ramp.'
+                  )
+                : t(
+                    'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'
+                  )}{' '}
+              {t('No number includes mulligans or drawing the target spell.')}
             </Typography>
-            {landLimits.map(({ name, text }) => (
+            {landLimits.map(({ name, limits }) => (
               <Typography key={name} variant="body2" data-testid="land-limit">
-                <strong>{name}</strong> · {text}
+                <strong>{name}</strong> · {limits.map(tm).join(' ')}
               </Typography>
             ))}
             {effectiveCards.some((card) => card.realCost) && (
               <Typography variant="body2">
-                Spells marked “Real cost is lower” or “Can be cast another way” show the odds of
-                their printed cost and come last. The reduction is not estimated. Only the first
-                group is left out of the Health Score.
+                {t(
+                  'Spells marked “Real cost is lower” or “Can be cast another way” show the odds of their printed cost and come last. The reduction is not estimated. Only the first group is left out of the Health Score.'
+                )}
               </Typography>
             )}
             {!incomplete && horizon && (
               <Typography variant="body2">
-                {horizon.description}
+                {tm(horizon.description)}
                 {horizonCount > 0
-                  ? ` ${horizonCount} spell line${horizonCount === 1 ? '' : 's'} in range.`
+                  ? ' ' + tn('{n} spell line in range.', '{n} spell lines in range.', horizonCount)
                   : ''}{' '}
-                Format sets the ramp and removal model. Click the Auto chip to detect it again.
+                {t(
+                  'Format sets the ramp and removal model. Click the Auto chip to detect it again.'
+                )}
               </Typography>
             )}
             {Object.keys(analysisResult.unsupportedSpellAnalysis ?? {}).length > 0 && (
               <Typography variant="body2">
-                Exact mode excludes some mechanics in this deck:{' '}
-                {[...new Set(Object.values(analysisResult.unsupportedSpellAnalysis ?? {}))].join(
-                  '; '
-                )}
-                . Keep Mana estimates for an approximation, or{' '}
-                <Link href="/analyzer?sample=exact" color="inherit">
-                  try the basic-land exact example
-                </Link>
-                .
+                <T>
+                  Exact mode excludes some mechanics in this deck:{' '}
+                  <V>
+                    {[
+                      ...new Set(
+                        Object.values(analysisResult.unsupportedSpellAnalysis ?? {}).map(tm)
+                      ),
+                    ].join('; ')}
+                  </V>
+                  . Keep Mana estimates for an approximation, or{' '}
+                  <Link href={href('/analyzer?sample=exact')} color="inherit">
+                    try the basic-land exact example
+                  </Link>
+                  .
+                </T>
               </Typography>
             )}
           </Box>
@@ -864,24 +904,22 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
         </Box>
         <Box component="details" sx={{ mt: 1 }}>
           <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
-            Save or restore Castability · {boardScope === 'main' ? 'Main deck' : 'Post-board'} ·{' '}
-            {librarySize} in library
+            {t('Save or restore Castability')} ·{' '}
+            {boardScope === 'main' ? t('Main deck') : t('Post-board')} ·{' '}
+            {t('{librarySize} in library', { librarySize })}
           </Box>
           <Typography variant="body2" sx={{ mt: 1 }}>
-            This JSON includes your complete deck, card data, applied swaps, settings and unrounded
-            results. Blueprint and ordinary deck links omit these settings and swaps. To replay,
-            analyze the original list in the same order, then restore here. Restoring replaces your
-            format and ramp preferences. Data or engine changes can affect results.
+            {t(
+              'This JSON includes your complete deck, card data, applied swaps, settings and unrounded results. Blueprint and ordinary deck links omit these settings and swaps. To replay, analyze the original list in the same order, then restore here. Restoring replaces your format and ramp preferences. Data or engine changes can affect results.'
+            )}
           </Typography>
           <Button disabled={resolvedFor !== libraryCards} onClick={downloadRecipe}>
-            Download recipe
+            {t('Download recipe')}
           </Button>
           <Box component="label" sx={{ display: 'block', fontSize: '0.875rem' }}>
-            Restore recipe
-            <input
-              type="file"
+            {t('Restore recipe')}
+            <FileInput
               accept=".json,application/json"
-              style={{ display: 'block', maxWidth: '100%' }}
               onChange={(event) => {
                 setFile(event.target.files?.[0])
                 event.target.value = ''
@@ -889,13 +927,13 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             />
           </Box>
           <Typography role="status" variant="body2">
-            {recipeStatus}
+            {tm(recipeStatus)}
           </Typography>
           {restoredProducers &&
             resolvedFor === libraryCards &&
             restoredProducers !== JSON.stringify(producersInDeck) && (
               <Alert severity="warning">
-                Current ramp data differs from the imported recipe. The result may differ.
+                {t('Current ramp data differs from the imported recipe. The result may differ.')}
               </Alert>
             )}
         </Box>
@@ -905,10 +943,12 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             onClick={() => setShowPolicy((v) => !v)}
             aria-expanded={showPolicy}
           >
-            Searches & special mana — policy model
+            {t('Searches & special mana — policy model')}
           </Button>
           {showPolicy && (
-            <Suspense fallback={<Typography role="status">Loading policy model…</Typography>}>
+            <Suspense
+              fallback={<Typography role="status">{t('Loading policy model…')}</Typography>}
+            >
               <PaymentPolicyPanel cards={policyCards} />
             </Suspense>
           )}

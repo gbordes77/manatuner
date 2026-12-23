@@ -3,6 +3,7 @@ import { Tooltip, Typography } from '@mui/material'
 import React from 'react'
 
 import { GLOSSARY } from '../../data/glossary'
+import { useI18n } from '../../i18n'
 
 interface TermProps {
   /** Key in GLOSSARY — e.g. "castability", "monte-carlo" */
@@ -18,6 +19,8 @@ interface TermProps {
  * Falls back to rendering children as-is if the term is not in the glossary.
  */
 export const Term: React.FC<TermProps> = ({ id, children, icon = false }) => {
+  const { t } = useI18n()
+
   const entry = GLOSSARY[id]
   if (!entry) return <>{children}</>
 
@@ -28,7 +31,7 @@ export const Term: React.FC<TermProps> = ({ id, children, icon = false }) => {
           <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
             {children}
           </Typography>
-          <Typography variant="caption">{entry.short}</Typography>
+          <Typography variant="caption">{t(entry.short)}</Typography>
         </>
       }
       arrow

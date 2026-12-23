@@ -3,10 +3,10 @@
  * Keep this file dependency-free so Node can load it via esbuild at build time.
  */
 
-import { calculatorRoutes } from '../pages/calculators/routes'
+import { localizePath } from '../i18n/routes'
+import { calculatorPaths } from '../pages/calculators/routes'
 
-/** Static marketing / shell routes always prerendered. */
-export const STATIC_ROUTES = [
+const ENGLISH_ROUTES = [
   '/',
   '/analyzer',
   '/guide',
@@ -16,8 +16,16 @@ export const STATIC_ROUTES = [
   '/privacy',
   '/library',
   '/my-analyses',
-  ...calculatorRoutes.map(({ path }) => path),
-] as const
+  ...Object.values(calculatorPaths).map(({ en }) => en),
+]
+/** Every page exists at its English address, then at its French one. */
+const bothLanguages = (routes: string[]) => [
+  ...routes,
+  ...routes.map((route) => localizePath(route, 'fr')),
+]
+
+/** Static marketing / shell routes always prerendered. */
+export const STATIC_ROUTES: readonly string[] = bothLanguages(ENGLISH_ROUTES)
 
 /**
  * Deterministic, URL-safe author slug. Kept in sync with
@@ -40,7 +48,8 @@ export interface PrerenderArticleSeed {
 }
 
 /**
- * Build full prerender route list from article seed shape.
+ * Build full prerender route list from article seed shape. Articles and authors are counted once;
+ * `total` counts the pages, in both languages.
  */
 export function buildPrerenderRoutes(articles: PrerenderArticleSeed[]) {
   const list = Array.isArray(articles) ? articles : []
@@ -54,7 +63,7 @@ export function buildPrerenderRoutes(articles: PrerenderArticleSeed[]) {
   )
   const authorRoutes = authorSlugs.map((slug) => `/library/author/${slug}`)
 
-  const routes = [...STATIC_ROUTES, ...articleRoutes, ...authorRoutes]
+  const routes = [...STATIC_ROUTES, ...bothLanguages([...articleRoutes, ...authorRoutes])]
   return {
     routes,
     staticCount: STATIC_ROUTES.length,

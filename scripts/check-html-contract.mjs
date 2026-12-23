@@ -4,6 +4,10 @@ import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { JSDOM, VirtualConsole } from 'jsdom'
+import { createEnglishDetector, readableTexts } from './i18n/english.mjs'
+
+const isFrench = (route) => /^\/fr(\/|$)/.test(route)
+const PRIVATE_ROUTES = ['/my-analyses', '/fr/mes-analyses']
 
 export async function deliveryRoutes() {
   const result = await build({
@@ -44,7 +48,7 @@ export async function checkHtmlContract(dist = 'dist') {
   const sitemapRoutes = [...sitemap.window.document.querySelectorAll('url > loc')].map(
     (loc) => new URL(loc.textContent).pathname
   )
-  const indexable = routes.filter((route) => route !== '/my-analyses')
+  const indexable = routes.filter((route) => !PRIVATE_ROUTES.includes(route))
   if (
     sitemapRoutes.length !== indexable.length ||
     indexable.some((route) => !sitemapRoutes.includes(route))
@@ -68,6 +72,7 @@ export async function checkHtmlContract(dist = 'dist') {
   rss.window.close()
 
   const origin = 'https://www.manatuner.app'
+  const english = await createEnglishDetector()
   const alternatives = new Map()
   const links = new Map()
   const titles = new Set()
@@ -153,13 +158,14 @@ export async function checkHtmlContract(dist = 'dist') {
     )
       fail('missing or inconsistent preview')
     const localized = [...doc.querySelectorAll('head link[hreflang]')]
-    const lang = route.startsWith('/fr/') ? 'fr' : 'en'
+    const lang = isFrench(route) ? 'fr' : 'en'
     if (
       doc.documentElement.lang.split('-')[0] !== lang ||
       doc.querySelector('meta[property="og:locale"]').content.split('_')[0] !== lang
     )
       fail('incorrect document language')
-    if (localized.length || lang === 'fr') {
+    {
+      // Every page exists in both languages, so every page names its counterpart.
       const pair = Object.fromEntries(localized.map((el) => [el.hreflang, el.href]))
       if (
         localized.length !== 3 ||
@@ -180,17 +186,21 @@ export async function checkHtmlContract(dist = 'dist') {
       )
     )
       fail('missing selected value in the calculator snapshot')
+    if (lang === 'fr') {
+      const forgotten = readableTexts(doc).filter((text) => english(text).length)
+      if (forgotten.length) fail(`English left on a French page: ${forgotten.join(' | ')}`)
+    }
     const structuredData = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(
       (script) => JSON.parse(script.textContent)
     )
     const trail = structuredData.find((item) => item['@type'] === 'BreadcrumbList')?.itemListElement
     if (
-      route !== '/' &&
+      !['/', '/fr'].includes(route) &&
       !noindex &&
-      (trail?.length !== (route.startsWith('/library/') ? 3 : 2) ||
+      (trail?.length !== (/^\/(library|fr\/bibliotheque)\//.test(route) ? 3 : 2) ||
         trail.at(-1).item !== url ||
         !trail.at(-1).name ||
-        trail.at(-1).name.startsWith('library/'))
+        /^(library|fr|bibliotheque)\//.test(trail.at(-1).name))
     )
       fail('invalid navigation trail')
     const targets = [...doc.querySelectorAll('#root a[href]')].map(
@@ -201,6 +211,17 @@ export async function checkHtmlContract(dist = 'dist') {
       targets.filter((target) => target.origin === origin).map((target) => target.pathname)
     )
     const article = articles.get(route)
+    const original = articles.get(route.replace(/^\/fr\/bibliotheque\//, '/library/'))
+    if (original && !article) {
+      // French page of an article: the original title stays, our description is translated.
+      const structured = structuredData.find((value) => value.headline === original.title)
+      if (
+        !structured?.description ||
+        doc.querySelector('#root h1')?.textContent.trim() !== original.title ||
+        (original.language !== 'fr' && structured.description === original.description)
+      )
+        fail('French article page without its original title or its French description')
+    }
     if (article) {
       const structured = structuredData.find((value) => value.headline === article.title)
       if (

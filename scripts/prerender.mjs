@@ -9,6 +9,7 @@ import { preview } from 'vite'
 import { build } from 'esbuild'
 import { writeFileSync, mkdirSync, existsSync } from 'fs'
 import { checkHtmlContract } from './check-html-contract.mjs'
+import { FRENCH_SHELL, translateShell } from './i18n/shell.mjs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -99,7 +100,7 @@ async function prerender() {
   const meta = buildPrerenderRoutes(articles)
   const ROUTES = meta.routes
   console.log(
-    `Routes: ${meta.staticCount} static + ${meta.articleCount} articles + ${meta.authorCount} authors = ${meta.total} total`
+    `Routes: ${meta.staticCount} static + 2 × (${meta.articleCount} articles + ${meta.authorCount} authors) = ${meta.total} total`
   )
   console.log(`Concurrency: ${CONCURRENCY} · timeout: ${PAGE_TIMEOUT}ms`)
 
@@ -133,10 +134,9 @@ async function prerender() {
   await context.addInitScript(() => localStorage.setItem('manatuner-onboarding-completed', 'true'))
 
   let success = 0
-  let failed = 0
-  const failedRoutes = []
+  let failedRoutes = []
 
-  await mapPool(ROUTES, CONCURRENCY, async (route) => {
+  const renderRoute = async (route) => {
     const url = `${baseUrl}${route}`
     const page = await context.newPage()
     try {
@@ -176,6 +176,8 @@ async function prerender() {
         }
       })
 
+      if (/^\/fr(\/|$)/.test(route)) await page.evaluate(translateShell, FRENCH_SHELL)
+
       const html = await page.content()
       const markedHtml = injectPrerenderMarker(html)
 
@@ -194,16 +196,24 @@ async function prerender() {
       success++
     } catch (err) {
       console.log(` FAILED: ${err.message}`)
-      failed++
       failedRoutes.push(route)
     } finally {
       await page.close()
     }
-  })
+  }
+  await mapPool(ROUTES, CONCURRENCY, renderRoute)
+  // The library is heavy to render: on a loaded machine it can miss its deadline among others.
+  if (failedRoutes.length) {
+    const retries = failedRoutes
+    failedRoutes = []
+    console.log(`Retrying one at a time: ${retries.join(', ')}`)
+    await mapPool(retries, 1, renderRoute)
+  }
+  const failed = failedRoutes.length
 
   writeFileSync(
     join(DIST, '404.html'),
-    '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found — ManaTuner</title><meta name="description" content="This ManaTuner page does not exist."><meta name="robots" content="noindex,follow"></head><body><main><h1>Page not found</h1><p>This page does not exist.</p><a href="/">Back to Home</a><a href="/analyzer">Open Analyzer</a></main></body></html>'
+    '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found — ManaTuner</title><meta name="description" content="This ManaTuner page does not exist."><meta name="robots" content="noindex,follow"></head><body><main><h1>Page not found</h1><p>This page does not exist.</p><a href="/">Back to Home</a><a href="/analyzer">Open Analyzer</a></main><section lang="fr"><h2>Page introuvable</h2><p>Cette page n’existe pas.</p><a href="/fr">Retour à l’accueil</a> <a href="/fr/analyseur">Ouvrir l’analyseur</a></section></body></html>'
   )
 
   await browser.close()
