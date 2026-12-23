@@ -262,7 +262,7 @@ export function DecisionPanel({
             <>
               <Typography variant="body2">
                 Same calculation as the Castability list: lands only, on the play, no ramp or
-                mulligan, X=2.
+                mulligan, X=2. If ramp is counted there, compare with its “lands only” number.
               </Typography>
               <details>
                 <summary style={{ cursor: 'pointer' }}>How this estimate works</summary>
