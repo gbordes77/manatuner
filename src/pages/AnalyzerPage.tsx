@@ -4,7 +4,6 @@ import { ANALYZER_TABS } from '../data/analyzerTabs'
 import AnalyticsIcon from '@mui/icons-material/Analytics'
 import AssessmentIcon from '@mui/icons-material/Assessment'
 import CasinoIcon from '@mui/icons-material/Casino'
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import DownloadIcon from '@mui/icons-material/Download'
 import FunctionsIcon from '@mui/icons-material/Functions'
 import ShareIcon from '@mui/icons-material/Share'
@@ -39,7 +38,7 @@ import { QuickVerdict } from '../components/analyzer/QuickVerdict'
 import { TabPanel } from '../components/analyzer/TabPanel'
 import { ErrorBoundary } from '../components/common/ErrorBoundary'
 import { DecisionFeedback } from '../components/feedback/DecisionFeedback'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
+import { SpellOdds } from '../components/analyzer/SpellOdds'
 import { SEO } from '../components/common/SEO'
 import { useAcceleration } from '../contexts/accelerationState'
 import { SAMPLE_DECKS } from '../data/sampleDecks'
@@ -127,6 +126,9 @@ const AnalyzerPage: React.FC = () => {
     setCurveRequested(false)
   }, [])
   const [compareOpen, setCompareOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
+  // An example is a demonstration: opening it shows its result without another click.
+  const [pendingExample, setPendingExample] = useState<string | null>(null)
   const [hasAnalyzed, setHasAnalyzed] = useState(false)
   const [focusDeckEditor, setFocusDeckEditor] = useState(false)
   const [commanderPreset, setCommanderPreset] = useState(false)
@@ -193,6 +195,8 @@ const AnalyzerPage: React.FC = () => {
       const sample = SAMPLE_DECKS.edh
       if (sample) {
         dispatch(setDeckList(sample.list))
+        dispatch(setDeckName(''))
+        setPendingExample(sample.list)
       }
       window.history.replaceState({}, '', '/analyzer')
       return
@@ -207,6 +211,8 @@ const AnalyzerPage: React.FC = () => {
         setExactExample(sampleParam === 'exact')
         dispatch(setActiveTab(0))
         dispatch(setDeckList(sample.list))
+        dispatch(setDeckName(''))
+        setPendingExample(sample.list)
         unlockFormatAuto()
         if (sampleParam === 'edh') {
           markCommanderPreset()
@@ -450,6 +456,12 @@ const AnalyzerPage: React.FC = () => {
       isMobile,
     ]
   )
+  useEffect(() => {
+    if (pendingExample === null) return
+    setPendingExample(null)
+    void handleAnalyze(pendingExample)
+  }, [pendingExample, handleAnalyze])
+
   const handleClear = useCallback(() => {
     setExactExample(false)
     cancelAnalysis()
@@ -472,7 +484,46 @@ const AnalyzerPage: React.FC = () => {
     setCommanderPreset(false)
     clearCommanderPresetFlag()
     dispatch(setDeckList(SAMPLE_DECK))
+    dispatch(setDeckName(''))
+    setPendingExample(SAMPLE_DECK)
   }, [dispatch, clearCommanderPresetFlag, handleDeckListEdit])
+
+  const commanderBanner = commanderPreset && (
+    <Alert
+      severity="info"
+      onClose={() => {
+        setCommanderPreset(false)
+        clearCommanderPresetFlag()
+      }}
+      sx={{
+        mb: 2,
+        borderWidth: 1.5,
+        borderRadius: 2,
+        '& .MuiAlert-message': { width: '100%' },
+      }}
+      data-testid="commander-preset-banner"
+    >
+      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        {analysisResult
+          ? `Commander · ${analysisResult.totalCards} library cards · ${commanderCount ? `${commanderCount} commander${commanderCount === 1 ? '' : 's'}` : 'no command zone marked'}`
+          : 'Commander · Mark each commander with *CMDR* or use a Commander section followed by Deck.'}
+      </Typography>
+      <Box component="details">
+        <Typography component="summary" variant="caption" sx={{ cursor: 'pointer' }}>
+          Commander settings and limits
+        </Typography>
+        <Typography variant="caption" display="block">
+          Commanders leave the library only when explicitly marked. Check turns 4–8 first. Playing
+          in a pod? Select the turn-one draw in Castability and enable Multiplayer in Mulligan. Duel
+          settings remain available. Color identity limits which cards may go in the deck. A zone
+          count cannot establish legality.{' '}
+          <Box component="a" href="/guide#commander" sx={{ color: 'inherit', fontWeight: 600 }}>
+            Guide: Commander
+          </Box>
+        </Typography>
+      </Box>
+    </Alert>
+  )
 
   return (
     <>
@@ -512,13 +563,15 @@ const AnalyzerPage: React.FC = () => {
           license: 'https://opensource.org/licenses/MIT',
         }}
       />
-      <React.Suspense fallback={null}>
-        <Onboarding hasAnalysisResult={!!analysisResult} />
-      </React.Suspense>
+      {tourOpen && !analysisResult && (
+        <React.Suspense fallback={null}>
+          <Onboarding onFinish={() => setTourOpen(false)} />
+        </React.Suspense>
+      )}
       <Container
         maxWidth="xl"
         sx={{
-          py: isSmallMobile ? 1 : isMobile ? 2 : 4,
+          py: isSmallMobile ? 1 : 2,
           px: isSmallMobile ? 0.5 : isMobile ? 1 : 3,
           width: '100%',
           maxWidth: '100% !important',
@@ -528,8 +581,6 @@ const AnalyzerPage: React.FC = () => {
           position: 'relative',
         }}
       >
-        {/* Floating mana symbols background */}
-        <FloatingManaSymbols />
         {exactExample && (
           <Alert severity="info" sx={{ mb: 2 }}>
             Synthetic model fixture: 24 Plains / 36 Savannah Lions demonstrates a supported exact
@@ -543,37 +594,7 @@ const AnalyzerPage: React.FC = () => {
             looking at a Commander deck: n=100, singleton-aware, EDH-widened
             tier bands downstream in QuickVerdict. Can be dismissed with the
             Clear button. */}
-        {commanderPreset && (
-          <Alert
-            severity="info"
-            onClose={() => {
-              setCommanderPreset(false)
-              clearCommanderPresetFlag()
-            }}
-            sx={{
-              mb: 2,
-              borderWidth: 1.5,
-              borderRadius: 2,
-              '& .MuiAlert-message': { width: '100%' },
-            }}
-            data-testid="commander-preset-banner"
-          >
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {analysisResult
-                ? `Commander · ${analysisResult.totalCards} library cards · ${commanderCount ? `${commanderCount} commander${commanderCount === 1 ? '' : 's'}` : 'no command zone marked'}`
-                : 'Commander · Mark each commander with *CMDR* or use a Commander section followed by Deck.'}
-            </Typography>
-            <Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>
-              Commanders leave the library only when explicitly marked. Check turns 4–8 first.
-              Playing in a pod? Select the turn-one draw in Castability and enable Multiplayer in
-              Mulligan. Duel settings remain available. Color identity limits which cards may go in
-              the deck. A zone count cannot establish legality.{' '}
-              <Box component="a" href="/guide#commander" sx={{ color: 'inherit', fontWeight: 600 }}>
-                Guide: Commander
-              </Box>
-            </Typography>
-          </Alert>
-        )}
+        {!analysisResult && commanderBanner}
         {/* Header - Hidden when analysis is displayed */}
         {!analysisResult && (
           <Box sx={{ mb: isMobile ? 3 : 4, textAlign: 'center' }}>
@@ -612,8 +633,23 @@ const AnalyzerPage: React.FC = () => {
                 mb: 2,
               }}
             >
-              Paste your list or choose an example, then select Analyze Manabase. Open View mana
-              curve to see your spells by mana value.
+              Paste your list, or open an example to see a result right away.{' '}
+              <Box
+                component="button"
+                type="button"
+                onClick={() => setTourOpen(true)}
+                sx={{
+                  border: 0,
+                  p: 0,
+                  font: 'inherit',
+                  background: 'none',
+                  color: 'primary.main',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                }}
+              >
+                Show me how
+              </Box>
             </Typography>
 
             {/* Feature Tags */}
@@ -664,60 +700,23 @@ const AnalyzerPage: React.FC = () => {
 
         {/* Compact deck bar when minimized */}
         {analysisResult && isDeckMinimized && (
-          <Paper
+          <Box
             sx={{
-              p: 2,
-              mb: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              transition: 'all 0.3s ease',
-              borderRadius: 3,
-              border: '2px dashed',
-              borderColor: 'primary.light',
-              background: theme.palette.background.paper,
-              '&:hover': {
-                boxShadow: '0 8px 24px rgba(25, 118, 210, 0.15)',
-                backgroundColor: 'action.hover',
-                borderColor: 'primary.main',
-                transform: 'translateY(-2px)',
-              },
+              gap: 1,
+              px: { xs: 0.5, sm: 1 },
+              pb: 1,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: '50%',
-                  bgcolor: '#e3f2fd',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <DescriptionOutlinedIcon color="primary" />
-              </Box>
-              <Box>
-                <Typography variant="body1" fontWeight={700}>
-                  Your Deck
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {analysisResult.totalCards} library cards • {analysisResult.totalLands} lands
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Center instruction text */}
-            <Box sx={{ display: { xs: 'none', md: 'block' }, textAlign: 'center', flex: 1 }}>
-              <Typography variant="body1" color="primary.main" fontWeight={500}>
-                Edit your deck or start a new analysis
-              </Typography>
-            </Box>
-
+            <Typography variant="body2" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <strong>{analyzedDeck?.deckName || 'Your deck'}</strong> · {analysisResult.totalCards}{' '}
+              library cards, {analysisResult.totalLands} lands
+            </Typography>
             <Button
               type="button"
-              variant="contained"
+              variant="outlined"
               aria-expanded={false}
               aria-controls="deck-editor"
               onClick={() => {
@@ -726,16 +725,13 @@ const AnalyzerPage: React.FC = () => {
               }}
               size="small"
               sx={{
-                bgcolor: '#1976d2',
-                color: 'white',
-                fontWeight: 600,
-                '&:hover': { bgcolor: '#1565c0' },
+                flex: 'none',
                 '&:focus-visible': { outline: '3px solid #1565c0', outlineOffset: '3px' },
               }}
             >
               Edit Deck
             </Button>
-          </Paper>
+          </Box>
         )}
 
         <Grid
@@ -900,59 +896,20 @@ const AnalyzerPage: React.FC = () => {
                       />
                     </Suspense>
                   )}
-                  <Typography
-                    variant={isMobile ? 'h6' : 'h5'}
-                    gutterBottom
-                    sx={{
-                      fontWeight: 700,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                    }}
-                  >
-                    Analysis Results
-                    <Chip
-                      icon={<ShareIcon sx={{ fontSize: 16 }} />}
-                      label="Share"
-                      title="Copy a link containing the full deck, name and tab"
-                      size="small"
-                      variant="outlined"
-                      clickable
-                      onClick={() => void handleShare()}
-                      sx={{ fontSize: '0.75rem' }}
-                    />
-                    {!isDeckMinimized && !isMobile && (
-                      <Chip
-                        label="Expand full width"
-                        size="small"
-                        clickable
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          dispatch(setIsDeckMinimized(true))
-                        }}
-                        sx={{
-                          ml: 1,
-                          bgcolor: 'primary.main',
-                          color: 'primary.contrastText',
-                          fontSize: '0.7rem',
-                          '&:hover': { bgcolor: 'primary.dark' },
-                        }}
-                      />
-                    )}
-                  </Typography>
-
-                  {isMobile && (
-                    <Typography variant="caption" display="block" sx={{ mb: 1 }}>
-                      Use Share to send the deck, name and tab. The address bar alone won’t share
-                      them.
-                    </Typography>
-                  )}
-                  {/* One-phrase verdict — Léo persona ask: "tell me plainly
-                      whether my deck is good before I read 5 tabs". */}
+                  {/* The answer comes first: verdict, then the spells it is about. */}
                   <QuickVerdict
                     analysisResult={analysisResult}
                     manabaseVerdict={manabaseVerdict}
+                    onCompare={() => setCompareOpen(true)}
                     onReviewManabase={() => dispatch(setActiveTab(3))}
+                    onViewCurve={
+                      hasIncompleteLibrary(analysisResult)
+                        ? undefined
+                        : () => {
+                            setCurveRequested(true)
+                            dispatch(setActiveTab(1))
+                          }
+                    }
                     onRetry={
                       analysisResult.cards?.some(
                         (card: DeckCard) => card.resolution === 'unavailable'
@@ -961,47 +918,38 @@ const AnalyzerPage: React.FC = () => {
                         : undefined
                     }
                   />
+                  {analysisResult.payableSpells && (
+                    <SpellOdds
+                      key={analyzedDeck?.revision}
+                      payable={analysisResult.payableSpells}
+                      onOpenCastability={() => {
+                        dispatch(setActiveTab(0))
+                        document.getElementById('analyzer-tab-0')?.focus()
+                      }}
+                    />
+                  )}
 
-                  <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
-                    <Button variant="contained" onClick={() => setCompareOpen(true)}>
-                      Compare a change
-                    </Button>
-                    {!hasIncompleteLibrary(analysisResult) && (
-                      <Button
-                        variant="outlined"
-                        onClick={() => {
-                          setCurveRequested(true)
-                          dispatch(setActiveTab(1))
-                        }}
-                      >
-                        View mana curve
-                      </Button>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                    <Chip
+                      icon={<ShareIcon sx={{ fontSize: 16 }} />}
+                      label="Share"
+                      title="Copy a link containing the full deck, name and tab"
+                      size="small"
+                      variant="outlined"
+                      clickable
+                      onClick={() => void handleShare()}
+                    />
+                    {!isDeckMinimized && !isMobile && (
+                      <Chip
+                        label="Expand full width"
+                        size="small"
+                        clickable
+                        onClick={() => dispatch(setIsDeckMinimized(true))}
+                      />
                     )}
                   </Box>
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    Swap a spell for a basic land and check your key turn. A gain of 3 points means
-                    about 3 more payable hands per 100 trials.
-                  </Typography>
-                  <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
 
-                  {/* P3-7: engine provenance for screenshots / Discord debates */}
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    data-testid="engine-stamp"
-                    sx={{
-                      display: 'block',
-                      mb: 1.5,
-                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                      fontSize: '0.7rem',
-                      letterSpacing: 0.2,
-                      opacity: 0.85,
-                    }}
-                  >
-                    ManaTuner v{version} · Karsten tables · hypergeom + ramp K=3 · London mulligan /
-                    Bellman
-                  </Typography>
-
+                  {commanderBanner}
                   {/* Tabs with improved styling */}
                   <Tabs
                     value={activeTab}
@@ -1212,6 +1160,18 @@ const AnalyzerPage: React.FC = () => {
                       </ErrorBoundary>
                     </TabPanel>
                   </>
+                  <Box sx={{ mt: 3 }}>
+                    <ShareContext result={analysisResult} name={analyzedDeck?.deckName ?? ''} />
+                    {/* P3-7: engine provenance for screenshots / Discord debates */}
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      display="block"
+                      data-testid="engine-stamp"
+                    >
+                      ManaTuner v{version} · joint land payment · Karsten tables · ramp K=3
+                    </Typography>
+                  </Box>
                   {import.meta.env.VITE_FEEDBACK_ENABLED && hasAnalyzed && <DecisionFeedback />}
                 </div>
               )}

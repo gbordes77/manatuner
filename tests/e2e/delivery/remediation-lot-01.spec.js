@@ -324,7 +324,7 @@ test('LOT 1 F09 — Blueprint and export distinguish a missing mean from zero', 
   ]) {
     await analyze(page, deck)
     await page.getByTestId('tab-blueprint').click()
-    const index = page.getByText('HEURISTIC MANA STABILITY INDEX', { exact: true }).locator('..')
+    const index = page.getByText('HEALTH SCORE', { exact: true }).locator('..')
     await expect(index.getByText('Not applicable', { exact: true })).toBeVisible()
     await expect(index.getByRole('progressbar')).toHaveCount(0)
 
@@ -354,7 +354,7 @@ test('LOT 1 F09 — Blueprint and export distinguish a missing mean from zero', 
     expect(contents.txt).toContain('Average mana value: ' + average + ';')
     expect(contents.csv.split('\n')).toContain('summary,average_cmc,' + csvValue)
     const backup = JSON.parse(contents.json)
-    expect(backup.stabilityScore).toBeNull()
+    expect(backup.healthScore).toBeNull()
     expect(backup.analysis.manaAssessmentNotApplicable).toBe(reason)
   }
 })

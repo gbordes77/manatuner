@@ -1,4 +1,3 @@
-import { calculateStabilityScore } from '../components/export/manaStability'
 import type { AnalysisResult } from '../services/deckAnalyzer'
 import { hasIncompleteLibrary, hasVerifiedZeroPayment } from './manaAssessment'
 import {
@@ -63,10 +62,9 @@ export function analysisTextReport(result: AnalysisResult, name: string): string
   const lines = [
     analysisContextText(result, name),
     '',
-    'SCORES (HEURISTICS)',
+    'HEALTH SCORE',
     ...Object.values(SCORE_DEFINITIONS),
     `Health: ${incomplete || result.consistencyUnavailable ? scoreStatus : pct(result.consistency)}`,
-    `Blueprint Stability: ${calculateStabilityScore(result) ?? scoreStatus} / 100 (index)`,
     `Average mana value: ${averageManaValue}; land ratio: ${pct(incomplete ? undefined : result.landRatio)}`,
     '',
     'OPENING HAND ANALYSIS — classification heuristic, not a keep recommendation',

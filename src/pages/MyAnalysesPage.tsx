@@ -45,7 +45,6 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { AnalysisRecord, clearAllLocalData, exportAnalyses, PrivacyStorage } from '../lib/privacy'
 import { AppDispatch, persistor } from '../store'
 import { clearAnalyzer, setDeckList, setDeckName } from '../store/slices/analyzerSlice'
@@ -418,7 +417,6 @@ const MyAnalysesPage: React.FC = () => {
         path="/my-analyses"
         noindex
       />
-      <FloatingManaSymbols />
       {historyWarnings.map((message, index) => (
         <Alert severity="warning" key={index} sx={{ mb: 1 }}>
           {message}

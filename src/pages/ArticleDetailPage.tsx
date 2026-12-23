@@ -24,7 +24,6 @@ import {
 } from '@mui/material'
 import React, { useMemo, useState } from 'react'
 import { Navigate, Link as RouterLink, useParams } from 'react-router-dom'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 import { useTheme } from '../components/common/notificationContext'
 import { ArticleCard } from '../components/library/ArticleCard'
@@ -159,8 +158,6 @@ export const ArticleDetailPage: React.FC = () => {
         breadcrumb={article.title}
         jsonLd={jsonLd}
       />
-
-      <FloatingManaSymbols />
 
       <Breadcrumbs sx={{ mb: 3, position: 'relative', zIndex: 1 }}>
         <MuiLink component={RouterLink} to="/" underline="hover" color="inherit">

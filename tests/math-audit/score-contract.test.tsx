@@ -1,36 +1,34 @@
 import { afterEach, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import EnhancedRecommendations from '../../src/components/EnhancedRecommendations'
+import { healthScoreBand } from '../../src/utils/healthScore'
+
 afterEach(cleanup)
-const analysis = { consistency: 0.9, landRatio: 0.4, avgCMC: 3, atRiskSpells: 0.8 }
-it('missing risk cannot upgrade a known high-risk score to Excellent', () => {
-  const view = render(<EnhancedRecommendations analysis={analysis} recommendations={[]} />)
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('80')
-  expect(screen.getByText('Good')).toBeTruthy()
-  view.rerender(
-    <EnhancedRecommendations analysis={{ ...analysis, atRiskSpells: null }} recommendations={[]} />
-  )
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Unavailable')
-  expect(screen.queryByText('Excellent')).toBeNull()
-  expect(screen.getByText('Incomplete data')).toBeTruthy()
-  expect(screen.getByText(/Spell risk is unavailable/)).toBeTruthy()
+const analysis = { consistency: 0.72, landRatio: 0.4, avgCMC: 3, atRiskSpells: 0.8 }
+const show = (overrides = {}) =>
+  render(<EnhancedRecommendations analysis={{ ...analysis, ...overrides }} recommendations={[]} />)
+
+it('Recommendations repeat the Health Score instead of computing a second one', () => {
+  show()
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('72')
+  expect(screen.getByText(healthScoreBand(72).label)).toBeTruthy()
+  expect(screen.queryByText(/Heuristic Manabase Score/)).toBeNull()
 })
-it('zero measured risk is complete, including after JSON persistence', () => {
-  render(
-    <EnhancedRecommendations
-      analysis={JSON.parse(JSON.stringify({ ...analysis, atRiskSpells: 0 }))}
-      recommendations={[]}
-    />
-  )
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('100')
-  expect(screen.getByText('Excellent')).toBeTruthy()
+it('a missing share of fragile spells is reported, including after JSON persistence', () => {
+  show(JSON.parse(JSON.stringify({ atRiskSpells: null })))
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('72')
+  expect(screen.getByText(/The share of fragile spells is unavailable/)).toBeTruthy()
 })
-it('persisted missing risk stays unavailable', () => {
-  render(
-    <EnhancedRecommendations
-      analysis={JSON.parse(JSON.stringify({ ...analysis, atRiskSpells: null }))}
-      recommendations={[]}
-    />
-  )
+it('a zero share of fragile spells is a measured value', () => {
+  show({ atRiskSpells: 0 })
+  expect(screen.getByText('0%')).toBeTruthy()
+  expect(screen.queryByText(/share of fragile spells is unavailable/)).toBeNull()
+})
+it('an unavailable Health Score stays unavailable', () => {
+  show({ consistency: 0, consistencyUnavailable: true })
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Unavailable')
+})
+it('offers no button without an action', () => {
+  show()
+  expect(screen.queryAllByRole('button')).toEqual([])
 })

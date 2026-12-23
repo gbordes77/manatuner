@@ -9,7 +9,6 @@ import { DeckAnalyzer } from '../../services/deckAnalyzer'
 import { landService } from '../../services/landService'
 import { PrivacyStorage, type AnalysisRecord } from '../../lib/privacy'
 import { exactTail } from '../../../tests/math-audit/oracle'
-import { calculateStabilityScore } from '../../components/export/manaStability'
 beforeEach(() => {
   const memory = new Map<string, string>()
   vi.stubGlobal('localStorage', {
@@ -99,16 +98,6 @@ it('basic-land examples agree with independent combinatorics and survive history
     ].sort()
   )
   expect(localStorage.getItem('manatuner_analyses')).toBe(before)
-  // Existing deck indices stay distinct; editorial changes do not alter formulas.
-  expect(calculateStabilityScore(a)).toBe(
-    Math.round(
-      (a.consistency * 0.4 +
-        1 * 0.2 +
-        a.colorAccessByTurn!.turn2 * 0.25 +
-        a.colorAccessByTurn!.turn4 * 0.15) *
-        100
-    )
-  )
 })
 
 it('formats comparison without changing saved values or hiding a signed difference', () => {

@@ -21,24 +21,17 @@ test.describe('P1-9 EDH deeper', () => {
     test.setTimeout(120000)
     await page.goto('/analyzer?sample=edh')
 
-    const deckBox = page.getByPlaceholder(/paste your decklist/i)
-    await expect(deckBox).toBeVisible({ timeout: 15000 })
-    await expect
-      .poll(async () => (await deckBox.inputValue()).length, { timeout: 15000 })
-      .toBeGreaterThan(50)
-
-    // Banner on hydrate (before analyze) — survives Strict Mode remount via sessionStorage
-    await expect(page.getByTestId('commander-preset-banner')).toBeVisible({ timeout: 15000 })
-    await expect(page.getByTestId('commander-preset-banner')).toContainText(/T4|horizon|Commander/i)
-
-    await page.getByRole('button', { name: /analyze manabase|analyze/i }).first().click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
+
+    await expect(page.getByTestId('commander-preset-banner')).toContainText(/99 library cards · 1 commander/)
 
     // QuickVerdict EDH
     const qv = page.getByTestId('quick-verdict')
     await expect(qv).toBeVisible()
-    await expect(qv).toContainText(/EDH|100/i)
-    await expect(qv).toContainText(/command zone|T4|scaled/i)
+    const method = page.getByTestId('verdict-method')
+    await method.locator('summary').click()
+    await expect(method).toContainText(/Commander: the Health Score leaves ramp out/)
+    await expect(method).toContainText(/Karsten targets count the lands that make a color/)
 
     // Castability format banner + horizon + command zone note
     await page.getByTestId('tab-castability').click()

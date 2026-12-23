@@ -29,7 +29,6 @@ import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SEO } from '../components/common/SEO'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 
 interface TabDetail {
   label: string
@@ -85,7 +84,7 @@ export const GuidePage: React.FC = () => {
       icon: <AnalyticsIcon sx={{ fontSize: 32 }} />,
       title: 'Analysis',
       description:
-        'Three sub-tabs under Analysis: Spells & Tempo (per-spell castability with tempo impact from tapped lands), Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score is the average chance that your lands pay for a spell on its turn. Blueprint Stability also weighs land ratio and color access; Mulligan describes opening hands. These indices answer different questions, not win probability.',
+        'Three sub-tabs under Analysis: Spells & Tempo (per-spell castability with tempo impact from tapped lands), Probabilities (mana curve chart, color distribution, land drop odds by turn), and Recommendations (prioritized fixes for your manabase). Health Score is the average chance that your lands pay for a spell on its turn. It is the only deck score, repeated in Analysis and Blueprint. Mulligan describes opening hands. Neither is a win probability.',
       color: '#a83b00',
     },
     {
@@ -298,8 +297,6 @@ export const GuidePage: React.FC = () => {
           ],
         }}
       />
-      {/* Floating mana symbols background */}
-      <FloatingManaSymbols />
 
       {/* Hero Section */}
       <AnimatedContainer animation="fadeInUp">
@@ -546,7 +543,7 @@ export const GuidePage: React.FC = () => {
               }}
             >
               <Typography variant="body2" fontWeight={600} color="#1565c0">
-                💡 Tip: Click "Try Example" to see a sample deck and understand the format.
+                💡 Tip: Click "Try Example" to open a finished result right away.
               </Typography>
             </Paper>
           </AccordionDetails>

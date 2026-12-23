@@ -214,5 +214,5 @@ test('NR-M11 independent white T1 demand: 24 Plains / 36 Savannah Lions rounds t
   expect(saved.probabilities.turn1.anyColor).toBeCloseTo(expected, 12)
   await page.getByRole('button', { name: 'Exact goldfish potential', exact: true }).click()
   await expect(page.getByText('Potential castability: 98%', { exact: true })).toBeVisible()
-  await expect(page.getByText(/No mulligans or chance of drawing the target spell/)).toBeVisible()
+  await expect(page.getByTestId('castability-legend').getByText(/one legal sequence must pay the whole cost.* No mulligan\./)).toBeVisible()
 })

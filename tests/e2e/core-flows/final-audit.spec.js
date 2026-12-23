@@ -49,13 +49,8 @@ test('V05 blueprint JSON matches results and PNG/PDF retain the whole tall bluep
   const json = JSON.parse(downloads.json)
   expect(json.analysis.totalCards).toBe(60)
   expect(json.analysis.totalLands).toBe(24)
-  // 24 lands in 60 is the ideal ratio, worth its full 20 points.
-  const { consistency, colorAccessByTurn } = json.analysis
-  expect(json.stabilityScore).toBe(
-    Math.round(
-      40 * consistency + 20 + 25 * colorAccessByTurn.turn2 + 15 * colorAccessByTurn.turn4
-    )
-  )
+  // One number everywhere: the Blueprint repeats the Health Score.
+  expect(json.healthScore).toBe(Math.round(json.analysis.consistency * 100))
   expect(downloads.png.subarray(1, 4).toString()).toBe('PNG')
   const width = downloads.png.readUInt32BE(16)
   const height = downloads.png.readUInt32BE(20)
@@ -104,8 +99,6 @@ test('NR-M02 actual Try Example resolves all twenty public card names and saves 
   await page.goto('/analyzer')
   await expect(page.getByRole('button', { name: /analyze manabase/i })).toBeDisabled()
   await page.getByRole('button', { name: 'Try Example', exact: true }).click()
-  await expect(page.getByPlaceholder(/paste your decklist/i)).toHaveValue(/4 Llanowar Elves/)
-  await page.getByRole('button', { name: /analyze manabase/i }).click()
   await expect(page.getByTestId('analysis-results')).toBeVisible()
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('manatuner_analyses'))[0])
   expect(record.analysis.totalCards).toBe(60)

@@ -14,7 +14,6 @@ import {
 import React, { useMemo } from 'react'
 import { Link as RouterLink, Navigate, useParams } from 'react-router-dom'
 import { ArticleCard } from '../components/library/ArticleCard'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 import { articlesReferenceSeed } from '../data/articlesReferenceSeed'
 import { useLibraryProgress } from '../hooks/useLibraryProgress'
@@ -83,8 +82,6 @@ export const AuthorPage: React.FC = () => {
         breadcrumb={displayName}
         jsonLd={jsonLd}
       />
-
-      <FloatingManaSymbols />
 
       <Breadcrumbs sx={{ mb: 3, position: 'relative', zIndex: 1 }}>
         <MuiLink component={RouterLink} to="/" underline="hover" color="inherit">

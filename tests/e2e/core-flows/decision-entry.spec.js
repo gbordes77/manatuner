@@ -13,6 +13,7 @@ for (const [width, mode, count] of [[390, 'dark', 2], [1440, 'light', 1]]) {
     const editor = page.getByPlaceholder(/paste your decklist/i)
     const name = page.getByLabel('Deck Name (optional)')
     const banner = page.getByTestId('commander-preset-banner')
+    // Card requests are blocked here: editing must cancel the example that is loading.
     await expect(editor).toHaveValue(/Atraxa/)
     await expect(banner).toBeVisible()
     await name.fill('User title')

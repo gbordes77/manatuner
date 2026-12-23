@@ -18,7 +18,6 @@ import {
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedContainer } from '../common/AnimatedContainer'
-import { FloatingManaSymbols } from '../common/FloatingManaSymbols'
 import { SEO } from '../common/SEO'
 
 export const AboutPage: React.FC = () => {
@@ -95,8 +94,6 @@ export const AboutPage: React.FC = () => {
           ],
         }}
       />
-      {/* Floating mana symbols background */}
-      <FloatingManaSymbols />
 
       {/* Hero Section */}
       <AnimatedContainer animation="fadeInUp">

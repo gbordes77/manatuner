@@ -108,12 +108,8 @@ it('F04 effective post-board population adds target only after entering library,
   expect(computeColorDeltas(base).some((d) => d.color === 'U')).toBe(false)
 })
 
-it('F03 blueprint shares hybrid access events at T2 and T4', async () => {
-  const { calculateStabilityScore } = await import('../../src/components/export/manaStability')
+it('F03 color access counts a hybrid group once at T2 and T4', async () => {
   const result = await analyze([land('Forest', 24), spell('{1}{R/G}')])
-  // 40% payable spells, 20% land ratio (24/60 is ideal), 25% and 15% color access at T2 and T4.
-  const expected = Math.round(
-    40 * exactTail(60, 24, 8, 2) + 20 + 25 * exactTail(60, 24, 8, 1) + 15 * exactTail(60, 24, 10, 1)
-  )
-  expect(calculateStabilityScore(result)).toBe(expected)
+  expect(result.colorAccessByTurn?.turn2).toBeCloseTo(exactTail(60, 24, 8, 1), 12)
+  expect(result.colorAccessByTurn?.turn4).toBeCloseTo(exactTail(60, 24, 10, 1), 12)
 })

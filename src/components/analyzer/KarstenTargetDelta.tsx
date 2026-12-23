@@ -11,9 +11,9 @@ interface KarstenTargetDeltaProps {
 }
 
 const VERDICT_COLORS = {
-  ok: { bg: 'rgba(46, 125, 50, 0.12)', border: '#2e7d32', label: '#1b5e20' },
-  warn: { bg: 'rgba(237, 108, 2, 0.12)', border: '#ed6c02', label: '#b26a00' },
-  short: { bg: 'rgba(211, 47, 47, 0.12)', border: '#d32f2f', label: '#c62828' },
+  ok: { bg: 'rgba(46, 125, 50, 0.12)', border: '#2e7d32' },
+  warn: { bg: 'rgba(237, 108, 2, 0.12)', border: '#ed6c02' },
+  short: { bg: 'rgba(211, 47, 47, 0.12)', border: '#d32f2f' },
 } as const
 
 export const KarstenTargetDelta: React.FC<KarstenTargetDeltaProps> = ({
@@ -147,17 +147,16 @@ export const KarstenTargetDelta: React.FC<KarstenTargetDeltaProps> = ({
                 <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
                   <Typography
                     variant="caption"
-                    sx={{ color: palette.label, fontWeight: 700, fontSize: '0.78rem' }}
+                    sx={{ color: 'text.primary', fontWeight: 700, fontSize: '0.78rem' }}
                   >
                     {d.actual}/{d.required} sources
                   </Typography>
                   <Typography
                     variant="caption"
                     sx={{
-                      color: palette.label,
+                      color: 'text.primary',
                       fontWeight: 600,
                       fontSize: '0.72rem',
-                      opacity: 0.9,
                     }}
                   >
                     {d.verdict === 'ok'

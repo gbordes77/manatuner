@@ -15,7 +15,6 @@ test.describe('Analyzer result tabs', () => {
     if (await skip.isVisible({ timeout: 1500 }).catch(() => false)) await skip.click()
 
     await page.getByRole('button', { name: /try example/i }).click()
-    await page.getByRole('button', { name: /analyze manabase|analyze/i }).first().click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 45000 })
 
     for (const id of ['tab-castability', 'tab-analysis', 'tab-mulligan', 'tab-manabase', 'tab-blueprint']) {

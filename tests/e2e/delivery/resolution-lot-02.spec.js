@@ -56,7 +56,7 @@ test('F02 incomplete metadata stays unknown in Analyzer, Blueprint, exports and 
   expect(csv).toContain('summary,confirmed_lands,56')
   expect(csv).toContain('summary,average_cmc,')
   const json = JSON.parse(contents.json)
-  expect(json.stabilityScore).toBeNull()
+  expect(json.healthScore).toBeNull()
   expect(json.analysis.probabilities).toBeNull()
   expect(json.analysis.averageCMC).toBeNull()
   expect(json.analysis.cards.find((card) => card.name === 'Opt').isLand).toBeNull()

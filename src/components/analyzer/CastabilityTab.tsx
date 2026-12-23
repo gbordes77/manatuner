@@ -1,5 +1,4 @@
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
-import TimelineIcon from '@mui/icons-material/Timeline'
 import {
   Alert,
   Box,
@@ -7,6 +6,7 @@ import {
   Chip,
   Grid,
   IconButton,
+  Link,
   Paper,
   ToggleButton,
   ToggleButtonGroup,
@@ -464,123 +464,44 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
 
     return (
       <>
-        <Typography
-          variant="h6"
-          gutterBottom
-          sx={{
-            fontSize: { xs: '1.1rem', sm: '1.25rem' },
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
-          <TimelineIcon fontSize="small" color="primary" aria-hidden />
-          Castability Analysis
-        </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ mb: 2, display: { xs: 'none', sm: 'block' } }}
-        >
-          Real-time mana costs from Scryfall with probability calculations
-        </Typography>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ mb: 1.5, display: { xs: 'block', sm: 'none' } }}
-          data-testid="castability-mobile-hint"
-        >
-          Each card shows on-curve cast % — scroll the list. Priority horizon spells are
-          highlighted.
-        </Typography>
-
-        <Button
-          variant="outlined"
-          onClick={() => setShowPolicy((v) => !v)}
-          aria-expanded={showPolicy}
-        >
-          Searches & special mana — policy model
-        </Button>
-        {showPolicy && (
-          <Suspense fallback={<Typography role="status">Loading policy model…</Typography>}>
-            <PaymentPolicyPanel cards={policyCards} />
-          </Suspense>
-        )}
         {/* Acceleration Settings Panel */}
         {!incomplete && (
           <AccelerationSettings producersInDeck={producersInDeck} deckSize={librarySize} />
         )}
 
-        {!incomplete && detectedFamily && analysisResult && (
-          <Alert severity="info" sx={{ mb: 2 }} data-testid="format-family-banner">
-            <Typography variant="body2" fontWeight={600}>
-              Detected:{' '}
+        {!incomplete && detectedFamily && (
+          <Typography variant="body2" sx={{ mb: 1.5 }} data-testid="format-family-banner">
+            <strong>
               {detectedFamily === 'edh'
                 ? 'Commander'
                 : detectedFamily === 'limited'
                   ? 'Limited'
-                  : 'Constructed'}{' '}
-              — {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
-              {horizon ? ` · Priority horizon ${horizon.label}` : ''}
-            </Typography>
-            {horizon && (
-              <Typography variant="caption" display="block" sx={{ mt: 0.5, opacity: 0.9 }}>
-                {horizon.description}
-                {horizonCount > 0
-                  ? ` ${horizonCount} spell line${horizonCount === 1 ? '' : 's'} in range listed first.`
-                  : ''}
-              </Typography>
-            )}
-            {detectedFamily === 'edh' && edhCaveat && (
-              <Typography
-                variant="caption"
-                display="block"
-                sx={{ mt: 0.5, opacity: 0.9, fontStyle: 'italic' }}
-                data-testid="edh-command-zone-note"
-              >
-                {edhCaveat.commandZone} Use Draw for a first-turn draw in multiplayer. Table
-                interactions are excluded. The priority horizon sorts rows without changing target
-                turns.{' '}
-                <Box component="a" href="/guide#commander" sx={{ color: 'inherit' }}>
-                  Details in the Guide
-                </Box>
-                .
-              </Typography>
-            )}
+                  : 'Constructed'}
+            </strong>{' '}
+            · {landCountGuidance(detectedFamily, effectiveLands, librarySize)}
+            {horizon ? ` · ${horizon.label} spells listed first` : ''}
             {singletonViolations.length > 0 && (
-              <Typography
-                variant="caption"
-                display="block"
-                sx={{ mt: 0.5, color: 'warning.dark' }}
+              <Box
+                component="span"
+                sx={{ color: 'warning.dark' }}
                 data-testid="singleton-violations"
               >
-                Singleton heads-up: {singletonViolations.slice(0, 5).join(', ')}
-                {singletonViolations.length > 5
-                  ? ` (+${singletonViolations.length - 5} more)`
-                  : ''}{' '}
-                appear more than once (basics excluded).
-              </Typography>
+                {' '}
+                · More than one copy: {singletonViolations.slice(0, 5).join(', ')}
+                {singletonViolations.length > 5 ? ` (+${singletonViolations.length - 5} more)` : ''}
+              </Box>
             )}
-            <Typography variant="caption" display="block" sx={{ mt: 0.5, opacity: 0.9 }}>
-              Format controls above set ramp/removal model. Change Format anytime; click the Auto
-              chip if you locked a format and want detection again.
-            </Typography>
-          </Alert>
+          </Typography>
         )}
-
         {(detectedFamily === 'edh' || commanderCards.length > 0) && (
           <Box>
-            <Paper variant="outlined" sx={{ p: 1.5, mb: 1 }}>
+            <Paper variant="outlined" sx={{ px: 1.5, py: 0.5, mb: 1.5 }}>
               <strong>
                 Pod settings ·{' '}
                 {settings.playDraw === 'DRAW' ? 'Draw on turn one' : 'Skip first draw'}
+                {' · Mulligan '}
+                {multiplayer ? 'with free redraw' : 'duel rules'}
               </strong>
-              <Typography variant="body2">
-                Castability uses {settings.format} ramp settings. Table effects and commander tax
-                are excluded. Mulligan ·{' '}
-                {multiplayer ? 'free redraw and turn-one draw' : 'duel on the play'}. Compare uses
-                duel rules.
-              </Typography>
               <Button
                 onClick={() => {
                   setPlayDraw('DRAW')
@@ -598,12 +519,6 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 Reset both to duel on the play
               </Button>
             </Paper>
-            <CommanderIdentity
-              key={JSON.stringify(
-                effectiveCards.map((c) => [c.name, c.quantity, c.isCommander, c.resolved])
-              )}
-              cards={effectiveCards}
-            />
           </Box>
         )}
 
@@ -690,14 +605,6 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
             variant="outlined"
           />
         )}
-        {Object.keys(analysisResult.unsupportedSpellAnalysis ?? {}).length > 0 && (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            The saved lands-only calculation excludes some mechanics in this deck:{' '}
-            {[...new Set(Object.values(analysisResult.unsupportedSpellAnalysis ?? {}))].join('; ')}.
-            Exact mode also has coverage limits. Keep Mana estimates for an approximation, or{' '}
-            <a href="/analyzer?sample=exact">try the basic-land exact example</a>.
-          </Alert>
-        )}
         <ToggleButtonGroup
           exclusive
           value={probabilityModel}
@@ -710,66 +617,12 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           <ToggleButton value="estimate">Mana estimates</ToggleButton>
           <ToggleButton value="exact">Exact goldfish potential</ToggleButton>
         </ToggleButtonGroup>
-        <Box
-          component="details"
-          sx={{ mb: 2, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2 }}
-        >
-          <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
-            Save or restore Castability · {boardScope === 'main' ? 'Main deck' : 'Post-board'} ·{' '}
-            {librarySize} in library
-          </Box>
-          <Typography variant="body2" sx={{ mt: 1 }}>
-            This JSON includes your complete deck, card data, applied swaps, settings and unrounded
-            results. Blueprint and ordinary deck links omit these settings and swaps. To replay,
-            analyze the original list in the same order, then restore here. Restoring replaces your
-            format and ramp preferences. Data or engine changes can affect results.
-          </Typography>
-          <Button disabled={resolvedFor !== libraryCards} onClick={downloadRecipe}>
-            Download recipe
-          </Button>
-          <Box component="label" sx={{ display: 'block', fontSize: '0.875rem' }}>
-            Restore recipe
-            <input
-              type="file"
-              accept=".json,application/json"
-              style={{ display: 'block', maxWidth: '100%' }}
-              onChange={(event) => {
-                setFile(event.target.files?.[0])
-                event.target.value = ''
-              }}
-            />
-          </Box>
-          <Typography role="status" variant="body2">
-            {recipeStatus}
-          </Typography>
-          {restoredProducers &&
-            resolvedFor === libraryCards &&
-            restoredProducers !== JSON.stringify(producersInDeck) && (
-              <Alert severity="warning">
-                Current ramp data differs from the imported recipe. The result may differ.
-              </Alert>
-            )}
-        </Box>
         {boardScope === 'postboard' &&
           activeSwaps.map((swap, i) => (
             <Typography key={i} variant="body2">
               IN {swap.quantity} × {swap.cardIn} · OUT {swap.quantity} × {swap.cardOut}
             </Typography>
           ))}
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          {probabilityModel === 'estimate'
-            ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Perfect land drops conditions on having enough lands. Neither number includes mulligans or drawing the target spell.'
-            : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. No mulligans or chance of drawing the target spell. This mode applies 0% removal and 100% ramp survival, regardless of the estimate settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}
-        </Alert>
-        {!incomplete && resolvedFor === libraryCards && (
-          <RampCoverage
-            cards={libraryCards}
-            producers={producersInDeck}
-            enabled={settings.showAcceleration}
-            exact={probabilityModel === 'exact'}
-          />
-        )}
-
         {incomplete && (
           <Alert severity="info" sx={{ my: 2 }}>
             Mana-dependent castability is unavailable until all cards in this library are
@@ -815,8 +668,8 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
                 }}
               >
                 {probabilityModel === 'estimate'
-                  ? 'Mana availability: chance that your lands and ramp can pay the whole cost on that turn.'
-                  : 'Potential castability: one legal sequence must pay every cost using distinct physical sources.'}
+                  ? `Chance to pay the whole cost on that turn. ${settings.showAcceleration && producersInDeck.length ? `Ramp included, ${Math.round(probabilityContext.removalRate * 100)}% creature removal.` : 'Lands only.'} No mulligan.`
+                  : 'Exact: one legal sequence must pay the whole cost with distinct lands. No mulligan.'}
               </Typography>
             </Box>
 
@@ -910,13 +763,119 @@ export const CastabilityTab: React.FC<CastabilityTabProps> = memo(
           </Box>
         )}
 
-        {/* Footer echo kept short — primary legend is sticky at top (P1-1) */}
-        <Box sx={{ mt: 2, px: 0.5 }}>
-          <Typography variant="caption" color="text.secondary">
-            {probabilityModel === 'estimate'
-              ? 'Estimates use the selected board. Missing metadata and costs outside this model remain unavailable.'
-              : 'Unsupported cards or rules are explicitly reported; no estimated fallback is displayed in these rows.'}
+        {!incomplete && detectedFamily === 'edh' && edhCaveat && (
+          <Typography variant="body2" sx={{ mt: 2 }} data-testid="edh-command-zone-note">
+            {edhCaveat.commandZone} Use Draw for a first-turn draw in multiplayer. Table
+            interactions are excluded.{' '}
+            <Link href="/guide#commander" color="inherit">
+              Details in the Guide
+            </Link>
+            .
           </Typography>
+        )}
+        <Box component="details" sx={{ mt: 2 }} data-testid="castability-method">
+          <Typography component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
+            How this is calculated
+          </Typography>
+          <Box sx={{ '& > *': { mt: 1 } }}>
+            <Typography variant="body2">
+              {probabilityModel === 'estimate'
+                ? 'Estimates pay every colored symbol at once, each with a different land, and count tapped lands. Conditional lands and ramp are approximated with the selected settings. Perfect land drops conditions on having enough lands.'
+                : 'Exact potential within the supported goldfish model: at least one legal mana sequence. Choices may use the complete drawn history, so this is an upper bound for play without foresight. This mode applies 0% removal and 100% ramp survival, regardless of the settings above. Unsupported cards or calculations exceeding the budget still show no percentage.'}{' '}
+              No number includes mulligans or drawing the target spell.
+            </Typography>
+            {!incomplete && horizon && (
+              <Typography variant="body2">
+                {horizon.description}
+                {horizonCount > 0
+                  ? ` ${horizonCount} spell line${horizonCount === 1 ? '' : 's'} in range listed first.`
+                  : ''}{' '}
+                Format sets the ramp and removal model. Click the Auto chip to detect it again.
+              </Typography>
+            )}
+            {Object.keys(analysisResult.unsupportedSpellAnalysis ?? {}).length > 0 && (
+              <Typography variant="body2">
+                Exact mode excludes some mechanics in this deck:{' '}
+                {[...new Set(Object.values(analysisResult.unsupportedSpellAnalysis ?? {}))].join(
+                  '; '
+                )}
+                . Keep Mana estimates for an approximation, or{' '}
+                <Link href="/analyzer?sample=exact" color="inherit">
+                  try the basic-land exact example
+                </Link>
+                .
+              </Typography>
+            )}
+          </Box>
+        </Box>
+        {(detectedFamily === 'edh' || commanderCards.length > 0) && (
+          <CommanderIdentity
+            key={JSON.stringify(
+              effectiveCards.map((c) => [c.name, c.quantity, c.isCommander, c.resolved])
+            )}
+            cards={effectiveCards}
+          />
+        )}
+        <Box sx={{ mt: 2 }}>
+          {!incomplete && resolvedFor === libraryCards && (
+            <RampCoverage
+              cards={libraryCards}
+              producers={producersInDeck}
+              enabled={settings.showAcceleration}
+              exact={probabilityModel === 'exact'}
+            />
+          )}
+        </Box>
+        <Box component="details" sx={{ mt: 1 }}>
+          <Box component="summary" sx={{ cursor: 'pointer', fontWeight: 600 }}>
+            Save or restore Castability · {boardScope === 'main' ? 'Main deck' : 'Post-board'} ·{' '}
+            {librarySize} in library
+          </Box>
+          <Typography variant="body2" sx={{ mt: 1 }}>
+            This JSON includes your complete deck, card data, applied swaps, settings and unrounded
+            results. Blueprint and ordinary deck links omit these settings and swaps. To replay,
+            analyze the original list in the same order, then restore here. Restoring replaces your
+            format and ramp preferences. Data or engine changes can affect results.
+          </Typography>
+          <Button disabled={resolvedFor !== libraryCards} onClick={downloadRecipe}>
+            Download recipe
+          </Button>
+          <Box component="label" sx={{ display: 'block', fontSize: '0.875rem' }}>
+            Restore recipe
+            <input
+              type="file"
+              accept=".json,application/json"
+              style={{ display: 'block', maxWidth: '100%' }}
+              onChange={(event) => {
+                setFile(event.target.files?.[0])
+                event.target.value = ''
+              }}
+            />
+          </Box>
+          <Typography role="status" variant="body2">
+            {recipeStatus}
+          </Typography>
+          {restoredProducers &&
+            resolvedFor === libraryCards &&
+            restoredProducers !== JSON.stringify(producersInDeck) && (
+              <Alert severity="warning">
+                Current ramp data differs from the imported recipe. The result may differ.
+              </Alert>
+            )}
+        </Box>
+        <Box sx={{ mt: 2 }}>
+          <Button
+            variant="outlined"
+            onClick={() => setShowPolicy((v) => !v)}
+            aria-expanded={showPolicy}
+          >
+            Searches & special mana — policy model
+          </Button>
+          {showPolicy && (
+            <Suspense fallback={<Typography role="status">Loading policy model…</Typography>}>
+              <PaymentPolicyPanel cards={policyCards} />
+            </Suspense>
+          )}
         </Box>
       </>
     )

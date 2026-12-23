@@ -238,6 +238,7 @@ export const DeckInputSection: React.FC<DeckInputSectionProps> = memo(
                 }}
               >
                 <Button
+                  data-tour="analyze"
                   variant="contained"
                   size={isMobile ? 'medium' : 'large'}
                   onClick={handleAnalyzeClick}

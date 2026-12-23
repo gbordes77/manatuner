@@ -48,10 +48,6 @@ test.describe('Audit verification (automated)', () => {
     await page.goto('/analyzer')
 
     await page.getByRole('button', { name: /try example/i }).click()
-    await page
-      .getByRole('button', { name: /analyze manabase|analyze/i })
-      .first()
-      .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 60000 })
     await expect(page.getByTestId('quick-verdict')).toBeVisible()
     await expect(page.getByTestId('quick-verdict').locator('#health-score-label')).toBeVisible()
@@ -85,18 +81,6 @@ test.describe('Audit verification (automated)', () => {
       }
     })
     await page.goto('/analyzer?sample=edh')
-
-    // Wait for sample hydrate into textarea
-    const deckBox = page.getByPlaceholder(/paste your decklist/i)
-    await expect(deckBox).toBeVisible({ timeout: 15000 })
-    await expect
-      .poll(async () => (await deckBox.inputValue()).length, { timeout: 20000 })
-      .toBeGreaterThan(50)
-
-    // Ensure analyze is enabled only after deck is present
-    const analyzeBtn = page.getByRole('button', { name: /analyze manabase|analyze/i }).first()
-    await expect(analyzeBtn).toBeEnabled({ timeout: 10000 })
-    await analyzeBtn.click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
 
     await page.getByTestId('tab-castability').click()
@@ -108,16 +92,6 @@ test.describe('Audit verification (automated)', () => {
   test('Limited sample auto-detects Limited', async ({ page }) => {
     test.setTimeout(120000)
     await page.goto('/analyzer?sample=limited')
-    const deckBox = page.getByPlaceholder(/paste your decklist/i)
-    await expect(deckBox).toBeVisible({ timeout: 15000 })
-    await expect
-      .poll(async () => (await deckBox.inputValue()).length, { timeout: 15000 })
-      .toBeGreaterThan(20)
-
-    await page
-      .getByRole('button', { name: /analyze manabase|analyze/i })
-      .first()
-      .click()
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
     await page.getByTestId('tab-castability').click()
     await expect(page.getByTestId('format-family-banner')).toBeVisible({ timeout: 20000 })

@@ -77,14 +77,12 @@ async function analyzeLimited(page, sideboard = false, deckList = null) {
     })
   })
   await page.goto('/analyzer?sample=limited')
-  await expect(page.getByPlaceholder(/paste your decklist/i)).toHaveValue(
-    /1 Llanowar Elves[\s\S]*7 Forest/
-  )
-  if (sideboard) {
-    const editor = page.getByPlaceholder(/paste your decklist/i)
-    await editor.fill((await editor.inputValue()) + '\n\nSideboard\n1 Plains')
-  }
-  if (deckList) await page.getByPlaceholder(/paste your decklist/i).fill(deckList)
+  await expect(page.getByTestId('analysis-results')).toBeVisible()
+  if (!sideboard && !deckList) return
+  await page.getByRole('button', { name: 'Edit Deck', exact: true }).click()
+  const editor = page.getByPlaceholder(/paste your decklist/i)
+  await expect(editor).toHaveValue(/1 Llanowar Elves[\s\S]*7 Forest/)
+  await editor.fill(deckList ?? (await editor.inputValue()) + '\n\nSideboard\n1 Plains')
   await page.getByRole('button', { name: 'Analyze Manabase' }).click()
   await expect(page.getByTestId('analysis-results')).toBeVisible()
 }
@@ -179,7 +177,7 @@ test('Post-board estimates use the incoming land and restore main-deck sources',
 test('Transform spell front-face cost reaches the table and saved analysis', async ({ page }) => {
   await analyzeLimited(page, false, '17 Plains\n23 Wedding Announcement')
   await expect(page.getByTestId('mana-estimate')).toHaveCount(1)
-  await expect(page.getByText('Cost: {2}{W} · Target T3', { exact: true })).toBeVisible()
+  await expect(page.getByText('Cost: {2}{W}', { exact: true })).toBeVisible()
   await expect(page.getByText('Mana availability estimate: 84%', { exact: true })).toBeVisible()
   const spell = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('manatuner_analyses'))[0].analysis.cards.find(

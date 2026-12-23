@@ -9,7 +9,6 @@ import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { version as engineVersion } from '../../../package.json'
 import { hasIncompleteLibrary, isUnresolvedCard } from '../../utils/manaAssessment'
 import { healthScoreBand } from '../../utils/healthScore'
-import { calculateStabilityScore } from './manaStability'
 import DownloadIcon from '@mui/icons-material/Download'
 import ImageIcon from '@mui/icons-material/Image'
 import PdfIcon from '@mui/icons-material/PictureAsPdf'
@@ -54,8 +53,7 @@ const BLUEPRINT_COLORS = {
   error: '#FF5252',
 }
 
-// Mana Stability Index thresholds
-const getStabilityLevel = (
+const getHealthLevel = (
   score: number | null
 ): {
   label: string
@@ -72,7 +70,7 @@ const getStabilityLevel = (
   return {
     label,
     color: severity === 'info' ? BLUEPRINT_COLORS.cyan : BLUEPRINT_COLORS[severity],
-    description: 'Weighted Health Score, land balance and color access',
+    description: 'Average chance to pay a spell on its turn, lands only',
   }
 }
 
@@ -98,9 +96,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
 
   const incomplete = hasIncompleteLibrary(analysisResult)
-  const stabilityScore = calculateStabilityScore(analysisResult)
+  const healthScore =
+    incomplete || analysisResult.consistencyUnavailable
+      ? null
+      : Math.round(analysisResult.consistency * 100)
   const notApplicable = incomplete ? undefined : analysisResult.manaAssessmentNotApplicable
-  const stability = notApplicable
+  const health = notApplicable
     ? {
         label: 'Not applicable',
         color: BLUEPRINT_COLORS.textMuted,
@@ -109,7 +110,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
             ? 'No spells in the main deck'
             : 'Modeled spell costs require no mana',
       }
-    : getStabilityLevel(stabilityScore)
+    : getHealthLevel(healthScore)
 
   const commanderCount = analysisResult.cards
     .filter((card) => card.isCommander && !card.isSideboard)
@@ -239,7 +240,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
   const handleExportJSON = () => {
     handleClose()
     const data = {
-      schema: 'manatuner.blueprint/v1',
+      schema: 'manatuner.blueprint/v2',
       scope: 'original',
       deckName,
       format: detectedFormat,
@@ -256,7 +257,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
         targetSpellDrawIncluded: false,
         note: 'Saved lands-only potential, not interactive Castability settings.',
       },
-      stabilityScore,
+      healthScore,
       sourceAccess: { model: BLUEPRINT_SOURCE_ACCESS_MODEL, ...(sourceAccess ?? { rows: null }) },
       analysis: {
         ...analysisResult,
@@ -325,11 +326,11 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
     const escape = csvText
     const lines: string[] = []
     lines.push('# ManaTuner CSV export')
-    lines.push('# manatuner.blueprint/v1 · Original deck · no post-board swaps')
+    lines.push('# manatuner.blueprint/v2 · Original deck · no post-board swaps')
     lines.push(csvDeckComment(deckName))
     lines.push(`# Format: ${detectedFormat}`)
     lines.push(`# Generated: ${new Date().toISOString()}`)
-    lines.push(`# Stability: ${stabilityScore ?? stability.label}`)
+    lines.push(`# Health Score: ${healthScore ?? health.label}`)
     lines.push(`# Engine: ${engineVersion}`)
     for (const [index, definition] of Object.entries(SCORE_DEFINITIONS)) {
       lines.push(`# ${index}: ${escape(definition)}`)
@@ -688,7 +689,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       .reduce((sum, c) => sum + c.quantity, 0)}
                     )
                   </Typography>
-                  <Box sx={{ maxHeight: 200, overflowY: 'auto' }}>
+                  <Box
+                    tabIndex={0}
+                    role="group"
+                    aria-label="Lands"
+                    sx={{ maxHeight: 200, overflowY: 'auto' }}
+                  >
                     {analysisResult.cards
                       .filter((card) => card.isLand && !card.isSideboard && !card.isCommander)
                       .sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name))
@@ -741,7 +747,12 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       .reduce((sum, c) => sum + c.quantity, 0)}
                     )
                   </Typography>
-                  <Box sx={{ maxHeight: 200, overflowY: 'auto' }}>
+                  <Box
+                    tabIndex={0}
+                    role="group"
+                    aria-label="Spells"
+                    sx={{ maxHeight: 200, overflowY: 'auto' }}
+                  >
                     {analysisResult.cards
                       .filter((card) => !card.isLand && !card.isSideboard && !card.isCommander)
                       .sort(
@@ -855,10 +866,10 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
 
           <Box data-pdf-block sx={{ px: 3, py: 2, color: BLUEPRINT_COLORS.text }}>
             <Typography variant="caption" display="block">
-              Engine {engineVersion} · {SCORE_DEFINITIONS.blueprint}
+              Engine {engineVersion}
             </Typography>
             <Typography variant="caption" display="block">
-              {SCORE_DEFINITIONS.health} {SCORE_DEFINITIONS.mulligan}
+              {SCORE_DEFINITIONS.health}
             </Typography>
             <Typography variant="caption" display="block">
               {SCORE_DEFINITIONS.limitation} Saved lands-only potential: PLAY, no mulligans or ramp,
@@ -868,7 +879,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
               Share links carry deck, name and tab. Model settings must be selected again.
             </Typography>
           </Box>
-          {/* Mana Stability Index */}
+          {/* Health Score, the same number as the Analyzer verdict */}
           <Box
             data-pdf-block
             sx={{
@@ -890,21 +901,21 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 fontSize: '0.65rem',
               }}
             >
-              HEURISTIC MANA STABILITY INDEX
+              HEALTH SCORE
             </Typography>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mt: 1 }}>
-              {stabilityScore !== null && (
+              {healthScore !== null && (
                 <Typography
                   variant="h2"
                   sx={{
-                    color: stability.color,
+                    color: health.color,
                     fontWeight: 800,
                     fontFamily: 'monospace',
                     lineHeight: 1,
                   }}
                 >
-                  {stabilityScore}
+                  {healthScore}
                 </Typography>
               )}
 
@@ -920,13 +931,13 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                 >
                   <Typography
                     sx={{
-                      color: stability.color,
+                      color: health.color,
                       fontWeight: 700,
                       fontFamily: 'monospace',
                       fontSize: '0.9rem',
                     }}
                   >
-                    {stability.label}
+                    {health.label}
                   </Typography>
                   <Typography
                     sx={{
@@ -935,15 +946,16 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                       fontSize: '0.75rem',
                     }}
                   >
-                    {stability.description}
+                    {health.description}
                   </Typography>
                 </Box>
 
-                {stabilityScore !== null && (
+                {healthScore !== null && (
                   <>
                     <LinearProgress
                       variant="determinate"
-                      value={stabilityScore}
+                      aria-label="Health Score"
+                      value={healthScore}
                       sx={{
                         height: 8,
                         borderRadius: 4,
@@ -963,7 +975,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           fontFamily: 'monospace',
                         }}
                       >
-                        UNSTABLE
+                        NEEDS WORK
                       </Typography>
                       <Typography
                         sx={{
@@ -972,7 +984,7 @@ export const ManaBlueprint: React.FC<ManaBlueprintProps> = ({
                           fontFamily: 'monospace',
                         }}
                       >
-                        HIGH INDEX
+                        EXCELLENT
                       </Typography>
                     </Box>
                   </>

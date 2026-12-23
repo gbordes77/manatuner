@@ -1,16 +1,12 @@
 import BalanceIcon from '@mui/icons-material/Balance'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import ErrorIcon from '@mui/icons-material/Error'
 import InfoIcon from '@mui/icons-material/Info'
 import LightbulbIcon from '@mui/icons-material/Lightbulb'
-import SecurityIcon from '@mui/icons-material/Security'
 import SpeedIcon from '@mui/icons-material/Speed'
-import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import WarningIcon from '@mui/icons-material/Warning'
 import {
   Alert,
   Box,
-  Button,
   Chip,
   Grid,
   List,
@@ -21,6 +17,7 @@ import {
   Typography,
 } from '@mui/material'
 import React from 'react'
+import { healthScoreBand } from '../utils/healthScore'
 import type { ManaAssessmentNotApplicable } from '../utils/manaAssessment'
 
 interface EnhancedRecommendationsProps {
@@ -107,41 +104,17 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
     }
   }
 
-  const getHealthScore = () => {
-    if (analysis.atRiskSpells == null) return null
-    let score = 100
-
-    // Consistency penalty
-    if (!analysis.consistencyUnavailable && analysis.consistency < 0.6) score -= 30
-    else if (!analysis.consistencyUnavailable && analysis.consistency < 0.7) score -= 15
-    else if (analysis.consistency < 0.8) score -= 5
-
-    // At-risk spells penalty (fraction of spells below 80% castability)
-    if (analysis.atRiskSpells !== null && analysis.atRiskSpells > 0.3) score -= 20
-    else if (analysis.atRiskSpells !== null && analysis.atRiskSpells > 0.15) score -= 10
-
-    // Land ratio penalty
-    if (analysis.landRatio < 0.35 || analysis.landRatio > 0.45) score -= 10
-
-    return Math.max(score, 0)
-  }
-
-  const healthScore = analysis.consistencyUnavailable ? null : getHealthScore()
+  const healthScore = analysis.consistencyUnavailable
+    ? null
+    : Math.round(analysis.consistency * 100)
   const notApplicable = analysis.manaAssessmentNotApplicable
   const scoreStatus = notApplicable ? 'Not applicable' : 'Unavailable'
 
   const getScoreColor = (score: number) => {
-    if (score >= 85) return 'var(--mtg-green)'
+    if (score >= 80) return 'var(--mtg-green)'
     if (score >= 70) return 'var(--mtg-blue)'
-    if (score >= 55) return 'var(--mtg-gold)'
+    if (score >= 60) return 'var(--mtg-gold)'
     return 'var(--mtg-red)'
-  }
-
-  const getScoreLabel = (score: number) => {
-    if (score >= 85) return 'Excellent'
-    if (score >= 70) return 'Good'
-    if (score >= 55) return 'Average'
-    return 'Needs Work'
   }
 
   return (
@@ -160,12 +133,14 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
                 {healthScore === null ? scoreStatus : healthScore}
               </Typography>
               <Typography variant="h6" color="text.secondary">
-                Heuristic Manabase Score
+                Health Score
               </Typography>
               {!notApplicable && (
                 <Chip
-                  label={healthScore === null ? 'Incomplete data' : getScoreLabel(healthScore)}
-                  className={`mtg-chip ${healthScore === null ? '' : getScoreLabel(healthScore).toLowerCase()}`}
+                  label={
+                    healthScore === null ? 'Incomplete data' : healthScoreBand(healthScore).label
+                  }
+                  className={`mtg-chip ${healthScore === null ? '' : healthScoreBand(healthScore).label.toLowerCase()}`}
                   sx={{ mt: 1 }}
                 />
               )}
@@ -174,20 +149,6 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
 
           <Grid item xs={12} md={8}>
             <Grid container spacing={2}>
-              <Grid item xs={6} sm={3}>
-                <Box textAlign="center">
-                  <SecurityIcon sx={{ fontSize: 32, color: 'var(--mtg-blue)', mb: 1 }} />
-                  <Typography variant="h6" fontWeight="600">
-                    {analysis.consistencyUnavailable
-                      ? scoreStatus
-                      : `${Math.round(analysis.consistency * 100)}%`}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Health Score
-                  </Typography>
-                </Box>
-              </Grid>
-
               <Grid item xs={6} sm={3}>
                 <Box textAlign="center">
                   <WarningIcon sx={{ fontSize: 32, color: 'var(--mtg-red)', mb: 1 }} />
@@ -232,10 +193,10 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
         </Grid>
       </Paper>
 
-      {healthScore === null && !notApplicable && (
+      {analysis.atRiskSpells == null && !notApplicable && (
         <Alert severity="info" sx={{ mb: 3 }}>
-          Spell risk is unavailable. The composite heuristic score cannot be calculated;
-          recommendations below only describe the available indicators.
+          The share of fragile spells is unavailable, because some costs or lands are outside the
+          exact model.
         </Alert>
       )}
 
@@ -291,75 +252,6 @@ const EnhancedRecommendations: React.FC<EnhancedRecommendationsProps> = ({
           )
         })}
       </Grid>
-
-      {/* Quick Actions */}
-      <Paper className="mtg-card" sx={{ p: 3, mt: 3 }}>
-        <Typography variant="h6" fontWeight="600" mb={2}>
-          Quick Actions
-        </Typography>
-
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={3}>
-            <Button
-              variant="outlined"
-              fullWidth
-              startIcon={<TrendingUpIcon />}
-              className="mtg-button secondary"
-              sx={{ py: 1.5 }}
-            >
-              Optimize Lands
-            </Button>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Button
-              variant="outlined"
-              fullWidth
-              startIcon={<BalanceIcon />}
-              className="mtg-button secondary"
-              sx={{ py: 1.5 }}
-            >
-              Fix Curve
-            </Button>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Button
-              variant="outlined"
-              fullWidth
-              startIcon={<SecurityIcon />}
-              className="mtg-button secondary"
-              sx={{ py: 1.5 }}
-            >
-              Add Fixing
-            </Button>
-          </Grid>
-
-          <Grid item xs={12} sm={6} md={3}>
-            <Button
-              variant="outlined"
-              fullWidth
-              startIcon={<CheckCircleIcon />}
-              className="mtg-button secondary"
-              sx={{ py: 1.5 }}
-            >
-              Export List
-            </Button>
-          </Grid>
-        </Grid>
-      </Paper>
-
-      {/* Pro Tips */}
-      <Alert severity="info" icon={<LightbulbIcon />} sx={{ mt: 3 }} className="animate-slideIn">
-        <Typography variant="subtitle2" fontWeight="600" mb={1}>
-          Pro Tips from Frank Karsten&apos;s Research
-        </Typography>
-        <Typography variant="body2">
-          • For 2-color decks, aim for 13+ sources of each color • Fetchlands count as 0.5 sources
-          for each fetchable color • Consider your curve: aggressive decks need more colored sources
-          early • Shocklands are excellent but watch your life total in aggressive metas
-        </Typography>
-      </Alert>
     </Box>
   )
 }

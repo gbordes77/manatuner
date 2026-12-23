@@ -49,6 +49,11 @@ async function analyze(page) {
   await page.getByRole('button', { name: /analyze manabase/i }).click()
   await expect(page.getByTestId('analysis-results')).toBeVisible()
 }
+/** Examples show their result without another click. */
+async function openExample(page, key = 'exact') {
+  await page.goto(`/analyzer?sample=${key}`)
+  await expect(page.getByTestId('analysis-results')).toBeVisible()
+}
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('manatuner_analyses')))
 
 test('T04 home exact example starts supported and agrees with independent opening-hand oracle', async ({
@@ -57,10 +62,8 @@ test('T04 home exact example starts supported and agrees with independent openin
   await fixture(page)
   await page.goto('/')
   await page.locator('a[href="/analyzer?sample=exact"]').click()
-  await expect(page.getByPlaceholder(/paste your decklist/i)).toHaveValue(
-    '24 Plains\n36 Savannah Lions'
-  )
-  await analyze(page)
+  await expect(page.getByTestId('analysis-results')).toBeVisible()
+  await expect(page.getByTestId('spell-odds')).toContainText('Savannah Lions')
   await expect(
     page.getByRole('button', { name: 'Exact goldfish potential', exact: true })
   ).toHaveAttribute('aria-pressed', 'true')
@@ -74,7 +77,8 @@ test('T07 JSON and CSV retain deck identity, totals, engine and score definition
   page,
 }, testInfo) => {
   await fixture(page)
-  await page.goto('/analyzer?sample=exact')
+  await openExample(page)
+  await page.getByRole('button', { name: 'Edit Deck', exact: true }).click()
   await page.getByLabel('Deck Name (optional)').fill('Persona, "White"')
   await analyze(page)
   await page.getByTestId('tab-blueprint').click()
@@ -97,7 +101,7 @@ test('T07 JSON and CSV retain deck identity, totals, engine and score definition
   expect(data.analysis.totalCards).toBe(60)
   expect(data.analysis.totalLands).toBe(24)
   expect(Object.keys(data.scoreDefinitions)).toEqual(
-    expect.arrayContaining(['health', 'blueprint', 'mulligan', 'limitation'])
+    expect.arrayContaining(['health', 'hands', 'limitation'])
   )
   expect(data.assumptions.playDraw).toBe('PLAY')
   const metadataLine = bodies.csv.split('\n').find((line) => line.startsWith('# Deck:,'))
@@ -120,8 +124,7 @@ test('T07 real clipboard share opens in a separate clean browser context', async
 }, testInfo) => {
   await fixture(page)
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/analyzer?sample=exact')
-  await analyze(page)
+  await openExample(page)
   await page.getByTestId('tab-manabase').click()
   await page
     .getByRole('button', { name: 'Copy shareable link to this manabase analysis', exact: true })
@@ -154,8 +157,7 @@ for (const width of [360, 390, 768, 1440]) {
   }, testInfo) => {
     await fixture(page)
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/analyzer?sample=exact')
-    await analyze(page)
+    await openExample(page)
     await page.getByTestId('tab-manabase').focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('tab', { name: 'Full Deck List', exact: true })).toBeVisible()
@@ -182,7 +184,7 @@ for (const width of [360, 390, 768, 1440]) {
       })
       const resultContrast = await new AxeBuilder({ page })
         .include('#quick-verdict')
-        .include('[data-testid="analysis-results"] > .MuiTypography-root')
+        .include('[data-testid="spell-odds"]')
         .withRules(['color-contrast'])
         .analyze()
       await testInfo.attach(`${width}-${colorScheme}-result-contrast`, {
@@ -216,13 +218,14 @@ test('T03 real midrange persists explicit unsupported reasons across reload', as
   await fixture(page, sampleCards)
   await page.goto('/analyzer')
   await page.getByRole('button', { name: 'Try Example', exact: true }).click()
-  await analyze(page)
+  await expect(page.getByTestId('analysis-results')).toBeVisible()
   const before = (await saved(page))[0]
   expect(before.analysis.totalCards).toBe(60)
   await expect(page.getByTestId('priority-source-deficit')).toContainText('Karsten target')
-  await page.getByText('How the scores are calculated', { exact: true }).click()
-  await expect(page.getByTestId('quick-verdict')).toContainText('Blueprint')
-  await expect(page.getByTestId('quick-verdict')).toContainText('Hand scores describe')
+  const method = page.getByTestId('verdict-method')
+  await method.getByText('How this is calculated', { exact: true }).click()
+  await expect(method).toContainText('Health Score is the average chance')
+  await expect(method).toContainText('Hand scores describe')
   await page.getByRole('button', { name: 'Review mana sources', exact: true }).click()
   await expect(page.getByTestId('tab-manabase')).toHaveAttribute('aria-selected', 'true')
   expect(Object.keys(before.analysis.unsupportedSpellAnalysis).length).toBeGreaterThan(0)
@@ -246,7 +249,7 @@ test('T03 compatible 24 and 20 Plains builds compare actual saved probabilities'
         localStorage.setItem('manatuner-onboarding-completed', 'true')
       )
       await fixture(build)
-      await build.goto('/analyzer?sample=exact')
+      await build.goto('/analyzer')
       await build.getByLabel('Deck Name (optional)').fill(`White ${lands}`)
       await build
         .getByPlaceholder(/paste your decklist/i)
@@ -285,8 +288,7 @@ test('T05 multiplayer control exposes the free redraw contract and toggles witho
   page,
 }) => {
   await fixture(page)
-  await page.goto('/analyzer?sample=exact')
-  await analyze(page)
+  await openExample(page)
   await page.getByTestId('tab-mulligan').click()
   await expect(page.getByText(/In multiplayer mode the first mulligan is free/)).toBeVisible()
   const multiplayer = page.getByRole('checkbox', {
@@ -315,7 +317,7 @@ test('T04/T07 public Atraxa example keeps 99 plus commander, four colors, EDH ho
   const commander = analysis.cards.find((c) => c.isCommander)
   expect(commander.name).toBe("Atraxa, Praetors' Voice")
   expect([...commander.colors].sort()).toEqual(['B', 'G', 'U', 'W'])
-  await expect(page.getByText(/EDH: priority horizon T4–T8/)).toBeVisible()
+  await expect(page.getByTestId('format-family-banner')).toContainText('T4–T8 spells listed first')
   await page.getByTestId('tab-blueprint').click()
   await expect(page.getByTestId('blueprint-deck-zones')).toContainText('Library: 99 + commander: 1')
   for (const [kind, label] of [
@@ -350,8 +352,7 @@ test('T05 real 3k worker describes opening hands and never gives a keep rule', a
   page,
 }, testInfo) => {
   await fixture(page)
-  await page.goto('/analyzer?sample=exact')
-  await analyze(page)
+  await openExample(page)
   await page.getByTestId('tab-mulligan').click()
   await page.getByText('Quick (3k)', { exact: true }).click()
   const multiplayer = page.getByRole('checkbox', {
@@ -389,8 +390,7 @@ async function compareRecords(page, records) {
 
 test('R03 identical saved builds show equality without an unavailable result', async ({ page }) => {
   await fixture(page)
-  await page.goto('/analyzer?sample=exact')
-  await analyze(page)
+  await openExample(page)
   const original = (await saved(page))[0]
   const records = [original, structuredClone(original)]
   records.forEach((r, index) => {
@@ -409,7 +409,7 @@ test('R03 unsupported midrange groups shared reasons and keeps spell details acc
   await fixture(page, sampleCards)
   await page.goto('/analyzer')
   await page.getByRole('button', { name: 'Try Example', exact: true }).click()
-  await analyze(page)
+  await expect(page.getByTestId('analysis-results')).toBeVisible()
   const original = (await saved(page))[0]
   const records = [original, structuredClone(original)]
   records.forEach((r, index) => {
@@ -440,8 +440,7 @@ test('R03/R05 synthetic snapshot boundary keeps zero distinct from unavailable',
   page,
 }) => {
   await fixture(page)
-  await page.goto('/analyzer?sample=exact')
-  await analyze(page)
+  await openExample(page)
   const original = (await saved(page))[0]
   // Display boundary only: these injected snapshots are not engine probability evidence.
   const records = [original, structuredClone(original)]

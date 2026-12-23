@@ -29,7 +29,6 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 import { useTheme } from '../components/common/notificationContext'
 import { ArticleCard } from '../components/library/ArticleCard'
@@ -382,8 +381,6 @@ export const ReferenceArticlesPage: React.FC = () => {
           },
         }}
       />
-
-      <FloatingManaSymbols />
 
       {/* Sticky progress chip — Sarah ask: "I want my running N/48 count
           visible from any scroll position, not just the hero". Sits just

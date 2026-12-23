@@ -67,10 +67,10 @@ export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes,
         </Tooltip>
       </Box>
 
-      <List>
+      <List component="div">
         {sortedLandTypes.map(([type, lands]) => (
           <Box key={type}>
-            <ListItem>
+            <ListItem component="div">
               <ListItemIcon>
                 <TerrainIcon color="primary" />
               </ListItemIcon>
@@ -91,11 +91,17 @@ export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes,
               const scryfallUrl = `https://scryfall.com/search?q=${encodeURIComponent(cardName)}`
 
               return (
-                <ListItem key={index} sx={{ pl: 4, py: 0.5 }}>
+                <ListItem component="div" key={index} sx={{ pl: 4, py: 0.5 }}>
                   <CardImageTooltip cardName={cardName}>
                     <Card
+                      component="a"
+                      href={scryfallUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       variant="outlined"
                       sx={{
+                        display: 'block',
+                        textDecoration: 'none',
                         width: '100%',
                         cursor: 'pointer',
                         transition: 'all 0.2s',
@@ -105,7 +111,6 @@ export const LandBreakdownList: React.FC<LandBreakdownListProps> = ({ landTypes,
                           backgroundColor: 'action.hover',
                         },
                       }}
-                      onClick={() => window.open(scryfallUrl, '_blank', 'noopener,noreferrer')}
                     >
                       <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                         <Box

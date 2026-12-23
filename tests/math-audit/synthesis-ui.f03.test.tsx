@@ -3,12 +3,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { cleanup, render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 afterEach(cleanup)
-const renderToStaticMarkup = (element: ReactElement) => render(<MemoryRouter>{element}</MemoryRouter>).container.innerHTML
+const renderToStaticMarkup = (element: ReactElement) =>
+  render(<MemoryRouter>{element}</MemoryRouter>).container.innerHTML
 import { QuickVerdict } from '../../src/components/analyzer/QuickVerdict'
 import { KarstenTargetDelta } from '../../src/components/analyzer/KarstenTargetDelta'
 import EnhancedRecommendations from '../../src/components/EnhancedRecommendations'
 import EnhancedCharts from '../../src/components/EnhancedCharts'
-import { calculateStabilityScore } from '../../src/components/export/manaStability'
 import type { AnalysisResult } from '../../src/services/deckAnalyzer'
 const analysis = {
   totalCards: 60,
@@ -34,7 +34,7 @@ describe('F03 consumed score limitations', () => {
     expect(target).toContain('per-color target unavailable')
     expect(target).not.toContain('sources short')
   })
-  it('keeps unsupported recommendations and blueprint index unavailable', () => {
+  it('keeps an unavailable score unavailable in recommendations', () => {
     const recommendations = renderToStaticMarkup(
       <EnhancedRecommendations
         recommendations={[]}
@@ -48,7 +48,6 @@ describe('F03 consumed score limitations', () => {
       />
     )
     expect(recommendations).toContain('Unavailable')
-    expect(calculateStabilityScore(analysis)).toBeNull()
   })
   it('charts never substitutes a hardcoded good score for zero or unavailable', () => {
     const markup = renderToStaticMarkup(

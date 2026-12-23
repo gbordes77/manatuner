@@ -255,7 +255,7 @@ const EnhancedSpellAnalysis: React.FC<EnhancedSpellAnalysisProps> = ({
       </Alert>
       {/* Performance Insights - FIRST (reliable) */}
       <Paper className="mtg-card" sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h6" fontWeight="600" mb={2} color="var(--mtg-blue-dark)">
+        <Typography variant="h6" fontWeight="600" mb={2} color="text.primary">
           Performance Insights
         </Typography>
 
@@ -357,7 +357,7 @@ const EnhancedSpellAnalysis: React.FC<EnhancedSpellAnalysisProps> = ({
         {/* Spell Castability Chart */}
         <Grid item xs={12} lg={8}>
           <Paper className="mtg-card" sx={{ p: 3, height: 400 }}>
-            <Typography variant="h6" fontWeight="600" mb={2} color="var(--mtg-blue-dark)">
+            <Typography variant="h6" fontWeight="600" mb={2} color="text.primary">
               Spell Castability Estimates
             </Typography>
             <ResponsiveContainer width="100%" height="85%">
@@ -386,7 +386,7 @@ const EnhancedSpellAnalysis: React.FC<EnhancedSpellAnalysisProps> = ({
         {/* Category Distribution */}
         <Grid item xs={12} lg={4}>
           <Paper className="mtg-card" sx={{ p: 3, minHeight: 400 }}>
-            <Typography variant="h6" fontWeight="600" mb={2} color="var(--mtg-blue-dark)">
+            <Typography variant="h6" fontWeight="600" mb={2} color="text.primary">
               Category Distribution
             </Typography>
             <ResponsiveContainer width="100%" height={200}>
@@ -438,7 +438,7 @@ const EnhancedSpellAnalysis: React.FC<EnhancedSpellAnalysisProps> = ({
         {/* Detailed Spell List */}
         <Grid item xs={12}>
           <Paper className="mtg-card" sx={{ p: 3 }}>
-            <Typography variant="h6" fontWeight="600" mb={2} color="var(--mtg-blue-dark)">
+            <Typography variant="h6" fontWeight="600" mb={2} color="text.primary">
               Detailed Spell Analysis
             </Typography>
 

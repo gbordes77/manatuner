@@ -9,6 +9,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material'
+import { visuallyHidden } from './common/visuallyHidden'
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { parsePhysicalCost } from '../services/castability/parsePhysicalCost'
 import {
@@ -19,177 +20,15 @@ import {
 import { searchCardByName } from '../services/scryfall'
 import type { Card as MTGCard } from '../types'
 import { CardImageTooltip } from './CardImageTooltip'
+import { KeyruneManaCost } from './common/KeyruneManaCost'
 import {
   ManaCostRowProps,
-  getCmcFromCard,
   getFixedCmcFromManaCost,
   getManaCostFromCard,
   useAcceleratedCastability,
   calculateEffectiveX,
   getXCountFromManaCost,
 } from './manaCostHooks'
-
-/** v1.1: Unconditional multi-mana land group */
-// Keyrune mana symbol component
-const KeyruneManaSymbol: React.FC<{ symbol: string; size?: number }> = ({ symbol, size = 18 }) => {
-  const theme = useTheme()
-  const isDark = theme.palette.mode === 'dark'
-
-  const symbolMap: Record<string, string> = {
-    W: 'w',
-    U: 'u',
-    B: 'b',
-    R: 'r',
-    G: 'g',
-    C: 'c',
-    S: 's',
-    X: 'x',
-  }
-
-  const cleanSymbol = symbol.replace(/[{}]/g, '')
-
-  // Generic mana (numbers) - display as numbered circle
-  // Keyrune icons render larger than their fontSize, so we scale up generic symbols to match
-  const scaledSize = size * 1.2
-
-  if (/^\d+$/.test(cleanSymbol)) {
-    const num = parseInt(cleanSymbol)
-    return (
-      <Box
-        component="span"
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: scaledSize,
-          height: scaledSize,
-          borderRadius: '50%',
-          bgcolor: isDark ? '#4a4a4a' : '#CAC5C0',
-          color: isDark ? '#e0e0e0' : '#333',
-          fontSize: scaledSize * 0.55,
-          fontWeight: 'bold',
-          fontFamily: 'monospace',
-          border: `1px solid ${isDark ? '#666' : '#999'}`,
-          boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
-        }}
-      >
-        {num}
-      </Box>
-    )
-  }
-
-  // X cost
-  if (cleanSymbol === 'X') {
-    return (
-      <Box
-        component="span"
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: scaledSize,
-          height: scaledSize,
-          borderRadius: '50%',
-          bgcolor: isDark ? '#4a4a4a' : '#CAC5C0',
-          color: isDark ? '#e0e0e0' : '#333',
-          fontSize: scaledSize * 0.55,
-          fontWeight: 'bold',
-          fontFamily: 'monospace',
-          border: `1px solid ${isDark ? '#666' : '#999'}`,
-          boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
-        }}
-      >
-        X
-      </Box>
-    )
-  }
-
-  // Hybrid mana (e.g., "R/G", "W/U", "2/W")
-  // mana-font supports hybrid symbols: ms-rg, ms-wu, ms-2w, etc.
-  // Hybrid rendering uses ::before/::after pseudo-elements with position: absolute,
-  // so the element needs proper sizing and overflow: visible.
-  if (cleanSymbol.includes('/')) {
-    const parts = cleanSymbol.split('/')
-    // Build hybrid class: lowercase both parts joined (e.g., "R/G" → "rg", "2/W" → "2w")
-    const hybridClass = parts.map((p) => p.toLowerCase()).join('')
-    return (
-      <i
-        className={`ms ms-${hybridClass} ms-cost ms-shadow`}
-        style={{
-          fontSize: size,
-          overflow: 'visible',
-        }}
-      />
-    )
-  }
-
-  // Standard color symbols with Keyrune
-  if (symbolMap[cleanSymbol]) {
-    return (
-      <i
-        className={`ms ms-${symbolMap[cleanSymbol]} ms-cost`}
-        style={{
-          fontSize: size,
-          filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))',
-        }}
-      />
-    )
-  }
-
-  // Fallback
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        bgcolor: '#888',
-        color: '#fff',
-        fontSize: size * 0.5,
-        fontWeight: 'bold',
-      }}
-    >
-      ?
-    </Box>
-  )
-}
-
-// Parse and render full mana cost string with Keyrune
-const KeyruneManaCost: React.FC<{ manaCost: string; size?: number }> = memo(
-  ({ manaCost, size = 18 }) => {
-    if (!manaCost) {
-      return (
-        <Typography variant="body2" color="text.secondary" component="span">
-          No cost
-        </Typography>
-      )
-    }
-
-    const matches = manaCost.match(/\{[^}]+\}/g) || []
-
-    if (matches.length === 0) {
-      return (
-        <Typography variant="body2" color="text.secondary" component="span">
-          {manaCost}
-        </Typography>
-      )
-    }
-
-    return (
-      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.3 }}>
-        {matches.map((symbol, index) => (
-          <KeyruneManaSymbol key={index} symbol={symbol} size={size} />
-        ))}
-      </Box>
-    )
-  }
-)
-
-KeyruneManaCost.displayName = 'KeyruneManaCost'
 
 // Helper to get mana cost from card data, handling DFCs (double-faced cards)
 // Get color based on probability
@@ -522,7 +361,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     }}
                   >
                     {quantity}x {cardData?.name || cardName}
-                    {(isCommander || inFormatHorizon) && horizonLabel ? (
+                    {isCommander && horizonLabel ? (
                       <Typography
                         component="span"
                         variant="caption"
@@ -531,8 +370,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                           px: 0.6,
                           py: 0.15,
                           borderRadius: 1,
-                          bgcolor: isCommander ? 'secondary.main' : 'primary.main',
-                          color: isCommander ? 'secondary.contrastText' : 'primary.contrastText',
+                          bgcolor: 'secondary.main',
+                          color: 'secondary.contrastText',
                           fontWeight: 700,
                           fontSize: '0.65rem',
                           verticalAlign: 'middle',
@@ -543,8 +382,10 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     ) : null}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Cost: {getManaCostFromCard(cardData) || '—'}
-                    {turn ? ` · Target T${turn}` : ''}
+                    {turn ? `Turn ${turn}` : ''}
+                    <Box component="span" sx={visuallyHidden}>
+                      Cost: {getManaCostFromCard(cardData) || '—'}
+                    </Box>
                   </Typography>
                 </Box>
               </CardImageTooltip>
@@ -603,12 +444,13 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                       </Typography>
                       <Box
                         sx={{
-                          bgcolor: theme.palette.warning.main,
-                          color: '#fff',
+                          border: 1,
+                          borderColor: 'warning.main',
+                          color: 'text.primary',
                           px: 0.75,
                           py: 0.25,
                           borderRadius: 1,
-                          fontSize: '0.65rem',
+                          fontSize: '0.75rem',
                           fontWeight: 'bold',
                           cursor: 'help',
                         }}
@@ -617,21 +459,7 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                       </Box>
                     </Box>
                   </Tooltip>
-                ) : (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{
-                      bgcolor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-                      px: 1,
-                      py: 0.25,
-                      borderRadius: 1,
-                      fontSize: '0.75rem',
-                    }}
-                  >
-                    CMC: {getCmcFromCard(cardData)}
-                  </Typography>
-                )}
+                ) : null}
               </Box>
             </Grid>
 
@@ -641,13 +469,8 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
               {physicalResult ? (
                 physicalResult.status === 'exact' ? (
                   <Box>
-                    <Typography variant="body2">
+                    <Typography variant="body2" fontWeight={700}>
                       Potential castability: {displayPercent(physicalResult.p2)}%
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {showAcceleration ? 'Audited ramp included. ' : 'Lands only. '}
-                      Exact for the represented goldfish model. At least one legal sequence; no
-                      mulligan or chance of drawing this spell.
                     </Typography>
                   </Box>
                 ) : (
@@ -674,22 +497,12 @@ const ManaCostRow: React.FC<ManaCostRowProps> = memo(
                     }
                     sx={{ height: 8, borderRadius: 1, mb: 0.5 }}
                   />
-                  <Typography variant="body2">
+                  <Typography variant="body2" fontWeight={700}>
                     Mana availability estimate: {displayPercent(estimate!)}%
                   </Typography>
                   <Typography variant="caption" display="block">
                     Lands only: {displayPercent(acceleratedResult.base.p2)}% · Perfect land drops:{' '}
                     {displayPercent(acceleratedResult.base.p1)}%
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" display="block">
-                    All colors paid at once by different lands.{' '}
-                    {showAcceleration
-                      ? `Ramp included; creature removal ${Math.round((accelContext?.removalRate ?? 0) * 100)}%. `
-                      : 'Lands only. '}
-                    No mulligan or chance of drawing this spell. Source overlap and sequencing are
-                    approximated.
-                    {getManaCostFromCard(cardData)?.includes('/') &&
-                      ' Hybrid pips use a fixed choice of the most represented color.'}
                   </Typography>
                 </Box>
               ) : (

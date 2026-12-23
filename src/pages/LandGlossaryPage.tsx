@@ -17,7 +17,6 @@ import {
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 
 interface LandCategory {
@@ -315,8 +314,6 @@ export const LandGlossaryPage: React.FC = () => {
           ],
         }}
       />
-      {/* Floating mana symbols background */}
-      <FloatingManaSymbols />
 
       {/* Header */}
       <AnimatedContainer animation="fadeInUp">

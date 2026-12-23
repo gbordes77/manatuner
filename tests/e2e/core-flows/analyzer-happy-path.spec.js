@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Analyzer happy path (P0)', () => {
-  test('Try Example → Analyze → all 5 result tabs without crash', async ({ page }) => {
+  test('Try Example → all 5 result tabs without crash', async ({ page }) => {
     // Scryfall + 5 tabs + mulligan worker — needs headroom under parallel load
     test.setTimeout(120000)
 
@@ -26,14 +26,6 @@ test.describe('Analyzer happy path (P0)', () => {
 
     // Load sample deck
     await page.getByRole('button', { name: /try example/i }).click()
-    await expect(page.getByPlaceholder(/paste your decklist/i)).not.toHaveValue('', {
-      timeout: 10000,
-    })
-
-    // Analyze
-    const analyzeBtn = page.getByRole('button', { name: /analyze manabase|analyze/i }).first()
-    await analyzeBtn.click()
-
     // Results shell + verdict
     await expect(page.getByTestId('analysis-results')).toBeVisible({ timeout: 90000 })
     await expect(page.getByTestId('quick-verdict')).toBeVisible({ timeout: 15000 })

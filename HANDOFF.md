@@ -1,4 +1,9 @@
-# ManaTuner · 15 décembre 2026
+# ManaTuner · 23 décembre 2026
+
+## Lot 3 · 23 décembre 2026 · écran de résultat
+
+- [Compte rendu autonome](docs/audits/audit-complet-2026-12-22/LOT-3-COMPTE-RENDU.md). Verdict et sorts les plus coûteux visibles sans défiler (`QuickVerdict`, `SpellOdds`), exemple en un clic, visite guidée sur demande, un seul score. Export Blueprint `manatuner.blueprint/v2` avec `healthScore`.
+- `build:vercel` réussi (1 066 Vitest, 13 Node, 107 pages, 51 Chromium). `tests/e2e/core-flows/result-first.spec.js` protège le premier écran et les contrastes.
 
 ## Lot 2 · 23 décembre 2026 · commit local, non publié
 

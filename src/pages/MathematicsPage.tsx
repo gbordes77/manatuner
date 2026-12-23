@@ -39,7 +39,6 @@ import {
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatedContainer } from '../components/common/AnimatedContainer'
-import { FloatingManaSymbols } from '../components/common/FloatingManaSymbols'
 import { SEO } from '../components/common/SEO'
 
 const MathematicsPage: React.FC = () => {
@@ -96,7 +95,6 @@ const MathematicsPage: React.FC = () => {
             'mtg mana calculator, hypergeometric distribution, Frank Karsten, Monte Carlo simulation, Bellman equation, mana base probability',
         }}
       />
-      <FloatingManaSymbols />
 
       {/* ================================================================
           SECTION 1 — Hero: Start with the PROBLEM, not the math
@@ -541,7 +539,8 @@ const MathematicsPage: React.FC = () => {
                 with no mulligans or ramp and X=2. They exclude drawing the target spell and refuse
                 unsupported mechanics. They do not reproduce the interactive Castability settings.
                 Compare only calculated rows under this shared contract; unavailable values are not
-                zero. Health, Blueprint and Mulligan scores are separate heuristic indices.
+                zero. The Health Score is the average chance that lands pay for a spell on its turn,
+                before ramp. Mulligan describes opening hands instead.
               </Typography>
               <Typography variant="body2" sx={{ mt: 1 }}>
                 Exact asks whether some land sequence can pay with foresight. Estimated (pool-v1)

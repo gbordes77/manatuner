@@ -1,17 +1,26 @@
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
-import { Alert, Box, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material'
+import { Alert, Box, Button, Link, Paper, Typography } from '@mui/material'
 import React from 'react'
-import { decisionSummary, displayOdds } from './decisionSummary'
+import { decisionSummary } from './decisionSummary'
 import { SCORE_DEFINITIONS } from '../../data/scoreDefinitions'
 import { computeColorDeltas } from './karstenDeltas'
-import { Button } from '@mui/material'
 import { hasIncompleteLibrary } from '../../utils/manaAssessment'
 import { HEALTH_SCORE_BANDS, healthScoreBand } from '../../utils/healthScore'
 import { AnalysisResult } from '../../services/deckAnalyzer'
 
+const COLOR_NAMES: Record<string, string> = {
+  W: 'White',
+  U: 'Blue',
+  B: 'Black',
+  R: 'Red',
+  G: 'Green',
+  C: 'Colorless',
+}
+
 interface QuickVerdictProps {
   analysisResult: AnalysisResult
   onReviewManabase?: () => void
+  onCompare?: () => void
+  onViewCurve?: () => void
   onRetry?: () => void
   /**
    * Rolled-up Karsten verdict from `summarizeColorDeltas`. Null when the deck
@@ -52,6 +61,8 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   analysisResult,
   manabaseVerdict,
   onReviewManabase,
+  onCompare,
+  onViewCurve,
   onRetry,
 }) => {
   if (hasIncompleteLibrary(analysisResult)) {
@@ -82,115 +93,153 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
   const deficit = computeColorDeltas(analysisResult)
     .filter((d) => d.delta < 0)
     .sort((a, b) => a.delta - b.delta)[0]
-  const consistencyPct = Math.round((analysisResult.consistency || 0) * 100)
+  const percent = Math.round((analysisResult.consistency || 0) * 100)
   const notApplicable = analysisResult.manaAssessmentNotApplicable
+  const scored = !notApplicable && !analysisResult.consistencyUnavailable
   const format = analysisResult.cards?.some((card) => card.isCommander && !card.isSideboard)
     ? 'edh'
     : detectFormatFamily(analysisResult.totalCards || 0)
-  const isEDH = format === 'edh'
-  const isLimited = format === 'limited'
-
-  const { label: healthBand, severity } = healthScoreBand(consistencyPct)
+  const { label: band, severity } = healthScoreBand(percent)
   const { measured, unavailable, total } = decisionSummary(analysisResult)
-  // A partial set of exact results cannot name the most fragile spell of the deck.
-  const lowest = measured.length === total ? measured[0] : undefined
-  const firstMissing = unavailable[0]
-
-  const colorClause = (() => {
-    if (!manabaseVerdict || manabaseVerdict.verdict === 'ok') return null
-    if (manabaseVerdict.verdict === 'short') {
-      const n = manabaseVerdict.shortCount
-      return `${n} color${n > 1 ? 's' : ''} short of Karsten target`
-    }
-    const n = manabaseVerdict.warnCount
-    return `${n} color${n > 1 ? 's' : ''} close to limit`
-  })()
-
-  const weakest = analysisResult.payableSpells?.weakest
-  const phrase = (
-    <>
-      On average, your lands can pay for a spell on its turn {consistencyPct}% of the time. Lands
-      only, before ramp and mulligans.
-      {colorClause && <strong> {colorClause}.</strong>}
-    </>
-  )
+  const shortColors = manabaseVerdict?.verdict === 'short' ? manabaseVerdict.shortCount : 0
+  const recommendations = Array.isArray(analysisResult.recommendations)
+    ? analysisResult.recommendations.slice(0, 3)
+    : []
 
   return (
-    <Alert
-      id="quick-verdict"
-      tabIndex={-1}
-      severity={analysisResult.consistencyUnavailable ? 'info' : severity}
+    <Paper
       variant="outlined"
       sx={{
-        mb: 2,
-        borderWidth: 1.5,
-        outline: 'none',
-        '&:focus-visible': {
-          boxShadow: (t) => `0 0 0 3px ${t.palette.primary.main}55`,
-        },
-        '& .MuiAlert-message': { width: '100%' },
+        mb: 1.5,
+        p: { xs: 1.5, sm: 2 },
+        borderWidth: 2,
+        borderColor: scored ? `${severity}.main` : 'divider',
       }}
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      data-testid="quick-verdict"
     >
-      <Typography
-        variant="caption"
-        id="health-score-label"
+      <Box
+        id="quick-verdict"
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="quick-verdict"
+        // Focus lands here after an analysis for screen readers. It is not a control.
+        sx={{ outline: 'none' }}
+      >
+        <Typography
+          id="health-score-label"
+          component="h2"
+          color="text.primary"
+          sx={{
+            fontSize: { xs: '1.25rem', sm: '1.5rem' },
+            fontWeight: 700,
+            lineHeight: 1.25,
+            mb: 0.5,
+            background: 'none',
+            WebkitTextFillColor: 'currentColor',
+          }}
+        >
+          {notApplicable
+            ? 'Health Score not applicable'
+            : scored
+              ? `Health Score ${percent}% · ${band}`
+              : 'Health Score unavailable'}
+        </Typography>
+        <Typography variant="body1" sx={{ lineHeight: 1.45 }}>
+          {notApplicable === 'no-spells'
+            ? 'The main deck contains no spells.'
+            : notApplicable === 'zero-mana-costs'
+              ? 'The modeled spell costs require no mana.'
+              : scored
+                ? `On average, your lands pay for a spell on its turn ${percent}% of the time.`
+                : 'No spell payment could be measured. Review individual spell limitations.'}
+        </Typography>
+        {deficit && (
+          <Typography variant="body1" sx={{ mt: 0.5 }} data-testid="priority-source-deficit">
+            <strong>
+              {COLOR_NAMES[deficit.color] ?? deficit.color} needs the most help: {deficit.actual}{' '}
+              sources for a Karsten target of {deficit.required}.
+            </strong>
+            {shortColors > 1 && ` ${shortColors} colors short in total.`}
+            {shortColors === 1 && ' 1 color short.'}
+          </Typography>
+        )}
+        {scored && manabaseVerdict && !deficit && (
+          <Typography variant="body1" sx={{ mt: 0.5 }}>
+            Every color meets its Karsten target.
+          </Typography>
+        )}
+      </Box>
+      <Box
         sx={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 0.5,
-          fontWeight: 700,
-          letterSpacing: 0.4,
-          mb: 0.5,
-          opacity: 0.9,
+          flexWrap: 'wrap',
+          gap: 1,
+          mt: 1.25,
+          '& .MuiButton-root': { px: { xs: 1.25, sm: 2.5 }, whiteSpace: 'nowrap' },
         }}
       >
-        {notApplicable
-          ? 'Health Score not applicable'
-          : analysisResult.consistencyUnavailable
-            ? 'Health Score unavailable'
-            : `Health Score ${consistencyPct}% · ${healthBand}`}
-        <Tooltip title={`${SCORE_DEFINITIONS.health} ${HEALTH_SCORE_BANDS}.`}>
-          <HelpOutlineIcon
-            fontSize="inherit"
-            sx={{ fontSize: '1rem', cursor: 'help', opacity: 0.8 }}
-            aria-label="What Health Score means"
-            aria-describedby="health-score-label"
-          />
-        </Tooltip>
-      </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: 1.5 }}>
-        {notApplicable === 'no-spells'
-          ? 'The main deck contains no spells.'
-          : notApplicable === 'zero-mana-costs'
-            ? 'The modeled spell costs require no mana.'
-            : analysisResult.consistencyUnavailable
-              ? 'No spell payment could be measured. Review individual spell limitations.'
-              : phrase}
-      </Typography>
-      {total > 0 && !notApplicable && (
-        <Box sx={{ mt: 1, overflowWrap: 'anywhere' }} data-testid="decision-summary">
-          <Typography variant="body2" fontWeight={700}>
-            {lowest
-              ? `Most fragile spell · ${lowest.name} by T${lowest.turn} · ${displayOdds(lowest.percentage)}`
-              : weakest
-                ? `Most fragile spell · ${weakest.name} by T${weakest.turn} · about ${Math.round(weakest.probability * 100)}%`
-                : `Check ${firstMissing.name}${firstMissing.turn ? ` by T${firstMissing.turn}` : ''} in Castability. Exact result unavailable.`}
+        {onCompare && (
+          <Button variant="contained" size="small" onClick={onCompare}>
+            Compare a change
+          </Button>
+        )}
+        {deficit && onReviewManabase && (
+          <Button variant="outlined" size="small" onClick={onReviewManabase}>
+            Review mana sources
+          </Button>
+        )}
+        {onViewCurve && (
+          <Button size="small" onClick={onViewCurve}>
+            View mana curve
+          </Button>
+        )}
+      </Box>
+      <Box component="details" sx={{ mt: 1 }} data-testid="verdict-method">
+        <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
+          How this is calculated
+        </Typography>
+        <Box sx={{ '& > *': { mt: 0.75 } }}>
+          <Typography variant="body2">
+            {SCORE_DEFINITIONS.health} {HEALTH_SCORE_BANDS}.
           </Typography>
-          <Typography variant="caption" display="block">
-            {lowest
-              ? `Exact calculation for ${measured.length}/${total} distinct library spells`
-              : 'Estimated'}{' '}
-            · lands only, on the play, no mulligan, X = 2. Measures mana availability, not drawing
-            the spell.
+          {deficit && (
+            <Typography variant="body2">
+              Karsten targets count the lands that make a color
+              {deficit.wasScaled ? ', scaled to your deck size' : ''}
+              {deficit.wasClamped ? ' and extrapolated beyond the published table' : ''}. They
+              answer another question than the Health Score.
+            </Typography>
+          )}
+          {analysisResult.colorAccessNotes?.map((note) => (
+            <Typography key={note} variant="body2">
+              {note}
+            </Typography>
+          ))}
+          <Typography variant="body2">
+            {SCORE_DEFINITIONS.hands} {SCORE_DEFINITIONS.limitation}
           </Typography>
-          {unavailable.length > 0 && (
-            <Box component="details">
-              <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-                {unavailable.length} without an exact result · estimates in Castability
+          {format === 'edh' && (
+            <Typography variant="body2">
+              Commander: the Health Score leaves ramp out, so four-color or ramp-heavy lists score
+              lower than they play. Commanders count only when explicitly marked, and their payment
+              is shown in Castability.{' '}
+              <Link href="/guide#commander" color="inherit">
+                Guide
+              </Link>
+            </Typography>
+          )}
+          {format === 'limited' && (
+            <Typography variant="body2">
+              Limited: Karsten targets are scaled down from the 60-card tables. Aim for about 17
+              lands and at most a 10/7 color split.
+            </Typography>
+          )}
+          {total > 0 && !notApplicable && (
+            <Box data-testid="decision-summary">
+              <Typography variant="body2">
+                Exact calculation available for {measured.length} of {total} spells, used by Compare
+                a change.
               </Typography>
               {unavailable.map(({ name, turn, reason }) => (
                 <Typography key={name} variant="caption" display="block">
@@ -200,93 +249,22 @@ export const QuickVerdict: React.FC<QuickVerdictProps> = ({
               ))}
             </Box>
           )}
-          {(unavailable.length > 0 || (lowest?.percentage ?? 0) < 100) && (
-            <Typography variant="body2" sx={{ mt: 0.5 }}>
-              Try replacing a flexible spell with a land that pays this cost. Use{' '}
-              <strong>Compare a change</strong> to check the trade-off.
-            </Typography>
-          )}
+        </Box>
+      </Box>
+      {recommendations.length > 0 && (
+        <Box component="details" sx={{ mt: 0.5 }} data-testid="top-recommendations">
+          <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
+            Suggestions ({recommendations.length})
+          </Typography>
+          <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+            {recommendations.map((text) => (
+              <Typography component="li" variant="body2" key={text} sx={{ mt: 0.5 }}>
+                {text}
+              </Typography>
+            ))}
+          </Box>
         </Box>
       )}
-      {deficit && (
-        <Typography variant="body2" sx={{ mt: 1 }} data-testid="priority-source-deficit">
-          Priority: {deficit.color} has {deficit.actual} sources against a Karsten target of{' '}
-          {deficit.required} ({-deficit.delta} short)
-          {deficit.wasScaled ? ' · scaled to deck size' : ''}
-          {deficit.wasClamped ? ' · extrapolated beyond the published table' : ''}. Review candidate
-          land swaps in Manabase, then compare a new build.
-          {onReviewManabase && (
-            <Button size="small" onClick={onReviewManabase}>
-              Review mana sources
-            </Button>
-          )}
-        </Typography>
-      )}
-      <Box component="details" sx={{ mt: 1 }}>
-        <Typography component="summary" variant="body2" sx={{ cursor: 'pointer' }}>
-          How the scores are calculated
-        </Typography>
-        {Object.values(SCORE_DEFINITIONS).map((text) => (
-          <Typography key={text} variant="caption" display="block">
-            {text}
-          </Typography>
-        ))}
-      </Box>
-      {analysisResult.colorAccessNotes?.map((note) => (
-        <Typography key={note} variant="caption" sx={{ display: 'block', mt: 1 }}>
-          {note}
-        </Typography>
-      ))}
-      {Array.isArray(analysisResult.recommendations) &&
-        analysisResult.recommendations.length > 0 && (
-          <Box component="details" sx={{ mt: 1.25 }} data-testid="top-recommendations">
-            <Typography
-              component="summary"
-              variant="caption"
-              sx={{ fontWeight: 700, letterSpacing: 0.3, cursor: 'pointer', mb: 0.25 }}
-            >
-              Top recommendations
-            </Typography>
-            <List dense disablePadding>
-              {analysisResult.recommendations.slice(0, 3).map((rec, i) => (
-                <ListItem key={i} disableGutters sx={{ py: 0.15, alignItems: 'flex-start' }}>
-                  <ListItemText
-                    primary={`${i + 1}. ${rec}`}
-                    primaryTypographyProps={{
-                      variant: 'caption',
-                      sx: { lineHeight: 1.4 },
-                    }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Box>
-        )}
-      {isEDH && (
-        <Typography
-          variant="caption"
-          sx={{ display: 'block', mt: 0.5, opacity: 0.85, fontStyle: 'italic' }}
-        >
-          EDH: priority horizon T4–T8 · Karsten color targets scaled to {analysisResult.totalCards}{' '}
-          cards · command zone only when explicitly marked; commander payment is shown separately in
-          Castability. The Health Score leaves ramp out, so four-color or ramp-heavy lists score
-          lower than they play; Castability includes it.{' '}
-          <a href="/guide#commander" style={{ color: 'inherit' }}>
-            Guide
-          </a>
-          .
-        </Typography>
-      )}
-      {isLimited && (
-        <Typography
-          variant="caption"
-          sx={{ display: 'block', mt: 0.5, opacity: 0.85, fontStyle: 'italic' }}
-        >
-          Note: in Limited (40-card), Karsten targets are scaled down from the 60-card tables (N/60)
-          — a 2-pip spell still eats most of a draft fixing pool. Aim for ~17 lands and at most a
-          10/7 colour split.
-        </Typography>
-      )}
-    </Alert>
+    </Paper>
   )
 }
